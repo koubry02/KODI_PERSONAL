@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.4'
+SERVICE_VERSION = '1.0.5'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -1786,6 +1786,10 @@ SPLASH_LOGO_LOCAL = os.path.join(ADDON_PATH, 'resources', 'splash', 'logo.png')
 SPLASH_LOGO_URL = 'https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/splash/logo.png'
 SPLASH_DEST_PNG = 'special://home/media/splash.png'
 SPLASH_DEST_JPG = 'special://home/media/splash.jpg'
+# The plain logo (no canvas) for Arctic Fuse 3's loading screen, which draws it
+# centred on black and pulses it slowly (patch_af3_loading_screen).
+LOADING_LOGO_DEST = 'special://home/media/kodipersonal_logo.png'
+LOADING_LOGO_TEXTURE = 'special://home/media/kodipersonal_logo.png'
 
 
 def install_tmdbhelper_players():
@@ -1870,6 +1874,83 @@ def apply_screensaver():
     _assert_kodi_settings(wanted, 'Screensaver setting')
 
 
+# Arctic Fuse 3's loading screen ("Arctic Fuse, Loading Widgets...") is the
+# dialog Custom_1198_Dialog_Startup.xml. Its <controls> block is replaced with a
+# black screen and our logo, centred, fading slowly between full and 30 percent
+# (a pulse) while the widgets load. Its <visible> conditions are kept, so it
+# still appears and disappears exactly when AF3 decides. The patch carries a
+# marker, keeps AF3's original once in the service profile, and is re-applied
+# on every start because an AF3 update replaces the file. Takes effect from the
+# next Kodi start (the skin loads its windows at startup).
+AF3_LOADING_RELPATH = os.path.join('1080i', 'Custom_1198_Dialog_Startup.xml')
+AF3_LOADING_BACKUP = 'Custom_1198_Dialog_Startup.af3-original.xml'
+AF3_LOADING_MARKER = '<!-- KODIPERSONAL loading screen v1 -->'
+AF3_LOADING_CONTROLS = """<controls>
+        """ + AF3_LOADING_MARKER + """
+        <control type="image">
+            <left>0</left>
+            <top>0</top>
+            <width>100%</width>
+            <height>100%</height>
+            <texture colordiffuse="ff000000">common/white.png</texture>
+        </control>
+        <control type="image">
+            <centerleft>50%</centerleft>
+            <centertop>50%</centertop>
+            <width>240</width>
+            <height>240</height>
+            <aspectratio>keep</aspectratio>
+            <texture background="true">""" + LOADING_LOGO_TEXTURE + """</texture>
+            <animation effect="fade" start="100" end="30" time="1400" tween="sine" easing="inout" pulse="true" condition="true">Conditional</animation>
+        </control>
+    </controls>"""
+
+
+def patch_af3_loading_screen():
+    af3_path = resolve_af3_path()
+    if not af3_path:
+        log('Loading screen: {} is not installed; skipping.'.format(AF3_ID))
+        return False
+    path = os.path.join(af3_path, AF3_LOADING_RELPATH)
+    data = _read_bytes(path)
+    if not data:
+        log('Loading screen: {} not found; AF3 changed, leaving it alone.'.format(
+            AF3_LOADING_RELPATH), xbmc.LOGWARNING)
+        return False
+    text = data.decode('utf-8')
+    if AF3_LOADING_MARKER in text and LOADING_LOGO_TEXTURE in text:
+        log('Loading screen already shows the build logo.')
+        return False
+    match = re.search(r'<controls>.*</controls>', text, flags=re.S)
+    if not match or '<window' not in text:
+        log('Loading screen: no <controls> block in {}; leaving it alone.'.format(
+            AF3_LOADING_RELPATH), xbmc.LOGWARNING)
+        return False
+    try:
+        if AF3_LOADING_MARKER not in text:
+            with open(os.path.join(PROFILE, AF3_LOADING_BACKUP), 'wb') as fh:
+                fh.write(data)
+    except Exception as exc:
+        log('Loading screen: could not save AF3 original: {}'.format(exc), xbmc.LOGWARNING)
+    new_text = text[:match.start()] + AF3_LOADING_CONTROLS + text[match.end():]
+    tmp = path + '.kodipersonal.tmp'
+    try:
+        with open(tmp, 'wb') as fh:
+            fh.write(new_text.encode('utf-8'))
+        os.replace(tmp, path)
+    except Exception as exc:
+        log('Loading screen: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except Exception:
+            pass
+        return False
+    log('Loading screen: AF3 loading screen now shows the build logo, pulsing on '
+        'black (from the next Kodi start).')
+    return True
+
+
 def apply_splash():
     # Kodi shows special://home/media/splash.jpg, else splash.png, while it
     # starts, stretched to fill the screen. The build turns a logo PNG into a
@@ -1896,6 +1977,16 @@ def apply_splash():
             log('Removed an old splash.jpg so the build splash.png is used.')
         except Exception as exc:
             log('Could not remove old splash.jpg: {}'.format(exc), xbmc.LOGWARNING)
+    # The loading screen uses the plain logo; keep that copy current too.
+    try:
+        logo_dest = xbmcvfs.translatePath(LOADING_LOGO_DEST)
+        if _read_bytes(logo_dest) != logo:
+            os.makedirs(os.path.dirname(logo_dest), exist_ok=True)
+            with open(logo_dest, 'wb') as fh:
+                fh.write(logo)
+            log('Loading screen logo saved ({}).'.format(source))
+    except Exception as exc:
+        log('Could not save the loading screen logo: {}'.format(exc), xbmc.LOGWARNING)
     if ADDON.getSetting('splash_logo_hash') == digest and os.path.exists(dest_png):
         log('Startup splash already current ({}).'.format(source))
         return
@@ -2063,6 +2154,7 @@ def hourly_maintenance(monitor):
     # sets the screensaver once Aerial has been installed.
     apply_screensaver()
     apply_splash()
+    patch_af3_loading_screen()
     log('Hourly maintenance end.')
 
 
@@ -2127,6 +2219,7 @@ def main():
     apply_subtitle_settings()
     apply_screensaver()
     apply_splash()
+    patch_af3_loading_screen()
 
     # Assert Kodi's two update policies (install automatically, and accept
     # updates from any repository), then log TMDb Helper's Trakt auth health
