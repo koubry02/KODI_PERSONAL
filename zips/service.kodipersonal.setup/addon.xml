@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="KODI Personal Setup (Xbox)"
-       version="1.0.3"
+       version="1.0.5"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -30,7 +30,6 @@
     <import addon="plugin.video.youtube" version="0.0.1" />
     <import addon="script.service.sponsorblock" version="0.0.1" optional="true" />
     <import addon="pvr.iptvsimple" version="0.0.1" optional="true" />
-    <import addon="plugin.program.openwizard" version="0.0.1" />
     <!-- Weather provider for the header temperature. Kodi's official repo, no
          API key; the service selects it and it locates itself by IP. -->
     <import addon="weather.openmeteo" version="0.0.1" />
@@ -43,7 +42,11 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.3
+    <news>v1.0.5
+- Arctic Fuse 3 loading screen replaced: black screen with the build logo (splash/logo.png) centred, pulsing slowly while the widgets load.
+v1.0.4
+- OpenWizard removed: it errored on every start on Kodi for Xbox. The service disables it if it is still installed.
+v1.0.3
 - Metric units: temperature in Celsius and wind speed in km/h.
 v1.0.2
 - Screensaver: Aerial (Apple TV aerial videos) is installed and set as Kodi's screensaver after 5 minutes idle.

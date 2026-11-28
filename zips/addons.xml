@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addons><addon id="repository.aanotherworld" name="KODI_PERSONAL Xbox Repository" version="2.0.0" provider-name="koubry02">
+<addons><addon id="repository.aanotherworld" name="KODI_PERSONAL Xbox Repository" version="2.0.1" provider-name="koubry02">
     <extension point="xbmc.addon.repository" name="KODI_PERSONAL">
         
         <dir>
@@ -38,18 +38,6 @@
             <datadir>https://github.com/newt-sc/a4kSubtitles/archive</datadir>
             <artdir>https://github.com/a4k-openproject/a4kSubtitles/releases/download/v0.0.13</artdir>
         </dir>
-
-        
-        <dir minversion="18.0" maxversion="18.9.0">
-            <info compressed="false">https://raw.githubusercontent.com/a4k-openproject/repository.openwizard/master/leia/zips/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/a4k-openproject/repository.openwizard/master/leia/zips/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/a4k-openproject/repository.openwizard/master/leia/zips/</datadir>
-        </dir>
-        <dir minversion="18.9.0">
-            <info compressed="false">https://raw.githubusercontent.com/a4k-openproject/repository.openwizard/master/matrix/zips/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/a4k-openproject/repository.openwizard/master/matrix/zips/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/a4k-openproject/repository.openwizard/master/matrix/zips/</datadir>
-        </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
         <summary lang="en">Personal Kodi repository</summary>
@@ -78,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="KODI Personal Setup (Xbox)" version="1.0.3" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="KODI Personal Setup (Xbox)" version="1.0.5" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -93,7 +81,6 @@
     <import addon="plugin.video.youtube" version="0.0.1" />
     <import addon="script.service.sponsorblock" version="0.0.1" optional="true" />
     <import addon="pvr.iptvsimple" version="0.0.1" optional="true" />
-    <import addon="plugin.program.openwizard" version="0.0.1" />
     
     <import addon="weather.openmeteo" version="0.0.1" />
     
@@ -105,7 +92,11 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.3
+    <news>v1.0.5
+- Arctic Fuse 3 loading screen replaced: black screen with the build logo (splash/logo.png) centred, pulsing slowly while the widgets load.
+v1.0.4
+- OpenWizard removed: it errored on every start on Kodi for Xbox. The service disables it if it is still installed.
+v1.0.3
 - Metric units: temperature in Celsius and wind speed in km/h.
 v1.0.2
 - Screensaver: Aerial (Apple TV aerial videos) is installed and set as Kodi's screensaver after 5 minutes idle.
