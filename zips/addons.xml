@@ -68,6 +68,16 @@
     <platform>all</platform>
     <license>SIL Open Font License 1.1</license>
   </extension>
+</addon><addon id="resource.images.arctic.splash" name="Arctic Splash (light stand-in)" version="9.0.0" provider-name="koubry02">
+    <requires>
+        <import addon="kodi.resource" version="1.0.0" />
+    </requires>
+    <extension point="kodi.resource.images" compile="false" type="skinbackgrounds" />
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Empty stand-in for Arctic Splash</summary>
+        <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
+        <platform>all</platform>
+    </extension>
 </addon><addon id="service.kodipersonal.setup" name="KODI Personal Setup (Xbox)" version="1.0.0" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
