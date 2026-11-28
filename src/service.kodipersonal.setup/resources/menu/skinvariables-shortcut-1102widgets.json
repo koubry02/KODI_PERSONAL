@@ -1,36 +1,43 @@
 [
     {
-        "label": "New Movies",
+        "label": "Trending This Week",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_watch_providers=8&watch_region=US&with_watch_monetization_types=flatrate&primary_release_date.gte=t-30&primary_release_date.lte=t&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=trending_week&tmdb_type=movie&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
-        "guid": "guid-f4ad09a7"
+        "guid": "guid-2e25ddfd"
     },
     {
-        "label": "New and Returning Series",
+        "label": "Popular",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=tv&with_watch_providers=8&watch_region=US&with_watch_monetization_types=flatrate&air_date.gte=t-14&air_date.lte=t&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=popular&tmdb_type=movie&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
-        "guid": "guid-55568c65"
+        "guid": "guid-9768f112"
     },
     {
-        "label": "Trending Series",
+        "label": "New on Streaming",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=tv&with_watch_providers=8&watch_region=US&with_watch_monetization_types=flatrate&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_watch_providers=8%7C1899%7C350%7C337%7C9&watch_region=US&with_watch_monetization_types=flatrate&primary_release_date.gte=t-30&primary_release_date.lte=t&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
-        "guid": "guid-e550d454"
+        "guid": "guid-a74cd66f"
     },
     {
-        "label": "Trending Movies",
+        "label": "Sci-Fi",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_watch_providers=8&watch_region=US&with_watch_monetization_types=flatrate&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_genres=878&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
-        "guid": "guid-3756832f"
+        "guid": "guid-1db105e6"
+    },
+    {
+        "label": "Mystery and Thriller",
+        "icon": "",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_genres=9648%7C53&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "target": "videos",
+        "guid": "guid-ee938e59"
     },
     {
         "label": "Top Rated",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_watch_providers=8&watch_region=US&with_watch_monetization_types=flatrate&sort_by=vote_average.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=top_rated&tmdb_type=movie&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
         "guid": "guid-ac36bba7"
     }

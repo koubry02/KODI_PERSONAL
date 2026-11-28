@@ -1,0 +1,11 @@
+{
+  "_comment": "Jacktook defaults, applied once per service version (Jacktook is the source layer in TMDb Helper's player slot). Stremio is enabled so you can sign in to your Stremio account in Jacktook (Settings > Sources > Stremio > Login) and use the add-ons you already have there, including Torrentio with your debrid key; no key is stored in this repo. Trakt is enabled with scrobbling on so Jacktook marks what you watch (authorise it once on the device). auto_play stays off so you pick the torrent yourself. Jacktook's own subtitle automation is off because a4kSubtitles is Kodi's default subtitle service in this build.",
+  "target_addon": "plugin.video.jacktook",
+  "settings": {
+    "stremio_enabled": "true",
+    "trakt_enabled": "true",
+    "trakt_scrobbling_enabled": "true",
+    "auto_play": "false",
+    "subtitle_automation": "false"
+  }
+}

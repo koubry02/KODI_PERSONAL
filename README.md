@@ -1,72 +1,48 @@
-# KODI_PERSONAL
+# KODI_PERSONAL (Xbox build)
 
-A lightweight, self-updating Kodi build for home theatre PCs and low-powered
-streamers (ONN Google TV box 2-3 GB, NVIDIA Shield 3+ GB). It is a thin personal
-layer on top of Arctic Fuse 3 + TMDb Helper + Trakt, installed and kept in sync
-from this one repo. Nothing secret is stored here; accounts are authenticated on
-each device. The setup service detects RAM at startup and applies a device-tier
-profile: lite for 2-3 GB devices (smaller texture caps for headroom), full for
-3+ GB devices (higher texture caps, audio passthrough, hub preloading for richer
-visuals).
+A self-updating Kodi build for **Kodi on Xbox Series X**, forked from
+[AANOTHERWORLD/KODI_PERSONAL](https://github.com/AANOTHERWORLD/KODI_PERSONAL).
+It is a thin personal layer on top of Arctic Fuse 3 + TMDb Helper + Trakt,
+installed and kept in sync from this one repo, with **Jacktook** as the source
+layer so your Stremio add-ons (Torrentio with debrid) play inside Kodi. Nothing
+secret is stored here; accounts are signed in on the device.
 
-For the design and reasoning see the project notes; for the theme see
-[docs/THEME_THOUGHTSTREAM.md](docs/THEME_THOUGHTSTREAM.md).
+What the setup service applies on every start:
 
-## Deploy to a new device
+- **Menu:** Discover, For You (Trakt: Continue Watching, Up Next, New From My
+  Shows, Watchlist), Movies, Series, YouTube, Live TV (AF3's own hub over PVR
+  IPTV Simple), plus Search.
+- **Playback:** Jacktook in TMDb Helper's player slot (you pick the source).
+- **Xbox profile:** passthrough for Dolby Digital, Dolby Digital Plus and TrueHD
+  (Atmos over eARC), DTS decoded by Kodi, refresh rate switching on start/stop,
+  Kodi default texture sizes.
+- **Subtitles:** a4kSubtitles as the default service, French, English, Arabic.
+- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, Xbox controller
+  button hints on Home, a black startup splash with a centred logo
+  (`splash/logo.png`, see below), the ThoughtStream look and AF3 settings.
 
-For the clean step-by-step, follow [docs/FIRST_RUN.md](docs/FIRST_RUN.md); it is
-the canonical first-run guide and is kept current. The summary below is the same
-flow in brief.
+## Install on the Xbox
 
-You only do this once per device. The single source is the repository addon; it
-pulls in the whole stack, and the setup service applies the theme, menu, and
-settings on every start.
+Follow [docs/FIRST_RUN.md](docs/FIRST_RUN.md). In short: enable Unknown
+sources, add the source `https://koubry02.github.io/KODI_PERSONAL/`, install
+`repo.zip`, install **KODI Personal Setup (Xbox)** from the repository, restart
+twice, then sign in to Stremio and Trakt in Jacktook and Trakt in TMDb Helper.
 
-1. Kodi: Settings > System > Add-ons > turn on **Unknown sources** and confirm.
-2. Settings > File manager > **Add source** > `<None>` and enter, with the
-   trailing slash:
-   ```
-   https://aanotherworld.github.io/KODI_PERSONAL/
-   ```
-   Name it `kodipersonal` and select OK.
-3. Settings > Add-ons > **Install from zip file** > `kodipersonal` > `repo.zip`.
-   This installs **KODI_PERSONAL Repository**.
-4. Settings > Add-ons > **Install from repository** > KODI_PERSONAL Repository >
-   Program add-ons (or Services) > install **KODI Personal Setup**.
-   Installing it automatically pulls the rest of the stack from the aggregated
-   repo: Arctic Fuse 3, TMDb Helper and its Trakt and MDbList provider add-ons,
-   SkinVariables, the jurialmunkey module, Red Light, and ResolveURL. The setup service also re-checks the stack
-   on every start and heals anything the installer missed.
-5. Set the skin to **Arctic Fuse 3** if it did not switch automatically
-   (Settings > Interface > Skin), then restart Kodi once. On that first start the
-   setup service applies the ThoughtStream colours and background, the home menu
-   (Discover, For You, Netflix, Max, Apple TV+, Disney+, Prime Video), the skin settings, and the
-   view types.
+## Startup logo
 
-That is the whole bootstrap. The only unavoidable manual step is installing the
-first zip in step 3; everything after it is automatic.
+Upload any PNG as `splash/logo.png` in this repo. The service fetches it, centres
+it on black at about a fifth of the screen height, and saves it as Kodi's
+startup splash. Until a logo is uploaded, the built-in mark (a ring with a play
+symbol) is used. Kodi's splash is a still image; it cannot animate.
 
-## Per-device sign-in (never stored in the repo)
+## Change languages, rows or settings
 
-Do these once on each device. They are personal credentials and are kept out of
-the build on purpose.
+- Rows: `src/service.kodipersonal.setup/resources/config/lists.json`
+- Subtitle languages: `.../config/subtitle_settings.json`
+- Audio and refresh rate: `.../config/playback_settings.json` (profile `xbox`)
+- Jacktook defaults: `.../config/jacktook_settings.json`
 
-- **Trakt**: authorize it in TMDb Helper (TMDb Helper settings > Accounts >
-  Trakt, which opens the TMDb Helper Trakt provider add-on; since TMDb Helper
-  6.20 the token lives there), and in Red Light (Red Light settings > Accounts >
-  Trakt, then Yes to Trakt as the Watched Status Provider). Those are the only
-  two Trakt connections the build uses, which fits Trakt's connected-app limit
-  for free accounts; the official Trakt add-on is disabled by the service. The
-  build already selects Trakt as TMDb Helper's sync source. TMDb Helper's token
-  powers Continue Watching, Up Next, New From My Shows and the watchlist in For
-  You, and the recommendation rows in Discover.
-- **MDbList**: nothing to do. The setup service applies the MDbList API key
-  to the TMDb Helper MDbList provider add-on (stored in mdblist_settings.json;
-  this repo is public, so treat that key as
-  public and regenerate it at mdblist.com if it is ever abused). It powers the
-  Top Streaming Today rows in Discover and the extra ratings.
-- **Debrid (Premiumize)**: authorize it in ResolveURL settings (Universal
-  Resolvers > Premiumize). Red Light is the source layer and plays through it.
+Then follow the maintainer workflow below.
 
 ## Updating devices
 
@@ -100,6 +76,5 @@ Edit once, push once, and every device follows.
 - **A required add-on is missing**: the setup service retries the dependency
   check on every start; you can also install it by hand from the repository.
 - **Logs**: the setup service writes to its own profile folder,
-  `addon_data/service.kodipersonal.setup/kodipersonal.log`. On Android that is
-  under `Android/data/org.xbmc.kodi/files/.kodi/userdata/`. Look there to see
+  `addon_data/service.kodipersonal.setup/kodipersonal.log`. Look there to see
   what it applied, or for a dependency or copy warning.

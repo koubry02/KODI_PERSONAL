@@ -15,6 +15,11 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <setting id="show_button_hints" type="boolean" label="Show Xbox controller button hints on Home">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
         <setting id="last_applied_version" type="string">
           <level>0</level>
           <default></default>
@@ -28,12 +33,6 @@
           <visible>false</visible>
         </setting>
         <setting id="texturecache_pruned" type="string">
-          <level>0</level>
-          <default></default>
-          <control type="edit" format="string" />
-          <visible>false</visible>
-        </setting>
-        <setting id="magneto_initialised" type="string">
           <level>0</level>
           <default></default>
           <control type="edit" format="string" />
@@ -57,6 +56,18 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
+        <setting id="device_profile" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="splash_logo_hash" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="af3_menu_version" type="string">
           <level>0</level>
           <default></default>
@@ -69,7 +80,7 @@
       <group id="1">
         <setting id="autoplay_enabled" type="boolean" label="When a show is caught up, play the next show in Up Next">
           <level>0</level>
-          <default>true</default>
+          <default>false</default>
           <control type="toggle" />
         </setting>
         <setting id="autoplay_countdown" type="integer" label="Countdown before playing (seconds)">
