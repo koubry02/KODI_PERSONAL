@@ -8,8 +8,10 @@
 # startup and silently heals what it can. Also runs a scheduled texture-cache
 # prune (data efficiency) that drops textures unused for a while, on a timer so
 # it does not run every start. Keeps the Trakt setup to two connections (TMDb
-# Helper reads, Red Light writes): disables the official script.trakt add-on and
-# checks that Red Light is signed in to Trakt. Hotfixes TMDb Helper's Trakt episode play
+# Helper reads, Jacktook writes): disables the official script.trakt add-on and
+# checks that Jacktook is signed in to Trakt. Xbox build (koubry02): installs the
+# Jacktook player for TMDb Helper, applies the Xbox playback profile, subtitle
+# defaults, the startup splash, and shows controller button hints on Home. Hotfixes TMDb Helper's Trakt episode play
 # params so calendar episodes play, and asserts Kodi's video cache settings.
 # Runs the Up Next autoplay fallback (resources/lib/autoplay.py): when a show is
 # caught up, the next show in For You's Up Next row plays after a countdown.
@@ -52,7 +54,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '0.9.8'
+SERVICE_VERSION = '1.0.0'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -65,6 +67,11 @@ SERVICE_VERSION = '0.9.8'
 PROFILE_THRESHOLD_MB = 2899
 PROFILE_LITE = 'lite'
 PROFILE_FULL = 'full'
+# Kodi for Xbox (UWP). Detected by platform, not RAM: the Xbox app sandbox does
+# not expose /proc/meminfo, and the console is the only UWP device this build
+# targets. It uses Kodi's default texture sizes and the xbox playback profile
+# (Dolby passthrough over eARC, refresh rate switching).
+PROFILE_XBOX = 'xbox'
 PROFILE_REVISION = 'device-profile-1'
 
 # Scheduled texture-cache prune (data efficiency). A texture unused for longer
@@ -75,24 +82,6 @@ PROFILE_REVISION = 'device-profile-1'
 #   stale    30 days = 30 * 24 * 60 * 60 = 2592000
 PRUNE_INTERVAL_SECONDS = 604800
 PRUNE_STALE_SECONDS = 2592000
-
-# Magneto scraper initialisation. Magneto installs as a module that registers
-# under Program add-ons, so on a fresh device it stays uninitialised until its
-# plugin endpoint is opened, which is what normally prompts the scraper setup.
-# We fire that same action ourselves so a new device has working scrapers with
-# no manual step. The builtin is Magneto's own "Enable Magneto Default
-# Providers" action, taken from its settings schema.
-MAGNETO_ID = 'script.module.magneto'
-MAGNETO_DEFAULTS_BUILTIN = (
-    'RunPlugin(plugin://script.module.magneto/?action=Defaults&setting=true)')
-# Providers to assert on top of Magneto's stock defaults. Its defaults already
-# cover piratebay, torrentio and aiostreams; zilean ships off (schema
-# default="false") but is enabled on the reference device, so we turn it on
-# after the defaults action runs.
-MAGNETO_EXTRA_PROVIDERS = ('provider.zilean',)
-# Seconds to let the asynchronous RunPlugin defaults action land before we
-# assert the extra providers, so it cannot overwrite them.
-MAGNETO_SETTLE_SECONDS = 5
 
 # Addon package cache hygiene. Kodi keeps downloaded addon zips here and reuses a
 # cached copy without a checksum when the repo gives none, so a corrupt cached zip
@@ -142,7 +131,6 @@ TRAKT_ATTEMPTS_PROPERTY = 'TMDbHelper.TraktRefreshAttempts'
 # Helper artwork from 'original' to High. Art cached under the old sizes would keep
 # its larger footprint, so every device clears once and re-caches.
 TEXTURE_CLEAR_REVISION = 'art-high-540'
-MAGNETO_INIT_REVISION = 'magneto-1'
 # traktsync-2 (0.8.9): rebuild once after Trakt became TMDb Helper's selected
 # sync provider through the new provider module.
 # traktsync-3 (0.9.3): rebuild once more after TMDb Helper 6.22 rewrote its
@@ -382,31 +370,22 @@ def apply_trakt_module_settings():
     return _apply_addon_settings_file('trakt_module_settings.json', 'TMDb Helper Trakt module')
 
 
-def apply_mdblist_settings():
-    # MDbList API key for the MDbList provider add-on (TMDb Helper 6.20+).
-    return _apply_addon_settings_file('mdblist_settings.json', 'TMDb Helper MDbList module')
+def apply_jacktook_settings():
+    # Jacktook defaults: Stremio sources on, Trakt scrobbling on, autoplay off.
+    return _apply_addon_settings_file('jacktook_settings.json', 'Jacktook')
 
 
-# Trakt connections (0.9.0). Free Trakt accounts are now limited in how many
-# third-party apps can be connected at once, so the build uses exactly two:
+# Trakt connections. Free Trakt accounts are limited in how many third-party
+# apps can be connected at once, so the build uses exactly two:
 #   TMDb Helper (Trakt provider module) reads: For You, Up Next, calendar,
 #     watchlist, recommendations.
-#   Red Light writes: it starts playback, so it scrobbles with exact TMDb ids and
-#     writes watched history at 90 percent.
-# The official script.trakt add-on had no remaining job (its scrobbling was
-# already off, no Kodi library is used) and a leftover sign-in there only risks
-# a re-authorisation prompt that would take one of the two connections. Red
-# Light also steps aside whenever script.trakt is enabled, authorised and set to
-# scrobble, which is how nothing got marked watched before 0.8.0. Disabling
-# script.trakt removes that hand-off for good. It is left installed (not
-# uninstalled) so re-enabling it later is one click.
+#   Jacktook writes: it plays the stream, so it scrobbles and marks watched.
+# The official script.trakt add-on has no job here and is disabled (left
+# installed) so a leftover sign-in cannot take one of the two connections.
 OFFICIAL_TRAKT_ID = 'script.trakt'
-REDLIGHT_ID = 'plugin.video.redlight'
-REDLIGHT_SETTINGS_DB = ('special://profile/addon_data/plugin.video.redlight/'
-                        'databases/settings.db')
-REDLIGHT_TRAKT_WATCHED_INDICATOR = '1'  # Red Light watched_indicators: 0 Red Light, 1 Trakt
-REDLIGHT_CHECK_INTERVAL = 86400  # seconds; the TV notification repeats at most daily
-_last_redlight_notice = 0.0
+JACKTOOK_ID = 'plugin.video.jacktook'
+JACKTOOK_CHECK_INTERVAL = 86400  # seconds; the TV notification repeats at most daily
+_last_jacktook_notice = 0.0
 
 
 def disable_official_trakt():
@@ -417,79 +396,52 @@ def disable_official_trakt():
         log('script.trakt is not installed; nothing to disable.')
         return True
     if not addon.get('enabled'):
-        log('script.trakt already disabled (Red Light owns Trakt writes).')
+        log('script.trakt already disabled (Jacktook owns Trakt writes).')
         return True
     result = _jsonrpc('Addons.SetAddonEnabled',
                       {'addonid': OFFICIAL_TRAKT_ID, 'enabled': False})
     if result.get('result') == 'OK':
         log('Disabled script.trakt: the build uses two Trakt connections only '
-            '(TMDb Helper reads, Red Light writes).')
+            '(TMDb Helper reads, Jacktook writes).')
         return True
     log('Could not disable script.trakt: {}'.format(result), xbmc.LOGWARNING)
     return False
 
 
-def _redlight_trakt_state():
-    # Reads Red Light's settings database read-only. Returns a dict with user,
-    # has_token and watched_indicators, or None if it cannot be read. Token
-    # values are never logged.
-    path = xbmcvfs.translatePath(REDLIGHT_SETTINGS_DB)
-    if not os.path.exists(path):
-        return None
+def check_jacktook_trakt(force_notice=False):
+    # Jacktook is the only thing that marks playback watched on Trakt in this
+    # build (TMDb Helper scrobbling is 'never'). Logs the state every call and
+    # puts a TV notification up, at most once a day, when Jacktook is not signed
+    # in to Trakt or has Trakt or scrobbling switched off. Token values are never
+    # read or logged; only Jacktook's own is_trakt_auth flag and user name.
+    global _last_jacktook_notice
     try:
-        conn = sqlite3.connect('file:{}?mode=ro'.format(path), uri=True, timeout=5)
-        try:
-            rows = dict(conn.execute(
-                "SELECT setting_id, setting_value FROM settings WHERE setting_id IN "
-                "('trakt.user', 'trakt.token', 'watched_indicators')").fetchall())
-        finally:
-            conn.close()
-    except Exception as exc:
-        log('Could not read Red Light settings: {}'.format(exc), xbmc.LOGWARNING)
-        return None
-    empty = (None, '', '0', 'empty_setting')
-    user = rows.get('trakt.user')
-    return {
-        'user': '' if user in empty else user,
-        'has_token': rows.get('trakt.token') not in empty,
-        'watched_indicators': rows.get('watched_indicators') or '',
-    }
-
-
-def check_redlight_trakt(force_notice=False):
-    # Red Light is the only thing that marks playback watched on Trakt. Before
-    # 0.9.0 nothing checked it, so a device ran a week with Red Light signed out
-    # and nothing reached Trakt. Logs the state every call and puts a TV
-    # notification up (at most once a day, regardless of show_notifications)
-    # when Red Light is signed out or not using Trakt for watched status.
-    global _last_redlight_notice
-    try:
-        xbmcaddon.Addon(REDLIGHT_ID)
+        jt = xbmcaddon.Addon(JACKTOOK_ID)
     except Exception:
-        log('Red Light is not installed; skipping its Trakt check.', xbmc.LOGWARNING)
-        return False
-    state = _redlight_trakt_state()
-    if state is None:
-        log('Red Light Trakt check: settings database not readable yet; skipping.')
+        log('Jacktook is not installed yet; skipping its Trakt check.', xbmc.LOGWARNING)
         return False
     problems = []
-    if not (state['user'] and state['has_token']):
-        problems.append('not signed in to Trakt')
-    if state['watched_indicators'] != REDLIGHT_TRAKT_WATCHED_INDICATOR:
-        problems.append('watched status provider is not Trakt (value {})'.format(
-            state['watched_indicators'] or 'unset'))
+    try:
+        if jt.getSetting('trakt_enabled') != 'true':
+            problems.append('Trakt is switched off in Jacktook')
+        if jt.getSetting('is_trakt_auth') != 'true':
+            problems.append('not signed in to Trakt')
+        if jt.getSetting('trakt_scrobbling_enabled') == 'false':
+            problems.append('Trakt scrobbling is off')
+        user = jt.getSetting('trakt_user')
+    except Exception as exc:
+        log('Could not read Jacktook settings: {}'.format(exc), xbmc.LOGWARNING)
+        return False
     if not problems:
-        log('Red Light Trakt OK: signed in as {}, watched status provider is Trakt.'.format(
-            state['user']))
+        log('Jacktook Trakt OK: signed in as {}, scrobbling on.'.format(user or 'unknown'))
         return True
-    log('Red Light Trakt problem: {}. Nothing will be marked watched on Trakt. '
-        'Fix: Red Light settings > Accounts > Trakt > Authorise, and say Yes to '
-        'Trakt as the Watched Status Provider.'.format('; '.join(problems)), xbmc.LOGWARNING)
+    log('Jacktook Trakt problem: {}. Nothing will be marked watched on Trakt. Fix: '
+        'Jacktook settings > Trakt > Authorise.'.format('; '.join(problems)), xbmc.LOGWARNING)
     now = time.time()
-    if force_notice or now - _last_redlight_notice >= REDLIGHT_CHECK_INTERVAL:
-        _last_redlight_notice = now
+    if force_notice or now - _last_jacktook_notice >= JACKTOOK_CHECK_INTERVAL:
+        _last_jacktook_notice = now
         xbmcgui.Dialog().notification(
-            'KODI Personal', 'Red Light is not syncing to Trakt. Open Red Light > Accounts > Trakt.',
+            'KODI Personal', 'Sign in to Trakt in Jacktook so watched status syncs.',
             xbmcgui.NOTIFICATION_WARNING, 8000)
     return False
 
@@ -507,6 +459,12 @@ def detect_device_profile():
     # Full profile uses higher texture caps and audio passthrough; lite is conservative.
     # On Android, read /proc/meminfo. On other platforms fall back to Kodi's
     # System.Memory(total) (may be unavailable or inaccurate).
+    try:
+        if xbmc.getCondVisibility('System.Platform.UWP'):
+            log('Kodi for Xbox / UWP detected; chose {} profile.'.format(PROFILE_XBOX))
+            return PROFILE_XBOX
+    except Exception:
+        pass
     try:
         if os.path.exists('/proc/meminfo'):
             with open('/proc/meminfo', 'r') as fh:
@@ -872,13 +830,16 @@ def deploy_menu():
         # Disney+ and Prime Video pages rendered AF3's Next Aired / Live TV hubs
         # instead of our rows (Next Aired with no library also froze the GUI).
         # Write Custom explicitly so the startup default never applies.
+        # koubry02 Xbox build: a 'stock' section carries one of AF3's own hub types
+        # in hub_type (LiveTV for the Live TV page); every other slot is Custom.
         if slot != 'home':
+            hub_type = entry.get('hub_type') or 'Custom'
             type_sid = 'homeswitcher.{}.type'.format(slot)
             previous = _skin_string(type_sid)
-            if _set_skin_string(type_sid, 'Custom'):
+            if _set_skin_string(type_sid, hub_type):
                 written = True
-                log('Set HomeSwitcher slot {} type to Custom (was {}).'.format(
-                    slot, previous or 'empty'))
+                log('Set HomeSwitcher slot {} type to {} (was {}).'.format(
+                    slot, hub_type, previous or 'empty'))
         if written:
             changed = True
             log('Set HomeSwitcher slot {} ({}): Name{}, mode.'.format(
@@ -1041,19 +1002,16 @@ def _revision_done(marker, revision, label):
 
 
 def apply_playback_settings():
-    # Apply playback settings (audio passthrough, refresh rate) for the full profile.
-    # Only applies on full profile devices (3+ GB RAM). Uses the existing
-    # _assert_kodi_settings pattern (read first, write only if different).
+    # Apply playback settings (audio passthrough, refresh rate) for the device
+    # profile: playback_settings.json holds one map per profile (full, xbox);
+    # lite devices get none. Uses the read first, write only if different pattern.
     profile = ADDON.getSetting('device_profile') or PROFILE_LITE
-    if profile != PROFILE_FULL:
-        return
-
     cfg = load_config('playback_settings.json')
     if not cfg:
         return
-
-    settings = cfg.get('settings', {})
+    settings = (cfg.get('profiles') or {}).get(profile, {})
     if not settings:
+        log('No playback settings for the {} profile; leaving audio and video as is.'.format(profile))
         return
 
     # Kodi hides a passthrough format setting (E-AC3, DTS, TrueHD, DTS-HD) when
@@ -1262,57 +1220,6 @@ def prune_texture_cache():
     except Exception as exc:
         log('Texture cache prune failed: {}'.format(exc), xbmc.LOGERROR)
     log('===== Texture cache prune end =====')
-
-
-def initialise_magneto(monitor):
-    # Trigger Magneto's scraper setup so a fresh device does not need the manual
-    # step of opening Magneto under Program add-ons to prompt it. Gated by the
-    # stored marker magneto_initialised so it runs once per MAGNETO_INIT_REVISION,
-    # not on every service update (re-running the defaults action can overwrite
-    # provider choices made since). Fully guarded so nothing here can crash the
-    # service.
-    if _revision_done('magneto_initialised', MAGNETO_INIT_REVISION, 'Magneto scraper init'):
-        return
-
-    try:
-        xbmcaddon.Addon(MAGNETO_ID)
-    except Exception:
-        log('{} is not installed yet; skipping scraper init this pass.'.format(MAGNETO_ID),
-            xbmc.LOGWARNING)
-        return
-
-    log('===== Magneto scraper init start (revision {}) ====='.format(MAGNETO_INIT_REVISION))
-    try:
-        xbmc.executebuiltin(MAGNETO_DEFAULTS_BUILTIN)
-        log('Requested Magneto default providers via {}'.format(MAGNETO_DEFAULTS_BUILTIN))
-
-        # RunPlugin is asynchronous, so wait before asserting the extra providers
-        # or the defaults action could land afterwards and overwrite them.
-        # waitForAbort returns True only if Kodi is shutting down.
-        if monitor.waitForAbort(MAGNETO_SETTLE_SECONDS):
-            log('Abort during Magneto init; leaving marker unset so it retries.',
-                xbmc.LOGWARNING)
-            return
-
-        # Re-open the addon so we write against the settings the defaults action
-        # just produced rather than a stale handle.
-        magneto = xbmcaddon.Addon(MAGNETO_ID)
-        enabled, failed = 0, 0
-        for provider in MAGNETO_EXTRA_PROVIDERS:
-            try:
-                magneto.setSetting(provider, 'true')
-                enabled += 1
-                log('Enabled Magneto {}'.format(provider))
-            except Exception as exc:
-                failed += 1
-                log('Could not enable Magneto {}: {}'.format(provider, exc), xbmc.LOGWARNING)
-
-        ADDON.setSetting('magneto_initialised', MAGNETO_INIT_REVISION)
-        log('Magneto scraper init done for revision {}: defaults requested, {} extra '
-            'provider(s) enabled, {} failed.'.format(MAGNETO_INIT_REVISION, enabled, failed))
-    except Exception as exc:
-        log('Magneto scraper init failed: {}'.format(exc), xbmc.LOGERROR)
-    log('===== Magneto scraper init end =====')
 
 
 def enforce_addon_update_policy():
@@ -1835,6 +1742,126 @@ def patch_trakt_calendar_limit():
         return False
 
 
+PLAYERS_DIR = os.path.join(ADDON_PATH, 'resources', 'players')
+TMDBH_PLAYERS_DEST = 'special://profile/addon_data/plugin.video.themoviedb.helper/players/'
+SPLASH_LOGO_LOCAL = os.path.join(ADDON_PATH, 'resources', 'splash', 'logo.png')
+# Your logo, read straight from the repo on every start so a new logo needs no
+# version bump: upload a PNG as splash/logo.png in koubry02/KODI_PERSONAL.
+SPLASH_LOGO_URL = 'https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/splash/logo.png'
+SPLASH_DEST_PNG = 'special://home/media/splash.png'
+SPLASH_DEST_JPG = 'special://home/media/splash.jpg'
+
+
+def install_tmdbhelper_players():
+    # TMDb Helper reads user players from its addon_data players folder. The
+    # build ships the one it uses (Jacktook's own jacktook.select.json) so the
+    # player slot in tmdbhelper_settings.json always resolves, with no
+    # third-party players bundle download.
+    try:
+        names = [n for n in os.listdir(PLAYERS_DIR) if n.endswith('.json')]
+    except Exception as exc:
+        log('Players folder missing ({}); skipping player install.'.format(exc), xbmc.LOGWARNING)
+        return
+    dest_dir = xbmcvfs.translatePath(TMDBH_PLAYERS_DEST)
+    for name in names:
+        data = _read_bytes(os.path.join(PLAYERS_DIR, name))
+        if data is None:
+            continue
+        dest = os.path.join(dest_dir, name)
+        if _read_bytes(dest) == data:
+            log('TMDb Helper player {} already current.'.format(name))
+            continue
+        try:
+            os.makedirs(dest_dir, exist_ok=True)
+            with open(dest, 'wb') as fh:
+                fh.write(data)
+            log('TMDb Helper player {} installed.'.format(name))
+        except Exception as exc:
+            log('Could not install player {}: {}'.format(name, exc), xbmc.LOGWARNING)
+
+
+def apply_subtitle_settings():
+    # Kodi subtitle defaults from subtitle_settings.json: a4kSubtitles as the
+    # search service, and the languages offered. Only once a4kSubtitles exists,
+    # because Kodi rejects a default service that is not installed.
+    try:
+        xbmcaddon.Addon('service.subtitles.a4ksubtitles')
+    except Exception:
+        log('a4kSubtitles is not installed yet; subtitle defaults not set this pass.',
+            xbmc.LOGWARNING)
+        return
+    cfg = load_config('subtitle_settings.json')
+    if not cfg:
+        return
+    wanted = [(key, value, 'Subtitle setting ' + key, str(value))
+              for key, value in cfg.get('settings', {}).items()]
+    _assert_kodi_settings(wanted, 'Subtitle setting')
+
+
+def _fetch_repo_logo():
+    # Returns the PNG bytes of splash/logo.png from the repo, or None when there
+    # is none (404) or the network is not up yet.
+    try:
+        try:
+            from urllib.request import urlopen
+        except ImportError:  # pragma: no cover
+            return None
+        with urlopen(SPLASH_LOGO_URL, timeout=10) as resp:
+            data = resp.read(8 * 1024 * 1024)
+        if data[:8] == b'\x89PNG\r\n\x1a\n':
+            return data
+        log('splash/logo.png in the repo is not a PNG; using the built-in mark.',
+            xbmc.LOGWARNING)
+    except Exception as exc:
+        log('No logo in the repo or no network yet ({}); using the built-in mark.'.format(exc))
+    return None
+
+
+def apply_splash():
+    # Kodi shows special://home/media/splash.jpg, else splash.png, while it
+    # starts, stretched to fill the screen. The build turns a logo PNG into a
+    # black 16:9 canvas with the logo centred (resources/lib/pngsplash.py) and
+    # writes it as splash.png. The logo is splash/logo.png from the repo if you
+    # uploaded one, else the built-in mark. Rebuilt only when the logo changes.
+    # A still image only: Kodi's splash cannot animate.
+    import hashlib
+    logo = _fetch_repo_logo()
+    source = 'repo splash/logo.png'
+    if logo is None:
+        logo = _read_bytes(SPLASH_LOGO_LOCAL)
+        source = 'built-in mark'
+    if not logo:
+        log('No splash logo available; leaving the startup screen alone.')
+        return
+    digest = hashlib.sha1(logo).hexdigest()
+    dest_png = xbmcvfs.translatePath(SPLASH_DEST_PNG)
+    dest_jpg = xbmcvfs.translatePath(SPLASH_DEST_JPG)
+    if os.path.exists(dest_jpg):
+        # Kodi prefers splash.jpg over splash.png; remove it so ours shows.
+        try:
+            os.remove(dest_jpg)
+            log('Removed an old splash.jpg so the build splash.png is used.')
+        except Exception as exc:
+            log('Could not remove old splash.jpg: {}'.format(exc), xbmc.LOGWARNING)
+    if ADDON.getSetting('splash_logo_hash') == digest and os.path.exists(dest_png):
+        log('Startup splash already current ({}).'.format(source))
+        return
+    try:
+        from resources.lib.pngsplash import build_splash
+        data = build_splash(logo)
+        os.makedirs(os.path.dirname(dest_png), exist_ok=True)
+        tmp = dest_png + '.tmp'
+        with open(tmp, 'wb') as fh:
+            fh.write(data)
+        os.replace(tmp, dest_png)
+        ADDON.setSetting('splash_logo_hash', digest)
+        log('Startup splash built from the {} and saved to {} (shows from the next '
+            'Kodi start).'.format(source, SPLASH_DEST_PNG))
+    except Exception as exc:
+        log('Could not build the startup splash from the {}: {}'.format(source, exc),
+            xbmc.LOGWARNING)
+
+
 def refresh_tmdbhelper_widgets():
     # Bump TMDb Helper's widget reload property, which every For You widget path
     # includes, so Kodi re-requests the lists and picks up the patched params
@@ -1859,7 +1886,7 @@ def run_setup():
     # Each file is applied even if an earlier one failed, so a missing add-on only
     # holds back its own settings; the pass is recorded only when all three apply.
     results = [apply_tmdbhelper_settings(), apply_trakt_module_settings(),
-               apply_mdblist_settings()]
+               apply_jacktook_settings()]
     ok = all(results)
     if ok:
         ADDON.setSetting('last_applied_version', ADDON_VERSION)
@@ -1970,7 +1997,7 @@ def hourly_maintenance(monitor):
         log('Dependency check ran {} hour(s) ago; next one is daily.'.format(
             int((now - _last_dependency_check) // 3600)))
 
-    check_redlight_trakt()
+    check_jacktook_trakt()
     # TMDb Helper or sync.trakt can auto-update while the box stays on; re-check
     # the Trakt identifiers hotfix so a mismatched pair is repaired within the hour.
     # Run both patches before refreshing so a pass that changes both reloads once.
@@ -1979,6 +2006,8 @@ def hourly_maintenance(monitor):
     if trakt_ids_changed or calendar_changed:
         refresh_tmdbhelper_widgets()
     heal_menu_after_skin_update(monitor)
+    # Picks up a new splash/logo.png from the repo without a version bump.
+    apply_splash()
     log('Hourly maintenance end.')
 
 
@@ -2036,9 +2065,12 @@ def main():
     # The menu now matches this AF3 version; the hourly check only acts when it changes.
     record_af3_menu_version()
 
-    # Scraper setup, version-gated, so a fresh device does not need the manual
-    # step of opening Magneto to prompt it.
-    initialise_magneto(monitor)
+    # Install the Jacktook player into TMDb Helper, the Kodi subtitle defaults,
+    # and the startup splash. All three are read first and written only when
+    # different.
+    install_tmdbhelper_players()
+    apply_subtitle_settings()
+    apply_splash()
 
     # Assert Kodi's two update policies (install automatically, and accept
     # updates from any repository), then log TMDb Helper's Trakt auth health
@@ -2049,7 +2081,7 @@ def main():
     apply_playback_settings()
     check_trakt_auth()
     disable_official_trakt()
-    check_redlight_trakt(force_notice=True)
+    check_jacktook_trakt(force_notice=True)
 
     # TMDb Helper defaults stay version-gated so they only reapply after updates.
     if needs_apply():
@@ -2071,7 +2103,15 @@ def main():
         log('Autoplay: could not start ({}); the rest of the service is unaffected.'.format(
             exc), xbmc.LOGERROR)
 
-    # Idle loop. Ticks once a second for autoplay. Hourly maintenance: pending
+    # Xbox controller button hints on Home (resources/lib/hints.py).
+    hints = None
+    try:
+        from resources.lib.hints import ButtonHints
+        hints = ButtonHints(ADDON, log, os.path.join(ADDON_PATH, 'resources', 'hints'))
+    except Exception as exc:
+        log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
+    # Idle loop. Ticks once a second for autoplay and the button hints. Hourly maintenance: pending
     # settings retry, texture prune (weekly gate), dependency check (daily gate)
     # and a menu redeploy only after an AF3 update, when idle on Home. See
     # hourly_maintenance.
@@ -2084,9 +2124,13 @@ def main():
                 autoplay.tick()
             except Exception as exc:
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
+        if hints is not None:
+            hints.tick()
         if time.time() - last_maintenance >= 3600:
             hourly_maintenance(monitor)
             last_maintenance = time.time()
+    if hints is not None:
+        hints.stop()
     log('Service stopping.')
 
 

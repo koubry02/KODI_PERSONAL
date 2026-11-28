@@ -1,0 +1,12 @@
+{
+  "_comment": "Kodi subtitle settings asserted on every start (read first, written only when different). a4kSubtitles is the default search service for movies and TV; the languages are the ones offered when searching. subtitles.languages takes English language names. To change languages, edit this list, bump the service version and push.",
+  "settings": {
+    "subtitles.languages": [
+      "French",
+      "English",
+      "Arabic"
+    ],
+    "subtitles.movie": "service.subtitles.a4ksubtitles",
+    "subtitles.tv": "service.subtitles.a4ksubtitles"
+  }
+}
