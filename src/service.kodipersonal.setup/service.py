@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.3'
+SERVICE_VERSION = '1.0.4'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -455,6 +455,26 @@ def check_jacktook_trakt(force_notice=False):
             'KODI Personal', 'Sign in to Trakt in Jacktook so watched status syncs.',
             xbmcgui.NOTIFICATION_WARNING, 8000)
     return False
+
+
+# Add-ons the Xbox build switches off if present. OpenWizard (a backup tool the
+# upstream build shipped) raises "OpenWizard error" on every start on Kodi for
+# Xbox. Disabled, not uninstalled, so re-enabling it is one click.
+DISABLE_ADDONS = ('plugin.program.openwizard',)
+
+
+def disable_unwanted_addons():
+    for addon_id in DISABLE_ADDONS:
+        details = _jsonrpc('Addons.GetAddonDetails',
+                           {'addonid': addon_id, 'properties': ['enabled']})
+        addon = (details.get('result') or {}).get('addon')
+        if not addon or not addon.get('enabled'):
+            continue
+        result = _jsonrpc('Addons.SetAddonEnabled', {'addonid': addon_id, 'enabled': False})
+        if result.get('result') == 'OK':
+            log('Disabled {} (not used by the Xbox build).'.format(addon_id))
+        else:
+            log('Could not disable {}: {}'.format(addon_id, result), xbmc.LOGWARNING)
 
 
 def _read_bytes(path):
@@ -2117,6 +2137,7 @@ def main():
     apply_playback_settings()
     check_trakt_auth()
     disable_official_trakt()
+    disable_unwanted_addons()
     check_jacktook_trakt(force_notice=True)
 
     # TMDb Helper defaults stay version-gated so they only reapply after updates.
