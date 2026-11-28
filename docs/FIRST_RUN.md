@@ -16,6 +16,10 @@ waiting. You install one zip; it pulls in everything else and configures it.
 ## Install
 
 1. Kodi: Settings > System > Add-ons > turn on **Unknown sources**, confirm.
+   On the same page set **Update official add-ons from** to **Any
+   repositories** (switch the settings level to Expert, bottom left, if you
+   do not see it). Without this, Kodi refuses the newer Skin Variables that
+   Arctic Fuse 3 needs ("version 2.3.15 could not be satisfied").
 2. Settings > File manager > **Add source** > `<None>`, type exactly, with the
    slash at the end:
    ```
