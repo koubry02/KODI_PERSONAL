@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.1'
+SERVICE_VERSION = '1.0.2'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -1825,6 +1825,23 @@ def _fetch_repo_logo():
     return None
 
 
+def apply_screensaver():
+    # Aerial as Kodi's screensaver (screensaver_settings.json), only once it is
+    # installed, since Kodi rejects a screensaver add-on that is not there.
+    cfg = load_config('screensaver_settings.json')
+    if not cfg:
+        return
+    try:
+        xbmcaddon.Addon(cfg.get('addon', 'screensaver.atv4'))
+    except Exception:
+        log('Aerial screensaver is not installed yet; screensaver not set this pass.',
+            xbmc.LOGWARNING)
+        return
+    wanted = [(key, value, 'Screensaver setting ' + key, str(value))
+              for key, value in cfg.get('settings', {}).items()]
+    _assert_kodi_settings(wanted, 'Screensaver setting')
+
+
 def apply_splash():
     # Kodi shows special://home/media/splash.jpg, else splash.png, while it
     # starts, stretched to fill the screen. The build turns a logo PNG into a
@@ -2014,7 +2031,9 @@ def hourly_maintenance(monitor):
     if trakt_ids_changed or calendar_changed:
         refresh_tmdbhelper_widgets()
     heal_menu_after_skin_update(monitor)
-    # Picks up a new splash/logo.png from the repo without a version bump.
+    # Picks up a new splash/logo.png from the repo without a version bump, and
+    # sets the screensaver once Aerial has been installed.
+    apply_screensaver()
     apply_splash()
     log('Hourly maintenance end.')
 
@@ -2078,6 +2097,7 @@ def main():
     # different.
     install_tmdbhelper_players()
     apply_subtitle_settings()
+    apply_screensaver()
     apply_splash()
 
     # Assert Kodi's two update policies (install automatically, and accept

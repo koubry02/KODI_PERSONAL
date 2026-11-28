@@ -93,6 +93,11 @@
       "critical": false
     },
     {
+      "id": "screensaver.atv4",
+      "name": "Aerial screensaver",
+      "critical": false
+    },
+    {
       "id": "service.kodipersonal.setup",
       "name": "KodiPersonal Setup",
       "critical": true
