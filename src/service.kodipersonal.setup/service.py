@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.2'
+SERVICE_VERSION = '1.0.3'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -173,6 +173,12 @@ KODI_CACHE_SETTINGS = (
 # location specific is stored here. It only refreshes while it is Kodi's
 # selected weather add-on, which is what weather.addon asserts.
 WEATHER_ADDON_ID = 'weather.openmeteo'
+# Metric units everywhere (koubry02): Kodi's own option values from LangInfo.cpp
+# ('c' = Celsius, 'kmh' = kilometres per hour). Asserted on every start.
+METRIC_KODI_SETTINGS = (
+    ('locale.temperatureunit', 'c', 'Temperature unit', 'Celsius'),
+    ('locale.speedunit', 'kmh', 'Speed unit', 'km/h'),
+)
 WEATHER_KODI_SETTINGS = (
     ('weather.addon', WEATHER_ADDON_ID, 'Weather provider', 'Open-Meteo'),
     ('weather.currentlocation', 1, 'Weather location', 'first location'),
@@ -1289,7 +1295,9 @@ def _assert_kodi_settings(wanted, purpose):
 def apply_weather():
     # Point Kodi at Open-Meteo once it is installed (it arrives through this
     # addon's <requires>), then apply its lean preferences once. Guarded and
-    # logged; nothing location specific is written.
+    # logged; nothing location specific is written. Metric units are asserted
+    # first, whether or not Open-Meteo is installed yet.
+    _assert_kodi_settings(METRIC_KODI_SETTINGS, 'Unit setting')
     try:
         xbmcaddon.Addon(WEATHER_ADDON_ID)
     except Exception:
