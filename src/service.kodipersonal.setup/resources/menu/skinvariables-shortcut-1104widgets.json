@@ -1,37 +1,30 @@
 [
     {
-        "label": "New Movies",
+        "label": "Subscriptions",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_watch_providers=350&watch_region=US&with_watch_monetization_types=flatrate&primary_release_date.gte=t-30&primary_release_date.lte=t&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.youtube/special/my_subscriptions/",
         "target": "videos",
-        "guid": "guid-fffede5c"
+        "guid": "guid-1835ec64"
     },
     {
-        "label": "New and Returning Series",
+        "label": "Recommended",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=tv&with_watch_providers=350&watch_region=US&with_watch_monetization_types=flatrate&air_date.gte=t-14&air_date.lte=t&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.youtube/special/recommendations/",
         "target": "videos",
-        "guid": "guid-0d89597e"
+        "guid": "guid-fb6d7954"
     },
     {
-        "label": "Trending Series",
+        "label": "Watch Later",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=tv&with_watch_providers=350&watch_region=US&with_watch_monetization_types=flatrate&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.youtube/kodion/watch_later/list/",
         "target": "videos",
-        "guid": "guid-f9b91fa8"
+        "guid": "guid-e5d4f9ab"
     },
     {
-        "label": "Trending Movies",
+        "label": "History",
         "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_watch_providers=350&watch_region=US&with_watch_monetization_types=flatrate&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "path": "plugin://plugin.video.youtube/kodion/playback_history/",
         "target": "videos",
-        "guid": "guid-5b79390d"
-    },
-    {
-        "label": "Top Rated",
-        "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_watch_providers=350&watch_region=US&with_watch_monetization_types=flatrate&sort_by=vote_average.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
-        "target": "videos",
-        "guid": "guid-54c304a6"
+        "guid": "guid-9b7e0b9e"
     }
 ]

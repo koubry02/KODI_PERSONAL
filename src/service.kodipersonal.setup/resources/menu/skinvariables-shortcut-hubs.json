@@ -10,8 +10,8 @@
         "guid": "guid-50ebd763"
     },
     {
-        "label": "Netflix",
-        "icon": "special://skin/extras/icons/netflix.png",
+        "label": "Movies",
+        "icon": "special://skin/extras/icons/film.png",
         "path": "",
         "target": "",
         "window": "1102",
@@ -20,7 +20,7 @@
         "guid": "guid-ac1629f4"
     },
     {
-        "label": "Max",
+        "label": "Series",
         "icon": "special://skin/extras/icons/tv.png",
         "path": "",
         "target": "",
@@ -30,8 +30,8 @@
         "guid": "guid-ac1dd938"
     },
     {
-        "label": "Apple TV+",
-        "icon": "special://skin/extras/icons/apple.png",
+        "label": "YouTube",
+        "icon": "special://skin/extras/icons/play.png",
         "path": "",
         "target": "",
         "window": "1104",
@@ -40,8 +40,8 @@
         "guid": "guid-32547ec4"
     },
     {
-        "label": "Disney+",
-        "icon": "special://skin/extras/icons/disneyplus.png",
+        "label": "Live TV",
+        "icon": "special://skin/extras/icons/livetv.png",
         "path": "",
         "target": "",
         "window": "1106",
@@ -50,13 +50,13 @@
         "guid": "guid-f5f775e8"
     },
     {
-        "label": "Prime Video",
-        "icon": "special://skin/extras/icons/play.png",
+        "label": "$LOCALIZE[31085] / PVR",
+        "icon": "special://skin/extras/icons/livetv.png",
         "path": "",
         "target": "",
         "window": "1107",
         "slot": "07",
-        "disabled": "",
+        "disabled": "True",
         "guid": "guid-9c158628"
     },
     {

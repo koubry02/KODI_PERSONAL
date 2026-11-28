@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addons><addon id="repository.aanotherworld" name="KODI_PERSONAL Repository" version="1.4.0" provider-name="AANOTHERWORLD">
+<addons><addon id="repository.aanotherworld" name="KODI_PERSONAL Xbox Repository" version="2.0.0" provider-name="koubry02">
     <extension point="xbmc.addon.repository" name="KODI_PERSONAL">
         
         <dir>
-            <info compressed="false">https://raw.githubusercontent.com/AANOTHERWORLD/KODI_PERSONAL/main/zips/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/AANOTHERWORLD/KODI_PERSONAL/main/zips/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/AANOTHERWORLD/KODI_PERSONAL/main/zips/</datadir>
+            <info compressed="false">https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/</datadir>
         </dir>
 
         
@@ -24,32 +24,20 @@
             <checksum>https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/omega/zips/addons.xml.md5</checksum>
             <datadir zip="true">https://raw.githubusercontent.com/jurialmunkey/repository.jurialmunkey/master/omega/zips/</datadir>
         </dir>
-
         
         <dir>
-            <info compressed="false">https://repo.redwizard.xyz/redwizardrepo/main/addons.xml</info>
-            <checksum>https://repo.redwizard.xyz/redwizardrepo/main/addons.xml.md5</checksum>
-            <datadir zip="true">https://repo.redwizard.xyz/redwizardrepo/main/</datadir>
-        </dir>
-        <dir minversion="20.9.0" maxversion="21.8.9">
-            <info compressed="false">https://repo.redwizard.xyz/redwizardrepo/21omega/addons.xml</info>
-            <checksum>https://repo.redwizard.xyz/redwizardrepo/21omega/addons.xml.md5</checksum>
-            <datadir zip="true">https://repo.redwizard.xyz/redwizardrepo/21omega/</datadir>
-        </dir>
-        <dir minversion="21.9.0" maxversion="22.8.9">
-            <info compressed="false">https://repo.redwizard.xyz/redwizardrepo/22piers/addons.xml</info>
-            <checksum>https://repo.redwizard.xyz/redwizardrepo/22piers/addons.xml.md5</checksum>
-            <datadir zip="true">https://repo.redwizard.xyz/redwizardrepo/22piers/</datadir>
+            <info compressed="false">https://raw.githubusercontent.com/Sam-Max/repository.jacktook/master/repo/zips/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/Sam-Max/repository.jacktook/master/repo/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/Sam-Max/repository.jacktook/master/repo/zips/</datadir>
         </dir>
 
         
         <dir>
-            <info compressed="false">https://raw.githubusercontent.com/Gujal00/smrzips/master/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/Gujal00/smrzips/master/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/Gujal00/smrzips/master/zips/</datadir>
+            <info>https://raw.githubusercontent.com/newt-sc/a4kSubtitles/master/packages/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/newt-sc/a4kSubtitles/master/packages/addons.xml.crc</checksum>
+            <datadir>https://github.com/newt-sc/a4kSubtitles/archive</datadir>
+            <artdir>https://github.com/a4k-openproject/a4kSubtitles/releases/download/v0.0.13</artdir>
         </dir>
-
-        
 
         
         <dir minversion="18.0" maxversion="18.9.0">
@@ -65,7 +53,7 @@
     </extension>
     <extension point="xbmc.addon.metadata">
         <summary lang="en">Personal Kodi repository</summary>
-        <description lang="en">Hosts the personal lightweight build addons and aggregates the upstream repos it depends on, so every device installs and updates the whole stack from one source.</description>
+        <description lang="en">Hosts the personal Xbox build addons and aggregates the upstream repos it depends on, so every device installs and updates the whole stack from one source.</description>
         <platform>all</platform>
     </extension>
 </addon><addon id="resource.font.thoughtstream" name="ThoughtStream Fonts" version="0.1.1" provider-name="AANOTHERWORLD">
@@ -80,20 +68,21 @@
     <platform>all</platform>
     <license>SIL Open Font License 1.1</license>
   </extension>
-</addon><addon id="service.kodipersonal.setup" name="KODI Personal Setup" version="0.9.8" provider-name="AANOTHERWORLD">
+</addon><addon id="service.kodipersonal.setup" name="KODI Personal Setup (Xbox)" version="1.0.0" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
     <import addon="plugin.video.themoviedb.helper" version="0.0.1" />
     
     <import addon="script.module.tmdbhelper.sync.trakt" version="0.0.1" />
-    <import addon="script.module.tmdbhelper.sync.mdblist" version="0.0.1" />
     <import addon="script.skinvariables" version="0.0.1" />
     <import addon="script.module.jurialmunkey" version="0.0.1" />
-    <import addon="plugin.video.redlight" version="0.0.1" />
-    <import addon="script.module.resolveurl" version="0.0.1" />
     
-    <import addon="script.module.magneto" version="0.0.1" optional="true" />
+    <import addon="plugin.video.jacktook" version="0.0.1" />
+    <import addon="service.subtitles.a4ksubtitles" version="0.0.1" />
+    <import addon="plugin.video.youtube" version="0.0.1" />
+    <import addon="script.service.sponsorblock" version="0.0.1" optional="true" />
+    <import addon="pvr.iptvsimple" version="0.0.1" optional="true" />
     <import addon="plugin.program.openwizard" version="0.0.1" />
     
     <import addon="weather.openmeteo" version="0.0.1" />
@@ -101,10 +90,17 @@
   <extension point="xbmc.service" library="service.py" />
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Personal setup service for the lightweight build</summary>
-    <description lang="en_GB">Applies the personal build defaults, TMDb Helper behavior and the source player slot, on first run and after each update so every device stays consistent. Copies the ThoughtStream colour set and background, applies the curated AF3 skin settings and view types, and deploys the home menu (Discover, For You, and a page per provider: Netflix, Max, Apple TV+, Disney+, Prime Video) into Arctic Fuse 3 on every start so the look and menu self-heal after a skin update. Declares the build stack as dependencies so Kodi installs them automatically, and verifies them on startup, healing anything missing or disabled. Stores no secrets except the MDbList API key, by the owner's choice. Logs to its own profile folder.</description>
+    <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v0.9.8
+    <news>v1.0.0 (koubry02 Xbox build)
+- Source layer is Jacktook (TMDb Helper player slot) instead of Red Light. Sign in to Stremio inside Jacktook to bring your own Stremio add-ons (Torrentio with your debrid). Jacktook writes Trakt (scrobbles); TMDb Helper reads it. Red Light, ResolveURL and Magneto are gone.
+- Xbox profile: detected on Kodi for Xbox (UWP). Passthrough for Dolby Digital, Dolby Digital Plus and TrueHD (Atmos) over eARC, DTS left to Kodi to decode, refresh rate switching on start and stop, Kodi default texture sizes.
+- Menu: Discover, For You, Movies, Series, YouTube and Live TV (AF3 native Live TV hub). Provider pages and the MDbList rows are removed.
+- Subtitles: a4kSubtitles as the default service, languages French, English, Arabic.
+- YouTube and SponsorBlock installed; PVR IPTV Simple enabled.
+- Xbox controller button hints on the home screen.
+v0.9.8
 - Fix Kodi hanging and then closing when browsing the hub pages after Max. It was running out of memory: TMDb Helper downloaded every background at original size (often 4K) and the full profile cached card art above Kodi's default size, so each page added 100 to 200 MB until Android closed Kodi. TMDb Helper artwork is now High instead of Highest, and full profile card art uses Kodi's default size (540 instead of 720). Measured on the Shield, Kodi now stays near 1 GB through every tab instead of passing 1.3 GB and being killed.
 - The art cache is cleared once on every device so all artwork re-caches at the new sizes. The first browse of each page afterwards is slower while art downloads again.
 v0.9.7

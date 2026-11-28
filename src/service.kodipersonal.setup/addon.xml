@@ -1,43 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup service. Applies the personal build defaults on first run and after each
-     update, and declares the whole build stack as hard dependencies so Kodi installs
-     the entire stack in one pass from the aggregated repository.aanotherworld when
-     this addon is installed, and pulls any newly added ones when it updates. The
-     floors are 0.0.1 (presence-only): we only need each addon present, not a specific
-     version, and the skin and TMDb Helper enforce their own real version needs. Using
-     0.0.1 instead of real floors is what avoids "dependency could not be satisfied"
-     errors (script.module.jurialmunkey ships as 0.2.35, for example); these imports
-     are NOT optional, because optional imports are never auto-installed by Kodi, which
-     left Red Light and ResolveURL missing. Every id below resolves through the
-     aggregated repo (jurialmunkey, including the TMDb Helper Trakt and MDbList
-     provider add-ons, The Red Repo, Gujal00 for ResolveURL, kodiyashimaru
-     for the Magneto scraper) or Kodi's official repo (the requests/pil sub-deps of Red Light and Magneto). The
-     runtime checker (resources/lib/dependencies.py) re-enables anything disabled and
-     notifies if a source was unreachable at install time. -->
+<!-- Setup service for the koubry02 Xbox build. Applies the build defaults on every
+     start and after each update, and declares the stack as hard dependencies so
+     Kodi installs it in one pass from the aggregated repository.aanotherworld (the
+     id is kept from the upstream build; it now points at koubry02/KODI_PERSONAL).
+     Floors are 0.0.1 (presence-only) so no version pin can be unsatisfiable.
+     Required imports resolve through the aggregated repo (jurialmunkey, Sam-Max
+     for Jacktook, a4kSubtitles) or Kodi's official repo (YouTube, Open-Meteo, the
+     Jacktook and TMDb Helper sub-deps). SponsorBlock and PVR IPTV Simple are
+     optional: the first is a nice-to-have, and the second is a binary add-on that
+     ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
-       name="KODI Personal Setup"
-       version="0.9.8"
-       provider-name="AANOTHERWORLD">
+       name="KODI Personal Setup (Xbox)"
+       version="1.0.0"
+       provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
     <import addon="plugin.video.themoviedb.helper" version="0.0.1" />
-    <!-- TMDb Helper 6.20+ moved Trakt and MDbList into separate provider add-ons
-         that core does not install. Trakt serves For You (calendar, Up Next,
-         Continue, Watchlist) and the Discover recommendations; MDbList serves the
-         Top Streaming Today rows. Both come from the jurialmunkey omega dir. -->
+    <!-- TMDb Helper 6.20+ keeps Trakt in a separate provider add-on that core
+         does not install. It serves For You (Up Next, Continue Watching, the
+         calendar, Watchlist) and the Discover recommendations. -->
     <import addon="script.module.tmdbhelper.sync.trakt" version="0.0.1" />
-    <import addon="script.module.tmdbhelper.sync.mdblist" version="0.0.1" />
     <import addon="script.skinvariables" version="0.0.1" />
     <import addon="script.module.jurialmunkey" version="0.0.1" />
-    <import addon="plugin.video.redlight" version="0.0.1" />
-    <import addon="script.module.resolveurl" version="0.0.1" />
-    <!-- Magneto is optional on purpose. Its only source, the kodiyashimaru repo,
-         was emptied upstream on 2026-10-01 (index is a bare <addons /> and the
-         zips 404), so a required import would block every update of this
-         service with "Not available". Devices that already have Magneto keep
-         it; the service still initialises it when present. -->
-    <import addon="script.module.magneto" version="0.0.1" optional="true" />
+    <!-- Source layer: Jacktook, in TMDb Helper's player slot. It reads the
+         Stremio add-ons from your Stremio account (Torrentio with debrid). -->
+    <import addon="plugin.video.jacktook" version="0.0.1" />
+    <import addon="service.subtitles.a4ksubtitles" version="0.0.1" />
+    <import addon="plugin.video.youtube" version="0.0.1" />
+    <import addon="script.service.sponsorblock" version="0.0.1" optional="true" />
+    <import addon="pvr.iptvsimple" version="0.0.1" optional="true" />
     <import addon="plugin.program.openwizard" version="0.0.1" />
     <!-- Weather provider for the header temperature. Kodi's official repo, no
          API key; the service selects it and it locates itself by IP. -->
@@ -46,10 +38,17 @@
   <extension point="xbmc.service" library="service.py" />
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Personal setup service for the lightweight build</summary>
-    <description lang="en_GB">Applies the personal build defaults, TMDb Helper behavior and the source player slot, on first run and after each update so every device stays consistent. Copies the ThoughtStream colour set and background, applies the curated AF3 skin settings and view types, and deploys the home menu (Discover, For You, and a page per provider: Netflix, Max, Apple TV+, Disney+, Prime Video) into Arctic Fuse 3 on every start so the look and menu self-heal after a skin update. Declares the build stack as dependencies so Kodi installs them automatically, and verifies them on startup, healing anything missing or disabled. Stores no secrets except the MDbList API key, by the owner's choice. Logs to its own profile folder.</description>
+    <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v0.9.8
+    <news>v1.0.0 (koubry02 Xbox build)
+- Source layer is Jacktook (TMDb Helper player slot) instead of Red Light. Sign in to Stremio inside Jacktook to bring your own Stremio add-ons (Torrentio with your debrid). Jacktook writes Trakt (scrobbles); TMDb Helper reads it. Red Light, ResolveURL and Magneto are gone.
+- Xbox profile: detected on Kodi for Xbox (UWP). Passthrough for Dolby Digital, Dolby Digital Plus and TrueHD (Atmos) over eARC, DTS left to Kodi to decode, refresh rate switching on start and stop, Kodi default texture sizes.
+- Menu: Discover, For You, Movies, Series, YouTube and Live TV (AF3 native Live TV hub). Provider pages and the MDbList rows are removed.
+- Subtitles: a4kSubtitles as the default service, languages French, English, Arabic.
+- YouTube and SponsorBlock installed; PVR IPTV Simple enabled.
+- Xbox controller button hints on the home screen.
+v0.9.8
 - Fix Kodi hanging and then closing when browsing the hub pages after Max. It was running out of memory: TMDb Helper downloaded every background at original size (often 4K) and the full profile cached card art above Kodi's default size, so each page added 100 to 200 MB until Android closed Kodi. TMDb Helper artwork is now High instead of Highest, and full profile card art uses Kodi's default size (540 instead of 720). Measured on the Shield, Kodi now stays near 1 GB through every tab instead of passing 1.3 GB and being killed.
 - The art cache is cleared once on every device so all artwork re-caches at the new sizes. The first browse of each page afterwards is slower while art downloads again.
 v0.9.7

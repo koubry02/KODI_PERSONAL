@@ -3,37 +3,38 @@
         {
             "slot": "home",
             "name": "Discover",
-            "toggle": ""
+            "toggle": "",
+            "hub_type": ""
         },
         {
             "slot": "1101",
             "name": "For You",
-            "toggle": "true"
+            "toggle": "true",
+            "hub_type": "Custom"
         },
         {
             "slot": "1102",
-            "name": "Netflix",
-            "toggle": "true"
+            "name": "Movies",
+            "toggle": "true",
+            "hub_type": "Custom"
         },
         {
             "slot": "1103",
-            "name": "Max",
-            "toggle": "true"
+            "name": "Series",
+            "toggle": "true",
+            "hub_type": "Custom"
         },
         {
             "slot": "1104",
-            "name": "Apple TV+",
-            "toggle": "true"
+            "name": "YouTube",
+            "toggle": "true",
+            "hub_type": "Custom"
         },
         {
             "slot": "1106",
-            "name": "Disney+",
-            "toggle": "true"
-        },
-        {
-            "slot": "1107",
-            "name": "Prime Video",
-            "toggle": "true"
+            "name": "Live TV",
+            "toggle": "true",
+            "hub_type": "LiveTV"
         }
     ],
     "known_slots": [
