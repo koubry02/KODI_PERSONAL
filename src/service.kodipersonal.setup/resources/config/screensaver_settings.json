@@ -1,0 +1,8 @@
+{
+  "_comment": "Kodi screensaver, asserted on every start once Aerial (screensaver.atv4) is installed: Aerial after 5 minutes idle. Change screensaver.time (minutes) here, bump the service version and push. If the Xbox dims the TV first, raise the dim timer in the Xbox power settings.",
+  "addon": "screensaver.atv4",
+  "settings": {
+    "screensaver.mode": "screensaver.atv4",
+    "screensaver.time": 5
+  }
+}
