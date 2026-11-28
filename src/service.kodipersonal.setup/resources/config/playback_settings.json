@@ -1,16 +1,27 @@
 {
-  "target_addon": "xbmc",
-  "profile": "full",
-  "description": "Playback settings for full profile (3+ GB devices). AC3 passthrough over optical, standard refresh rate.",
-  "settings": {
-    "audiooutput.passthrough": true,
-    "audiooutput.ac3passthrough": true,
-    "audiooutput.ac3transcode": false,
-    "audiooutput.eac3passthrough": false,
-    "audiooutput.dtspassthrough": false,
-    "audiooutput.truehdpassthrough": false,
-    "audiooutput.dtshdpassthrough": false,
-    "videoplayer.adjustrefreshrate": 0,
-    "videoscreen.delayrefreshchange": 0
+  "_comment": "Playback settings, per device profile, asserted on every start (read first, written only when different). full: the upstream Shield profile (AC3 over optical, no refresh switching). xbox: Kodi for Xbox Series X into an LG TV with an eARC Dolby Atmos soundbar. Dolby Digital, Dolby Digital Plus (streaming Atmos) and TrueHD (remux Atmos) pass through; DTS and DTS-HD are left off so Kodi decodes them to PCM, because many LG TVs do not pass DTS over eARC. videoplayer.adjustrefreshrate 2 = On start/stop, so 24p films play at 24 Hz (needs Allow 24 Hz on in the Xbox video modes). lite devices get none of this.",
+  "profiles": {
+    "full": {
+      "audiooutput.passthrough": true,
+      "audiooutput.ac3passthrough": true,
+      "audiooutput.ac3transcode": false,
+      "audiooutput.eac3passthrough": false,
+      "audiooutput.dtspassthrough": false,
+      "audiooutput.truehdpassthrough": false,
+      "audiooutput.dtshdpassthrough": false,
+      "videoplayer.adjustrefreshrate": 0,
+      "videoscreen.delayrefreshchange": 0
+    },
+    "xbox": {
+      "audiooutput.passthrough": true,
+      "audiooutput.ac3passthrough": true,
+      "audiooutput.ac3transcode": false,
+      "audiooutput.eac3passthrough": true,
+      "audiooutput.truehdpassthrough": true,
+      "audiooutput.dtspassthrough": false,
+      "audiooutput.dtshdpassthrough": false,
+      "videoplayer.adjustrefreshrate": 2,
+      "videoscreen.delayrefreshchange": 0
+    }
   }
 }

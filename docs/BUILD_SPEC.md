@@ -1,5 +1,10 @@
 # KODI_PERSONAL: complete build specification
 
+> Note for the koubry02 Xbox fork: this spec describes the upstream Android build
+> (Red Light, Premiumize, provider pages). The Xbox build swaps the source layer
+> for Jacktook, adds an Xbox profile, YouTube, Live TV, subtitles, button hints
+> and a splash; see README.md for what differs.
+
 Purpose of this document: capture the full, final functionality of the working
 build so it can serve as the starting point for a completely custom
 architecture. It records the intent (what the experience must do) and the

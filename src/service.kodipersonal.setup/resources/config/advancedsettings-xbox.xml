@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Xbox profile: Kodi for Xbox Series X (UWP). The setup service copies this to
+     the user profile and self-heals after updates. Takes effect after a Kodi
+     restart (Kodi reads advancedsettings.xml at startup).
+
+     Texture caps stay at Kodi 21's defaults (imageres 540, fanartres 1080). The
+     Series X has the GPU for more, but apps on the console run inside a memory
+     budget set by the system, so the build does not raise them; 540 is sharp at
+     1080p UI scale and the TMDb Helper artwork quality is already capped at High.
+
+     Redraws are limited to dirty regions.
+
+     Video cache: Kodi 21 ignores <cache> here; the setup service sets the buffer
+     through Kodi's own settings. -->
+<advancedsettings>
+    <imageres>540</imageres>
+    <fanartres>1080</fanartres>
+    <gui>
+        <algorithmdirtyregions>3</algorithmdirtyregions>
+        <nofliptimeout>0</nofliptimeout>
+    </gui>
+</advancedsettings>

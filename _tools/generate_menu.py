@@ -105,6 +105,8 @@ def info_path(cfg, info, tmdb_type, as_widget):
 def widget_path(cfg, w, section, as_widget=True):
     # Resolve a single widget row's path from params, info/tmdb_type, or a
     # provider discover fallback.
+    if "path" in w:
+        return w["path"]  # raw plugin path (for example YouTube rows), used as is
     if "params" in w:
         return params_path(cfg, w["params"], as_widget)
     if "info" in w:
@@ -143,16 +145,24 @@ def build():
             "slot": slot,
             "name": name,
             "toggle": "" if slot == "home" else "true",
+            # AF3 hub type the service writes: Custom (our widget rows), or one of
+            # AF3's own hub types for a 'stock' section (for example LiveTV).
+            "hub_type": section.get("hub_type", "Custom") if slot != "home" else "",
         })
 
         if kind == "widgets":
             items = []
             for w in section["widgets"]:
                 p = widget_path(cfg, w, section, as_widget=True)
-                items.append(row(w["label"], p, guid_for(slot, w["label"])))
+                items.append(row(w["label"], p, guid_for(slot, w["label"]),
+                                 target=w.get("target", "videos")))
             fname = "{}{}widgets.json".format(FILE_PREFIX, slot)
             write_menu(fname, items)
             written.add(fname)
+
+        elif kind == "stock":
+            # AF3 renders this hub itself (hub_type); no widget file is shipped.
+            log("Slot {} ({}) uses AF3's own {} hub.".format(slot, name, section.get("hub_type")))
 
         elif kind == "provider":
             pid = section["provider_id"]
