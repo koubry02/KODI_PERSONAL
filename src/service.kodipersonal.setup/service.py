@@ -42,6 +42,11 @@ BACKGROUNDS_DIR = os.path.join(ADDON_PATH, 'resources', 'backgrounds')
 MENU_DIR = os.path.join(ADDON_PATH, 'resources', 'menu')
 COLOUR_FILE = 'ThoughtStream.xml'
 BACKGROUND_FILE = 'thoughtstream_bg.png'
+# Xbox profile: a plain dark background (near-black with a faint green glow) and
+# AF3's Coal dialogs, so the home screen suits a dark room. The focused item's
+# artwork still shows on top the way AF3 draws it.
+BACKGROUND_FILE_XBOX = 'xbox_night_bg.jpg'
+DIALOG_IMAGE_XBOX = 'Coal'
 AF3_ID = 'skin.arctic.fuse.3'
 SKINVARS_NODES = 'special://profile/addon_data/script.skinvariables/nodes/skin.arctic.fuse.3/'
 SKIN_SETTINGS_FILE = 'skin_settings.json'
@@ -54,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.0'
+SERVICE_VERSION = '1.0.1'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -587,7 +592,10 @@ def apply_background():
     # Runs on EVERY start, same self-healing pattern as the colour set. After the
     # file is in place we point AF3 at it with a skin string, but only when AF3
     # is the active skin so we never change another skin's settings.
-    src = os.path.join(BACKGROUNDS_DIR, BACKGROUND_FILE)
+    profile = ADDON.getSetting('device_profile') or detect_device_profile()
+    bg_file = BACKGROUND_FILE_XBOX if profile == PROFILE_XBOX else BACKGROUND_FILE
+    dialog_image = DIALOG_IMAGE_XBOX if profile == PROFILE_XBOX else 'Chalk'
+    src = os.path.join(BACKGROUNDS_DIR, bg_file)
     src_data = _read_bytes(src)
     if src_data is None:
         log('Background source missing at {}; skipping copy.'.format(src), xbmc.LOGERROR)
@@ -599,7 +607,7 @@ def apply_background():
         return
 
     dest_dir = os.path.join(af3_path, 'extras', 'backgrounds')
-    dest = os.path.join(dest_dir, BACKGROUND_FILE)
+    dest = os.path.join(dest_dir, bg_file)
     log('Background source: {}'.format(src))
     log('Background destination: {}'.format(dest))
     in_place = _copy_if_different(src_data, dest_dir, dest, 'Background image')
@@ -607,13 +615,13 @@ def apply_background():
         return
 
     if xbmc.getSkinDir() == AF3_ID:
-        image = 'special://skin/extras/backgrounds/{}'.format(BACKGROUND_FILE)
+        image = 'special://skin/extras/backgrounds/{}'.format(bg_file)
         if _set_skin_string('Background.Image', image):
-            log('Set Background.Image to the ThoughtStream background.')
+            log('Set Background.Image to {}.'.format(bg_file))
         else:
-            log('Background.Image already the ThoughtStream background.')
-        if _set_skin_string('Background.DialogImage', 'Chalk'):
-            log('Set Background.DialogImage to Chalk.')
+            log('Background.Image already {}.'.format(bg_file))
+        if _set_skin_string('Background.DialogImage', dialog_image):
+            log('Set Background.DialogImage to {}.'.format(dialog_image))
     else:
         log('Active skin is {}, not {}; left background skin strings unchanged.'.format(
             xbmc.getSkinDir(), AF3_ID))
