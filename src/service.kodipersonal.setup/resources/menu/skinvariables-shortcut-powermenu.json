@@ -14,6 +14,20 @@
         "guid": "guid-3e5f3b0d"
     },
     {
+        "label": "Playback",
+        "icon": "special://skin/extras/icons/circle-play.png",
+        "path": "NotifyAll(service.kodipersonal.setup,options.playback)",
+        "target": "",
+        "guid": "guid-abd82302"
+    },
+    {
+        "label": "Phone remote",
+        "icon": "special://skin/extras/icons/mobile-screen.png",
+        "path": "NotifyAll(service.kodipersonal.setup,options.remote)",
+        "target": "",
+        "guid": "guid-1b8534da"
+    },
+    {
         "label": "$LOCALIZE[5]",
         "icon": "special://skin/extras/icons/gear.png",
         "path": "ActivateWindow(settings)",
