@@ -48,6 +48,10 @@ def plan(skin_path, edits, log):
         for e in file_edits:
             if e['marker'] in new:
                 continue
+            if any(not os.path.exists(os.path.join(skin_path, *r.split('/')))
+                   for r in e.get('requires', [])):
+                log('Skin patch: "{}" waits for its files; skipped.'.format(e['name']))
+                continue
             found = new.count(e['find'])
             if found == 0 or (found != 1 and not e.get('all')):
                 log('Skin patch: "{}" does not match {} (skin changed); skipped.'.format(
