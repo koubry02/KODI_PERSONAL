@@ -1,0 +1,526 @@
+# -*- coding: utf-8 -*-
+"""Setup page: link and test everything from one place.
+
+Spec: docs/SETUP_WIZARD.md. Replaces Arctic Fuse 3's own setup wizard.
+
+One list, one row per step, each with its status. Selecting a row runs that
+step through the add-on's own flow (Jacktook's debrid and Trakt screens, TMDb
+Helper's Trakt screen, the YouTube add-on's sign-in) and comes back with the
+new status. Tokens, keys and links stay in the add-ons' own settings; logs only
+say "set" or "missing".
+"""
+
+import json
+import os
+import time
+import xml.etree.ElementTree as ET
+
+try:
+    from urllib.request import Request, urlopen
+except ImportError:  # pragma: no cover
+    from urllib2 import Request, urlopen
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+import xbmcvfs
+
+READY, TODO, ATTENTION = 'ready', 'todo', 'attention'
+STATE_WORD = {READY: 'Ready', TODO: 'Not set', ATTENTION: 'Needs attention'}
+
+JACKTOOK = 'plugin.video.jacktook'
+TMDBH = 'plugin.video.themoviedb.helper'
+TMDBH_TRAKT = 'script.module.tmdbhelper.sync.trakt'
+YOUTUBE = 'plugin.video.youtube'
+IPTV = 'pvr.iptvsimple'
+A4K = 'service.subtitles.a4ksubtitles'
+
+# (label, Jacktook enable setting, token setting, auth action)
+DEBRID = (
+    ('Real-Debrid', 'real_debrid_enabled', 'real_debrid_token', 'rd_auth'),
+    ('TorBox', 'torbox_enabled', 'torbox_token', 'tb_auth'),
+    ('AllDebrid', 'alldebrid_enabled', 'alldebrid_token', 'ad_auth'),
+    ('Premiumize', 'premiumize_enabled', 'premiumize_token', 'pm_auth'),
+)
+OMDB_TEST_ID = 'tt0816692'   # Interstellar
+HTTP_TIMEOUT = 12
+USER_AGENT = 'KODI_PERSONAL setup'
+
+
+# ---------------------------------------------------------------- helpers
+
+def _addon(addon_id):
+    try:
+        return xbmcaddon.Addon(addon_id)
+    except Exception:
+        return None
+
+
+def _get(addon_id, setting):
+    addon = _addon(addon_id)
+    if addon is None:
+        return ''
+    try:
+        return addon.getSetting(setting) or ''
+    except Exception:
+        return ''
+
+
+def _set(addon_id, setting, value):
+    addon = _addon(addon_id)
+    if addon is not None:
+        addon.setSetting(setting, value)
+
+
+def _http(url, headers=None, max_bytes=65536):
+    """GET url. Returns (status, body bytes) or (None, error text)."""
+    hdrs = {'User-Agent': USER_AGENT}
+    hdrs.update(headers or {})
+    try:
+        resp = urlopen(Request(url, headers=hdrs), timeout=HTTP_TIMEOUT)
+        return resp.getcode(), resp.read(max_bytes)
+    except Exception as exc:
+        code = getattr(exc, 'code', None)
+        return code, str(getattr(exc, 'reason', exc))
+
+
+def _json(body):
+    try:
+        return json.loads(body.decode('utf-8', 'replace'))
+    except Exception:
+        return None
+
+
+def _date(text):
+    """'2027-03-12T10:00:00.000Z' or a timestamp -> '12 Mar 2027'."""
+    try:
+        if isinstance(text, (int, float)) or str(text).isdigit():
+            return time.strftime('%d %b %Y', time.gmtime(int(text)))
+        return time.strftime('%d %b %Y', time.strptime(str(text)[:10], '%Y-%m-%d'))
+    except Exception:
+        return ''
+
+
+def _run(builtin):
+    """Run an add-on's own flow and wait until it finishes."""
+    xbmc.executebuiltin(builtin, True)
+
+
+# ---------------------------------------------------------------- steps
+
+class Step(object):
+    key = ''
+    label = ''
+    optional = False
+
+    def __init__(self, log):
+        self.log = log
+
+    def status(self):
+        """Quick check from saved settings: (state, text). No network."""
+        raise NotImplementedError
+
+    def test(self):
+        """Full test, may use the network: (state, text)."""
+        return self.status()
+
+    def run(self):
+        raise NotImplementedError
+
+
+class StremioStep(Step):
+    key, label = 'stremio', 'Sources (Stremio)'
+
+    def status(self):
+        if _addon(JACKTOOK) is None:
+            return ATTENTION, 'Jacktook is not installed yet'
+        if _get(JACKTOOK, 'stremio_loggedin') == 'true' and _get(JACKTOOK, 'stremio_auth_key'):
+            email = _get(JACKTOOK, 'stremio_email')
+            return READY, 'Your Stremio add-ons' + (' (' + email + ')' if email else '')
+        return TODO, 'Log in to Stremio to use your add-ons, such as Torrentio'
+
+    def run(self):
+        if _addon(JACKTOOK) is None:
+            return
+        _set(JACKTOOK, 'stremio_enabled', 'true')
+        if _get(JACKTOOK, 'stremio_loggedin') != 'true':
+            self.log('Setup: Stremio login in Jacktook.')
+            _run('RunPlugin(plugin://{}/?action=stremio_login)'.format(JACKTOOK))
+        if _get(JACKTOOK, 'stremio_loggedin') == 'true':
+            _run('RunPlugin(plugin://{}/?action=stremio_update)'.format(JACKTOOK))
+
+
+class DebridStep(Step):
+    key, label = 'debrid', 'Debrid'
+
+    def _linked(self):
+        return [d for d in DEBRID if _get(JACKTOOK, d[2])]
+
+    def status(self):
+        if _addon(JACKTOOK) is None:
+            return ATTENTION, 'Jacktook is not installed yet'
+        linked = self._linked()
+        if not linked:
+            return TODO, 'Link Real-Debrid or TorBox for instant sources and account checks'
+        return READY, ', '.join(d[0] for d in linked) + ' linked'
+
+    def _test_one(self, name, token):
+        if name == 'Real-Debrid':
+            code, body = _http('https://api.real-debrid.com/rest/1.0/user',
+                               {'Authorization': 'Bearer ' + token})
+            data = _json(body) if code == 200 else None
+            if not data:
+                return ATTENTION, 'Real-Debrid did not accept the login ({})'.format(code)
+            if data.get('type') != 'premium':
+                return ATTENTION, 'Real-Debrid account is not premium'
+            return READY, 'Real-Debrid premium until {}'.format(_date(data.get('expiration')))
+        if name == 'TorBox':
+            code, body = _http('https://api.torbox.app/v1/api/user/me',
+                               {'Authorization': 'Bearer ' + token})
+            data = (_json(body) or {}).get('data') if code == 200 else None
+            if not data:
+                return ATTENTION, 'TorBox did not accept the login ({})'.format(code)
+            until = _date(data.get('premium_expires_at'))
+            return READY, 'TorBox' + (' until ' + until if until else ' linked')
+        return READY, name + ' linked'
+
+    def test(self):
+        state, text = self.status()
+        if state != READY:
+            return state, text
+        results = [self._test_one(d[0], _get(JACKTOOK, d[2])) for d in self._linked()]
+        worst = ATTENTION if any(r[0] == ATTENTION for r in results) else READY
+        return worst, '; '.join(r[1] for r in results)
+
+    def run(self):
+        if _addon(JACKTOOK) is None:
+            xbmcgui.Dialog().ok('Debrid', 'Jacktook is not installed yet. Restart Kodi once and try again.')
+            return
+        names = ['{}{}'.format(d[0], '  (linked)' if _get(JACKTOOK, d[2]) else '') for d in DEBRID]
+        pick = xbmcgui.Dialog().select('Which debrid service?', names)
+        if pick < 0:
+            return
+        name, enable, _token, action = DEBRID[pick]
+        _set(JACKTOOK, enable, 'true')
+        self.log('Setup: linking {} in Jacktook.'.format(name))
+        _run('RunPlugin(plugin://{}/?action={})'.format(JACKTOOK, action))
+
+
+class TraktStep(Step):
+    key, label = 'trakt', 'Trakt'
+
+    def _tmdbh_linked(self):
+        token = _json(_get(TMDBH_TRAKT, 'token').encode('utf-8')) or {}
+        return bool(token.get('access_token'))
+
+    def _jacktook_linked(self):
+        return _get(JACKTOOK, 'is_trakt_auth') == 'true'
+
+    def status(self):
+        a, b = self._tmdbh_linked(), self._jacktook_linked()
+        if a and b:
+            user = _get(JACKTOOK, 'trakt_user')
+            return READY, 'Linked' + (' as ' + user if user else '') + ' (lists and watch progress)'
+        if not a and not b:
+            return TODO, 'Two short codes: lists and history, then watch progress'
+        return ATTENTION, 'Lists and history linked' if a else 'Watch progress linked'
+
+    def run(self):
+        if not self._tmdbh_linked():
+            xbmcgui.Dialog().ok('Trakt 1 of 2', 'First code: lists and history (TMDb Helper).')
+            _run('RunScript({},action=authenticate)'.format(TMDBH_TRAKT))
+        if not self._jacktook_linked():
+            xbmcgui.Dialog().ok('Trakt 2 of 2', 'Second code: watch progress and resume points (Jacktook).')
+            _set(JACKTOOK, 'trakt_enabled', 'true')
+            _run('RunPlugin(plugin://{}/?action=trakt_auth)'.format(JACKTOOK))
+
+
+class RatingsStep(Step):
+    key, label = 'ratings', 'Ratings (IMDb, Rotten Tomatoes)'
+
+    def status(self):
+        if _get(TMDBH, 'omdb_apikey'):
+            return READY, 'OMDb key set'
+        return TODO, 'Free key from omdbapi.com for IMDb and Rotten Tomatoes scores'
+
+    def test(self):
+        key = _get(TMDBH, 'omdb_apikey')
+        if not key:
+            return self.status()
+        code, body = _http('https://www.omdbapi.com/?apikey={}&i={}'.format(key, OMDB_TEST_ID))
+        data = _json(body) if code == 200 else None
+        if data and data.get('Response') == 'True':
+            return READY, 'OMDb key works'
+        return ATTENTION, 'OMDb did not accept the key'
+
+    def run(self):
+        xbmcgui.Dialog().ok('Ratings', 'Get a free key at omdbapi.com/apikey.aspx (choose FREE, '
+                            'confirm the email), then type or paste it here.')
+        key = xbmcgui.Dialog().input('OMDb key', _get(TMDBH, 'omdb_apikey')).strip()
+        if key:
+            _set(TMDBH, 'omdb_apikey', key)
+            self.log('Setup: OMDb key set.')
+
+
+class YouTubeStep(Step):
+    key, label = 'youtube', 'YouTube'
+
+    def _keys_set(self):
+        return all(_get(YOUTUBE, s) for s in ('youtube.api.key', 'youtube.api.id', 'youtube.api.secret'))
+
+    def _signed_in(self):
+        path = xbmcvfs.translatePath('special://profile/addon_data/{}/access_manager.json'.format(YOUTUBE))
+        try:
+            with open(path, 'r', encoding='utf-8') as fh:
+                data = json.load(fh).get('access_manager', {})
+            user = str(data.get('current_user', 0))
+            details = data.get('users', {}).get(user, {})
+            return bool(details.get('access_token'))
+        except Exception:
+            return False
+
+    def status(self):
+        if _addon(YOUTUBE) is None:
+            return ATTENTION, 'The YouTube add-on is not installed yet'
+        if not self._keys_set():
+            return TODO, 'Your own free Google API keys, then sign in'
+        if not self._signed_in():
+            return TODO, 'Keys set, sign in next'
+        return READY, 'Signed in'
+
+    def run(self):
+        if _addon(YOUTUBE) is None:
+            return
+        if not self._keys_set():
+            ip = xbmc.getInfoLabel('Network.IPAddress')
+            port = _get(YOUTUBE, 'kodion.http.port') or '50152'
+            # Let the phone reach the add-on's key page on the home network.
+            if _get(YOUTUBE, 'kodion.http.listen') in ('', '127.0.0.1'):
+                _set(YOUTUBE, 'kodion.http.listen', '0.0.0.0')
+            xbmcgui.Dialog().ok(
+                'YouTube keys',
+                'Create an API key, client ID and secret in Google Cloud (YouTube Data API v3). '
+                'Then on your phone, on the same Wi-Fi, open:[CR][B]http://{}:{}/youtube/api[/B][CR]'
+                'and paste them there. Press OK when done.'.format(ip, port))
+        if self._keys_set() and not self._signed_in():
+            _run('RunPlugin(plugin://{}/sign/in/)'.format(YOUTUBE))
+
+
+class LiveTVStep(Step):
+    key, label = 'livetv', 'Live TV'
+
+    def _path(self):
+        return xbmcvfs.translatePath(
+            'special://profile/addon_data/{}/instance-settings-1.xml'.format(IPTV))
+
+    def _read(self):
+        try:
+            root = ET.parse(self._path()).getroot()
+            return {s.get('id'): (s.text or '') for s in root.findall('setting')}
+        except Exception:
+            return {}
+
+    def _write(self, values):
+        path = self._path()
+        try:
+            tree = ET.parse(path)
+            root = tree.getroot()
+        except Exception:
+            root = ET.Element('settings', {'version': '2'})
+            tree = ET.ElementTree(root)
+            values = dict({'kodi_addon_instance_name': 'KODI_PERSONAL',
+                           'kodi_addon_instance_enabled': 'true'}, **values)
+        existing = {s.get('id'): s for s in root.findall('setting')}
+        for sid, val in values.items():
+            node = existing.get(sid)
+            if node is None:
+                node = ET.SubElement(root, 'setting', {'id': sid})
+            node.attrib.pop('default', None)
+            node.text = val
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tree.write(path, encoding='utf-8', xml_declaration=False)
+
+    def _restart_addon(self):
+        for enabled in ('false', 'true'):
+            xbmc.executeJSONRPC(json.dumps({
+                'jsonrpc': '2.0', 'id': 1, 'method': 'Addons.SetAddonEnabled',
+                'params': {'addonid': IPTV, 'enabled': enabled == 'true'}}))
+            xbmc.sleep(1500)
+
+    def status(self):
+        if _addon(IPTV) is None:
+            return ATTENTION, 'PVR IPTV Simple is not installed yet'
+        values = self._read()
+        if not values.get('m3uUrl'):
+            return TODO, 'Your playlist (M3U) link and guide (XMLTV) link'
+        return READY, 'Playlist set' + (', guide set' if values.get('epgUrl') else ', no guide')
+
+    def test(self):
+        state, text = self.status()
+        if state != READY:
+            return state, text
+        values = self._read()
+        code, body = _http(values['m3uUrl'], max_bytes=4 * 1024 * 1024)
+        if code != 200 or not isinstance(body, bytes):
+            return ATTENTION, 'The playlist link did not answer ({})'.format(code)
+        channels = body.count(b'#EXTINF')
+        if not channels:
+            return ATTENTION, 'The playlist has no channels'
+        guide = ''
+        if values.get('epgUrl'):
+            gcode, _ = _http(values['epgUrl'], max_bytes=1024)
+            guide = ', guide answers' if gcode == 200 else ', guide link did not answer'
+        return READY if 'not' not in guide else ATTENTION, '{}{} channels{}'.format(
+            channels, '+' if len(body) >= 4 * 1024 * 1024 else '', guide)
+
+    def run(self):
+        if _addon(IPTV) is None:
+            return
+        values = self._read()
+        m3u = xbmcgui.Dialog().input('Playlist (M3U) link', values.get('m3uUrl', '')).strip()
+        if not m3u:
+            return
+        epg = xbmcgui.Dialog().input('Guide (XMLTV) link, optional', values.get('epgUrl', '')).strip()
+        new = {'m3uPathType': '1', 'm3uUrl': m3u,
+               'm3uRefreshMode': '2', 'm3uRefreshHour': '4'}   # refresh once a day at 04:00
+        if epg:
+            new.update({'epgPathType': '1', 'epgUrl': epg})
+        self._write(new)
+        self.log('Setup: IPTV Simple playlist set{}.'.format(' and guide set' if epg else ''))
+        self._restart_addon()
+
+
+class SubtitlesStep(Step):
+    key, label, optional = 'subtitles', 'Subtitles', True
+
+    def status(self):
+        if _addon(A4K) is None:
+            return ATTENTION, 'a4kSubtitles is not installed yet'
+        if _get(A4K, 'opensubtitles.username'):
+            return READY, 'French, English, Arabic; OpenSubtitles account set'
+        return READY, 'French, English, Arabic. Optional: OpenSubtitles account for more results'
+
+    def run(self):
+        if _addon(A4K) is None:
+            return
+        user = xbmcgui.Dialog().input('OpenSubtitles user name (optional)',
+                                      _get(A4K, 'opensubtitles.username')).strip()
+        if not user:
+            return
+        password = xbmcgui.Dialog().input('OpenSubtitles password', '',
+                                          option=xbmcgui.ALPHANUM_HIDE_INPUT).strip()
+        if password:
+            _set(A4K, 'opensubtitles.username', user)
+            _set(A4K, 'opensubtitles.password', password)
+            _set(A4K, 'opensubtitles.enabled', 'true')
+            self.log('Setup: OpenSubtitles account set.')
+
+
+STEPS = (StremioStep, DebridStep, TraktStep, RatingsStep, YouTubeStep, LiveTVStep, SubtitlesStep)
+
+
+# ---------------------------------------------------------------- page
+
+class SetupPage(object):
+    def __init__(self, addon, log, media_dir):
+        self.addon = addon
+        self.log = log
+        self.media = media_dir
+        self.steps = [cls(log) for cls in STEPS]
+        self.results = {}
+
+    def _icon(self, state):
+        return os.path.join(self.media, 'status_{}.png'.format(state))
+
+    def _item(self, label, text, state):
+        li = xbmcgui.ListItem(label, label2=text)
+        li.setArt({'icon': self._icon(state), 'thumb': self._icon(state)})
+        return li
+
+    def _status(self, step):
+        try:
+            return self.results.get(step.key) or step.status()
+        except Exception as exc:
+            self.log('Setup: status of {} failed: {}'.format(step.key, exc), xbmc.LOGWARNING)
+            return ATTENTION, 'Could not check'
+
+    def test_all(self):
+        progress = xbmcgui.DialogProgress()
+        progress.create('Testing everything', '')
+        lines = []
+        for i, step in enumerate(self.steps):
+            progress.update(int(100 * i / len(self.steps)), 'Testing {}...'.format(step.label))
+            try:
+                result = step.test()
+            except Exception as exc:
+                result = (ATTENTION, 'Test failed: {}'.format(exc))
+            self.results[step.key] = result
+            mark = {READY: '[COLOR FF61B442]OK[/COLOR]', TODO: '[COLOR FFE8B428]Not set[/COLOR]',
+                    ATTENTION: '[COLOR FFDE3930]Check[/COLOR]'}[result[0]]
+            lines.append('{}  [B]{}[/B]: {}'.format(mark, step.label, result[1]))
+            self.log('Setup test {}: {}'.format(step.key, STATE_WORD[result[0]]))
+        progress.close()
+        xbmcgui.Dialog().textviewer('Test results', '\n\n'.join(lines))
+
+    def show(self):
+        """The one setup page. Returns when the user picks Done or goes back."""
+        while not xbmc.Monitor().abortRequested():
+            items = []
+            for step in self.steps:
+                state, text = self._status(step)
+                items.append(self._item(step.label, text, state))
+            items.append(self._item('Test everything', 'Check every link and account now', READY))
+            items.append(self._item('Done', 'You can open this page again with the Menu button', READY))
+            pick = xbmcgui.Dialog().select('Set up KODI_PERSONAL', items, useDetails=True)
+            if pick < 0 or pick == len(self.steps) + 1:
+                break
+            if pick == len(self.steps):
+                self.test_all()
+                continue
+            step = self.steps[pick]
+            self.results.pop(step.key, None)
+            try:
+                step.run()
+                self.results[step.key] = step.test()
+            except Exception as exc:
+                self.log('Setup: {} failed: {}'.format(step.key, exc), xbmc.LOGERROR)
+                self.results[step.key] = (ATTENTION, 'Something went wrong; try again')
+        self.addon.setSetting('setup_done', 'true')
+
+
+class SetupWizard(object):
+    """Shows the setup page once on first start, and on request."""
+
+    AF3_WIZARD = '1130'
+
+    def __init__(self, addon, log, media_dir):
+        self.addon = addon
+        self.log = log
+        self.media = media_dir
+        self.pending = addon.getSetting('setup_done') != 'true'
+        self.requested = False
+
+    def suppress_af3_wizard(self):
+        if xbmc.getCondVisibility('Skin.HasSetting(SetupWizard.Pending)'):
+            xbmc.executebuiltin('Skin.Reset(SetupWizard.Pending)')
+            self.log('Setup: Arctic Fuse 3 setup wizard switched off (the build has its own).')
+        if xbmc.getCondVisibility('Window.IsVisible({})'.format(self.AF3_WIZARD)):
+            xbmc.executebuiltin('Dialog.Close({},true)'.format(self.AF3_WIZARD))
+
+    def request(self):
+        # Asked for (Menu button, settings): open on any window, not only Home.
+        self.pending = True
+        self.requested = True
+
+    def _ready(self):
+        on_home = getattr(self, 'requested', False) or xbmc.getCondVisibility('Window.IsActive(home)')
+        return (on_home
+                and not xbmc.getCondVisibility('System.HasActiveModalDialog')
+                and not xbmc.getCondVisibility('Window.IsVisible({})'.format(self.AF3_WIZARD)))
+
+    def tick(self):
+        self.suppress_af3_wizard()
+        if self.pending and self._ready():
+            self.pending = False
+            self.requested = False
+            SetupPage(self.addon, self.log, self.media).show()

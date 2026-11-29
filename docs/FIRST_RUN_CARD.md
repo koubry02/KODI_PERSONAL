@@ -10,6 +10,6 @@ Source URL (step 2):
 4. Install from repository > KODI_PERSONAL Xbox Repository > install KODI Personal Setup (Xbox) (say yes to add-ons).
 5. Settings > Interface > Skin > Arctic Fuse 3 (if not already).
 6. Restart Kodi twice.
-7. Sign in: Stremio and Trakt in Jacktook, Trakt in TMDb Helper, YouTube (TV code), IPTV Simple (M3U + EPG URLs).
+7. The setup page opens: Stremio, debrid, Trakt, ratings, YouTube, Live TV. Then Test everything. (Menu button opens it again.)
 
 Done. The Xbox updates itself after this.

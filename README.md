@@ -17,16 +17,20 @@ What the setup service applies on every start:
   (Atmos over eARC), DTS decoded by Kodi, refresh rate switching on start/stop,
   Kodi default texture sizes.
 - **Subtitles:** a4kSubtitles as the default service, French, English, Arabic.
-- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, Xbox controller
-  button hints on Home, a black startup splash with a centred logo
-  (`splash/logo.png`, see below), the ThoughtStream look and AF3 settings.
+- **Controls:** one mapping for the Xbox controller and a media remote, every
+  context, in [docs/CONTROLS.md](docs/CONTROLS.md) (keymap installed by the
+  service). A button bar on the main tabs shows what the buttons do right now.
+- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, a black startup
+  splash with a centred logo (`splash/logo.png`, see below), the ThoughtStream
+  look and AF3 settings.
 
 ## Install on the Xbox
 
 Follow [docs/FIRST_RUN.md](docs/FIRST_RUN.md). In short: enable Unknown
 sources, add the source `https://koubry02.github.io/KODI_PERSONAL/`, install
 `repo.zip`, install **KODI Personal Setup (Xbox)** from the repository, restart
-twice, then sign in to Stremio and Trakt in Jacktook and Trakt in TMDb Helper.
+twice, then follow the setup page that opens (Stremio, debrid, Trakt, ratings,
+YouTube, Live TV) and press Test everything. The Menu button opens it again.
 
 ## Startup logo
 

@@ -30,6 +30,7 @@ bottom: **Test everything** (re-runs every test and shows a short summary) and
 
 | Step | What it does | Test |
 |---|---|---|
+| Sources (Stremio) | Log in to Stremio in Jacktook (`RunPlugin(plugin://plugin.video.jacktook/?action=stremio_login)`), then refresh the add-on list (`stremio_update`). Jacktook then uses your Stremio add-ons, such as Torrentio with your debrid key. | `stremio_loggedin` is true and an auth key is saved. |
 | Debrid | Pick Real-Debrid, TorBox, AllDebrid or Premiumize (Real-Debrid first). Enables it in Jacktook and runs Jacktook's own QR and code screen (`RunPlugin(plugin://plugin.video.jacktook/?action=rd_auth)`, `tb_auth`, `ad_auth`, `pm_auth`). A second service can be added as backup. | Real-Debrid `GET /rest/1.0/user`, TorBox `GET /v1/api/user/me` with the saved token: premium and expiry date. AllDebrid, Premiumize: token present. |
 | Trakt | Two short codes: TMDb Helper (lists, history: `RunScript(script.module.tmdbhelper.sync.trakt,action=authenticate)`) and Jacktook (watch progress: `RunPlugin(plugin://plugin.video.jacktook/?action=trakt_auth)`). | Token saved in both, not expired. |
 | Ratings | Paste the free OMDb key (omdbapi.com) into TMDb Helper's `omdb_apikey`. | `GET https://www.omdbapi.com/?apikey=KEY&i=tt0816692` returns a title. |
