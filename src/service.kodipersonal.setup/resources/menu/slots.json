@@ -5,28 +5,28 @@
             "name": "For You",
             "toggle": "",
             "hub_type": "",
-            "mode": "Simple"
+            "mode": "Combined"
         },
         {
             "slot": "1101",
             "name": "Discover",
             "toggle": "true",
             "hub_type": "Custom",
-            "mode": "Simple"
+            "mode": "Combined"
         },
         {
             "slot": "1102",
             "name": "Movies",
             "toggle": "true",
             "hub_type": "Custom",
-            "mode": "Simple"
+            "mode": "Combined"
         },
         {
             "slot": "1103",
             "name": "Series",
             "toggle": "true",
             "hub_type": "Custom",
-            "mode": "Simple"
+            "mode": "Combined"
         },
         {
             "slot": "1104",

@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.29"
+       version="1.0.30"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -42,7 +42,9 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.29
+    <news>v1.0.30
+- Cinema layout fixed: For You, Discover, Movies and Series use the layout with the big info panel, the row names as a selector and one row of posters. Top bar stays visible but dimmed while you are in the rows. Button bar glows no longer flash when switching tabs.
+v1.0.29
 - Cinema layout: For You, Discover, Movies and Series show the focused title large with one row below, and the row names as a menu along the top. Search icon in the top bar. Live TV with square channel logos and only what you use. Player controls show title and time.
 v1.0.28
 - One look for every screen of the build: Setup, Options, the playback menu (a panel over the video) and Surprise me (a card) share the same design. Pressed buttons glow in the button bar. The button bar says what A will do (Play, Open, Watch), hides B where it does nothing, and follows focus quickly.
