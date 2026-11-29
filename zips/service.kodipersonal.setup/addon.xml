@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.36"
+       version="1.0.37"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -45,7 +45,9 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.36
+    <news>v1.0.37
+- Top bar: Search, Aerial and Settings on the right (press right from Live TV), clock. Row groups show as one strip with past and next groups and arrows.
+v1.0.36
 - Setup sign-in no longer closes the keyboard while typing. Button bar comes back after a skin reload. Tabs: white text with a thin underline, no pill, lighter dim. New UI font.
 v1.0.35
 - YouTube search with filters: Videos, Live now, Channels, Playlists, and how recent. Discover starts with a Surprise me row (20 random picks, new each load). X in the Live TV guide: Add reminder.
