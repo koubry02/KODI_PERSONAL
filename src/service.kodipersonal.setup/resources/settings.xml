@@ -88,6 +88,12 @@
             <close>true</close>
           </control>
         </setting>
+        <setting id="inventory_logged" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="xbox_check_rev" type="string">
           <level>0</level>
           <default></default>

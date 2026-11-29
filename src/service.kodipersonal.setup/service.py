@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.14'
+SERVICE_VERSION = '1.0.15'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -178,6 +178,15 @@ WEATHER_ADDON_ID = 'weather.openmeteo'
 METRIC_KODI_SETTINGS = (
     ('locale.temperatureunit', 'c', 'Temperature unit', 'Celsius'),
     ('locale.speedunit', 'kmh', 'Speed unit', 'km/h'),
+)
+# Faster startup (TODO phase 1c): Kodi work at start that this streaming build
+# never uses. No local library scans, no UPnP or AirPlay. The web server and
+# Zeroconf are left alone (the phone remote needs them).
+STARTUP_KODI_SETTINGS = (
+    ('videolibrary.updateonstartup', False, 'Video library scan on start', 'off'),
+    ('musiclibrary.updateonstartup', False, 'Music library scan on start', 'off'),
+    ('services.upnp', False, 'UPnP', 'off'),
+    ('services.airplay', False, 'AirPlay', 'off'),
 )
 WEATHER_KODI_SETTINGS = (
     ('weather.addon', WEATHER_ADDON_ID, 'Weather provider', 'Open-Meteo'),
@@ -1279,6 +1288,64 @@ def enforce_addon_update_policy():
     ), 'Update policy')
 
 
+def apply_startup_settings():
+    _assert_kodi_settings(STARTUP_KODI_SETTINGS, 'Startup setting')
+
+
+# Startup timing (TODO phase 1c): every step of the service's start is timed and
+# logged as "Startup timing: <step> <seconds>", plus the moment Home is first
+# idle, so a Kodi log shows where the start time goes.
+STARTUP_TIMED_STEPS = (
+    'patch_tmdbhelper_episode_params', 'patch_trakt_identifiers_session',
+    'patch_trakt_calendar_limit', 'purge_addon_package_cache', 'detect_device_profile',
+    'apply_colour_theme', 'apply_background', 'apply_skin_settings', 'apply_viewtypes',
+    'apply_advancedsettings', 'clear_texture_cache_once', 'deploy_menu',
+    'install_tmdbhelper_players', 'apply_subtitle_settings', 'apply_screensaver',
+    'apply_splash', 'patch_af3_loading_screen', 'patch_af3_search_back',
+    'patch_af3_home_back', 'apply_keymap', 'enforce_addon_update_policy',
+    'apply_cache_settings', 'apply_startup_settings', 'apply_weather',
+    'apply_playback_settings', 'check_trakt_auth', 'disable_official_trakt',
+    'disable_unwanted_addons', 'check_jacktook_trakt',
+)
+SERVICE_STARTED_AT = time.time()
+
+
+def _install_startup_timing():
+    import functools
+    module = globals()
+    for name in STARTUP_TIMED_STEPS:
+        fn = module.get(name)
+        if not callable(fn) or getattr(fn, '_timed', False):
+            continue
+
+        def make(fn, name):
+            @functools.wraps(fn)
+            def timed(*args, **kwargs):
+                started = time.time()
+                try:
+                    return fn(*args, **kwargs)
+                finally:
+                    log('Startup timing: {} {:.2f} s'.format(name, time.time() - started))
+            timed._timed = True
+            return timed
+        module[name] = make(fn, name)
+
+
+def log_addon_inventory():
+    """Once per service version: log every installed add-on (id, version,
+    enabled) so the startup clean-up (TODO phase 1c) can pick what to remove
+    from real data."""
+    if ADDON.getSetting('inventory_logged') == SERVICE_VERSION:
+        return
+    resp = _jsonrpc('Addons.GetAddons', {'properties': ['version', 'enabled']})
+    addons = (resp or {}).get('result', {}).get('addons', [])
+    for a in sorted(addons, key=lambda x: x.get('addonid', '')):
+        log('Add-on inventory: {} {} {}'.format(
+            a.get('addonid'), a.get('version'), 'on' if a.get('enabled') else 'off'))
+    log('Add-on inventory: {} add-ons.'.format(len(addons)))
+    ADDON.setSetting('inventory_logged', SERVICE_VERSION)
+
+
 def apply_cache_settings():
     # Video buffer settings (see KODI_CACHE_SETTINGS). Read first, written only
     # when different, so a steady state boot changes nothing.
@@ -2329,6 +2396,7 @@ class ServiceMonitor(xbmc.Monitor):
 def main():
     monitor = ServiceMonitor()
     rotate_logfile()
+    _install_startup_timing()
     log('Service started on {} (addon v{}, service v{})'.format(
         xbmc.getInfoLabel('System.BuildVersion'), ADDON_VERSION, SERVICE_VERSION))
 
@@ -2397,12 +2465,14 @@ def main():
     # (it drives the For You rows) so problems leave a trace.
     enforce_addon_update_policy()
     apply_cache_settings()
+    apply_startup_settings()
     apply_weather()
     apply_playback_settings()
     check_trakt_auth()
     disable_official_trakt()
     disable_unwanted_addons()
     check_jacktook_trakt(force_notice=True)
+    log_addon_inventory()
 
     # TMDb Helper defaults stay version-gated so they only reapply after updates.
     if needs_apply():
@@ -2459,9 +2529,17 @@ def main():
     # and a menu redeploy only after an AF3 update, when idle on Home. See
     # hourly_maintenance.
     last_maintenance = time.time()
+    log('Startup timing: service start steps done {:.1f} s after the service started.'.format(
+        time.time() - SERVICE_STARTED_AT))
+    home_ready_logged = False
     while not monitor.abortRequested():
         if monitor.waitForAbort(1):
             break
+        if not home_ready_logged and xbmc.getCondVisibility('Window.IsActive(home)') \
+                and not xbmc.getCondVisibility('System.HasActiveModalDialog'):
+            home_ready_logged = True
+            log('Startup timing: Home idle {:.1f} s after the service started.'.format(
+                time.time() - SERVICE_STARTED_AT))
         if autoplay is not None:
             try:
                 autoplay.tick()

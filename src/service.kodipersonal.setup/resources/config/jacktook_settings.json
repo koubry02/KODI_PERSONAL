@@ -1,5 +1,5 @@
 {
-  "_comment": "Jacktook defaults, applied once per service version (Jacktook is the source layer in TMDb Helper's player slot). Stremio is enabled so you can sign in to your Stremio account (the setup page does it) and use the add-ons you already have there, including Torrentio with your debrid key; no key is stored in this repo. Trakt is enabled with scrobbling on so Jacktook marks what you watch. Auto next episode (docs/design page 27): countdown card with a 10 s timer, 'Still watching?' after 3 episodes in a row, and the next episode's source found while you watch. CAM and screener copies are skipped; a debrid expiry warning comes 7 days ahead. auto_play stays off until the Change source path and the source rules ranking are built and tested on the Xbox (TODO Phase 4). Jacktook's own subtitle automation is off because a4kSubtitles is Kodi's default subtitle service in this build.",
+  "_comment": "Jacktook defaults, applied once per service version (Jacktook is the source layer in TMDb Helper's player slot). Stremio is enabled so you can sign in to your Stremio account (the setup page does it) and use the add-ons you already have there, including Torrentio with your debrid key; no key is stored in this repo. Trakt is enabled with scrobbling on so Jacktook marks what you watch. Auto next episode (docs/design page 27): countdown card with a 10 s timer, 'Still watching?' after 3 episodes in a row, and the next episode's source found while you watch. CAM and screener copies are skipped; a debrid expiry warning comes 7 days ahead. auto_play stays off until the Change source path and the source rules ranking are built and tested on the Xbox (TODO Phase 4). Jacktook's own subtitle automation is off because a4kSubtitles is Kodi's default subtitle service in this build. Widget refresh popups are off (no add-on messages on screen).",
   "target_addon": "plugin.video.jacktook",
   "settings": {
     "stremio_enabled": "true",
@@ -13,6 +13,7 @@
     "autoscrape_next_episode": "true",
     "cam_screener_enabled": "false",
     "debrid_expiration_enabled": "true",
-    "debrid_expiration_threshold": "7"
+    "debrid_expiration_threshold": "7",
+    "widget_refresh_notification": "false"
   }
 }

@@ -269,19 +269,19 @@ replacing Arctic Fuse 3's own setup wizard.
 Cut what the build does not need so Kodi reaches a usable For You quickly.
 Measure before and after; remove only what nothing in the design uses.
 
-- [ ] Measure: the service logs how long each startup step takes, and the time
+- [x] (1.0.15; baseline still needed from the owner's log) Measure: the service logs how long each startup step takes, and the time
       from Kodi start (first log line) to Home ready and to the service idle
       loop. Get a baseline from the owner's Xbox log (Kodi Logfile Uploader).
 - [ ] Service: at startup do only cheap, read-first asserts; move heavy work
       (dependency check, texture prune, menu redeploy, splash rebuild, AF3
       patches) to after Home is idle or to the hourly pass, and skip it when the
       inputs did not change (hashes or version stamps).
-- [ ] Add-ons: list everything installed (service log), then disable or
+- [~] (1.0.15 logs the inventory once per version as 'Add-on inventory:') Add-ons: list everything installed (service log), then disable or
       uninstall what the design never uses: the official Trakt script (already
       disabled), OpenWizard (disabled), unused PVR clients, weather providers
       other than Open-Meteo, visualisations, unused resource packs and leftover
       script modules. Keep a list in this file of what was removed and why.
-- [ ] Kodi settings: no music or video library scan on startup, no UPnP or
+- [x] (1.0.15) Kodi settings: no music or video library scan on startup, no UPnP or
       AirPlay, EPG and PVR loading in the background; keep the web server and
       Zeroconf only if the phone remote (Kore) needs them.
 - [ ] Arctic Fuse 3: fewer widgets loaded at start (For You first, other tabs
