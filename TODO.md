@@ -406,6 +406,16 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
   - Debrid expiry warning a week before: `debrid_expiration_enabled`,
     `debrid_expiration_threshold = 7`.
   Applied in 1.0.8: `cam_screener_enabled = false`, debrid expiry 7 days.
+  Applied in 1.0.16: the ranking (`resources/lib/kp_source_rules.py`, order:
+  usable, cached, 4K, same release group, size by type, HDR10, Atmos/TrueHD,
+  Real-Debrid then TorBox, bigger, seeds) patched into Jacktook
+  (`patch_jacktook_source_rules`: `lib/search.py` final list and auto_play,
+  `lib/utils/player/utils.py` next-episode autoscrape). `auto_play` is on
+  only while the patch is in place; auto-play starts only usable cached
+  sources, otherwise the list opens. The playing file name is kept in Home
+  property `kodipersonal.playing_release` for the same-group rule.
+  Verified against Jacktook 1.22.0's unit tests (same results as stock).
+  Still to do: Change source in the player, DTS-HD/DD sound tiers.
   Not yet: `auto_play` stays false until Change source and the ranking exist
   and are tested (Stremio/Torrentio results with `show_uncached = false`
   must be checked first, or sources may disappear).

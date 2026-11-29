@@ -21,16 +21,16 @@ def rules():
     b=glow_bg((70,70,80),strength=0.35); header(b,active=None); d=BD(b)
     d.text((110,140),'Source rules',font=font('b',54),fill='white')
     d.text((112,208),'Options  ›  Sources. Play picks the first source that matches, in this order.',font=font('r',25),fill=(255,255,255,140))
-    rows=[('Quality','4K first, then 1080p','4K'),
+    rows=[('Cached only','Already on your debrid, plays instantly. A cached 1080p beats an uncached 4K',True),
+          ('Quality','4K first, then 1080p','4K'),
           ('Picture','HDR10 first. Skips Dolby Vision-only files, which show wrong colours on Xbox','HDR10'),
           ('Sound','Atmos and TrueHD first, then DTS-HD, then Dolby Digital','Atmos'),
-          ('Only sources that play instantly','Ready on your debrid, no waiting',True),
           ('Size','4K movies 15 to 80 GB, 1080p movies 4 to 20 GB, episodes 1 to 15 GB','By type'),
           ('When two sources tie','Bigger file first, then more seeds','Bigger'),
           ('Skip CAM and screener copies','',True),
           ('Same release for the next episode','Keeps quality and subtitles in sync while you binge',True),
           ('Services','Real-Debrid, then TorBox as backup','2')]
-    setting_rows(b,rows,y=262,focus=4,h=74,gap=80)
+    setting_rows(b,rows,y=262,focus=0,h=74,gap=80)
     hints2(b,[('A','Change'),('B','Back')]); return b
 def loading():
     b=glow_bg(hue(3)); d=BD(b)
