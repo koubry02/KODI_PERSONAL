@@ -269,19 +269,19 @@ replacing Arctic Fuse 3's own setup wizard.
 Cut what the build does not need so Kodi reaches a usable For You quickly.
 Measure before and after; remove only what nothing in the design uses.
 
-- [ ] Measure: the service logs how long each startup step takes, and the time
+- [x] (1.0.15; baseline still needed from the owner's log) Measure: the service logs how long each startup step takes, and the time
       from Kodi start (first log line) to Home ready and to the service idle
       loop. Get a baseline from the owner's Xbox log (Kodi Logfile Uploader).
 - [ ] Service: at startup do only cheap, read-first asserts; move heavy work
       (dependency check, texture prune, menu redeploy, splash rebuild, AF3
       patches) to after Home is idle or to the hourly pass, and skip it when the
       inputs did not change (hashes or version stamps).
-- [ ] Add-ons: list everything installed (service log), then disable or
+- [~] (1.0.15 logs the inventory once per version as 'Add-on inventory:') Add-ons: list everything installed (service log), then disable or
       uninstall what the design never uses: the official Trakt script (already
       disabled), OpenWizard (disabled), unused PVR clients, weather providers
       other than Open-Meteo, visualisations, unused resource packs and leftover
       script modules. Keep a list in this file of what was removed and why.
-- [ ] Kodi settings: no music or video library scan on startup, no UPnP or
+- [x] (1.0.15) Kodi settings: no music or video library scan on startup, no UPnP or
       AirPlay, EPG and PVR loading in the background; keep the web server and
       Zeroconf only if the phone remote (Kore) needs them.
 - [ ] Arctic Fuse 3: fewer widgets loaded at start (For You first, other tabs
@@ -297,20 +297,36 @@ Measure before and after; remove only what nothing in the design uses.
 - [ ] Our own text: setup page, notifications, test pages, settings labels,
       add-on names (service "Setup", repository "Updates"): no add-on or build
       names (see UI rules in section 3).
-- [ ] Third-party screens the user sees, restyled or replaced so they carry no
-      branding: Jacktook's debrid QR dialog, source list and loading screen,
-      next-episode card; TMDb Helper notifications and context menu entries;
-      the AF3 version label in its settings sidebar ("arctic.fuse v3.5.12");
-      YouTube add-on notifications. Patch their skin files or strings the same
-      way as the AF3 patches (marker, backup, re-apply after updates); list here
-      what cannot be changed.
-- [ ] One next-episode flow: `resources/lib/autoplay.py` (old Up Next fallback,
-      written for Red Light, which is gone) and Jacktook's playnext both exist.
-      Keep Jacktook's countdown for the next episode; keep autoplay.py only for
-      "show caught up, play the next show in Up Next" if the owner wants it, with
-      one shared "Still watching?" count. Otherwise remove autoplay.py and its
-      settings.
-- [ ] Settings button in the top bar (with the Cinema top bar in Phase 2).
+- [x] (service 1.0.18, `apply_branding`) Third-party screens: text swaps,
+      re-applied after updates, skipped when the text changed upstream.
+      Jacktook: notification heading "Playback" with a plain info icon (was
+      the add-on name and logo), the search progress line, the scraper
+      dialog heading, and its logo/fanart fallback images replaced with blank
+      and dark ones (loading screen, source list). TMDb Helper: the "finding
+      players" progress dialog shown on every play, library and window
+      notifications, maintenance messages. AF3: "arctic.fuse v..." footer and
+      search fallback, and "Kodi .. AF3 v.." labels in settings and dialogs.
+      YouTube notifications say "YouTube" (an account name, allowed).
+      Left as is, not seen in normal use: Jacktook's own settings texts and
+      root menu (donation prompt only shows there), its self-updater dialogs
+      (updates come from the repo), TMDb Helper's player chooser (one player
+      is installed, so it never opens), skin ids on AF3's internal backup
+      settings page. Check on the Xbox for anything missed.
+- [x] (service 1.0.17) One next-episode flow: Jacktook owns the next episode
+      of the same show (its card, countdown, "Still watching?"). autoplay.py
+      now only plays the next show in Up Next when a show is caught up, never
+      when an aired next episode exists (even if its card was cancelled), and
+      stands down when it cannot tell. It uses Jacktook's countdown length,
+      limit and in-a-row counter (Home property
+      `jacktook_consecutive_autoplays`), so there is one prompt. It is on only
+      while Jacktook's `playnext_dialog_enabled` is on (one Auto next switch).
+      The "next show" part stays off by default (`autoplay_enabled`); its own
+      countdown and limit settings were removed. Owner to decide if it should
+      be on.
+- [x] (service 1.0.14) Settings button in the top bar: AF3's power button now
+      shows a gear and opens the Options menu (Setup, Aerial, Settings, Exit),
+      also on the Menu button. B on the tab bar no longer opens the side menu
+      (goes to For You), Up on the tab bar does nothing.
 
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)
 
@@ -345,7 +361,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [x] (service 1.0.12; This Week is a row for now, the by-day look comes with the Cinema layout) For You first and home. Rows: Continue Watching, This week (Trakt
       calendar, by day), Up Next, Watchlist. Remove the other rows from
       `lists.json`.
-- [ ] New episode notice when Kodi starts (Trakt calendar, shows the user
+- [x] (1.0.20, `tickers.NewEpisodesNotice`, once a day, 15 s after Home) New episode notice when Kodi starts (Trakt calendar, shows the user
       follows, aired since last start). One small toast, top right.
 - [ ] Aerial button in the top bar: `ActivateScreensaver`. Tooltip "Start Aerial
       now". Aerial does not start by itself while something plays.
@@ -354,11 +370,11 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       original language French. Rows under a genre sort by IMDb and can hide
       watched. Below: Because you watched X, Trending, New this week, Hidden
       gems (IMDb 7.5+, few votes).
-- [ ] Surprise me: random unwatched title, IMDb 7+, current genre; card with
+- [~] (1.0.21, `resources/lib/surprise.py`, Options menu) Surprise me: movie or series, unwatched, 7+, card with Play / Another one / Close. Still to do: from the Discover tab, current genre. Was: random unwatched title, IMDb 7+, current genre; card with
       Play, Another one (Y), Trailer.
 - [x] (1.0.12) Movies: Trending, Sci-Fi, Top Rated. Series: Trending, Sci-Fi and
       Fantasy, Top Rated.
-- [ ] Rating badges on heroes and IMDb score on every poster: OMDb (IMDb,
+- [~] (1.0.21, skin_settings customrating: IMDb, Rotten Tomatoes, Metacritic/Trakt; needs the OMDb key from Setup) Rating badges on heroes and IMDb score on every poster: OMDb (IMDb,
       Rotten Tomatoes critics and audience, Metacritic) via TMDb Helper's
       `omdb_apikey`; Trakt rating. The OMDb key is entered on the Xbox
       (first-run card), never committed.
@@ -386,7 +402,13 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
     `dolby_vision_enabled` plus build ranking.
   - Sound Atmos/TrueHD, then DTS-HD, then DD: build ranking (Jacktook has no
     audio ranking).
-  - Only instant sources: `show_uncached = false`.
+  - Cached only (owner rule, 2026-11-29): a cached source always beats an
+    uncached one, before quality (a cached 1080p wins over an uncached 4K).
+    Auto-play only ever starts a cached source; when none is cached the
+    source list opens instead, uncached ones shown last and marked.
+    Cached = Jacktook's debrid check, or the Stremio add-on's marker
+    ([RD+], [TB+], the lightning sign); "[RD download]" counts as uncached.
+    Also `show_uncached = false`.
   - Size by type: 4K movies 15 to 80 GB, 1080p movies 4 to 20 GB, episodes 1 to
     15 GB. Jacktook has one global `minimum_size`/`maximum_size`; per-type
     ranges are build-added.
@@ -397,7 +419,19 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
   - Debrid expiry warning a week before: `debrid_expiration_enabled`,
     `debrid_expiration_threshold = 7`.
   Applied in 1.0.8: `cam_screener_enabled = false`, debrid expiry 7 days.
-  Not yet: `auto_play` stays false until Change source and the ranking exist
+  Applied in 1.0.16: the ranking (`resources/lib/kp_source_rules.py`, order:
+  usable, cached, 4K, same release group, size by type, HDR10, Atmos/TrueHD,
+  Real-Debrid then TorBox, bigger, seeds) patched into Jacktook
+  (`patch_jacktook_source_rules`: `lib/search.py` final list and auto_play,
+  `lib/utils/player/utils.py` next-episode autoscrape). `auto_play` is on
+  only while the patch is in place; auto-play starts only usable cached
+  sources, otherwise the list opens. The playing file name is kept in Home
+  property `kodipersonal.playing_release` for the same-group rule.
+  Verified against Jacktook 1.22.0's unit tests (same results as stock).
+  Change source: Menu while watching (service 1.0.19, `resources/lib/player_menu.py`)
+  opens Jacktook's source list for what is playing (force_select).
+  Still to do: DTS-HD/DD sound tiers.
+  Superseded (1.0.16): `auto_play` stayed false until Change source and the ranking existed
   and are tested (Stremio/Torrentio results with `show_uncached = false`
   must be checked first, or sources may disappear).
   The build ranking is a patch to Jacktook's auto-play selection
@@ -438,13 +472,15 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - [ ] Mini player: AF3 VideoWindow in the empty top-right area of hub windows
       while `Player.HasVideo` and not full screen. Title and "Ends at" under it.
       Focusable (move up to it): Full screen, Pause, Stop.
-- [ ] Switch: "Pause movies and series when minimised" (YouTube and Live TV
+- [x] (1.0.20, `tickers.PauseWhenMinimised`, off by default) Switch: "Pause movies and series when minimised" (YouTube and Live TV
       always keep playing).
 - [ ] Button bar switches to the background-play set (Y Now playing, View
       Stop). View stops playback from any hub; a toast confirms ("Stopped.
       Glass Coast is in Continue Watching, at 47:10.") and the bar returns to
       normal.
-- [ ] Sleep timer and Stop after this episode also end background play.
+- [~] (1.0.19, playback menu) Sleep timer (15/30/60/90 min, Kodi alarm that
+      stops playback, so background play too) and Stop after this episode (closes
+      the next-episode card when it opens). Still to do: in the subtitles panel too.
 - [ ] Now-playing pill in the top bar for audio-only playback.
 
 ### Phase 6: YouTube (pages 32 to 38)
@@ -458,7 +494,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - [ ] Context menu on a video (X): Play, Listen (audio only,
       `play/?video_id=...&audio_only=1`), Play next, Add to queue, Save to Watch
       Later, Go to channel.
-- [ ] Autoplay (the add-on has none): service listens for YouTube playback
+- [x] (1.0.20, `tickers.YouTubeAutoplay`: next item of the row you started from, 8 s countdown, B cancels) Autoplay (the add-on has none): service listens for YouTube playback
       ending, takes the first related video
       (`special/related_videos/?video_id=...`), shows the countdown card (8 s,
       A play now, B cancel), plays it. Own switch and countdown setting. Uses
@@ -492,10 +528,13 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 
 ### Phase 9: comfort (pages 44 to 46)
 
-- [ ] Options > Playback: Auto next episode, Countdown (10 s), Still watching?
-      (3), Get the next episode ready early, YouTube autoplay, YouTube
-      countdown (8 s), Pause when minimised.
-- [ ] Options > Phone remote: QR or IP/port for Kore (per Phase 1).
+- [x] (1.0.20) Options > Playback, built from data (`resources/config/options.json`,
+      engine `resources/lib/options.py`; new pages are JSON only): Auto next episode,
+      Countdown, Still watching?, next episode ready early, next show when caught up,
+      Skip intro button, Skip intros by themselves, YouTube autoplay, Pause when
+      minimised, New episodes notice. In the Options menu (gear or Menu).
+- [x] (1.0.20) Options > Phone remote: switch (Kodi web server + zeroconf, makes a
+      6-digit password on first use), address, login, which app to install.
 - [ ] Your year: Trakt stats (hours, movies, series, top genre, most watched,
       busiest month, longest binge).
 

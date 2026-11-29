@@ -71,6 +71,26 @@ Finish with **Test everything**: every row should say OK.
   to 24 Hz.
 - The next Kodi start shows the black splash.
 
+## The Options menu
+
+The gear icon in the top bar, or Menu on the controller:
+
+- **Surprise me**: a random well-rated movie or series you have not watched.
+  Play, Another one, or Close.
+- **Setup**: link and test your accounts again.
+- **Aerial**: start the screensaver.
+- **Playback**:
+  - Auto next episode, its countdown, and when to ask "Still watching?".
+  - Skip intro.
+  - YouTube autoplay.
+  - Pause movies and series when you leave full screen.
+  - New episodes notice.
+- **Phone remote**: turn it on, then add the address and login it shows in
+  Kore (Android) or Official Kodi Remote (iPhone).
+
+While watching, Menu opens the playback menu: Change source, Subtitles, Audio,
+Stop after this episode, Sleep timer.
+
 ## Change the startup logo
 
 Upload a PNG as `splash/logo.png` in the GitHub repo (github.com, Add file >

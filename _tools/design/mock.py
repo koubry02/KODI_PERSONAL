@@ -58,6 +58,14 @@ def _icon_search(d,x,y,c):
 def _icon_aerial(d,x,y,c):
     d.rounded_rectangle([x,y+3,x+34,y+31],radius=6,outline=c,width=3)
     d.line([x+4,y+27,x+13,y+16,x+20,y+23,x+25,y+18,x+31,y+27],fill=c,width=3,joint='curve'); d.ellipse([x+22,y+8,x+28,y+14],fill=c)
+def _icon_settings(d,x,y,c):
+    import math as _m
+    cx,cy=x+17,y+17
+    for k in range(8):
+        a=k*_m.pi/4
+        d.line([cx+11*_m.cos(a),cy+11*_m.sin(a),cx+16*_m.cos(a),cy+16*_m.sin(a)],fill=c,width=5)
+    d.ellipse([cx-12,cy-12,cx+12,cy+12],outline=c,width=4)
+    d.ellipse([cx-4,cy-4,cx+4,cy+4],outline=c,width=3)
 def _icon_moon(d,x,y,c,bg=(0,0,0,0)):
     d.ellipse([x,y,x+22,y+22],fill=c)
 def header(base,active='For You',tabs=('For You','Discover','Movies','Series','YouTube','Live TV'),x0=110,tab_focus=False,icon_focus=None,now_playing=None):
@@ -81,7 +89,7 @@ def header(base,active='For You',tabs=('For You','Discover','Movies','Series','Y
     tx=mx-14; tw=d.textlength('21:40',font=f_t); d.text((tx,cy),'21:40',font=f_t,fill=(255,255,255,235),anchor='rm')
     dx=tx-tw-30; d.line([dx,cy-16,dx,cy+16],fill=(255,255,255,50),width=2)
     ix=dx-30-34
-    for name,fn in (('aerial',_icon_aerial),('search',_icon_search)):
+    for name,fn in (('settings',_icon_settings),('aerial',_icon_aerial),('search',_icon_search)):
         foc=(icon_focus==name)
         if foc: d.rounded_rectangle([ix-14,cy-31,ix+48,cy+31],radius=31,fill=(255,255,255,235))
         fn(d,ix,cy-17,(0,0,0,255) if foc else (255,255,255,175)); ix-=34+30

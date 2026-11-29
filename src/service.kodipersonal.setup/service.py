@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.13'
+SERVICE_VERSION = '1.0.21'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -178,6 +178,15 @@ WEATHER_ADDON_ID = 'weather.openmeteo'
 METRIC_KODI_SETTINGS = (
     ('locale.temperatureunit', 'c', 'Temperature unit', 'Celsius'),
     ('locale.speedunit', 'kmh', 'Speed unit', 'km/h'),
+)
+# Faster startup (TODO phase 1c): Kodi work at start that this streaming build
+# never uses. No local library scans, no UPnP or AirPlay. The web server and
+# Zeroconf are left alone (the phone remote needs them).
+STARTUP_KODI_SETTINGS = (
+    ('videolibrary.updateonstartup', False, 'Video library scan on start', 'off'),
+    ('musiclibrary.updateonstartup', False, 'Music library scan on start', 'off'),
+    ('services.upnp', False, 'UPnP', 'off'),
+    ('services.airplay', False, 'AirPlay', 'off'),
 )
 WEATHER_KODI_SETTINGS = (
     ('weather.addon', WEATHER_ADDON_ID, 'Weather provider', 'Open-Meteo'),
@@ -1279,6 +1288,64 @@ def enforce_addon_update_policy():
     ), 'Update policy')
 
 
+def apply_startup_settings():
+    _assert_kodi_settings(STARTUP_KODI_SETTINGS, 'Startup setting')
+
+
+# Startup timing (TODO phase 1c): every step of the service's start is timed and
+# logged as "Startup timing: <step> <seconds>", plus the moment Home is first
+# idle, so a Kodi log shows where the start time goes.
+STARTUP_TIMED_STEPS = (
+    'patch_tmdbhelper_episode_params', 'patch_trakt_identifiers_session',
+    'patch_trakt_calendar_limit', 'purge_addon_package_cache', 'detect_device_profile',
+    'apply_colour_theme', 'apply_background', 'apply_skin_settings', 'apply_viewtypes',
+    'apply_advancedsettings', 'clear_texture_cache_once', 'deploy_menu',
+    'install_tmdbhelper_players', 'apply_subtitle_settings', 'apply_screensaver',
+    'apply_splash', 'patch_af3_loading_screen', 'patch_af3_search_back',
+    'patch_af3_home_back', 'apply_keymap', 'enforce_addon_update_policy',
+    'apply_cache_settings', 'apply_startup_settings', 'apply_weather',
+    'apply_playback_settings', 'check_trakt_auth', 'disable_official_trakt',
+    'disable_unwanted_addons', 'check_jacktook_trakt',
+)
+SERVICE_STARTED_AT = time.time()
+
+
+def _install_startup_timing():
+    import functools
+    module = globals()
+    for name in STARTUP_TIMED_STEPS:
+        fn = module.get(name)
+        if not callable(fn) or getattr(fn, '_timed', False):
+            continue
+
+        def make(fn, name):
+            @functools.wraps(fn)
+            def timed(*args, **kwargs):
+                started = time.time()
+                try:
+                    return fn(*args, **kwargs)
+                finally:
+                    log('Startup timing: {} {:.2f} s'.format(name, time.time() - started))
+            timed._timed = True
+            return timed
+        module[name] = make(fn, name)
+
+
+def log_addon_inventory():
+    """Once per service version: log every installed add-on (id, version,
+    enabled) so the startup clean-up (TODO phase 1c) can pick what to remove
+    from real data."""
+    if ADDON.getSetting('inventory_logged') == SERVICE_VERSION:
+        return
+    resp = _jsonrpc('Addons.GetAddons', {'properties': ['version', 'enabled']})
+    addons = (resp or {}).get('result', {}).get('addons', [])
+    for a in sorted(addons, key=lambda x: x.get('addonid', '')):
+        log('Add-on inventory: {} {} {}'.format(
+            a.get('addonid'), a.get('version'), 'on' if a.get('enabled') else 'off'))
+    log('Add-on inventory: {} add-ons.'.format(len(addons)))
+    ADDON.setSetting('inventory_logged', SERVICE_VERSION)
+
+
 def apply_cache_settings():
     # Video buffer settings (see KODI_CACHE_SETTINGS). Read first, written only
     # when different, so a steady state boot changes nothing.
@@ -1999,6 +2066,342 @@ def patch_af3_search_back():
     return True
 
 
+# No add-on names on screen (owner rule, TODO section 3 and phase 1d). Small
+# text swaps in the add-ons whose own screens show up during normal use, plus
+# neutral images for Jacktook's logo fallbacks. Each swap replaces every
+# occurrence, so once applied there is nothing left to match and the pass is a
+# no-op; after an add-on update it applies again. A swap whose text is not found
+# is skipped (the add-on changed), never forced. Python files are compiled
+# before they replace the original, and their bytecode is dropped.
+BRANDING_TEXT = (
+    ('plugin.video.jacktook', (
+        (os.path.join('lib', 'utils', 'kodi', 'utils.py'),
+         'ADDON_NAME = ADDON.getAddonInfo("name")', 'ADDON_NAME = "Playback"'),
+        (os.path.join('lib', 'utils', 'kodi', 'utils.py'),
+         'def notification(message, heading=ADDON_NAME, icon=ADDON_ICON,',
+         'def notification(message, heading=ADDON_NAME, icon="info",'),
+        (os.path.join('lib', 'gui', 'external_scraper_dialog.py'),
+         'Dialog().ok("Jacktook",', 'Dialog().ok("Sources",'),
+        (os.path.join('resources', 'language', 'English', 'strings.po'),
+         'msgid "Jacktook [COLOR FFFF6B00]%s[/COLOR]"', 'msgid "[COLOR FFFF6B00]%s[/COLOR]"'),
+    )),
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'player', 'dialog', 'player.py'),
+         "ProgressDialogPersistant('TMDbHelper',", "ProgressDialogPersistant('Playback',"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'update', 'monitor.py'),
+         "notification('TMDbHelper',", "notification('Library',"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'window', 'manager.py'),
+         "notification('TMDbHelper',", "notification('Playback',"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'script', 'method', 'maintenance.py'),
+         "head = 'TMDbHelper'", "head = 'Maintenance'"),
+    )),
+    ('skin.arctic.fuse.3', (
+        (os.path.join('1080i', 'Includes_Furniture.xml'),
+         '$INFO[System.AddonVersion(skin.arctic.fuse.3),arctic.fuse v,]', ''),
+        (os.path.join('1080i', 'Includes_Search.xml'),
+         '$INFO[System.AddonVersion(skin.arctic.fuse.3),arctic.fuse v,]', ''),
+        (os.path.join('1080i', 'Includes_Labels.xml'),
+         '$INFO[System.BuildVersion,Kodi ,]$INFO[System.AddonVersion(skin.arctic.fuse.3), • AF3 v,]', ''),
+        (os.path.join('1080i', 'Includes_Settings.xml'),
+         '$INFO[System.BuildVersion,Kodi ,]$INFO[System.AddonVersion(skin.arctic.fuse.3), • AF3 v,]', ''),
+    )),
+)
+BRANDING_IMAGES = (
+    ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', 'media', 'jtk_clearlogo.png'),
+     'blank.png'),
+    ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', 'media', 'jtk_fanart.png'),
+     'dark.png'),
+)
+BRANDING_DIR = os.path.join(ADDON_PATH, 'resources', 'branding')
+
+
+def _addon_path(addon_id):
+    try:
+        return xbmcvfs.translatePath(xbmcaddon.Addon(addon_id).getAddonInfo('path'))
+    except Exception:
+        return None
+
+
+def _write_replaced(target, text):
+    if target.endswith('.py'):
+        compile(text, target, 'exec')
+    tmp = target + '.kodipersonal.tmp'
+    with open(tmp, 'w', encoding='utf-8', newline='') as fh:
+        fh.write(text)
+    os.replace(tmp, target)
+    if target.endswith('.py'):
+        cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
+        stem = os.path.splitext(os.path.basename(target))[0] + '.'
+        if os.path.isdir(cache_dir):
+            for name in os.listdir(cache_dir):
+                if name.startswith(stem):
+                    try:
+                        os.remove(os.path.join(cache_dir, name))
+                    except Exception:
+                        pass
+
+
+def apply_branding():
+    """Remove add-on names from screens the user sees. Returns the number of
+    files changed in this pass (0 when everything is already clean)."""
+    changed = 0
+    for addon_id, swaps in BRANDING_TEXT:
+        base = _addon_path(addon_id)
+        if not base:
+            continue
+        by_file = {}
+        for relpath, old, new in swaps:
+            by_file.setdefault(relpath, []).append((old, new))
+        for relpath, pairs in by_file.items():
+            target = os.path.join(base, relpath)
+            try:
+                with open(target, 'r', encoding='utf-8', newline='') as fh:
+                    text = fh.read()
+            except Exception:
+                continue
+            new_text = text
+            for old, new in pairs:
+                new_text = new_text.replace(old, new)
+            if new_text == text:
+                continue
+            try:
+                _write_replaced(target, new_text)
+                changed += 1
+                log('Branding: cleaned {} in {}.'.format(relpath, addon_id))
+            except Exception as exc:
+                log('Branding: could not change {} in {}: {}'.format(relpath, addon_id, exc),
+                    xbmc.LOGWARNING)
+    for addon_id, relpath, ours in BRANDING_IMAGES:
+        base = _addon_path(addon_id)
+        data = _read_bytes(os.path.join(BRANDING_DIR, ours))
+        if not base or not data:
+            continue
+        target = os.path.join(base, relpath)
+        if not os.path.isfile(target) or _read_bytes(target) == data:
+            continue
+        try:
+            tmp = target + '.kodipersonal.tmp'
+            with open(tmp, 'wb') as fh:
+                fh.write(data)
+            os.replace(tmp, target)
+            changed += 1
+            log('Branding: replaced {} in {}.'.format(relpath, addon_id))
+        except Exception as exc:
+            log('Branding: could not replace {}: {}'.format(relpath, exc), xbmc.LOGWARNING)
+    return changed
+
+# Source rules (resources/lib/kp_source_rules.py, TODO Phase 4). Jacktook picks
+# the first source in its list when it auto-plays, so the build re-orders the
+# list with the owner's rules (usable, cached, 4K, same release group, size,
+# HDR10, Atmos, Real-Debrid then TorBox, bigger, seeds) and lets auto-play
+# start only a usable, cached source; with none, the source list opens.
+# Three small edits plus a helper block, all or nothing:
+#   lib/search.py       rank final_results before auto-play or the list,
+#                       and pick from the ranked list in auto_play()
+#   lib/utils/player/utils.py  same for the next episode found while watching
+# Applied on every start (a Jacktook update replaces the files), idempotent
+# (marker), and it stands down if any anchor is missing, leaving Jacktook stock.
+# auto_play is switched on only while the patch is in place.
+JT_RULES_MARKER = '# KODIPERSONAL source rules v1'
+JT_RULES_HELPERS = (
+    '\n\n' + JT_RULES_MARKER + '\n'
+    'def _kp_rules():\n'
+    '    import importlib.util\n'
+    '    import sys\n'
+    '    import xbmcvfs\n'
+    '    mod = sys.modules.get("kp_source_rules")\n'
+    '    if mod is None:\n'
+    '        path = xbmcvfs.translatePath(\n'
+    '            "special://home/addons/service.kodipersonal.setup/resources/lib/kp_source_rules.py")\n'
+    '        spec = importlib.util.spec_from_file_location("kp_source_rules", path)\n'
+    '        mod = importlib.util.module_from_spec(spec)\n'
+    '        spec.loader.exec_module(mod)\n'
+    '        sys.modules["kp_source_rules"] = mod\n'
+    '    return mod\n'
+    '\n\n'
+    'def _kp_rank(results, mode="", tv_data=None):\n'
+    '    try:\n'
+    '        return _kp_rules().rank(results, mode, tv_data)\n'
+    '    except Exception as e:\n'
+    '        kodilog(f"Source rules skipped: {e}")\n'
+    '        return results\n'
+    '\n\n'
+    'def _kp_is_ranked(results):\n'
+    '    try:\n'
+    '        return _kp_rules().is_ranked(results)\n'
+    '    except Exception:\n'
+    '        return False\n'
+    '\n\n'
+    'def _kp_autoplay_ok(result):\n'
+    '    try:\n'
+    '        return _kp_rules().autoplay_ok(result)\n'
+    '    except Exception:\n'
+    '        return False\n')
+JT_RULES_FILES = (
+    (os.path.join('lib', 'search.py'), (
+        ('    if not final_results:\n        notification(translation(90358))\n',
+         '    final_results = _kp_rank(final_results, mode, tv_data)  ' + JT_RULES_MARKER + '\n'
+         '    if not final_results:\n        notification(translation(90358))\n'),
+        ('    preferred_quality = str(get_setting("auto_play_quality"))\n'
+         '    quality_matches = [\n'
+         '        r for r in filtered_results if preferred_quality.lower() in r.quality.lower()\n'
+         '    ]\n',
+         '    if _kp_is_ranked(filtered_results):  ' + JT_RULES_MARKER + '\n'
+         '        quality_matches = [r for r in filtered_results if _kp_autoplay_ok(r)]\n'
+         '    else:\n'
+         '        preferred_quality = str(get_setting("auto_play_quality"))\n'
+         '        quality_matches = [\n'
+         '            r for r in filtered_results if preferred_quality.lower() in r.quality.lower()\n'
+         '        ]\n'),
+    )),
+    (os.path.join('lib', 'utils', 'player', 'utils.py'), (
+        ('        results = raw_results\n        _extract_quality_from_titles(results)\n',
+         '        results = raw_results\n        _extract_quality_from_titles(results)\n'
+         '        results = _kp_rank(results, item_data.get("mode", ""), next_tv_data)  '
+         + JT_RULES_MARKER + '\n'),
+        ('        preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
+         '        quality_matches = [r for r in results if preferred_quality.lower() in r.quality.lower()]\n'
+         '        if not quality_matches:\n'
+         '            quality_matches = results\n',
+         '        if _kp_is_ranked(results):  ' + JT_RULES_MARKER + '\n'
+         '            quality_matches = [r for r in results if _kp_autoplay_ok(r)]\n'
+         '            if not quality_matches:\n'
+         '                kodilog("Autoscrape: no cached source for the next episode")\n'
+         '                return\n'
+         '        else:\n'
+         '            preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
+         '            quality_matches = [r for r in results if preferred_quality.lower() in r.quality.lower()]\n'
+         '            if not quality_matches:\n'
+         '                quality_matches = results\n'),
+    )),
+)
+
+
+def _jacktook_rules_plan(jt_path):
+    """Return [(target, new_text)] for files that still need the patch, None if
+    any anchor is missing (stand down), or [] when everything is in place."""
+    plan = []
+    for relpath, edits in JT_RULES_FILES:
+        target = os.path.join(jt_path, relpath)
+        if not os.path.isfile(target):
+            log('Source rules: {} not found in Jacktook; standing down.'.format(relpath),
+                xbmc.LOGWARNING)
+            return None
+        with open(target, 'r', encoding='utf-8') as fh:
+            text = fh.read()
+        if JT_RULES_MARKER in text:
+            continue
+        for old, new in edits:
+            if text.count(old) != 1:
+                log('Source rules: anchor not found once in {}; Jacktook changed, '
+                    'standing down.'.format(relpath), xbmc.LOGWARNING)
+                return None
+            text = text.replace(old, new, 1)
+        text = text.rstrip('\n') + JT_RULES_HELPERS
+        compile(text, target, 'exec')
+        plan.append((target, text))
+    return plan
+
+
+def patch_jacktook_source_rules():
+    """Apply the source rules patch, then set Jacktook's auto_play to match
+    (on with the patch, off without it). Returns True when the patch is in place."""
+    try:
+        jt = xbmcaddon.Addon(JACKTOOK_ID)
+    except Exception:
+        return False
+    in_place = False
+    try:
+        jt_path = xbmcvfs.translatePath(jt.getAddonInfo('path'))
+        plan = _jacktook_rules_plan(jt_path)
+        if plan is not None:
+            for target, text in plan:
+                tmp = target + '.kodipersonal.tmp'
+                with open(tmp, 'w', encoding='utf-8') as fh:
+                    fh.write(text)
+                os.replace(tmp, target)
+                cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
+                stem = os.path.splitext(os.path.basename(target))[0] + '.'
+                if os.path.isdir(cache_dir):
+                    for name in os.listdir(cache_dir):
+                        if name.startswith(stem):
+                            try:
+                                os.remove(os.path.join(cache_dir, name))
+                            except Exception:
+                                pass
+                log('Source rules: patched {}.'.format(os.path.relpath(target, jt_path)))
+            in_place = True
+    except Exception as exc:
+        log('Source rules patch failed: {}'.format(exc), xbmc.LOGERROR)
+        in_place = False
+    want = {'auto_play': 'true' if in_place else 'false'}
+    if in_place:
+        want['auto_play_quality'] = '4K'
+    for key, value in want.items():
+        if jt.getSetting(key) != value:
+            jt.setSetting(key, value)
+            log('Source rules: Jacktook {} set to {}.'.format(key, value))
+    return in_place
+
+
+def update_playing_release(player, home):
+    """Keep the Home property with the playing file name current, so the next
+    episode can keep the same release group (kp_source_rules.rank)."""
+    try:
+        name = player.getPlayingFile() if player.isPlayingVideo() else ''
+    except Exception:
+        name = ''
+    if name and home.getProperty('kodipersonal.playing_release') != name:
+        home.setProperty('kodipersonal.playing_release', name)
+
+AF3_HOME_RELPATH = os.path.join('1080i', 'Includes_Home.xml')
+AF3_HOME_BACK_MARKER = '<!-- KODIPERSONAL home back v1 -->'
+AF3_HOME_BACK_OLD = (
+    '            <onback condition="Player.HasMedia + ![$PARAM[multisearch]]">SetProperty(FullscreenRefocus,SetFocus(300))</onback>\n'
+    '            <onback condition="Player.HasMedia + ![$PARAM[multisearch]]">309</onback>\n'
+    '            <onback condition="!Player.HasMedia + ![$PARAM[multisearch]]">303</onback>\n')
+AF3_HOME_BACK_NEW = (
+    '            ' + AF3_HOME_BACK_MARKER + '\n'
+    '            <onback condition="![$PARAM[multisearch]] + !Window.IsActive(home)">ActivateWindow(home)</onback>\n'
+    '            <onback condition="![$PARAM[multisearch]] + Window.IsActive(home)">SetFocus(300)</onback>\n')
+
+
+def patch_af3_home_back():
+    """B on the tab bar: on another tab it goes to For You; on For You it does
+    nothing. AF3 sent it to the side menu (control 303) or the now-playing
+    button; the side menu now opens only from the gear icon and the Menu button
+    (docs/CONTROLS.md). Applies from the next skin load."""
+    af3_path = resolve_af3_path()
+    if not af3_path:
+        return False
+    path = os.path.join(af3_path, AF3_HOME_RELPATH)
+    data = _read_bytes(path)
+    if not data:
+        return False
+    text = data.decode('utf-8')
+    if AF3_HOME_BACK_MARKER in text:
+        return False
+    if text.count(AF3_HOME_BACK_OLD) != 1:
+        log('Home back: AF3 tab bar Back actions not found as expected; leaving them alone.',
+            xbmc.LOGWARNING)
+        return False
+    tmp = path + '.kodipersonal.tmp'
+    try:
+        with open(tmp, 'wb') as fh:
+            fh.write(text.replace(AF3_HOME_BACK_OLD, AF3_HOME_BACK_NEW, 1).encode('utf-8'))
+        os.replace(tmp, path)
+    except Exception as exc:
+        log('Home back: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except Exception:
+            pass
+        return False
+    log('Home back: B on the tab bar now goes to For You (from the next skin load).')
+    return True
+
+
 def apply_splash():
     # Kodi shows special://home/media/splash.jpg, else splash.png, while it
     # starts, stretched to fill the screen. The build turns a logo PNG into a
@@ -2232,6 +2635,9 @@ def hourly_maintenance(monitor):
     apply_splash()
     patch_af3_loading_screen()
     patch_af3_search_back()
+    patch_af3_home_back()
+    patch_jacktook_source_rules()
+    apply_branding()
     apply_keymap()
     log('Hourly maintenance end.')
 
@@ -2280,6 +2686,7 @@ class ServiceMonitor(xbmc.Monitor):
 def main():
     monitor = ServiceMonitor()
     rotate_logfile()
+    _install_startup_timing()
     log('Service started on {} (addon v{}, service v{})'.format(
         xbmc.getInfoLabel('System.BuildVersion'), ADDON_VERSION, SERVICE_VERSION))
 
@@ -2340,6 +2747,9 @@ def main():
     apply_splash()
     patch_af3_loading_screen()
     patch_af3_search_back()
+    patch_af3_home_back()
+    patch_jacktook_source_rules()
+    apply_branding()
     apply_keymap()
 
     # Assert Kodi's two update policies (install automatically, and accept
@@ -2347,12 +2757,14 @@ def main():
     # (it drives the For You rows) so problems leave a trace.
     enforce_addon_update_policy()
     apply_cache_settings()
+    apply_startup_settings()
     apply_weather()
     apply_playback_settings()
     check_trakt_auth()
     disable_official_trakt()
     disable_unwanted_addons()
     check_jacktook_trakt(force_notice=True)
+    log_addon_inventory()
 
     # TMDb Helper defaults stay version-gated so they only reapply after updates.
     if needs_apply():
@@ -2409,9 +2821,32 @@ def main():
     # and a menu redeploy only after an AF3 update, when idle on Home. See
     # hourly_maintenance.
     last_maintenance = time.time()
+    log('Startup timing: service start steps done {:.1f} s after the service started.'.format(
+        time.time() - SERVICE_STARTED_AT))
+    home_ready_logged = False
+    release_player = xbmc.Player()
+    from resources.lib import tickers
+    from resources.lib.options import Options
+    watchers = tickers.build(ADDON, log, _jsonrpc)
+    from resources.lib.surprise import Surprise
+    surprise = Surprise(log, _jsonrpc)
+    options = Options(log, _jsonrpc, os.path.join(CONFIG_DIR, 'options.json'))
+    try:
+        from resources.lib.player_menu import PlayerMenu
+        player_menu = PlayerMenu(log)
+    except Exception as exc:
+        player_menu = None
+        log('Playback menu: could not start ({}).'.format(exc), xbmc.LOGERROR)
+    release_home = xbmcgui.Window(10000)
     while not monitor.abortRequested():
         if monitor.waitForAbort(1):
             break
+        update_playing_release(release_player, release_home)
+        if not home_ready_logged and xbmc.getCondVisibility('Window.IsActive(home)') \
+                and not xbmc.getCondVisibility('System.HasActiveModalDialog'):
+            home_ready_logged = True
+            log('Startup timing: Home idle {:.1f} s after the service started.'.format(
+                time.time() - SERVICE_STARTED_AT))
         if autoplay is not None:
             try:
                 autoplay.tick()
@@ -2419,6 +2854,25 @@ def main():
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
         if hints is not None:
             hints.tick()
+        tickers.tick_all(watchers, log)
+        if monitor.take('surprise'):
+            try:
+                surprise.open()
+            except Exception as exc:
+                log('Surprise me: failed: {}'.format(exc), xbmc.LOGERROR)
+        for request in [r for r in list(monitor.requests) if r.startswith('options.')]:
+            monitor.take(request)
+            try:
+                options.open(request[len('options.'):])
+            except Exception as exc:
+                log('Options: {} failed: {}'.format(request, exc), xbmc.LOGERROR)
+        if player_menu is not None:
+            try:
+                if monitor.take('player_menu'):
+                    player_menu.open()
+                player_menu.tick()
+            except Exception as exc:
+                log('Playback menu: failed: {}'.format(exc), xbmc.LOGERROR)
         if setup is not None:
             if monitor.take('open_setup'):
                 setup.request()

@@ -96,9 +96,14 @@ def handle(name, addon_id, log):
     elif name in ('tabprev', 'tabnext'):
         # LB / RB: previous / next main tab, in menu order; lists elsewhere scroll.
         _switch_tab(-1 if name == 'tabprev' else 1, log)
+    elif name == 'playermenu':
+        # Menu while watching: the playback menu (Change source, Subtitles,
+        # Audio, Stop after this episode, Sleep timer), run by the idle loop.
+        return 'player_menu'
     elif name == 'menu':
-        # Menu: Options. For now the setup page (opened by the service's idle loop).
-        return 'open_setup'
+        # Menu: the Options menu, same as the gear icon in the top bar (Setup,
+        # Aerial, Settings, Exit).
+        xbmc.executebuiltin('ActivateWindow(1170)')
     else:
         return False
     return True

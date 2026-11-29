@@ -88,6 +88,12 @@
             <close>true</close>
           </control>
         </setting>
+        <setting id="inventory_logged" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="xbox_check_rev" type="string">
           <level>0</level>
           <default></default>
@@ -104,30 +110,31 @@
     </category>
     <category id="autoplay" label="Autoplay">
       <group id="1">
-        <setting id="autoplay_enabled" type="boolean" label="When a show is caught up, play the next show in Up Next">
+        <setting id="autoplay_enabled" type="boolean" label="When a show is caught up, play the next show in Up Next (uses the next-episode countdown)">
           <level>0</level>
           <default>false</default>
           <control type="toggle" />
         </setting>
-        <setting id="autoplay_countdown" type="integer" label="Countdown before playing (seconds)">
+        <setting id="youtube_autoplay" type="boolean" label="YouTube autoplay">
           <level>0</level>
-          <default>10</default>
-          <constraints>
-            <minimum>3</minimum>
-            <step>1</step>
-            <maximum>60</maximum>
-          </constraints>
-          <control type="slider" format="integer" />
+          <default>true</default>
+          <control type="toggle" />
         </setting>
-        <setting id="autoplay_chain_limit" type="integer" label="Ask &quot;Still watching?&quot; after this many automatic plays">
+        <setting id="pause_when_minimised" type="boolean" label="Pause movies and series when minimised">
           <level>0</level>
-          <default>3</default>
-          <constraints>
-            <minimum>1</minimum>
-            <step>1</step>
-            <maximum>20</maximum>
-          </constraints>
-          <control type="slider" format="integer" />
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="new_episode_notice" type="boolean" label="New episodes notice when Kodi starts">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="new_episode_day" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
         </setting>
         <setting id="autoplay_wrap" type="boolean" label="Go back to the top of Up Next when the row runs out">
           <level>0</level>

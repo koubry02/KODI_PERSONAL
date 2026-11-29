@@ -1,0 +1,51 @@
+[
+    {
+        "label": "Surprise me",
+        "icon": "special://skin/extras/icons/wand-magic-sparkles.png",
+        "path": "NotifyAll(service.kodipersonal.setup,surprise)",
+        "target": "",
+        "guid": "guid-10be9498"
+    },
+    {
+        "label": "Setup",
+        "icon": "special://skin/extras/icons/sliders.png",
+        "path": "NotifyAll(service.kodipersonal.setup,open_setup)",
+        "target": "",
+        "guid": "guid-c0777640"
+    },
+    {
+        "label": "Aerial",
+        "icon": "special://skin/extras/icons/mountain-sun.png",
+        "path": "ActivateScreensaver",
+        "target": "",
+        "guid": "guid-3e5f3b0d"
+    },
+    {
+        "label": "Playback",
+        "icon": "special://skin/extras/icons/circle-play.png",
+        "path": "NotifyAll(service.kodipersonal.setup,options.playback)",
+        "target": "",
+        "guid": "guid-abd82302"
+    },
+    {
+        "label": "Phone remote",
+        "icon": "special://skin/extras/icons/mobile-screen.png",
+        "path": "NotifyAll(service.kodipersonal.setup,options.remote)",
+        "target": "",
+        "guid": "guid-1b8534da"
+    },
+    {
+        "label": "$LOCALIZE[5]",
+        "icon": "special://skin/extras/icons/gear.png",
+        "path": "ActivateWindow(settings)",
+        "target": "",
+        "guid": "guid-62be433c"
+    },
+    {
+        "label": "$LOCALIZE[13009]",
+        "icon": "special://skin/extras/icons/power.png",
+        "path": "Quit()",
+        "target": "",
+        "guid": "guid-25d3a080"
+    }
+]
