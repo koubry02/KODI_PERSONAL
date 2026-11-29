@@ -215,14 +215,14 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
 Spec: `docs/SETUP_WIZARD.md`. One setup page that links and tests everything,
 replacing Arctic Fuse 3's own setup wizard.
 
-- [ ] Stop the AF3 wizard: `Skin.Reset(SetupWizard.Pending)`, close window
+- [x] Stop the AF3 wizard: `Skin.Reset(SetupWizard.Pending)`, close window
       11130 if it opens.
-- [ ] Setup page (`resources/lib/setup_wizard.py`): Debrid, Trakt, Ratings
+- [x] (service 1.0.8; select-dialog look for now, custom window later) Setup page (`resources/lib/setup_wizard.py`): Sources (Stremio), Debrid, Trakt, Ratings
       (OMDb), YouTube, Live TV, Subtitles, Test everything, Done. Each step runs
       the add-on's own flow, then tests it.
-- [ ] Opens once on first start (`setup_done`), from Menu (Options) and from the
+- [x] Opens once on first start (`setup_done`), from Menu (Options) and from the
       service settings.
-- [ ] `docs/FIRST_RUN.md` and `docs/FIRST_RUN_CARD.md`: replace the manual
+- [x] `docs/FIRST_RUN.md` and `docs/FIRST_RUN_CARD.md`: replace the manual
       sign-in steps with "follow the setup page".
 
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)

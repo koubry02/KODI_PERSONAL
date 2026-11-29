@@ -32,36 +32,40 @@ waiting. You install one zip; it pulls in everything else and configures it.
    the extra add-ons. This pulls Arctic Fuse 3, TMDb Helper and its Trakt
    provider, Jacktook, a4kSubtitles, YouTube, SponsorBlock and the rest.
 5. If the skin did not switch, Settings > Interface > Skin > **Arctic Fuse 3**.
-   Back out of AF3's setup wizard if it opens; the build supplies the menu.
+   AF3's own setup wizard no longer opens; the build has its own setup page.
 6. **Restart Kodi twice.** The first start applies the theme, menu, Xbox audio
    and refresh-rate settings, subtitles and the startup splash; the second runs
    with everything active.
 
-## Sign in (once)
+## Set up your accounts (once)
 
-Trakt allows a free account only a few connected apps, so the build uses two:
-TMDb Helper reads, Jacktook writes. Do not authorise the official Trakt add-on;
-the build disables it.
+After the second restart the **setup page** opens by itself on For You. Open it
+again any time with the **Menu** button, or from the KODI Personal Setup
+settings. Each row shows its status; select it, follow the add-on's own screen
+(a QR code or a short code for your phone), and it comes back tested:
 
-- **Stremio in Jacktook** (your sources): Jacktook settings > Sources > Stremio
-  > **Login** with your Stremio account. Jacktook then uses the add-ons you
-  already have in Stremio, including Torrentio with your debrid key.
-- **Trakt in Jacktook** (marks what you watch): Jacktook settings > Trakt >
-  **Authorise**, enter the code at trakt.tv/activate.
-- **Trakt in TMDb Helper** (For You, Up Next, Continue Watching): TMDb Helper
-  settings > Accounts > Trakt > authorise the same account.
-- **Debrid in Jacktook** (only if you do not use Torrentio from Stremio): Jacktook
-  settings > Debrid > Real-Debrid or TorBox > Authorise.
-- **YouTube**: open YouTube once and sign in with the TV code.
-- **Live TV**: Add-ons > My add-ons > PVR clients > PVR IPTV Simple Client >
-  Configure: paste your M3U playlist URL and your EPG (XMLTV) URL, restart Kodi.
-- **Subtitles**: a4kSubtitles settings > OpenSubtitles: enter a free
-  opensubtitles.com account.
+- **Sources (Stremio)**: log in to Stremio; Jacktook then uses your Stremio
+  add-ons, such as Torrentio with your debrid key.
+- **Debrid**: Real-Debrid or TorBox (AllDebrid, Premiumize also work), for
+  instant sources and the expiry check.
+- **Trakt**: two short codes. The first is for lists and history (TMDb
+  Helper), the second for watch progress (Jacktook). Trakt allows a free account
+  only a few apps, so do not authorise the official Trakt add-on; the build
+  disables it.
+- **Ratings**: a free OMDb key from omdbapi.com for IMDb and Rotten Tomatoes
+  scores.
+- **YouTube**: your own free Google API key, client ID and secret (YouTube Data
+  API v3), pasted from your phone at the address the page shows, then sign in.
+- **Live TV**: your playlist (M3U) link and guide (XMLTV) link. The page sets up
+  PVR IPTV Simple with a daily refresh and counts your channels.
+- **Subtitles**: ready as is; an OpenSubtitles account is optional.
+
+Finish with **Test everything**: every row should say OK.
 
 ## Check it worked
 
 - Tabs: Discover, For You, Movies, Series, YouTube, Live TV.
-- A bar at the bottom of Home shows the controller buttons; it hides after a few
+- A bar at the bottom of every main tab shows the buttons; it hides after a few
   seconds without input and comes back on the next press.
 - Pick a movie: Jacktook shows the source list, you pick one, it plays.
 - A TrueHD Atmos source shows Atmos on the soundbar; a 24p film switches the TV
