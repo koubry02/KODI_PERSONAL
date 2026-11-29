@@ -40,6 +40,39 @@
       <leftthumb>NotifyAll(service.kodipersonal.setup,key.play)</leftthumb>
     </joystick>
   </global>
+  <VirtualKeyboard>
+    <!-- Keyboard like the Xbox one: B closes (Kodi's default was backspace), -->
+    <!-- X backspace, Y shift, LB / RB move the cursor, Menu is Done,        -->
+    <!-- View switches to symbols, left stick click is shift too.            -->
+    <remote>
+      <back>Back</back>
+      <contentsmenu>Backspace</contentsmenu>
+      <menu>Enter</menu>
+    </remote>
+    <joystick profile="game.controller.default">
+      <b>Back</b>
+      <x>Backspace</x>
+      <y>Shift</y>
+      <leftbumper>CursorLeft</leftbumper>
+      <rightbumper>CursorRight</rightbumper>
+      <lefttrigger>CursorLeft</lefttrigger>
+      <righttrigger>CursorRight</righttrigger>
+      <start>Enter</start>
+      <back>Symbols</back>
+      <leftthumb>Shift</leftthumb>
+    </joystick>
+  </VirtualKeyboard>
+  <NumericInput>
+    <remote>
+      <back>Back</back>
+      <contentsmenu>Backspace</contentsmenu>
+    </remote>
+    <joystick profile="game.controller.default">
+      <b>Back</b>
+      <x>Backspace</x>
+      <start>Enter</start>
+    </joystick>
+  </NumericInput>
   <FullscreenVideo>
     <remote>
       <back>Stop</back>
