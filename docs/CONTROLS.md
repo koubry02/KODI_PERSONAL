@@ -24,7 +24,7 @@ the keymap section is `<remote>`, never `<gamepad>` or `<joystick>`.
 | Rewind / Fast-forward (remote) | `reverse` / `forward` | |
 | Channel up / down (remote) | `pageplus` / `pageminus` | |
 | Next / Previous track (remote, if present) | `skipplus` / `skipminus` | |
-| LB, RB, LT, RT, stick clicks | none | never reach Kodi on Xbox |
+| LB, RB, LT, RT, stick clicks | none on Kodi 21 | Kodi 22 reads the controller as a game controller: see below |
 | Xbox button | none | opens the Xbox guide |
 | Volume, mute | none | control the TV or soundbar directly |
 
@@ -33,6 +33,28 @@ No long press: on Xbox, button events go straight to `CInputManager::HandleKey`
 entries cannot carry `mod="longpress"` (only keyboard entries can). Holding a
 button just repeats it. So nothing in this build relies on holding a button.
 Checked in the Kodi Omega source on 2026-11-29.
+
+## Kodi 22: the controller is a game controller
+
+Button test on the owner's Xbox (Kodi 22.0-RC2, 2026-11-29): every controller
+button reaches Kodi as a **joystick** button (keymap profile
+`game.controller.default`), not as a remote button: `a b x y back (View)
+start (Menu) up down left right leftbumper rightbumper lefttrigger
+righttrigger leftthumb rightthumb`. So the controller has more buttons than
+the remote: LB, RB, LT, RT and the stick clicks. The keymap has a `<joystick
+profile="game.controller.default">` section for the controller and `<remote>`
+sections for the media remote; both give the same actions. Long press: joystick
+keymaps support `holdtime`, the remote does not, so nothing relies on holding.
+
+| Controller | Same as on the remote | Browsing | Player | Live TV |
+|---|---|---|---|---|
+| LB / RB | (none) | Previous / next tab | Previous / next episode | Channel down / up |
+| LT / RT | Rewind / fast-forward | Page left / right along a row | 10 s back / 30 s forward | (none) |
+| Left stick click | Play/Pause | Play the selected title, or pause what plays | Pause / resume | Pause / resume |
+| Right stick click | (none) | Kodi default (power menu) | | |
+
+LB / RB follow the menu order in `resources/menu/slots.json` (the tab order),
+stop at the ends, and scroll lists outside the main tabs.
 
 ## Routing
 

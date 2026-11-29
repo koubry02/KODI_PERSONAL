@@ -210,7 +210,7 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       not go back). Replaced in 1.0.9 by a dedicated page
       (`resources/lib/buttontest.py`) that asks for one button at a time; tap B
       three times to close. Results go to the log and `xbox_check.txt`.
-- [~] Controller input path on Kodi 22: during the 1.0.9 test, Y arrived as
+- [x] (confirmed by test 1.0.10: all 16 buttons arrive as joystick.*; layout in docs/CONTROLS.md) Controller input path on Kodi 22: during the 1.0.9 test, Y arrived as
       action FullScreen with no remote code, which matches Kodi's default
       game-controller keymap (`joystick.xml`, profile game.controller.default:
       Y FullScreen, View ActivateWindow(Home), Menu PlayerControls, LB/RB and
