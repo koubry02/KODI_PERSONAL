@@ -389,7 +389,13 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
     `dolby_vision_enabled` plus build ranking.
   - Sound Atmos/TrueHD, then DTS-HD, then DD: build ranking (Jacktook has no
     audio ranking).
-  - Only instant sources: `show_uncached = false`.
+  - Cached only (owner rule, 2026-11-29): a cached source always beats an
+    uncached one, before quality (a cached 1080p wins over an uncached 4K).
+    Auto-play only ever starts a cached source; when none is cached the
+    source list opens instead, uncached ones shown last and marked.
+    Cached = Jacktook's debrid check, or the Stremio add-on's marker
+    ([RD+], [TB+], the lightning sign); "[RD download]" counts as uncached.
+    Also `show_uncached = false`.
   - Size by type: 4K movies 15 to 80 GB, 1080p movies 4 to 20 GB, episodes 1 to
     15 GB. Jacktook has one global `minimum_size`/`maximum_size`; per-type
     ranges are build-added.
