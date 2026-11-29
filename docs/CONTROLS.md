@@ -1,0 +1,104 @@
+# Controls: Xbox controller and Xbox media remote
+
+Decided with the owner on 2026-11-29. The build ships its own keymap so every
+button does the same thing on the controller and on a media remote (the owner
+uses a PDP-style Xbox media remote: View, Xbox, Menu, d-pad with OK, rewind,
+play/pause, fast-forward, X Y A B, volume, back, mute, channel up/down).
+
+## What reaches Kodi on Xbox
+
+Kodi for Xbox does not read the controller as a game pad. It turns Xbox input
+into **remote** buttons (`xbmc/platform/win10/input/RemoteControlXbox.cpp`), so
+the keymap section is `<remote>`, never `<gamepad>` or `<joystick>`.
+
+| Physical button | Kodi remote name | Notes |
+|---|---|---|
+| D-pad / remote ring | `up` `down` `left` `right` | |
+| A, remote OK | `select` | remote OK to be confirmed by the key test |
+| B, remote Back arrow | `back` | remote Back to be confirmed by the key test |
+| X | `contentsmenu` | Kodi default is PreviousMenu; we remap |
+| Y | `info` | |
+| View (two squares) | `display` | |
+| Menu (three lines) | `menu` | |
+| Play/Pause (remote) | `play` / `pause` | via the media transport controls |
+| Rewind / Fast-forward (remote) | `reverse` / `forward` | |
+| Channel up / down (remote) | `pageplus` / `pageminus` | |
+| Next / Previous track (remote, if present) | `skipplus` / `skipminus` | |
+| LB, RB, LT, RT, stick clicks | none | never reach Kodi on Xbox |
+| Xbox button | none | opens the Xbox guide |
+| Volume, mute | none | control the TV or soundbar directly |
+
+Hold: Kodi receives repeat events with a hold time for remote buttons. Whether
+`mod="longpress"` works on Xbox is confirmed by the key test (TODO Phase 1).
+
+## Routing
+
+Buttons whose meaning depends on state (something playing or not) send
+`NotifyAll(service.kodipersonal.setup,key.<name>)`. The setup service decides
+and runs the action. Fixed meanings are plain keymap actions. Keymap file:
+`special://profile/keymaps/kodipersonal.xml`, written by the service, read
+first and written only when different, followed by `Action(reloadkeymaps)`.
+
+## Browsing (For You, Discover, Movies, Series, YouTube, Live TV hubs)
+
+| Button | Action |
+|---|---|
+| D-pad, OK/A | Move, open |
+| B / Back | Back. On a tab's first row: jump to For You |
+| X | Options for the selected item (watchlist, watched, trailer, choose source) |
+| Y | Search (scoped to the current tab). While something plays in the background: open it |
+| View | Start Aerial |
+| Menu | Options (playback switches, source rules, phone remote) |
+| Play/Pause | Play the selected title directly (skips details). While something plays in the background: pause or resume it |
+| Rewind / Fast-forward | Page left / right along the current row |
+| Channel up / down | Previous / next row in the tab (one row per press, like scrolling). In long lists and grids: page up / down |
+| Hold B | Stop background playback (if long press works; otherwise use the mini player's Stop) |
+
+Changing tabs: press up to reach the top bar, then left or right.
+
+## Watching a movie or episode
+
+| Button | Action |
+|---|---|
+| OK/A | Show the controls |
+| Play/Pause | Pause / resume |
+| Left / Right | 10 s back / forward |
+| Up / Down | Next chapter or big step forward / back |
+| Rewind / Fast-forward | 10 s back / 30 s forward |
+| Channel up / down | Next / previous episode |
+| X | Subtitles and more panel |
+| Y | The on-screen prompt if one is showing (Skip intro, Play next), otherwise what is playing (4K, HDR10, Atmos) |
+| View | Same as Y without prompts: what is playing |
+| Menu | Controls (same as OK) |
+| B / Back | Mini player (keeps playing) |
+| Hold B | Stop |
+
+## Live TV, TiviMate style
+
+| Button | Action |
+|---|---|
+| Up / Down, Channel up / down | Previous / next channel |
+| OK/A | Channel list |
+| Left | Groups |
+| Right, View | Guide |
+| Y | Last channel |
+| X | Reminder, favourite, record (record only with a backend) |
+| Play/Pause | Pause / resume (timeshift) |
+| B / Back | Mini player |
+| In the guide: Channel up / down | Page up / down |
+| In the guide: Y | Jump to now |
+
+## YouTube
+
+| Button | Action |
+|---|---|
+| X on a video | Play, Listen, Play next, Add to queue, Watch Later, Go to channel |
+| Channel up / down while playing | Next / previous video in the queue |
+| Everything else | As in Watching |
+
+## Button bar
+
+The bar at the bottom shows only what matters right now (see TODO Phase 2):
+default A Select, B Back, X Options, Y Search; background play adds Y Now
+playing and Hold B Stop; Live TV shows Y Last channel; the guide shows X Remind
+me and Y Now; Surprise me shows Y Another one. The player shows no bar.

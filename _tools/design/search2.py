@@ -19,7 +19,7 @@ def yt_search():
     chips(b,252,['Everywhere'],None)
     BD(b).line([300,260,300,294],fill=(255,255,255,60),width=2)
     chips(b,252,['Videos','Channels','Playlists','Live'],'Videos',x=320)
-    d=BD(b); chips(b,252,['Any time','This week','Under 20 min','Over 20 min'],'This week',x=1040)
+    d=BD(b); chips(b,252,['Any time','This week','4 to 20 min','Over 20 min'],'This week',x=1040)
     x=110; y=340
     meta=[('How tides really work','Ocean Explained  ·  1.2M views  ·  3 days ago','12:41'),('The moon and the sea','Ocean Explained  ·  640K views  ·  5 days ago','14:02'),('King tides explained','Coastline  ·  210K views  ·  2 days ago','9:18'),
           ('Why the Bay of Fundy is so extreme','Geo Notes  ·  2.4M views  ·  6 days ago','18:55'),('Tide pools at night','Shorelines  ·  88K views  ·  1 day ago','7:30'),('Living with 12 m tides','Coastline  ·  430K views  ·  4 days ago','16:12')]
