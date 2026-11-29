@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.20'
+SERVICE_VERSION = '1.0.21'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2828,6 +2828,8 @@ def main():
     from resources.lib import tickers
     from resources.lib.options import Options
     watchers = tickers.build(ADDON, log, _jsonrpc)
+    from resources.lib.surprise import Surprise
+    surprise = Surprise(log, _jsonrpc)
     options = Options(log, _jsonrpc, os.path.join(CONFIG_DIR, 'options.json'))
     try:
         from resources.lib.player_menu import PlayerMenu
@@ -2853,6 +2855,11 @@ def main():
         if hints is not None:
             hints.tick()
         tickers.tick_all(watchers, log)
+        if monitor.take('surprise'):
+            try:
+                surprise.open()
+            except Exception as exc:
+                log('Surprise me: failed: {}'.format(exc), xbmc.LOGERROR)
         for request in [r for r in list(monitor.requests) if r.startswith('options.')]:
             monitor.take(request)
             try:

@@ -297,6 +297,11 @@
   "_powermenu_comment": "Items of the Options menu (AF3 window 1170), opened by the Settings (gear) icon in the top bar and by the Menu button. Replaces AF3's default (Favourites, File manager, Profiles, Exit): no file manager or profiles on this build.",
   "powermenu": [
     {
+      "label": "Surprise me",
+      "icon": "special://skin/extras/icons/wand-magic-sparkles.png",
+      "path": "NotifyAll(service.kodipersonal.setup,surprise)"
+    },
+    {
       "label": "Setup",
       "icon": "special://skin/extras/icons/sliders.png",
       "path": "NotifyAll(service.kodipersonal.setup,open_setup)"

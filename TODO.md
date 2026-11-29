@@ -370,11 +370,11 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       original language French. Rows under a genre sort by IMDb and can hide
       watched. Below: Because you watched X, Trending, New this week, Hidden
       gems (IMDb 7.5+, few votes).
-- [ ] Surprise me: random unwatched title, IMDb 7+, current genre; card with
+- [~] (1.0.21, `resources/lib/surprise.py`, Options menu) Surprise me: movie or series, unwatched, 7+, card with Play / Another one / Close. Still to do: from the Discover tab, current genre. Was: random unwatched title, IMDb 7+, current genre; card with
       Play, Another one (Y), Trailer.
 - [x] (1.0.12) Movies: Trending, Sci-Fi, Top Rated. Series: Trending, Sci-Fi and
       Fantasy, Top Rated.
-- [ ] Rating badges on heroes and IMDb score on every poster: OMDb (IMDb,
+- [~] (1.0.21, skin_settings customrating: IMDb, Rotten Tomatoes, Metacritic/Trakt; needs the OMDb key from Setup) Rating badges on heroes and IMDb score on every poster: OMDb (IMDb,
       Rotten Tomatoes critics and audience, Metacritic) via TMDb Helper's
       `omdb_apikey`; Trakt rating. The OMDb key is entered on the Xbox
       (first-run card), never committed.
