@@ -17,9 +17,12 @@ What the setup service applies on every start:
   (Atmos over eARC), DTS decoded by Kodi, refresh rate switching on start/stop,
   Kodi default texture sizes.
 - **Subtitles:** a4kSubtitles as the default service, French, English, Arabic.
-- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, Xbox controller
-  button hints on Home, a black startup splash with a centred logo
-  (`splash/logo.png`, see below), the ThoughtStream look and AF3 settings.
+- **Controls:** one mapping for the Xbox controller and a media remote, every
+  context, in [docs/CONTROLS.md](docs/CONTROLS.md) (keymap installed by the
+  service). A button bar on the main tabs shows what the buttons do right now.
+- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, a black startup
+  splash with a centred logo (`splash/logo.png`, see below), the ThoughtStream
+  look and AF3 settings.
 
 ## Install on the Xbox
 
