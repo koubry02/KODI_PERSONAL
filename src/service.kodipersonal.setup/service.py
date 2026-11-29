@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.28'
+SERVICE_VERSION = '1.0.29'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -881,7 +881,8 @@ def deploy_menu():
         # slots are toggled on.
         if toggle == 'true':
             written = _set_skin_string('homeswitcher.{}.toggle'.format(slot), 'true') or written
-        written = _set_skin_string('homeswitcher.{}.mode'.format(slot), 'Standard') or written
+        # Layout per tab from lists.json (Simple = the design's cinema layout).
+        written = _set_skin_string('homeswitcher.{}.mode'.format(slot), entry.get('mode') or 'Standard') or written
         # Hub type must be Custom (widget rows). Up to 0.9.6 a non-Custom type was
         # reset to empty, but AF3's startup refills an EMPTY type with its stock
         # default for that slot (1106 NextAired, 1107 LiveTV, 1108 Addons), so the
