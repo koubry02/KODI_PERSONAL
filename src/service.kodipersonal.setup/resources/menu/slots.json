@@ -2,13 +2,13 @@
     "active_slots": [
         {
             "slot": "home",
-            "name": "Discover",
+            "name": "For You",
             "toggle": "",
             "hub_type": ""
         },
         {
             "slot": "1101",
-            "name": "For You",
+            "name": "Discover",
             "toggle": "true",
             "hub_type": "Custom"
         },

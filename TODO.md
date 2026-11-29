@@ -342,7 +342,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 
 ### Phase 3: Browse (pages 5 to 16)
 
-- [ ] For You first and home. Rows: Continue Watching, This week (Trakt
+- [x] (service 1.0.12; This Week is a row for now, the by-day look comes with the Cinema layout) For You first and home. Rows: Continue Watching, This week (Trakt
       calendar, by day), Up Next, Watchlist. Remove the other rows from
       `lists.json`.
 - [ ] New episode notice when Kodi starts (Trakt calendar, shows the user
@@ -356,7 +356,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       gems (IMDb 7.5+, few votes).
 - [ ] Surprise me: random unwatched title, IMDb 7+, current genre; card with
       Play, Another one (Y), Trailer.
-- [ ] Movies: Trending, Sci-Fi, Top Rated. Series: Trending, Sci-Fi and
+- [x] (1.0.12) Movies: Trending, Sci-Fi, Top Rated. Series: Trending, Sci-Fi and
       Fantasy, Top Rated.
 - [ ] Rating badges on heroes and IMDb score on every poster: OMDb (IMDb,
       Rotten Tomatoes critics and audience, Metacritic) via TMDb Helper's
