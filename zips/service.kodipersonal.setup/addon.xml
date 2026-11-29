@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.25"
+       version="1.0.26"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -42,7 +42,9 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.25
+    <news>v1.0.26
+- Setup page: picking a line no longer closes and reopens the page before the sign-in window shows. A spinner shows while it starts, and the page comes back only after you finish.
+v1.0.25
 - Fixes from testing: no Trakt sign-in error popup at start; Setup page shows a clear status per line (Ready, To do, Check) and stays on the line you used; Test everything shows results on the page; fewer extra OK boxes; the button bar hides over dialogs and the keyboard.
 v1.0.24
 - Keyboard: B closes it, X backspace, Y shift, LB/RB move the cursor, Menu done, View symbols.
