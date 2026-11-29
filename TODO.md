@@ -310,7 +310,10 @@ Measure before and after; remove only what nothing in the design uses.
       "show caught up, play the next show in Up Next" if the owner wants it, with
       one shared "Still watching?" count. Otherwise remove autoplay.py and its
       settings.
-- [ ] Settings button in the top bar (with the Cinema top bar in Phase 2).
+- [x] (service 1.0.14) Settings button in the top bar: AF3's power button now
+      shows a gear and opens the Options menu (Setup, Aerial, Settings, Exit),
+      also on the Menu button. B on the tab bar no longer opens the side menu
+      (goes to For You), Up on the tab bar does nothing.
 
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)
 
