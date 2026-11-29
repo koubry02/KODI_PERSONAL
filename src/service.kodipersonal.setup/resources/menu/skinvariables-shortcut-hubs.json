@@ -1,7 +1,7 @@
 [
     {
-        "label": "For You",
-        "icon": "special://skin/extras/icons/heart.png",
+        "label": "Discover",
+        "icon": "special://skin/extras/icons/compass.png",
         "path": "",
         "target": "",
         "window": "1101",
