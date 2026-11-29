@@ -4,7 +4,9 @@
 <!-- special://profile/keymaps/kodipersonal.xml by service.kodipersonal.setup -->
 <!-- on every start; edits there are overwritten.                             -->
 <!--                                                                          -->
-<!-- Kodi for Xbox turns controller and remote input into <remote> buttons:   -->
+<!-- Kodi 22 on Xbox reads the controller as a game controller (<joystick    -->
+<!-- profile="game.controller.default">, every button incl. LB/RB/LT/RT and -->
+<!-- stick clicks) and the media remote as <remote> buttons:                -->
 <!-- A/OK=select, B/Back=back, X=contentsmenu, Y=info, View=display,          -->
 <!-- Menu=menu, channel up/down=pageplus/pageminus. Long press is not         -->
 <!-- possible on Xbox, so nothing here relies on holding a button.            -->
@@ -24,6 +26,19 @@
       <pageplus>Up</pageplus>
       <pageminus>Down</pageminus>
     </remote>
+    <joystick profile="game.controller.default">
+      <a>Select</a>
+      <b>Back</b>
+      <x>ContextMenu</x>
+      <y>NotifyAll(service.kodipersonal.setup,key.y)</y>
+      <back>NotifyAll(service.kodipersonal.setup,key.view)</back>
+      <start>NotifyAll(service.kodipersonal.setup,key.menu)</start>
+      <leftbumper>NotifyAll(service.kodipersonal.setup,key.tabprev)</leftbumper>
+      <rightbumper>NotifyAll(service.kodipersonal.setup,key.tabnext)</rightbumper>
+      <lefttrigger>PageUp</lefttrigger>
+      <righttrigger>PageDown</righttrigger>
+      <leftthumb>NotifyAll(service.kodipersonal.setup,key.play)</leftthumb>
+    </joystick>
   </global>
   <FullscreenVideo>
     <remote>
@@ -40,6 +55,19 @@
       <pageplus>SkipNext</pageplus>
       <pageminus>SkipPrevious</pageminus>
     </remote>
+    <joystick profile="game.controller.default">
+      <a>OSD</a>
+      <b>Stop</b>
+      <back>FullScreen</back>
+      <start>OSD</start>
+      <x>ActivateWindow(osdsubtitlesettings)</x>
+      <y>Info</y>
+      <leftbumper>SkipPrevious</leftbumper>
+      <rightbumper>SkipNext</rightbumper>
+      <lefttrigger>Seek(-10)</lefttrigger>
+      <righttrigger>Seek(30)</righttrigger>
+      <leftthumb>PlayPause</leftthumb>
+    </joystick>
   </FullscreenVideo>
   <FullscreenLiveTV>
     <remote>
@@ -58,11 +86,30 @@
       <play>PlayPause</play>
       <pause>PlayPause</pause>
     </remote>
+    <joystick profile="game.controller.default">
+      <a>ActivateWindow(pvrosdchannels)</a>
+      <b>Stop</b>
+      <back>FullScreen</back>
+      <start>OSD</start>
+      <x>OSD</x>
+      <y>Number0</y>
+      <left>ActivateWindow(pvrosdchannels)</left>
+      <right>ActivateWindow(pvrchannelguide)</right>
+      <up>ChannelUp</up>
+      <down>ChannelDown</down>
+      <leftbumper>ChannelDown</leftbumper>
+      <rightbumper>ChannelUp</rightbumper>
+      <leftthumb>PlayPause</leftthumb>
+    </joystick>
   </FullscreenLiveTV>
   <TVGuide>
     <remote>
       <pageplus>PageUp</pageplus>
       <pageminus>PageDown</pageminus>
     </remote>
+    <joystick profile="game.controller.default">
+      <lefttrigger>PageUp</lefttrigger>
+      <righttrigger>PageDown</righttrigger>
+    </joystick>
   </TVGuide>
 </keymap>

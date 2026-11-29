@@ -64,6 +64,8 @@ class Window:
     def addControls(self,c): print('addControls',len(c))
     def removeControls(self,c): print('removeControls',len(c))
     def setProperty(self,*a): pass
+    def getProperty(self,k): return ''
+    def clearProperty(self,k): pass
 xbmcgui.Window=Window
 xbmcgui.getCurrentWindowId=lambda:10000
 sys.modules['xbmcgui']=xbmcgui
