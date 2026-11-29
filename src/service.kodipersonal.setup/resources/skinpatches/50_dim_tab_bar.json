@@ -1,0 +1,12 @@
+{
+  "_comment": "Top bar stays visible but dimmed while you are in the rows; full brightness when focus is back on the tabs (owner, 2026-11-29).",
+  "edits": [
+    {
+      "name": "dim tab bar",
+      "file": "1080i/Includes_Home.xml",
+      "marker": "KODIPERSONAL dim tab bar v1",
+      "find": "            <include>Home_Animation</include>\n            <include content=\"Furniture_Header\" condition=\"!Skin.HasSetting(HomeSwitcher.DisableHeader)\">",
+      "replace": "            <include>Home_Animation</include>\n            <!-- KODIPERSONAL dim tab bar v1 -->\n            <animation effect=\"fade\" start=\"100\" end=\"45\" time=\"250\" condition=\"!Control.HasFocus(300) + !Control.HasFocus(399)\">Conditional</animation>\n            <include content=\"Furniture_Header\" condition=\"!Skin.HasSetting(HomeSwitcher.DisableHeader)\">"
+    }
+  ]
+}
