@@ -126,7 +126,8 @@ Hard limits and facts:
 - Release flow for any change to a shipped add-on:
   1. bump the add-on version in its `addon.xml` and add a `<news>` entry;
   2. `python3 _tools/generate_menu.py` if menu or lists changed;
-  3. `python3 _tools/generate_repo.py`;
+  3. delete `__pycache__` folders under `src/` (stub runs create them and the
+     generator would zip them), then `python3 _tools/generate_repo.py`;
   4. `git checkout` the font and splash zips if they changed without a source
      change (the generator re-zips them and creates byte churn);
   5. commit, push, PR.
@@ -166,8 +167,14 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
 
 ### Phase 1: feasibility tests on the Xbox (do these first, they decide scope)
 
-Ship a small diagnostic in the service (log lines plus a one-off notification),
-ask the owner to run it, read the log.
+- [x] Diagnostic shipped in service 1.0.6 (`resources/lib/diagnostics.py`,
+      branch `xbox-check`): one-off report (Kodi, PIL, add-on versions) shown
+      on the Xbox profile, then an optional 3 minute button test (temporary
+      keymap `special://profile/keymaps/kodipersonal_keytest.xml` that names
+      each remote button, including long presses). Re-run from the service
+      settings. The report is also saved to the service profile as
+      `xbox_check.txt` and logged. Waiting for the owner's results; record them
+      below and update `docs/CONTROLS.md`.
 
 - [?] Poster colour for the glow. TMDb Helper's colour extraction needs PIL,
       which may not exist on Kodi for Xbox. Test whether

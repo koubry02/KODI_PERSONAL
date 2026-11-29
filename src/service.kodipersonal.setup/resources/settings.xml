@@ -68,6 +68,19 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
+        <setting id="run_xbox_check" type="action" label="Run the Xbox check and button test again">
+          <level>0</level>
+          <data>NotifyAll(service.kodipersonal.setup,run_xbox_check)</data>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="xbox_check_rev" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="af3_menu_version" type="string">
           <level>0</level>
           <default></default>
