@@ -75,3 +75,9 @@ def tp(p):
     return p.replace('special://profile/','/tmp/stub/home/userdata/').replace('special://home/','/tmp/stub/home/')
 xbmcvfs.translatePath=tp; xbmcvfs.exists=os.path.exists; xbmcvfs.mkdirs=lambda p: os.makedirs(p,exist_ok=True)
 sys.modules['xbmcvfs']=xbmcvfs
+class _Player:
+    def __init__(self,*a): pass
+    def isPlaying(self): return False
+    def isPlayingVideo(self): return False
+    def getPlayingFile(self): return ''
+xbmc.Player=_Player

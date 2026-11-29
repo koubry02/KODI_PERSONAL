@@ -10,6 +10,15 @@ import xbmc
 import xbmcgui
 
 SEARCH_WINDOW = 'ActivateWindow(1105)'   # Arctic Fuse 3 search (Custom_1105_Search.xml)
+# Y in a tab searches only that tab (design: search); other screens get the
+# global search above.
+_TMDBH_SEARCH = 'ActivateWindow(videos,plugin://plugin.video.themoviedb.helper/?info=search&tmdb_type={},return)'
+SCOPED_SEARCH = {
+    11102: _TMDBH_SEARCH.format('movie'),
+    11103: _TMDBH_SEARCH.format('tv'),
+    11104: 'ActivateWindow(videos,plugin://plugin.video.youtube/kodion/search/input/,return)',
+    11106: 'ActivateWindow(tvsearch)',
+}
 
 
 def _in_fullscreen():
@@ -80,7 +89,8 @@ def handle(name, addon_id, log):
     playing_behind = background_playing()
     if name == 'y':
         # Y: back to what is playing, otherwise search.
-        xbmc.executebuiltin('Action(FullScreen)' if playing_behind else SEARCH_WINDOW)
+        xbmc.executebuiltin('Action(FullScreen)' if playing_behind else
+                            SCOPED_SEARCH.get(xbmcgui.getCurrentWindowId(), SEARCH_WINDOW))
     elif name == 'view':
         # View: stop what plays behind the menus, otherwise start Aerial.
         if playing_behind:
