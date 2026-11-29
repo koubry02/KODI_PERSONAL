@@ -13,7 +13,7 @@ import xbmc
 import xbmcgui
 
 TMDBH = 'plugin://plugin.video.themoviedb.helper/'
-PROPS = ['title', 'year', 'plot', 'rating', 'playcount', 'genre', 'file', 'uniqueid']
+PROPS = ['title', 'year', 'plot', 'rating', 'playcount', 'genre', 'file', 'uniqueid', 'art']
 
 
 def _path(**params):
@@ -68,13 +68,14 @@ class Surprise(object):
                 str(item.get('year') or ''),
                 '{:.1f}'.format(float(item['rating'])) if item.get('rating') else '',
                 ', '.join(genre[:2]) if isinstance(genre, list) else str(genre)) if x)
-            choice = xbmcgui.Dialog().yesnocustom(
-                item['title'], '[B]{}[/B][CR]{}'.format(meta, item.get('plot') or ''),
-                customlabel='Another one', nolabel='Close',
-                yeslabel='Play' if tmdb_type == 'movie' else 'Open')
-            if choice == 2:
+            from resources.lib import ui
+            art = item.get('art') or {}
+            pick = ui.card(item['title'], ['Play' if tmdb_type == 'movie' else 'Open', 'Another one', 'Close'],
+                           kicker='Surprise me', meta=meta, text=item.get('plot') or '',
+                           poster=art.get('poster', ''), fanart=art.get('fanart', ''))
+            if pick == 1:
                 continue
-            if choice == 1:
+            if pick == 0:
                 self.log('Surprise me: {} ({} {}).'.format(item['title'], tmdb_type, tmdb_id))
                 if tmdb_type == 'movie':
                     xbmc.executebuiltin('RunPlugin({})'.format(

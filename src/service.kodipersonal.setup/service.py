@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.27'
+SERVICE_VERSION = '1.0.28'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2821,6 +2821,7 @@ def main():
     try:
         from resources.lib.hints import ButtonHints
         hints = ButtonHints(ADDON, log, os.path.join(ADDON_PATH, 'resources', 'hints'))
+        hints.start(monitor)
     except Exception as exc:
         log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
@@ -2882,8 +2883,6 @@ def main():
                 autoplay.tick()
             except Exception as exc:
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
-        if hints is not None:
-            hints.tick()
         tickers.tick_all(watchers, log)
         if monitor.take('surprise'):
             try:

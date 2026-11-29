@@ -503,15 +503,21 @@ class SetupPage(object):
 
     def show(self):
         """The one setup page. Returns when the user picks Done or goes back."""
+        from resources.lib import ui
         focus = 0
         while not xbmc.Monitor().abortRequested():
-            items = []
+            rows = []
             for step in self.steps:
                 state, text = self._status(step)
-                items.append(self._item(step.label, text, state))
-            items.append(self._item('Test everything', 'Check every link and account now', READY, word=False))
-            items.append(self._item('Done', 'Open it again any time: gear icon or Menu, then Setup', READY, word=False))
-            pick = xbmcgui.Dialog().select('Setup', items, preselect=focus, useDetails=True)
+                rows.append({'label': step.label, 'line': text, 'value': STATE_WORD[state],
+                             'status': state, 'detail': text})
+            rows.append({'label': 'Test everything', 'line': 'Check every link and account now',
+                         'icon': 'kp/status_ready.png',
+                         'detail': 'Runs every check above and updates each line.'})
+            rows.append({'label': 'Done', 'line': 'Open it again any time: gear icon or Menu, then Setup',
+                         'detail': 'You can come back to any line later.'})
+            pick = ui.select('Setup', rows, subtitle='Link your accounts once. Each line shows where it stands.',
+                             preselect=focus)
             focus = max(pick, 0)
             if pick < 0 or pick == len(self.steps) + 1:
                 break
