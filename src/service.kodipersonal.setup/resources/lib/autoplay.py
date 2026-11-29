@@ -1,19 +1,20 @@
 # -*- coding: utf-8 -*-
-# KODI_PERSONAL build: Up Next autoplay fallback.
+# KODI_PERSONAL build: next show when a show is caught up.
 #
-# What it does
-#   When an episode finishes on its own (not when you press stop), Red Light gets
-#   the first chance to play the next episode of the same show. If nothing has
-#   started after a short quiet period, this module takes over:
-#     1. If the same show has a next episode that has already aired, play it.
-#        (Covers devices where Red Light's own next-episode autoplay is off.)
-#     2. Otherwise the show is caught up, so play the next show in the For You
-#        Up Next row, in the order the row had when the episode started.
-#   A cancellable countdown shows what is coming. After a set number of
-#   automatic plays in a row it asks "Still watching?" instead.
+# One next-episode flow (TODO phase 1d)
+#   Jacktook owns the next episode of the SAME show: its countdown card near the
+#   end, the source found while you watch, and "Still watching?" after a few
+#   in a row. This module never plays or prompts for that case, so there is
+#   only ever one countdown and one "Still watching?".
+#   It acts only when an episode finishes on its own (not when you press stop)
+#   and the show is caught up (no next episode has aired): then it plays the
+#   next show in the For You Up Next row, in the order the row had when the
+#   episode started. It uses Jacktook's countdown length and shares Jacktook's
+#   in-a-row counter and limit. Auto next is on only while both this module and
+#   Jacktook's next-episode card are on, so one switch turns the whole flow off.
 #
 # Why the Up Next row is copied when an episode STARTS
-#   Once an episode finishes, Red Light marks it watched on Trakt and the Up Next
+#   Once an episode finishes, Jacktook marks it watched on Trakt and the Up Next
 #   row reorders or drops the show. The copy taken at start keeps "the show after
 #   this one" stable.
 #
@@ -28,10 +29,10 @@
 #     - It started the next episode with PlayMedia() on TMDb Helper's play path.
 #       A builtin runs on Kodi's GUI thread, and PlayMedia() on a plugin path
 #       makes that thread wait for the plugin to hand back a playable file.
-#       TMDb Helper instead hands off to Red Light, which also needs the GUI
+#       TMDb Helper instead hands off to Jacktook, which also needs the GUI
 #       thread, so both wait on each other and the app hangs.
 #     - It listed Up Next through TMDb Helper at the moment playback started,
-#       while TMDb Helper and Red Light were still passing the stream along.
+#       while TMDb Helper and Jacktook were still passing the stream along.
 #   Now: playback starts with RunPlugin(), which returns at once and lets TMDb
 #   Helper drive the hand-off exactly like its own "Play" context menu. The Up
 #   Next copy is refreshed in the background only while nothing is playing,
@@ -54,8 +55,8 @@ import xbmcgui
 TMDBH_BASE = 'plugin://plugin.video.themoviedb.helper/'
 UP_NEXT_PATH = TMDBH_BASE + '?info=trakt_nextepisodes&tmdb_type=tv'
 
-# Quiet period after a natural end before we act, so Red Light can start the
-# next episode itself. While a busy or progress dialog is open (Red Light
+# Quiet period after a natural end before we act, so Jacktook can start the
+# next episode itself. While a busy or progress dialog is open (Jacktook
 # scraping sources) the wait is extended, up to the hard cap.
 QUIET_SECONDS = 8
 MAX_WAIT_SECONDS = 60
@@ -66,6 +67,10 @@ OUR_PLAY_WINDOW_SECONDS = 180
 STILL_WATCHING_TIMEOUT_MS = 60000
 # Background refresh of the Up Next copy, only while nothing is playing.
 SNAPSHOT_REFRESH_SECONDS = 900
+# Jacktook's shared settings and counter (Home window property).
+JACKTOOK_ID = 'plugin.video.jacktook'
+JACKTOOK_CHAIN_PROPERTY = 'jacktook_consecutive_autoplays'
+
 # JSON-RPC time limits: quick player queries, slower plugin listings.
 RPC_TIMEOUT_QUICK = 5
 RPC_TIMEOUT_LISTING = 25
@@ -130,6 +135,7 @@ class UpNextAutoplay(object):
         self.latest = []           # newest background copy of Up Next
         self.latest_at = 0.0
         self.awaiting_start = None  # time we fired a play that has not begun
+        self._same_show_unknown = False
         self.player = _Player(self)
         self.log('Autoplay: monitor ready (enabled={}, countdown={}s, '
                  'still-watching after {}, wrap={}).'.format(
@@ -138,23 +144,35 @@ class UpNextAutoplay(object):
 
     # ---- settings ---------------------------------------------------------
 
+    def _jacktook(self, key, default):
+        try:
+            import xbmcaddon
+            value = xbmcaddon.Addon(JACKTOOK_ID).getSetting(key)
+            return value if value != '' else default
+        except Exception:  # noqa: BLE001
+            return default
+
     def _enabled(self):
         try:
-            return self.addon.getSettingBool('autoplay_enabled')
+            own = self.addon.getSettingBool('autoplay_enabled')
         except Exception:  # noqa: BLE001
-            return True
+            own = True
+        return own and str(self._jacktook('playnext_dialog_enabled', 'true')).lower() == 'true'
 
     def _countdown(self):
-        try:
-            return max(3, min(60, self.addon.getSettingInt('autoplay_countdown')))
-        except Exception:  # noqa: BLE001
-            return 10
+        return max(3, min(60, _as_int(self._jacktook('playnext_auto_timeout', '10'), 10)))
 
     def _chain_limit(self):
-        try:
-            return max(1, min(20, self.addon.getSettingInt('autoplay_chain_limit')))
-        except Exception:  # noqa: BLE001
-            return 3
+        # Jacktook's "Still watching?" limit; 0 there means never ask.
+        limit = _as_int(self._jacktook('playnext_threshold', '3'), 3)
+        return limit if limit > 0 else 0
+
+    def _shared_chain(self):
+        value = _as_int(xbmcgui.Window(10000).getProperty(JACKTOOK_CHAIN_PROPERTY), 0)
+        return max(self.chain, value)
+
+    def _set_shared_chain(self, count):
+        xbmcgui.Window(10000).setProperty(JACKTOOK_CHAIN_PROPERTY, str(max(1, count)))
 
     def _wrap(self):
         try:
@@ -220,7 +238,7 @@ class UpNextAutoplay(object):
             self.awaiting_start = None
         if self.pending_end is not None:
             self.log('Autoplay: playback started during the quiet period '
-                     '(Red Light or you picked the next item); standing down.')
+                     '(Jacktook or you picked the next item); standing down.')
             self.pending_end = None
         ours = (stamp - self.last_fired) <= OUR_PLAY_WINDOW_SECONDS
         if not ours and (self.chain or self.visited):
@@ -241,7 +259,7 @@ class UpNextAutoplay(object):
         if ours and self.snapshot:
             self.log('Autoplay: continuing a run; keeping the Up Next order from its start.')
             return
-        # Never list TMDb Helper here: it and Red Light are still handing off
+        # Never list TMDb Helper here: it and Jacktook are still handing off
         # the stream. Freeze the newest background copy instead.
         self.snapshot = list(self.latest)
         self.log('Autoplay: saved Up Next order ({} shows): {}'.format(
@@ -255,7 +273,7 @@ class UpNextAutoplay(object):
         if not self._enabled():
             self.log('Autoplay: episode ended; autoplay is off in settings.')
             return
-        self.log('Autoplay: {} S{:02d}E{:02d} ended on its own; waiting for Red Light.'.format(
+        self.log('Autoplay: {} S{:02d}E{:02d} ended on its own; waiting for Jacktook.'.format(
             self.current['showtitle'], self.current['season'], self.current['episode']))
         self.pending_end = stamp
 
@@ -286,7 +304,7 @@ class UpNextAutoplay(object):
             self.pending_end = None
             return
         if self._busy():
-            return  # Red Light may be finding sources; keep waiting
+            return  # Jacktook may be finding sources; keep waiting
         if waited < QUIET_SECONDS:
             return
         self.pending_end = None
@@ -303,24 +321,33 @@ class UpNextAutoplay(object):
             QUIET_SECONDS))
         self.visited.add(_norm(ended['showtitle']))
 
-        target = self._same_show_next(ended)
-        if target:
-            self.log('Autoplay: {} has an aired next episode, S{:02d}E{:02d}; '
-                     'playing that (Red Light did not continue).'.format(
-                         ended['showtitle'], target['season'], target['episode']))
-        else:
-            target = self._next_show(ended)
+        same = self._same_show_next(ended)
+        if same:
+            # Jacktook owns this case, whether it played, is finding a source,
+            # or you cancelled its card. Never a second countdown.
+            self.log('Autoplay: {} has an aired next episode (S{:02d}E{:02d}); that is '
+                     "Jacktook's next-episode card, not this module. Standing down.".format(
+                         ended['showtitle'], same['season'], same['episode']))
+            return
+        if same is None and self._same_show_unknown:
+            self.log('Autoplay: could not tell whether {} is caught up; not jumping to '
+                     'another show.'.format(ended['showtitle']))
+            return
+        target = self._next_show(ended)
         if not target:
             self.log('Autoplay: nothing left to play in Up Next; stopping.')
             return
 
-        if self.chain >= self._chain_limit():
+        limit = self._chain_limit()
+        if limit and self._shared_chain() >= limit:
             if not self._still_watching(target):
                 self.log('Autoplay: "Still watching?" not confirmed; stopping.')
                 self.chain = 0
                 self.visited = set()
+                self._set_shared_chain(1)
                 return
             self.chain = 0
+            self._set_shared_chain(1)
         elif not self._countdown_dialog(target):
             self.log('Autoplay: countdown cancelled; stopping.')
             return
@@ -328,7 +355,7 @@ class UpNextAutoplay(object):
 
     def _show_tmdb_id(self, ended):
         # The Up Next row's id comes from TMDb Helper's play path and is always
-        # the show id, so it wins. Red Light's own id is the fallback.
+        # the show id, so it wins. Jacktook's own id is the fallback.
         key = _norm(ended['showtitle'])
         for item in self.snapshot:
             if _norm(item['showtitle']) == key and item.get('tmdb_id'):
@@ -346,8 +373,12 @@ class UpNextAutoplay(object):
         return self._directory(path)
 
     def _same_show_next(self, ended):
+        # Returns the next aired episode, or None when the show is caught up.
+        # Sets _same_show_unknown when it could not tell (no id, bad listing).
+        self._same_show_unknown = False
         tmdb_id = self._show_tmdb_id(ended)
         if not tmdb_id:
+            self._same_show_unknown = True
             self.log('Autoplay: no TMDb id for {}; cannot check for its next episode, '
                      'moving on in Up Next.'.format(ended['showtitle']))
             return None
@@ -361,6 +392,7 @@ class UpNextAutoplay(object):
                          'skipping the same-show check.'.format(
                              tmdb_id, wrong[0]['showtitle'], ended['showtitle']),
                          xbmc.LOGWARNING)
+                self._same_show_unknown = True
                 return None
             later = sorted((i for i in items
                             if i['season'] == check_season and i['episode'] > after),
@@ -457,7 +489,8 @@ class UpNextAutoplay(object):
             self.log('Autoplay: no playable path for {}; stopping.'.format(
                 self._label(target)), xbmc.LOGWARNING)
             return
-        self.chain += 1
+        self.chain = self._shared_chain() + 1
+        self._set_shared_chain(self.chain)
         self.visited.add(_norm(target['showtitle']))
         self.last_fired = time.time()
         self.awaiting_start = self.last_fired
@@ -546,7 +579,7 @@ class UpNextAutoplay(object):
                 item.get('type') or 'unknown'))
             return None
         uid = item.get('uniqueid') or {}
-        # Red Light episode items usually carry the show's TMDb id as "tmdb";
+        # Jacktook episode items usually carry the show's TMDb id as "tmdb";
         # prefer an explicit show id when one is present.
         tmdb_id = uid.get('tvshow.tmdb') or uid.get('tmdb_tvshow') or uid.get('tmdb') or ''
         return {'showtitle': showtitle, 'season': season, 'episode': episode,

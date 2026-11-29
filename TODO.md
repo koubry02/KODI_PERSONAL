@@ -304,12 +304,17 @@ Measure before and after; remove only what nothing in the design uses.
       YouTube add-on notifications. Patch their skin files or strings the same
       way as the AF3 patches (marker, backup, re-apply after updates); list here
       what cannot be changed.
-- [ ] One next-episode flow: `resources/lib/autoplay.py` (old Up Next fallback,
-      written for Red Light, which is gone) and Jacktook's playnext both exist.
-      Keep Jacktook's countdown for the next episode; keep autoplay.py only for
-      "show caught up, play the next show in Up Next" if the owner wants it, with
-      one shared "Still watching?" count. Otherwise remove autoplay.py and its
-      settings.
+- [x] (service 1.0.17) One next-episode flow: Jacktook owns the next episode
+      of the same show (its card, countdown, "Still watching?"). autoplay.py
+      now only plays the next show in Up Next when a show is caught up, never
+      when an aired next episode exists (even if its card was cancelled), and
+      stands down when it cannot tell. It uses Jacktook's countdown length,
+      limit and in-a-row counter (Home property
+      `jacktook_consecutive_autoplays`), so there is one prompt. It is on only
+      while Jacktook's `playnext_dialog_enabled` is on (one Auto next switch).
+      The "next show" part stays off by default (`autoplay_enabled`); its own
+      countdown and limit settings were removed. Owner to decide if it should
+      be on.
 - [x] (service 1.0.14) Settings button in the top bar: AF3's power button now
       shows a gear and opens the Options menu (Setup, Aerial, Settings, Exit),
       also on the Menu button. B on the tab bar no longer opens the side menu
