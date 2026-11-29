@@ -26,7 +26,8 @@ import xbmcgui
 import xbmcvfs
 
 READY, TODO, ATTENTION = 'ready', 'todo', 'attention'
-STATE_WORD = {READY: 'Ready', TODO: 'Not set', ATTENTION: 'Needs attention'}
+STATE_WORD = {READY: 'Ready', TODO: 'To do', ATTENTION: 'Check'}
+STATE_COLOUR = {READY: 'FF66BB6A', TODO: 'B3FFFFFF', ATTENTION: 'FFE8AA28'}
 
 JACKTOOK = 'plugin.video.jacktook'
 TMDBH = 'plugin.video.themoviedb.helper'
@@ -227,10 +228,11 @@ class TraktStep(Step):
 
     def run(self):
         if not self._tmdbh_linked():
-            xbmcgui.Dialog().ok('Trakt 1 of 2', 'First code: your lists and history.')
+            xbmcgui.Dialog().notification('Trakt 1 of 2', 'Lists and history', xbmcgui.NOTIFICATION_INFO, 4000)
             _run('RunScript({},action=authenticate)'.format(TMDBH_TRAKT))
         if not self._jacktook_linked():
-            xbmcgui.Dialog().ok('Trakt 2 of 2', 'Second code: watch progress and resume points.')
+            xbmcgui.Dialog().notification('Trakt 2 of 2', 'Watch progress and resume points',
+                                          xbmcgui.NOTIFICATION_INFO, 4000)
             _set(JACKTOOK, 'trakt_enabled', 'true')
             _run('RunPlugin(plugin://{}/?action=trakt_auth)'.format(JACKTOOK))
 
@@ -254,9 +256,8 @@ class RatingsStep(Step):
         return ATTENTION, 'OMDb did not accept the key'
 
     def run(self):
-        xbmcgui.Dialog().ok('Ratings', 'Get a free key at omdbapi.com/apikey.aspx (choose FREE, '
-                            'confirm the email), then type or paste it here.')
-        key = xbmcgui.Dialog().input('OMDb key', _get(TMDBH, 'omdb_apikey')).strip()
+        key = xbmcgui.Dialog().input('OMDb key: free at omdbapi.com/apikey.aspx (choose FREE)',
+                                     _get(TMDBH, 'omdb_apikey')).strip()
         if key:
             _set(TMDBH, 'omdb_apikey', key)
             self.log('Setup: OMDb key set.')
@@ -432,7 +433,9 @@ class SetupPage(object):
     def _icon(self, state):
         return os.path.join(self.media, 'status_{}.png'.format(state))
 
-    def _item(self, label, text, state):
+    def _item(self, label, text, state, word=True):
+        if word:
+            text = '[COLOR {}]{}[/COLOR]  ·  {}'.format(STATE_COLOUR[state], STATE_WORD[state], text)
         li = xbmcgui.ListItem(label, label2=text)
         li.setArt({'icon': self._icon(state), 'thumb': self._icon(state)})
         return li
@@ -447,7 +450,6 @@ class SetupPage(object):
     def test_all(self):
         progress = xbmcgui.DialogProgress()
         progress.create('Testing everything', '')
-        lines = []
         for i, step in enumerate(self.steps):
             progress.update(int(100 * i / len(self.steps)), 'Testing {}...'.format(step.label))
             try:
@@ -455,23 +457,26 @@ class SetupPage(object):
             except Exception as exc:
                 result = (ATTENTION, 'Test failed: {}'.format(exc))
             self.results[step.key] = result
-            mark = {READY: '[COLOR FF61B442]OK[/COLOR]', TODO: '[COLOR FFE8B428]Not set[/COLOR]',
-                    ATTENTION: '[COLOR FFDE3930]Check[/COLOR]'}[result[0]]
-            lines.append('{}  [B]{}[/B]: {}'.format(mark, step.label, result[1]))
             self.log('Setup test {}: {}'.format(step.key, STATE_WORD[result[0]]))
         progress.close()
-        xbmcgui.Dialog().textviewer('Test results', '\n\n'.join(lines))
+        # Results show on the page itself (each line's status); one short summary here.
+        counts = [sum(1 for r in self.results.values() if r[0] == st) for st in (READY, TODO, ATTENTION)]
+        summary = '{} ready, {} to do, {} to check'.format(*counts)
+        xbmcgui.Dialog().notification('Setup', summary, xbmcgui.NOTIFICATION_INFO, 5000)
+        self.log('Setup test summary: ' + summary)
 
     def show(self):
         """The one setup page. Returns when the user picks Done or goes back."""
+        focus = 0
         while not xbmc.Monitor().abortRequested():
             items = []
             for step in self.steps:
                 state, text = self._status(step)
                 items.append(self._item(step.label, text, state))
-            items.append(self._item('Test everything', 'Check every link and account now', READY))
-            items.append(self._item('Done', 'Open it again from the gear icon or the Menu button, then Setup', READY))
-            pick = xbmcgui.Dialog().select('Setup', items, useDetails=True)
+            items.append(self._item('Test everything', 'Check every link and account now', READY, word=False))
+            items.append(self._item('Done', 'Open it again any time: gear icon or Menu, then Setup', READY, word=False))
+            pick = xbmcgui.Dialog().select('Setup', items, preselect=focus, useDetails=True)
+            focus = max(pick, 0)
             if pick < 0 or pick == len(self.steps) + 1:
                 break
             if pick == len(self.steps):

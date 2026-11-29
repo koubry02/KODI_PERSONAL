@@ -62,6 +62,14 @@ class PauseWhenMinimised(object):
             self.log('Pause when minimised: paused.')
 
 
+def _trakt_linked():
+    try:
+        import xbmcaddon
+        return bool(xbmcaddon.Addon('script.module.tmdbhelper.sync.trakt').getSetting('token'))
+    except Exception:
+        return False
+
+
 class NewEpisodesNotice(object):
     def __init__(self, addon, log, jsonrpc):
         self.addon, self.log, self.jsonrpc = addon, log, jsonrpc
@@ -77,6 +85,10 @@ class NewEpisodesNotice(object):
         today = time.strftime('%Y-%m-%d')
         if self.addon.getSetting('new_episode_day') == today:
             self.done = True
+            return
+        # Only once Setup is done and Trakt is linked: asking the calendar
+        # without a Trakt sign-in pops up a sign-in error (found in testing).
+        if self.addon.getSetting('setup_done') != 'true' or not _trakt_linked():
             return
         on_home = xbmc.getCondVisibility('Window.IsActive(home)') and \
             not xbmc.getCondVisibility('System.HasActiveModalDialog') and \

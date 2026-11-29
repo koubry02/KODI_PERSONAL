@@ -153,7 +153,11 @@ class ButtonHints(object):
                 self._remove()
             if not self.controls:
                 self._build(window_id, items)
-            idle = xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS
+            # Hidden while idle, and while a dialog or the keyboard is on top
+            # (the bar describes the screen behind it, not the dialog).
+            idle = xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS or \
+                xbmc.getCondVisibility('System.HasActiveModalDialog') or \
+                xbmc.getCondVisibility('Window.IsActive(virtualkeyboard)')
             if idle and self.visible:
                 for c in self.controls:
                     c.setVisible(False)
