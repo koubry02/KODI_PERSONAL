@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.31"
+       version="1.0.32"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -42,7 +42,10 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.31
+    <news>v1.0.32
+- Closer to the design: no poster behind the screens (dark with a glow in the poster's colour), the meta line and plot under the title, the top bar dims more as soon as you leave the tabs.
+- Button bar shows only buttons that do something there, each named for what it does (Details, See all, Top, More, Search movies...). A and B now get feedback too: A glows when something opens, B when something closes or you come back.
+v1.0.31
 - Cinema layout fixed: the top bar stays visible (dimmed while in the rows), and For You always has a Popular right now row, so it is never empty before Trakt is linked.
 v1.0.30
 - Cinema layout fixed: For You, Discover, Movies and Series use the layout with the big info panel, the row names as a selector and one row of posters. Top bar stays visible but dimmed while you are in the rows. Button bar glows no longer flash when switching tabs.
