@@ -4,37 +4,43 @@
             "slot": "home",
             "name": "For You",
             "toggle": "",
-            "hub_type": ""
+            "hub_type": "",
+            "mode": "Simple"
         },
         {
             "slot": "1101",
             "name": "Discover",
             "toggle": "true",
-            "hub_type": "Custom"
+            "hub_type": "Custom",
+            "mode": "Simple"
         },
         {
             "slot": "1102",
             "name": "Movies",
             "toggle": "true",
-            "hub_type": "Custom"
+            "hub_type": "Custom",
+            "mode": "Simple"
         },
         {
             "slot": "1103",
             "name": "Series",
             "toggle": "true",
-            "hub_type": "Custom"
+            "hub_type": "Custom",
+            "mode": "Simple"
         },
         {
             "slot": "1104",
             "name": "YouTube",
             "toggle": "true",
-            "hub_type": "Custom"
+            "hub_type": "Custom",
+            "mode": "Standard"
         },
         {
             "slot": "1106",
             "name": "Live TV",
             "toggle": "true",
-            "hub_type": "LiveTV"
+            "hub_type": "LiveTV",
+            "mode": "Standard"
         }
     ],
     "known_slots": [
