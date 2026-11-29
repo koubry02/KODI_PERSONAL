@@ -29,7 +29,8 @@
               "label": "Off",
               "value": "none"
             }
-          ]
+          ],
+          "help": "Which subtitle language shows when a video has it."
         },
         {
           "label": "Find subtitles automatically when missing",
@@ -40,7 +41,8 @@
               "on": true,
               "off": false
             }
-          ]
+          ],
+          "help": "If the video has none in your language, the first match is downloaded."
         },
         {
           "label": "Auto next episode",
@@ -52,7 +54,8 @@
               "on": "true",
               "off": "false"
             }
-          ]
+          ],
+          "help": "When the credits start, the next episode counts down and plays."
         },
         {
           "label": "Countdown",
@@ -80,7 +83,8 @@
               "label": "20 seconds",
               "value": "20"
             }
-          ]
+          ],
+          "help": "How long the next-episode card waits before playing."
         },
         {
           "label": "Ask \"Still watching?\"",
@@ -108,7 +112,8 @@
               "label": "Never",
               "value": "0"
             }
-          ]
+          ],
+          "help": "After this many episodes in a row, playback asks before going on."
         },
         {
           "label": "Get the next episode ready early",
@@ -120,7 +125,8 @@
               "on": "true",
               "off": "false"
             }
-          ]
+          ],
+          "help": "Its source is found while you watch, so it starts at once."
         },
         {
           "label": "When a show is caught up, play the next show",
@@ -129,7 +135,8 @@
             {
               "own": "autoplay_enabled"
             }
-          ]
+          ],
+          "help": "At the end of the newest episode, the next show in Up Next plays."
         },
         {
           "label": "Skip intro button",
@@ -141,7 +148,8 @@
               "on": "true",
               "off": "false"
             }
-          ]
+          ],
+          "help": "A Skip intro button shows during intros."
         },
         {
           "label": "Skip intros by themselves",
@@ -153,7 +161,8 @@
               "on": "true",
               "off": "false"
             }
-          ]
+          ],
+          "help": "Intros are skipped without pressing anything."
         },
         {
           "label": "YouTube autoplay",
@@ -162,7 +171,8 @@
             {
               "own": "youtube_autoplay"
             }
-          ]
+          ],
+          "help": "When a video ends, the next one in its row plays after a short countdown."
         },
         {
           "label": "Pause movies and series when minimised",
@@ -171,7 +181,8 @@
             {
               "own": "pause_when_minimised"
             }
-          ]
+          ],
+          "help": "Leaving full screen pauses movies and series. YouTube and Live TV keep playing."
         },
         {
           "label": "New episodes notice when Kodi starts",
@@ -180,9 +191,11 @@
             {
               "own": "new_episode_notice"
             }
-          ]
+          ],
+          "help": "Once a day, a short notice lists new episodes of the shows you follow."
         }
-      ]
+      ],
+      "subtitle": "How watching behaves. Changes apply at once."
     },
     "remote": {
       "title": "Phone remote",
@@ -201,7 +214,8 @@
               "kodi": "services.zeroconf",
               "on": true
             }
-          ]
+          ],
+          "help": "Control Kodi from your phone on the same Wi-Fi."
         },
         {
           "label": "Address",
@@ -218,7 +232,8 @@
           "type": "info",
           "text": "Install Kore (Android) or Official Kodi Remote (iPhone), add a media center with this address and login"
         }
-      ]
+      ],
+      "subtitle": "Use your phone as a remote and keyboard."
     }
   }
 }
