@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.5'
+SERVICE_VERSION = '1.0.6'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2158,8 +2158,31 @@ def hourly_maintenance(monitor):
     log('Hourly maintenance end.')
 
 
+class ServiceMonitor(xbmc.Monitor):
+    """Kodi monitor that also records requests sent with
+    NotifyAll(service.kodipersonal.setup,<request>), for example from the
+    settings buttons. The idle loop picks them up."""
+
+    def __init__(self):
+        super(ServiceMonitor, self).__init__()
+        self.requests = set()
+
+    def onNotification(self, sender, method, data):
+        if sender != ADDON_ID:
+            return
+        name = method.split('.', 1)[-1]
+        if name:
+            self.requests.add(name)
+
+    def take(self, name):
+        if name in self.requests:
+            self.requests.discard(name)
+            return True
+        return False
+
+
 def main():
-    monitor = xbmc.Monitor()
+    monitor = ServiceMonitor()
     rotate_logfile()
     log('Service started on {} (addon v{}, service v{})'.format(
         xbmc.getInfoLabel('System.BuildVersion'), ADDON_VERSION, SERVICE_VERSION))
@@ -2261,6 +2284,16 @@ def main():
     except Exception as exc:
         log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
+    # Xbox check (resources/lib/diagnostics.py): a one-off report and a
+    # temporary button test, shown once on the Xbox profile and on request
+    # from the settings. Removes a leftover test keymap on start.
+    xbox_check = None
+    try:
+        from resources.lib.diagnostics import XboxCheck
+        xbox_check = XboxCheck(ADDON, log, ADDON_VERSION, auto_run=(profile == PROFILE_XBOX))
+    except Exception as exc:
+        log('Xbox check: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
     # Idle loop. Ticks once a second for autoplay and the button hints. Hourly maintenance: pending
     # settings retry, texture prune (weekly gate), dependency check (daily gate)
     # and a menu redeploy only after an AF3 update, when idle on Home. See
@@ -2276,11 +2309,20 @@ def main():
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
         if hints is not None:
             hints.tick()
+        if xbox_check is not None:
+            if monitor.take('run_xbox_check'):
+                xbox_check.request()
+            try:
+                xbox_check.tick()
+            except Exception as exc:
+                log('Xbox check: tick failed: {}'.format(exc), xbmc.LOGERROR)
         if time.time() - last_maintenance >= 3600:
             hourly_maintenance(monitor)
             last_maintenance = time.time()
     if hints is not None:
         hints.stop()
+    if xbox_check is not None:
+        xbox_check.stop()
     log('Service stopping.')
 
 
