@@ -148,3 +148,25 @@ def card(title, buttons, kicker='', meta='', text='', poster='', fanart='', glow
     choice = window.choice
     del window
     return choice
+
+
+class _ScreenOff(xbmcgui.WindowXMLDialog):
+    def __init__(self, *args, **kwargs):
+        self.title = kwargs.pop('title', '')
+        super().__init__(*args)
+
+    def onInit(self):
+        self.setProperty('title', self.title)
+
+    def onAction(self, action):
+        self.close()  # any button wakes the screen
+
+    def onClick(self, control_id):
+        self.close()
+
+
+def screen_off(title=''):
+    """Black screen with a faint drifting clock; playback keeps going."""
+    window = _ScreenOff('kp_screenoff.xml', ADDON_PATH, 'Default', '1080i', title=title)
+    window.doModal()
+    del window

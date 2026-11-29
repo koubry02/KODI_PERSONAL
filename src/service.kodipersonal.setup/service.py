@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.32'
+SERVICE_VERSION = '1.0.33'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2098,6 +2098,11 @@ BRANDING_TEXT = (
          'def notification(message, heading=ADDON_NAME, icon="info",'),
         (os.path.join('lib', 'gui', 'external_scraper_dialog.py'),
          'Dialog().ok("Jacktook",', 'Dialog().ok("Sources",'),
+        # Source list in the build's look (dark cards, white focus; design tokens
+        # in _tools/ui/build_windows.py) instead of the blue default theme.
+        (os.path.join('lib', 'gui', 'source_select.py'),
+         '"0": {"card_bg": "FF362e33", "card_focus": "992A3E5C", "card_accent": "FF00559D"},',
+         '"0": {"card_bg": "FF141416", "card_focus": "38FFFFFF", "card_accent": "EBFFFFFF"},'),
         (os.path.join('resources', 'language', 'English', 'strings.po'),
          'msgid "Jacktook [COLOR FFFF6B00]%s[/COLOR]"', 'msgid "[COLOR FFFF6B00]%s[/COLOR]"'),
         # Stremio answers a wrong email or password with an error message, not
