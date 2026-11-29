@@ -102,42 +102,49 @@ def _date(text):
         return ''
 
 
-BUSY = ('busydialog', 'busydialognocancel')
-
-
-def _busy_only():
-    return any(xbmc.getCondVisibility('Window.IsActive({})'.format(b)) for b in BUSY)
+# Dialogs an add-on flow opens. Window.IsVisible is true for each of them even
+# while our spinner is still drawn on top, unlike the topmost-dialog checks.
+FLOW_DIALOGS = ('okdialog', 'yesnodialog', 'virtualkeyboard', 'numericinput',
+                'selectdialog', 'progressdialog', 'textviewer', 'contextmenu',
+                'notification')
+BUSY_IDS = (10138, 10160)          # busydialog, busydialognocancel
 
 
 def _addon_window_open():
-    """A dialog of the add-on is on screen (not just a spinner)."""
-    return xbmc.getCondVisibility('System.HasActiveModalDialog') and not _busy_only()
+    """A window of the add-on is on screen (not just our spinner)."""
+    if any(xbmc.getCondVisibility('Window.IsVisible({})'.format(d)) for d in FLOW_DIALOGS):
+        return True
+    top = xbmcgui.getCurrentWindowDialogId()
+    return top not in (0, 9999) and top not in BUSY_IDS
 
 
-def _run(builtin, start_timeout=12.0, finish_timeout=900.0):
+def _run(builtin, start_timeout=12.0, finish_timeout=900.0, quiet_needed=3.0):
     """Run an add-on's own flow (sign-in, QR code...) and come back only once
-    the user is done with it. RunPlugin returns at once while the add-on starts
-    in the background, so the page used to reopen and the add-on's window then
-    appeared on top of it a few seconds later. Now: a spinner while it starts,
-    wait for its window, wait until that has been closed for a moment."""
+    the user is done with it.
+
+    The old version waited for "a modal dialog that is not the spinner", but
+    our spinner stayed open under the add-on's dialogs, so it never saw them:
+    after 12 seconds it gave up and the Setup page reopened on top of the
+    keyboard, which looked like the keyboard vanishing while typing. Now the
+    spinner closes as soon as the add-on shows anything, and we never come back
+    while any dialog is still open."""
     monitor = xbmc.Monitor()
     xbmc.executebuiltin('ActivateWindow(busydialognocancel)')
     xbmc.executebuiltin(builtin)
-    waited, started = 0.0, False
+    waited = 0.0
     while waited < start_timeout and not monitor.abortRequested():
         if _addon_window_open():
-            started = True
             break
-        monitor.waitForAbort(0.25)
-        waited += 0.25
+        monitor.waitForAbort(0.1)
+        waited += 0.1
     xbmc.executebuiltin('Dialog.Close(busydialognocancel)')
-    if not started:
-        return  # finished without a window (or only a notification)
+    # Typing, network sign-in, the next screen of the flow: all of it counts as
+    # busy. Only a few seconds with nothing open means the add-on is done.
     quiet, waited = 0.0, 0.0
     while waited < finish_timeout and not monitor.abortRequested():
-        # Busy spinners between the add-on's screens count as still working.
-        quiet = 0.0 if xbmc.getCondVisibility('System.HasActiveModalDialog') else quiet + 0.25
-        if quiet >= 1.5:
+        busy = xbmc.getCondVisibility('System.HasActiveModalDialog') or _addon_window_open()
+        quiet = 0.0 if busy else quiet + 0.25
+        if quiet >= quiet_needed:
             return
         monitor.waitForAbort(0.25)
         waited += 0.25

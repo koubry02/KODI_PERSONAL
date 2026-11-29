@@ -1,0 +1,51 @@
+{
+ "_comment": "Owner photo 2026-11-29: focused tab is white text with a thin underline (no white pill), bar dims less in the rows, UI font Plus Jakarta Sans (OFL, copied from resources/skinassets).",
+ "edits": [
+  {
+   "name": "dim tab bar v4",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL dim tab bar v4",
+   "find": "<!-- KODIPERSONAL dim tab bar v3 --><animation effect=\"fade\" start=\"100\" end=\"30\" time=\"200\"",
+   "replace": "<!-- KODIPERSONAL dim tab bar v3 --><!-- KODIPERSONAL dim tab bar v4 --><animation effect=\"fade\" start=\"100\" end=\"65\" time=\"200\""
+  },
+  {
+   "name": "tab focus: white text and underline, no pill",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL tab underline v1",
+   "find": "<include>Texture_Highlight_Button_FakeFocus_H</include>\n                        <visible>![$PARAM[use_icons]]</visible>\n                    </control>\n                    <control type=\"label\">\n                        <font>font_main_bold</font>\n                        <textcolor>$VAR[ColorSelected]</textcolor>",
+   "replace": "<!-- KODIPERSONAL tab underline v1 --><texturefocus /><texturenofocus border=\"10\" colordiffuse=\"FFFFFFFF\">common/underline.png</texturenofocus>\n                        <visible>![$PARAM[use_icons]]</visible>\n                    </control>\n                    <control type=\"label\">\n                        <font>font_main_bold</font>\n                        <textcolor>FFFFFFFF</textcolor>"
+  },
+  {
+   "name": "UI font Plus Jakarta Sans",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL font v1",
+   "requires": [
+    "fonts/PlusJakartaSans-Bold.ttf",
+    "fonts/PlusJakartaSans-Medium.ttf",
+    "fonts/PlusJakartaSans-Regular.ttf"
+   ],
+   "find": "<param name=\"font_bold\">Inter-Bold.ttf</param>",
+   "replace": "<param name=\"font_bold\">PlusJakartaSans-Bold.ttf</param><!-- KODIPERSONAL font v1 -->"
+  },
+  {
+   "name": "UI font regular",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "PlusJakartaSans-Medium.ttf",
+   "requires": [
+    "fonts/PlusJakartaSans-Medium.ttf"
+   ],
+   "find": "<param name=\"font_regular\">Inter-Regular.ttf</param>",
+   "replace": "<param name=\"font_regular\">PlusJakartaSans-Medium.ttf</param>"
+  },
+  {
+   "name": "UI font light",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "<param name=\"font_light\">PlusJakartaSans-Regular.ttf</param>",
+   "requires": [
+    "fonts/PlusJakartaSans-Regular.ttf"
+   ],
+   "find": "<param name=\"font_light\">Inter-Light.ttf</param>",
+   "replace": "<param name=\"font_light\">PlusJakartaSans-Regular.ttf</param>"
+  }
+ ]
+}
