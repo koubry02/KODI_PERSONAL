@@ -76,7 +76,7 @@ class PlayerMenu(object):
         return {
             'episode': is_episode, 'show': show, 'season': season, 'number': episode,
             'title': _info('VideoPlayer.Title'), 'ids': ids,
-            'has_source': bool(ids) and not youtube,
+            'has_source': bool(ids) and not youtube, 'youtube': youtube,
         }
 
     # ---- the menu -----------------------------------------------------------
@@ -98,6 +98,10 @@ class PlayerMenu(object):
                             'On: no next episode' if on else 'Off'))
         sleep = self.home.getProperty(SLEEP_PROPERTY)
         entries.append(('sleep', 'Sleep timer', 'Stops at {}'.format(sleep) if sleep else 'Off'))
+        if now['youtube']:
+            entries.append(('listen', 'Listen only', 'On: next videos play as audio' if self._listen_on()
+                            else 'Off: video and sound'))
+        entries.append(('screenoff', 'Screen off', 'Keeps playing; any button wakes the screen'))
         from resources.lib import ui
         rows = [{'label': label, 'line': label2} for _key, label, label2 in entries]
         choice = ui.select('Playback', rows, subtitle=now['show'] or now['title'], layout='side',
@@ -116,6 +120,11 @@ class PlayerMenu(object):
             self._toggle_stop_after(now)
         elif key == 'sleep':
             self._sleep_timer()
+        elif key == 'listen':
+            self._toggle_listen()
+        elif key == 'screenoff':
+            from resources.lib import ui
+            ui.screen_off(now['show'] or now['title'])
 
     # ---- actions ------------------------------------------------------------
 
@@ -134,6 +143,28 @@ class PlayerMenu(object):
         # The list opens over the picture; picking a source replaces what plays,
         # B on the list keeps watching.
         xbmc.executebuiltin('PlayMedia({})'.format(url))
+
+    @staticmethod
+    def _listen_on():
+        try:
+            import xbmcaddon
+            yt = xbmcaddon.Addon('plugin.video.youtube')
+            return 'true' in (yt.getSetting('audio_only'), yt.getSetting('kodion.audio_only'))
+        except Exception:
+            return False
+
+    def _toggle_listen(self):
+        import xbmcaddon
+        value = 'false' if self._listen_on() else 'true'
+        try:
+            yt = xbmcaddon.Addon('plugin.video.youtube')
+            for key in ('audio_only', 'kodion.audio_only'):
+                yt.setSetting(key, value)
+        except Exception as exc:
+            self.log('Playback menu: listen only failed: {}'.format(exc))
+            return
+        xbmcgui.Dialog().notification('YouTube', 'Listen only on: the next video plays as audio'
+                                      if value == 'true' else 'Listen only off', xbmcgui.NOTIFICATION_INFO, 3000)
 
     @staticmethod
     def _episode_key(now):
