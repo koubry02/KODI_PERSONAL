@@ -103,7 +103,7 @@ the background.
 | X | Subtitles and more panel |
 | Y | The on-screen prompt if one is showing (Skip intro, Play next), otherwise what is playing (4K, HDR10, Atmos) |
 | View | Mini player (keeps playing while you browse) |
-| Menu | Controls (same as OK) |
+| Menu | Playback menu: Change source, Subtitles, Audio, Stop after this episode, Sleep timer |
 | B / Back | Stop (your place is saved) |
 
 ## Live TV, TiviMate style

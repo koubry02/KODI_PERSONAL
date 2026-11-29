@@ -45,7 +45,7 @@
       <back>Stop</back>
       <display>FullScreen</display>
       <select>OSD</select>
-      <menu>OSD</menu>
+      <menu>NotifyAll(service.kodipersonal.setup,key.playermenu)</menu>
       <contentsmenu>ActivateWindow(osdsubtitlesettings)</contentsmenu>
       <info>Info</info>
       <play>PlayPause</play>
@@ -59,7 +59,7 @@
       <a>OSD</a>
       <b>Stop</b>
       <back>FullScreen</back>
-      <start>OSD</start>
+      <start>NotifyAll(service.kodipersonal.setup,key.playermenu)</start>
       <x>ActivateWindow(osdsubtitlesettings)</x>
       <y>Info</y>
       <leftbumper>SkipPrevious</leftbumper>
