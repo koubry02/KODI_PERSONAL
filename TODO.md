@@ -215,14 +215,14 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
 Spec: `docs/SETUP_WIZARD.md`. One setup page that links and tests everything,
 replacing Arctic Fuse 3's own setup wizard.
 
-- [ ] Stop the AF3 wizard: `Skin.Reset(SetupWizard.Pending)`, close window
+- [x] Stop the AF3 wizard: `Skin.Reset(SetupWizard.Pending)`, close window
       11130 if it opens.
-- [ ] Setup page (`resources/lib/setup_wizard.py`): Debrid, Trakt, Ratings
+- [x] (service 1.0.8; select-dialog look for now, custom window later) Setup page (`resources/lib/setup_wizard.py`): Sources (Stremio), Debrid, Trakt, Ratings
       (OMDb), YouTube, Live TV, Subtitles, Test everything, Done. Each step runs
       the add-on's own flow, then tests it.
-- [ ] Opens once on first start (`setup_done`), from Menu (Options) and from the
+- [x] Opens once on first start (`setup_done`), from Menu (Options) and from the
       service settings.
-- [ ] `docs/FIRST_RUN.md` and `docs/FIRST_RUN_CARD.md`: replace the manual
+- [x] `docs/FIRST_RUN.md` and `docs/FIRST_RUN_CARD.md`: replace the manual
       sign-in steps with "follow the setup page".
 
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)
@@ -238,10 +238,11 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
     Aerial icon, thin divider, clock, moon or sun icon, temperature;
   - soft dark fade behind the bar.
   Done when every hub window shows the same bar and the focus states match page 2.
-- [ ] Keymap `special://profile/keymaps/kodipersonal.xml` written by the
+- [x] Keymap `special://profile/keymaps/kodipersonal.xml` written by the
       service from `docs/CONTROLS.md`, `<remote>` sections only; state-dependent
       buttons go through `NotifyAll(service.kodipersonal.setup,key.<name>)`.
-- [ ] Button bar without pill in `resources/lib/hints.py`: remove the bar caps,
+- [x] (default and background-play sets, service 1.0.7; Live TV, guide and
+      Surprise me sets still to do) Button bar without pill in `resources/lib/hints.py`: remove the bar caps,
       keep glyphs plus labels, centred, 32 px glyphs. Add context sets:
       default (A Select, B Back, X Options, Y Search); background play (adds Y Now
       playing, View Stop); Live TV (Y Last channel, guide: X Remind me,
@@ -307,6 +308,10 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
   - Services: Real-Debrid, then TorBox as backup.
   - Debrid expiry warning a week before: `debrid_expiration_enabled`,
     `debrid_expiration_threshold = 7`.
+  Applied in 1.0.8: `cam_screener_enabled = false`, debrid expiry 7 days.
+  Not yet: `auto_play` stays false until Change source and the ranking exist
+  and are tested (Stremio/Torrentio results with `show_uncached = false`
+  must be checked first, or sources may disappear).
   The build ranking is a patch to Jacktook's auto-play selection
   (`lib/search.py`, `auto_play()` picks `quality_matches[0]`). Re-apply it
   after Jacktook updates, with a marker and a version check, exactly like the
@@ -330,7 +335,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [ ] Skip intro button (page 25) per Phase 1.
 - [ ] Subtitle nudge bubble (page 26): left/right shift by 0.5 s while the
       subtitle panel is open; dual subtitles per Phase 1.
-- [ ] Auto next episode (page 27) via Jacktook: `playnext_dialog_enabled`,
+- [x] (settings in service 1.0.8; dialog restyle still to do) Auto next episode (page 27) via Jacktook: `playnext_dialog_enabled`,
       `playnext_auto_timeout = 10`, `playnext_threshold = 3` (Still watching?),
       `autoscrape_next_episode = true` (source ready early). Restyle its dialog
       to the card on page 27.

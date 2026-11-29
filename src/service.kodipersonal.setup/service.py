@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.6'
+SERVICE_VERSION = '1.0.8'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2006,6 +2006,34 @@ def apply_splash():
             xbmc.LOGWARNING)
 
 
+KEYMAP_NAME = 'kodipersonal.xml'
+
+
+def apply_keymap():
+    """Install the build's controls (resources/config/keymap.xml, see
+    docs/CONTROLS.md) as special://profile/keymaps/kodipersonal.xml. Read first,
+    written only when different; Kodi reloads its keymaps after a change."""
+    data = _read_bytes(os.path.join(CONFIG_DIR, 'keymap.xml'))
+    if not data:
+        log('Keymap: resources/config/keymap.xml is missing; controls left as they are.',
+            xbmc.LOGWARNING)
+        return False
+    dest_dir = xbmcvfs.translatePath('special://profile/keymaps/')
+    dest = os.path.join(dest_dir, KEYMAP_NAME)
+    if _read_bytes(dest) == data:
+        return False
+    try:
+        os.makedirs(dest_dir, exist_ok=True)
+        with open(dest, 'wb') as fh:
+            fh.write(data)
+    except Exception as exc:
+        log('Keymap: could not write {}: {}'.format(dest, exc), xbmc.LOGERROR)
+        return False
+    xbmc.executebuiltin('Action(reloadkeymaps)')
+    log('Keymap: controls installed ({}).'.format(dest))
+    return True
+
+
 def refresh_tmdbhelper_widgets():
     # Bump TMDb Helper's widget reload property, which every For You widget path
     # includes, so Kodi re-requests the lists and picks up the patched params
@@ -2155,6 +2183,7 @@ def hourly_maintenance(monitor):
     apply_screensaver()
     apply_splash()
     patch_af3_loading_screen()
+    apply_keymap()
     log('Hourly maintenance end.')
 
 
@@ -2171,6 +2200,16 @@ class ServiceMonitor(xbmc.Monitor):
         if sender != ADDON_ID:
             return
         name = method.split('.', 1)[-1]
+        if name.startswith('key.'):
+            # Controller and remote buttons from the keymap: act now.
+            try:
+                from resources.lib import keys
+                request = keys.handle(name[4:], ADDON_ID, log)
+                if isinstance(request, str):
+                    self.requests.add(request)
+            except Exception as exc:
+                log('Keys: {} failed: {}'.format(name, exc), xbmc.LOGERROR)
+            return
         if name:
             self.requests.add(name)
 
@@ -2243,6 +2282,7 @@ def main():
     apply_screensaver()
     apply_splash()
     patch_af3_loading_screen()
+    apply_keymap()
 
     # Assert Kodi's two update policies (install automatically, and accept
     # updates from any repository), then log TMDb Helper's Trakt auth health
@@ -2294,6 +2334,18 @@ def main():
     except Exception as exc:
         log('Xbox check: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
+    # Setup page (resources/lib/setup_wizard.py, docs/SETUP_WIZARD.md): links
+    # and tests debrid, Trakt, ratings, YouTube, Live TV and subtitles. Shows
+    # once on first start, from the Menu button and from the settings, and keeps
+    # Arctic Fuse 3's own setup wizard from opening.
+    setup = None
+    try:
+        from resources.lib.setup_wizard import SetupWizard
+        setup = SetupWizard(ADDON, log, os.path.join(ADDON_PATH, 'resources', 'setup'))
+        setup.suppress_af3_wizard()
+    except Exception as exc:
+        log('Setup page: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
     # Idle loop. Ticks once a second for autoplay and the button hints. Hourly maintenance: pending
     # settings retry, texture prune (weekly gate), dependency check (daily gate)
     # and a menu redeploy only after an AF3 update, when idle on Home. See
@@ -2309,7 +2361,14 @@ def main():
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
         if hints is not None:
             hints.tick()
-        if xbox_check is not None:
+        if setup is not None:
+            if monitor.take('open_setup'):
+                setup.request()
+            try:
+                setup.tick()
+            except Exception as exc:
+                log('Setup page: tick failed: {}'.format(exc), xbmc.LOGERROR)
+        if xbox_check is not None and not (setup is not None and setup.pending):
             if monitor.take('run_xbox_check'):
                 xbox_check.request()
             try:

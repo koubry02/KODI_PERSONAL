@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KODI_PERSONAL controls for the Xbox controller and a media remote.        -->
+<!-- Source of truth: docs/CONTROLS.md. Written to                            -->
+<!-- special://profile/keymaps/kodipersonal.xml by service.kodipersonal.setup -->
+<!-- on every start; edits there are overwritten.                             -->
+<!--                                                                          -->
+<!-- Kodi for Xbox turns controller and remote input into <remote> buttons:   -->
+<!-- A/OK=select, B/Back=back, X=contentsmenu, Y=info, View=display,          -->
+<!-- Menu=menu, channel up/down=pageplus/pageminus. Long press is not         -->
+<!-- possible on Xbox, so nothing here relies on holding a button.            -->
+<!-- Buttons whose meaning depends on what is playing go to the service with  -->
+<!-- NotifyAll(service.kodipersonal.setup,key.NAME); see resources/lib/keys.py -->
+<keymap>
+  <global>
+    <remote>
+      <contentsmenu>ContextMenu</contentsmenu>
+      <info>NotifyAll(service.kodipersonal.setup,key.y)</info>
+      <display>NotifyAll(service.kodipersonal.setup,key.view)</display>
+      <menu>NotifyAll(service.kodipersonal.setup,key.menu)</menu>
+      <play>NotifyAll(service.kodipersonal.setup,key.play)</play>
+      <pause>NotifyAll(service.kodipersonal.setup,key.play)</pause>
+      <reverse>PageUp</reverse>
+      <forward>PageDown</forward>
+      <pageplus>Up</pageplus>
+      <pageminus>Down</pageminus>
+    </remote>
+  </global>
+  <FullscreenVideo>
+    <remote>
+      <back>Stop</back>
+      <display>FullScreen</display>
+      <select>OSD</select>
+      <menu>OSD</menu>
+      <contentsmenu>ActivateWindow(osdsubtitlesettings)</contentsmenu>
+      <info>Info</info>
+      <play>PlayPause</play>
+      <pause>PlayPause</pause>
+      <reverse>Seek(-10)</reverse>
+      <forward>Seek(30)</forward>
+      <pageplus>SkipNext</pageplus>
+      <pageminus>SkipPrevious</pageminus>
+    </remote>
+  </FullscreenVideo>
+  <FullscreenLiveTV>
+    <remote>
+      <back>Stop</back>
+      <display>FullScreen</display>
+      <select>ActivateWindow(pvrosdchannels)</select>
+      <left>ActivateWindow(pvrosdchannels)</left>
+      <right>ActivateWindow(pvrchannelguide)</right>
+      <up>ChannelUp</up>
+      <down>ChannelDown</down>
+      <pageplus>ChannelUp</pageplus>
+      <pageminus>ChannelDown</pageminus>
+      <info>Number0</info>
+      <contentsmenu>OSD</contentsmenu>
+      <menu>OSD</menu>
+      <play>PlayPause</play>
+      <pause>PlayPause</pause>
+    </remote>
+  </FullscreenLiveTV>
+  <TVGuide>
+    <remote>
+      <pageplus>PageUp</pageplus>
+      <pageminus>PageDown</pageminus>
+    </remote>
+  </TVGuide>
+</keymap>

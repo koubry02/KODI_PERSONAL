@@ -68,6 +68,19 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
+        <setting id="open_setup" type="action" label="Open the setup page (debrid, Trakt, ratings, YouTube, Live TV, subtitles)">
+          <level>0</level>
+          <data>NotifyAll(service.kodipersonal.setup,open_setup)</data>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="setup_done" type="boolean">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+          <visible>false</visible>
+        </setting>
         <setting id="run_xbox_check" type="action" label="Run the Xbox check and button test again">
           <level>0</level>
           <data>NotifyAll(service.kodipersonal.setup,run_xbox_check)</data>
