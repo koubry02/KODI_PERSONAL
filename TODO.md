@@ -249,6 +249,34 @@ replacing Arctic Fuse 3's own setup wizard.
 - [x] `docs/FIRST_RUN.md` and `docs/FIRST_RUN_CARD.md`: replace the manual
       sign-in steps with "follow the setup page".
 
+### Phase 1c: faster startup (owner request, 2026-11-29)
+
+Cut what the build does not need so Kodi reaches a usable For You quickly.
+Measure before and after; remove only what nothing in the design uses.
+
+- [ ] Measure: the service logs how long each startup step takes, and the time
+      from Kodi start (first log line) to Home ready and to the service idle
+      loop. Get a baseline from the owner's Xbox log (Kodi Logfile Uploader).
+- [ ] Service: at startup do only cheap, read-first asserts; move heavy work
+      (dependency check, texture prune, menu redeploy, splash rebuild, AF3
+      patches) to after Home is idle or to the hourly pass, and skip it when the
+      inputs did not change (hashes or version stamps).
+- [ ] Add-ons: list everything installed (service log), then disable or
+      uninstall what the design never uses: the official Trakt script (already
+      disabled), OpenWizard (disabled), unused PVR clients, weather providers
+      other than Open-Meteo, visualisations, unused resource packs and leftover
+      script modules. Keep a list in this file of what was removed and why.
+- [ ] Kodi settings: no music or video library scan on startup, no UPnP or
+      AirPlay, EPG and PVR loading in the background; keep the web server and
+      Zeroconf only if the phone remote (Kore) needs them.
+- [ ] Arctic Fuse 3: fewer widgets loaded at start (For You first, other tabs
+      load when opened), no SkinVariables rebuild on every start, no background
+      slideshow or extra artwork fetching the design does not show.
+- [ ] TMDb Helper, Jacktook, YouTube: no startup refreshes the user does not
+      see (widget preloads, Stremio add-on list refresh, update checks); ratings
+      and reviews fetched for the focused item only.
+- [ ] Target and result: write the before and after times here.
+
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)
 
 All AF3 changes are applied by the service as patches to files it owns, with a
