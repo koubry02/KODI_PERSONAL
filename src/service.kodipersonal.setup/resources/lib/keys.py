@@ -34,6 +34,44 @@ def _stop_with_notice(log):
     xbmcgui.Dialog().notification('Stopped', message + '.', xbmcgui.NOTIFICATION_INFO, 4000)
 
 
+def tab_windows():
+    """Kodi window ids of the main tabs in menu order (resources/menu/slots.json).
+    'home' is Home (10000); skin custom windows add 10000 to their id."""
+    import json
+    import os
+    import xbmcvfs
+    import xbmcaddon
+    path = os.path.join(xbmcvfs.translatePath(
+        xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')),
+        'resources', 'menu', 'slots.json')
+    try:
+        with open(path, 'r', encoding='utf-8') as fh:
+            slots = json.load(fh).get('active_slots', [])
+    except Exception:
+        return [10000]
+    ids = []
+    for entry in slots:
+        slot = str(entry.get('slot', ''))
+        if slot == 'home':
+            ids.append(10000)
+        elif slot.isdigit():
+            ids.append(10000 + int(slot))
+    return ids or [10000]
+
+
+def _switch_tab(step, log):
+    windows = tab_windows()
+    current = xbmcgui.getCurrentWindowId()
+    if current not in windows or xbmc.getCondVisibility('System.HasActiveModalDialog'):
+        xbmc.executebuiltin('Action(ScrollUp)' if step < 0 else 'Action(ScrollDown)')
+        return
+    target = windows.index(current) + step
+    if 0 <= target < len(windows):
+        wid = windows[target]
+        xbmc.executebuiltin('ActivateWindow(home)' if wid == 10000
+                            else 'ReplaceWindow({})'.format(wid - 10000))
+
+
 def handle(name, addon_id, log):
     """Run the action for key NAME. Returns True when NAME was a key, or the
     name of a request for the service idle loop (str)."""
@@ -55,6 +93,9 @@ def handle(name, addon_id, log):
             xbmc.executebuiltin('PlayerControl(Play)')
         else:
             xbmc.executebuiltin('Action(Play)')
+    elif name in ('tabprev', 'tabnext'):
+        # LB / RB: previous / next main tab, in menu order; lists elsewhere scroll.
+        _switch_tab(-1 if name == 'tabprev' else 1, log)
     elif name == 'menu':
         # Menu: Options. For now the setup page (opened by the service's idle loop).
         return 'open_setup'

@@ -221,6 +221,8 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       and remote button to NotifyAll so each reports its own name. Next: add a
       `<joystick profile="game.controller.default">` section to keymap.xml from
       the results, and update docs/CONTROLS.md (LB/RB may become available).
+      Done in service 1.0.11: joystick sections in keymap.xml, LB/RB tab
+      switching in keys.py (menu order from slots.json).
 - [x] Xbox check results (2026-11-29): Kodi 22.0-RC2 (21.90.902), UWP, Python
       3.14.10; PIL available (script.module.pil 5.1.0), so the poster-colour
       glow can use real poster colours. AF3 3.5.12, TMDb Helper 6.22.7, Trakt
