@@ -157,8 +157,17 @@ class ButtonHints(object):
         """Run the bar in its own loop, so it follows focus quickly."""
         import threading
 
+        # Only one bar may draw. After an add-on update the old service can
+        # still be running for a moment; two bars drew ghost labels on top of
+        # each other (seen on the Xbox). The newest bar owns the screen.
+        token = '{:.6f}'.format(time.time())
+        home = xbmcgui.Window(HOME_WINDOW)
+        home.setProperty('kodipersonal.buttonbar', token)
+
         def loop():
             while not monitor.abortRequested():
+                if home.getProperty('kodipersonal.buttonbar') != token:
+                    break        # a newer bar took over
                 self.tick()
                 if monitor.waitForAbort(interval):
                     break

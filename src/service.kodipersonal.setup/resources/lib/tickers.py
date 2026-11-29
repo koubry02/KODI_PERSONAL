@@ -216,6 +216,7 @@ class _EndWatcher(xbmc.Player):
 
 
 HUBS = frozenset([10000] + list(range(11101, 11110)))
+DEFAULT_GLOW = 'E6B0702E'   # warm amber, used until a poster gives its colour
 
 
 class PosterGlow(object):
@@ -233,6 +234,10 @@ class PosterGlow(object):
             return
         art = xbmc.getInfoLabel('ListItem.Art(poster)') or xbmc.getInfoLabel('ListItem.Art(thumb)')
         if not art:
+            # Nothing focused yet (or a row without art, Live TV): a warm default
+            # glow, so the page is never flat black (owner, 2026-11-29).
+            if not self.home.getProperty('kodipersonal.glow'):
+                self.home.setProperty('kodipersonal.glow', DEFAULT_GLOW)
             return
         if art == self.last and not (self.retry_at and time.time() > self.retry_at):
             return
@@ -285,11 +290,34 @@ def poster_colour(art):
         total += weight
     r, g, b = (int(c / total) for c in best)
     hi = max(r, g, b, 1)
-    scale = 230.0 / hi  # bright enough to read as light, never white
-    return '99{:02X}{:02X}{:02X}'.format(*(min(255, int(c * scale)) for c in (r, g, b)))
+    scale = 255.0 / hi  # full brightness of the poster's main colour
+    return 'E6{:02X}{:02X}{:02X}'.format(*(min(255, int(c * scale)) for c in (r, g, b)))
 
 
-WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow)
+class LiveTVEmptyHint(object):
+    """Live TV without a playlist showed loading cards forever (a dead end).
+    On the Live TV tab with no channels, say once per start how to add one."""
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log, self.shown, self.since = log, False, None
+
+    def tick(self):
+        if self.shown or xbmcgui.getCurrentWindowId() != 11106:
+            self.since = None
+            return
+        if xbmc.getCondVisibility('PVR.HasTVChannels'):
+            self.shown = True
+            return
+        self.since = self.since or time.time()
+        if time.time() - self.since < 4:   # give the channel list time to load
+            return
+        self.shown = True
+        self.log('Live TV: no channels yet; showed how to add a playlist.')
+        xbmcgui.Dialog().notification('Live TV', 'No channels yet. Menu > Setup > Live TV to add your playlist',
+                                      xbmcgui.NOTIFICATION_INFO, 8000)
+
+
+WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint)
 
 
 def build(addon, log, jsonrpc):
