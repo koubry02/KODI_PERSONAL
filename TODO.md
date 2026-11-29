@@ -223,10 +223,11 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
     Aerial icon, thin divider, clock, moon or sun icon, temperature;
   - soft dark fade behind the bar.
   Done when every hub window shows the same bar and the focus states match page 2.
-- [ ] Keymap `special://profile/keymaps/kodipersonal.xml` written by the
+- [x] Keymap `special://profile/keymaps/kodipersonal.xml` written by the
       service from `docs/CONTROLS.md`, `<remote>` sections only; state-dependent
       buttons go through `NotifyAll(service.kodipersonal.setup,key.<name>)`.
-- [ ] Button bar without pill in `resources/lib/hints.py`: remove the bar caps,
+- [x] (default and background-play sets, service 1.0.7; Live TV, guide and
+      Surprise me sets still to do) Button bar without pill in `resources/lib/hints.py`: remove the bar caps,
       keep glyphs plus labels, centred, 32 px glyphs. Add context sets:
       default (A Select, B Back, X Options, Y Search); background play (adds Y Now
       playing, View Stop); Live TV (Y Last channel, guide: X Remind me,
