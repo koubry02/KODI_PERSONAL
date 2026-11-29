@@ -37,63 +37,71 @@ FONT = 'font13'       # every skin must define font13
 TEXT_COLOR = 'D9FFFFFF'
 XBFONT_CENTER_Y = 0x00000004
 
-DEFAULT_ITEMS = (
-    ('a', 'Select'),
-    ('b', 'Back'),
-    ('x', 'Options'),
-    ('y', 'Search'),
-)
-BACKGROUND_ITEMS = (
-    ('a', 'Select'),
-    ('b', 'Back'),
-    ('x', 'Options'),
-    ('y', 'Now playing'),
-    ('view', 'Stop'),
-)
+# Labels say what the button does right there (owner: representative names),
+# and a button that does nothing on the focused thing is not shown.
+SEARCH_LABEL = {11102: 'Search movies', 11103: 'Search series', 11104: 'Search YouTube',
+                11106: 'Search channels'}
+TAB_BAR = 300        # AF3: focus on the tabs
+ROW_NAMES = 601      # AF3 cinema layout: the row names (chips)
+INFO_TYPES = ('movie', 'tvshow', 'season', 'episode', 'set')
 
 
-# Per-screen button bars (window id -> items), used when nothing plays behind.
-SCREEN_ITEMS = {
-    11106: (('a', 'Watch'), ('b', 'Back'), ('x', 'Options'), ('y', 'Search')),   # Live TV
-    11104: (('a', 'Play'), ('b', 'Back'), ('x', 'Options'), ('y', 'Search')),    # YouTube
-}
+def _focus_id():
+    try:
+        return int(xbmc.getInfoLabel('System.CurrentControlId') or 0)
+    except ValueError:
+        return 0
 
 
-def _a_label(window_id):
-    """What A does on the focused thing, in one word."""
+def _a_label(window_id, focus):
+    if focus == TAB_BAR:
+        return 'Open'
+    if focus == ROW_NAMES:
+        return 'See all'
     if window_id == 11106:
         return 'Watch'
-    if xbmc.getCondVisibility('Control.HasFocus(300)'):
-        return 'Open'                       # the tab bar
+    if window_id == 11104:
+        return 'Play'
+    if xbmc.getInfoLabel('ListItem.DBType') in INFO_TYPES:
+        return 'Details'           # AF3 opens the details page from a row
     if xbmc.getCondVisibility('ListItem.IsFolder'):
         return 'Open'
-    if xbmc.getCondVisibility('ListItem.IsPlayable') or \
-            xbmc.getInfoLabel('ListItem.DBType') in ('movie', 'episode', 'video', 'musicvideo'):
+    if xbmc.getCondVisibility('ListItem.IsPlayable'):
         return 'Play'
     return 'Select'
 
 
 def wanted_items(playing_behind, window_id=None):
-    """The bar for what is on screen now: A says what it will do, B only shows
-    when it does something (not on the For You tab bar)."""
-    base = BACKGROUND_ITEMS if playing_behind else SCREEN_ITEMS.get(window_id, DEFAULT_ITEMS)
-    on_home_tabs = window_id == HOME_WINDOW and xbmc.getCondVisibility('Control.HasFocus(300)')
-    out = []
-    for key, text in base:
-        if key == 'a':
-            text = _a_label(window_id)
-        if key == 'b' and on_home_tabs:
-            continue
-        out.append((key, text))
-    return tuple(out)
+    """The bar for what is focused now. Only buttons that do something here,
+    each named for what it does."""
+    focus = _focus_id()
+    on_tabs = focus == TAB_BAR
+    on_item = not on_tabs and focus != ROW_NAMES and bool(xbmc.getInfoLabel('ListItem.Label'))
+    items = [('a', _a_label(window_id, focus))]
+    if not on_tabs:
+        items.append(('b', 'Top'))                 # B in the rows: up to the tabs
+    elif window_id != HOME_WINDOW:
+        items.append(('b', 'For You'))             # B on another tab: For You
+    if on_item:
+        items.append(('x', 'More'))                # context menu of the title
+    items.append(('y', 'Now playing' if playing_behind else
+                  SEARCH_LABEL.get(window_id, 'Search')))
+    if playing_behind:
+        items.append(('view', 'Stop'))
+    return tuple(items)
 
 
 ACTIVE = None   # the running bar, for flash() from keys.py
 FLASH_SECONDS = 0.3
 
 
+LAST_HANDLED = [0.0]
+
+
 def flash(key):
     """A button we handle was pressed: its glyph and label glow briefly."""
+    import time
+    LAST_HANDLED[0] = time.time()
     bar = ACTIVE
     if bar is not None:
         bar.flash(key)
@@ -145,7 +153,7 @@ class ButtonHints(object):
         import threading
         threading.Timer(FLASH_SECONDS, revert).start()
 
-    def start(self, monitor, interval=0.25):
+    def start(self, monitor, interval=0.1):
         """Run the bar in its own loop, so it follows focus quickly."""
         import threading
 
@@ -156,6 +164,33 @@ class ButtonHints(object):
                     break
             self.stop()
         threading.Thread(target=loop, name='kodipersonal-buttonbar', daemon=True).start()
+
+    def _guess_press(self, window_id):
+        """A and B go straight to Kodi, so the bar cannot hear them. It watches
+        what they did instead: something opened (A glows), something closed
+        or we came back to a tab (B glows), the context menu opened (X)."""
+        import time
+        dialog = xbmcgui.getCurrentWindowDialogId()
+        dialog = None if dialog in (9999, 0) else dialog
+        state = (window_id, dialog)
+        prev, self.prev_state = getattr(self, 'prev_state', None), state
+        if prev is None or prev == state or xbmc.getGlobalIdleTime() > 1:
+            return
+        if time.time() - LAST_HANDLED[0] < 1.0:
+            return                       # caused by a button we already lit up
+        pwin, pdialog = prev
+        key = None
+        if pdialog is None and dialog is not None:
+            key = 'x' if dialog == 10106 else 'a'
+        elif pdialog is not None and dialog is None:
+            key = 'b'
+        elif window_id != pwin:
+            if window_id in HUB_WINDOWS and pwin not in HUB_WINDOWS:
+                key = 'b'
+            elif window_id not in HUB_WINDOWS:
+                key = 'a'
+        if key:
+            self.pending_flash = (key, time.time())
 
     def _enabled(self):
         try:
@@ -224,6 +259,7 @@ class ButtonHints(object):
                     self.log('Button bar switched off in settings.')
                 return
             window_id = xbmcgui.getCurrentWindowId()
+            self._guess_press(window_id)
             if window_id not in HUB_WINDOWS:
                 return
             from resources.lib.keys import background_playing
@@ -235,8 +271,14 @@ class ButtonHints(object):
                 self._build(window_id, items)
             # Hidden while idle, and while a dialog or the keyboard is on top
             # (the bar describes the screen behind it, not the dialog).
-            idle = xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS or \
-                xbmc.getCondVisibility('System.HasActiveModalDialog') or \
+            pending = getattr(self, 'pending_flash', None)
+            if pending and time.time() - pending[1] < 1.5 and pending[0] in self.by_key:
+                self.pending_flash = None
+                self.flash(pending[0])
+                self.hold_until = time.time() + FLASH_SECONDS
+            held = time.time() < getattr(self, 'hold_until', 0)
+            idle = not held and xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS or \
+                (not held and xbmc.getCondVisibility('System.HasActiveModalDialog')) or \
                 xbmc.getCondVisibility('Window.IsActive(virtualkeyboard)')
             if idle and self.visible:
                 for c in self.controls:

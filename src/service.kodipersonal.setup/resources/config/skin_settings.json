@@ -65,7 +65,8 @@
     "HomeSwitcher.Power.Icon": "special://skin/extras/icons/gear.png",
     "HomeSwitcher.OnUp": "none",
     "customrating.movies.item03": "Metacritic",
-    "customrating.tvshows.item03": "Trakt"
+    "customrating.tvshows.item03": "Trakt",
+    "Skin.FlixArt.Visibility": "Off"
   },
   "_reset_comment": "Skin settings to actively clear on every start (Skin.Reset). The Discover spotlight is a large always-on hero image plus its own widget on the home screen, a big memory cost on a 2 GB stick, so we remove it for the lite profile.",
   "reset": [
@@ -79,5 +80,5 @@
   "_options_comment": "The top-bar button AF3 calls Power opens the Options menu (window 1170); it shows a gear and stays on (LoopBack reset). HomeSwitcher.OnUp 'none' stops Up on the tab bar from opening the side menu: only the gear and the Menu button open it.",
   "_comment_ratings": "Rating badges (design: ratings): IMDb, Rotten Tomatoes critics, then Metacritic (movies) or Trakt (series). IMDb and Rotten Tomatoes come from the OMDb key set on the Setup page.",
   "_comment_reviews": "Reviews row on the details page is on (design: reviews); it was off in early builds.",
-  "_comment_design": "Design pass: Search icon in the top bar next to the gear (AF3's own button); Live TV hub closer to TiviMate: square channel logos, no recordings, music, picture or game sections. Player controls show the title, episode and time with the buttons (design page 22)."
+  "_comment_design": "Design pass: Search icon in the top bar next to the gear (AF3's own button); Live TV hub closer to TiviMate: square channel logos, no recordings, music, picture or game sections. Player controls show the title, episode and time with the buttons (design page 22). No fanart behind the screens (Skin.FlixArt.Visibility Off): the design is a dark background with a glow in the poster's colour."
 }

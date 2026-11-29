@@ -1,0 +1,12 @@
+{
+  "_comment": "Top bar dims more (30%) as soon as focus leaves the tabs (owner: not dim enough). Applies on top of 50_dim_tab_bar.",
+  "edits": [
+    {
+      "name": "dim tab bar v2",
+      "file": "1080i/Includes_Home.xml",
+      "marker": "KODIPERSONAL dim tab bar v2",
+      "find": "            <animation effect=\"fade\" start=\"100\" end=\"45\" time=\"250\" condition=\"!Control.HasFocus(300) + !Control.HasFocus(399)\">Conditional</animation>",
+      "replace": "            <!-- KODIPERSONAL dim tab bar v2 -->\n            <animation effect=\"fade\" start=\"100\" end=\"30\" time=\"200\" condition=\"!Control.HasFocus(300) + !Control.HasFocus(399)\">Conditional</animation>"
+    }
+  ]
+}

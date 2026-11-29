@@ -1,0 +1,12 @@
+{
+  "_comment": "Cinema layout info (design): under the title or logo, the meta line (year, ratings) and the plot. AF3's Combined mode hid them.",
+  "edits": [
+    {
+      "name": "cinema info",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "KODIPERSONAL cinema info v1",
+      "find": "                        <param name=\"visible_line\">false</param>\n                        <param name=\"visible_plot\">false</param>\n                        <param name=\"visible_meta\">false</param>\n                        <param name=\"include_details\">false</param>",
+      "replace": "                        <!-- KODIPERSONAL cinema info v1 -->\n                        <param name=\"visible_line\">true</param>\n                        <param name=\"visible_plot\">true</param>\n                        <param name=\"visible_meta\">true</param>\n                        <param name=\"include_details\">false</param>"
+    }
+  ]
+}
