@@ -210,6 +210,17 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       not go back). Replaced in 1.0.9 by a dedicated page
       (`resources/lib/buttontest.py`) that asks for one button at a time; tap B
       three times to close. Results go to the log and `xbox_check.txt`.
+- [~] Controller input path on Kodi 22: during the 1.0.9 test, Y arrived as
+      action FullScreen with no remote code, which matches Kodi's default
+      game-controller keymap (`joystick.xml`, profile game.controller.default:
+      Y FullScreen, View ActivateWindow(Home), Menu PlayerControls, LB/RB and
+      triggers ScrollUp/ScrollDown). So Kodi 22 on Xbox likely reads the
+      controller as a **joystick**, not as remote buttons. Then
+      `resources/config/keymap.xml` (remote sections only) does not apply to the
+      controller, and LB/RB/triggers may work. Test 1.0.10 maps every joystick
+      and remote button to NotifyAll so each reports its own name. Next: add a
+      `<joystick profile="game.controller.default">` section to keymap.xml from
+      the results, and update docs/CONTROLS.md (LB/RB may become available).
 - [x] Xbox check results (2026-11-29): Kodi 22.0-RC2 (21.90.902), UWP, Python
       3.14.10; PIL available (script.module.pil 5.1.0), so the poster-colour
       glow can use real poster colours. AF3 3.5.12, TMDb Helper 6.22.7, Trakt
