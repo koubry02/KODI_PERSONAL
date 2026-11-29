@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.17'
+SERVICE_VERSION = '1.0.18'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2066,6 +2066,130 @@ def patch_af3_search_back():
     return True
 
 
+# No add-on names on screen (owner rule, TODO section 3 and phase 1d). Small
+# text swaps in the add-ons whose own screens show up during normal use, plus
+# neutral images for Jacktook's logo fallbacks. Each swap replaces every
+# occurrence, so once applied there is nothing left to match and the pass is a
+# no-op; after an add-on update it applies again. A swap whose text is not found
+# is skipped (the add-on changed), never forced. Python files are compiled
+# before they replace the original, and their bytecode is dropped.
+BRANDING_TEXT = (
+    ('plugin.video.jacktook', (
+        (os.path.join('lib', 'utils', 'kodi', 'utils.py'),
+         'ADDON_NAME = ADDON.getAddonInfo("name")', 'ADDON_NAME = "Playback"'),
+        (os.path.join('lib', 'utils', 'kodi', 'utils.py'),
+         'def notification(message, heading=ADDON_NAME, icon=ADDON_ICON,',
+         'def notification(message, heading=ADDON_NAME, icon="info",'),
+        (os.path.join('lib', 'gui', 'external_scraper_dialog.py'),
+         'Dialog().ok("Jacktook",', 'Dialog().ok("Sources",'),
+        (os.path.join('resources', 'language', 'English', 'strings.po'),
+         'msgid "Jacktook [COLOR FFFF6B00]%s[/COLOR]"', 'msgid "[COLOR FFFF6B00]%s[/COLOR]"'),
+    )),
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'player', 'dialog', 'player.py'),
+         "ProgressDialogPersistant('TMDbHelper',", "ProgressDialogPersistant('Playback',"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'update', 'monitor.py'),
+         "notification('TMDbHelper',", "notification('Library',"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'window', 'manager.py'),
+         "notification('TMDbHelper',", "notification('Playback',"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'script', 'method', 'maintenance.py'),
+         "head = 'TMDbHelper'", "head = 'Maintenance'"),
+    )),
+    ('skin.arctic.fuse.3', (
+        (os.path.join('1080i', 'Includes_Furniture.xml'),
+         '$INFO[System.AddonVersion(skin.arctic.fuse.3),arctic.fuse v,]', ''),
+        (os.path.join('1080i', 'Includes_Search.xml'),
+         '$INFO[System.AddonVersion(skin.arctic.fuse.3),arctic.fuse v,]', ''),
+        (os.path.join('1080i', 'Includes_Labels.xml'),
+         '$INFO[System.BuildVersion,Kodi ,]$INFO[System.AddonVersion(skin.arctic.fuse.3), • AF3 v,]', ''),
+        (os.path.join('1080i', 'Includes_Settings.xml'),
+         '$INFO[System.BuildVersion,Kodi ,]$INFO[System.AddonVersion(skin.arctic.fuse.3), • AF3 v,]', ''),
+    )),
+)
+BRANDING_IMAGES = (
+    ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', 'media', 'jtk_clearlogo.png'),
+     'blank.png'),
+    ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', 'media', 'jtk_fanart.png'),
+     'dark.png'),
+)
+BRANDING_DIR = os.path.join(ADDON_PATH, 'resources', 'branding')
+
+
+def _addon_path(addon_id):
+    try:
+        return xbmcvfs.translatePath(xbmcaddon.Addon(addon_id).getAddonInfo('path'))
+    except Exception:
+        return None
+
+
+def _write_replaced(target, text):
+    if target.endswith('.py'):
+        compile(text, target, 'exec')
+    tmp = target + '.kodipersonal.tmp'
+    with open(tmp, 'w', encoding='utf-8', newline='') as fh:
+        fh.write(text)
+    os.replace(tmp, target)
+    if target.endswith('.py'):
+        cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
+        stem = os.path.splitext(os.path.basename(target))[0] + '.'
+        if os.path.isdir(cache_dir):
+            for name in os.listdir(cache_dir):
+                if name.startswith(stem):
+                    try:
+                        os.remove(os.path.join(cache_dir, name))
+                    except Exception:
+                        pass
+
+
+def apply_branding():
+    """Remove add-on names from screens the user sees. Returns the number of
+    files changed in this pass (0 when everything is already clean)."""
+    changed = 0
+    for addon_id, swaps in BRANDING_TEXT:
+        base = _addon_path(addon_id)
+        if not base:
+            continue
+        by_file = {}
+        for relpath, old, new in swaps:
+            by_file.setdefault(relpath, []).append((old, new))
+        for relpath, pairs in by_file.items():
+            target = os.path.join(base, relpath)
+            try:
+                with open(target, 'r', encoding='utf-8', newline='') as fh:
+                    text = fh.read()
+            except Exception:
+                continue
+            new_text = text
+            for old, new in pairs:
+                new_text = new_text.replace(old, new)
+            if new_text == text:
+                continue
+            try:
+                _write_replaced(target, new_text)
+                changed += 1
+                log('Branding: cleaned {} in {}.'.format(relpath, addon_id))
+            except Exception as exc:
+                log('Branding: could not change {} in {}: {}'.format(relpath, addon_id, exc),
+                    xbmc.LOGWARNING)
+    for addon_id, relpath, ours in BRANDING_IMAGES:
+        base = _addon_path(addon_id)
+        data = _read_bytes(os.path.join(BRANDING_DIR, ours))
+        if not base or not data:
+            continue
+        target = os.path.join(base, relpath)
+        if not os.path.isfile(target) or _read_bytes(target) == data:
+            continue
+        try:
+            tmp = target + '.kodipersonal.tmp'
+            with open(tmp, 'wb') as fh:
+                fh.write(data)
+            os.replace(tmp, target)
+            changed += 1
+            log('Branding: replaced {} in {}.'.format(relpath, addon_id))
+        except Exception as exc:
+            log('Branding: could not replace {}: {}'.format(relpath, exc), xbmc.LOGWARNING)
+    return changed
+
 # Source rules (resources/lib/kp_source_rules.py, TODO Phase 4). Jacktook picks
 # the first source in its list when it auto-plays, so the build re-orders the
 # list with the owner's rules (usable, cached, 4K, same release group, size,
@@ -2513,6 +2637,7 @@ def hourly_maintenance(monitor):
     patch_af3_search_back()
     patch_af3_home_back()
     patch_jacktook_source_rules()
+    apply_branding()
     apply_keymap()
     log('Hourly maintenance end.')
 
@@ -2624,6 +2749,7 @@ def main():
     patch_af3_search_back()
     patch_af3_home_back()
     patch_jacktook_source_rules()
+    apply_branding()
     apply_keymap()
 
     # Assert Kodi's two update policies (install automatically, and accept
