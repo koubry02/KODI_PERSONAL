@@ -37,6 +37,8 @@ def _stop_with_notice(log):
 def handle(name, addon_id, log):
     """Run the action for key NAME. Returns True when NAME was a key, or the
     name of a request for the service idle loop (str)."""
+    if xbmcgui.Window(10000).getProperty('kodipersonal.buttontest') == 'true':
+        return True   # the button test page is open: buttons only get ticked off
     playing_behind = background_playing()
     if name == 'y':
         # Y: back to what is playing, otherwise search.
