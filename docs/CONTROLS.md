@@ -60,6 +60,11 @@ Changing tabs: press up to reach the top bar, then left or right.
 
 ## Watching a movie or episode
 
+In full-screen playback B stops and View shrinks to the mini player (owner's
+choice, 2026-11-29). While browsing, B stays Back and View stops what plays in
+the background.
+
+
 | Button | Action |
 |---|---|
 | OK/A | Show the controls (Pause, Subtitles, Audio, Change source, Next episode, Stop) |
@@ -70,9 +75,9 @@ Changing tabs: press up to reach the top bar, then left or right.
 | Channel up / down | Next / previous episode |
 | X | Subtitles and more panel |
 | Y | The on-screen prompt if one is showing (Skip intro, Play next), otherwise what is playing (4K, HDR10, Atmos) |
-| View | What is playing (4K, HDR10, Atmos) |
+| View | Mini player (keeps playing while you browse) |
 | Menu | Controls (same as OK) |
-| B / Back | Mini player (keeps playing) |
+| B / Back | Stop (your place is saved) |
 
 ## Live TV, TiviMate style
 
@@ -81,11 +86,12 @@ Changing tabs: press up to reach the top bar, then left or right.
 | Up / Down, Channel up / down | Previous / next channel |
 | OK/A | Channel list |
 | Left | Groups |
-| Right, View | Guide |
+| Right | Guide |
 | Y | Last channel |
 | X | Reminder, favourite, record (record only with a backend) |
 | Play/Pause | Pause / resume (timeshift) |
-| B / Back | Mini player |
+| B / Back | Stop |
+| View | Mini player |
 | In the guide: Channel up / down | Page up / down |
 | In the guide: Y | Jump to now |
 
