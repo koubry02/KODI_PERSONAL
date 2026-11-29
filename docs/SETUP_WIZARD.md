@@ -1,0 +1,49 @@
+# Setup wizard
+
+Decided with the owner on 2026-11-29: one simple setup page that links and
+tests everything. It replaces Arctic Fuse 3's own setup wizard.
+
+## Replacing the Arctic Fuse 3 wizard
+
+AF3 opens its wizard (window `Custom_1130_Dialog_SetupWizard.xml`, Kodi id
+11130) by itself when the skin setting `SetupWizard.Pending` is set (set by
+AF3's SkinVariables startup on first run; `Home.xml` onload opens it). The
+setup service clears it: `Skin.Reset(SetupWizard.Pending)` at start and on
+every idle tick while it is set, and closes window 11130 if it opened anyway.
+The build already applies its own AF3 look, so the AF3 wizard has nothing left
+to do.
+
+## When it shows
+
+- By itself once, on the first start after the build is installed, when Home
+  is idle (setting `setup_done` is false). Before the Xbox check.
+- From the **Menu** button (Options) at any time.
+- From the setup service settings: "Open the setup page".
+
+## The page
+
+One list, one row per step. Each row shows its status on the right:
+"Ready", "Not set", "Needs attention" (with why). Select a row to run that
+step; when it finishes the page comes back with the new status. At the
+bottom: **Test everything** (re-runs every test and shows a short summary) and
+**Done**. A step can be skipped; the page can be opened again later.
+
+| Step | What it does | Test |
+|---|---|---|
+| Debrid | Pick Real-Debrid, TorBox, AllDebrid or Premiumize (Real-Debrid first). Enables it in Jacktook and runs Jacktook's own QR and code screen (`RunPlugin(plugin://plugin.video.jacktook/?action=rd_auth)`, `tb_auth`, `ad_auth`, `pm_auth`). A second service can be added as backup. | Real-Debrid `GET /rest/1.0/user`, TorBox `GET /v1/api/user/me` with the saved token: premium and expiry date. AllDebrid, Premiumize: token present. |
+| Trakt | Two short codes: TMDb Helper (lists, history: `RunScript(script.module.tmdbhelper.sync.trakt,action=authenticate)`) and Jacktook (watch progress: `RunPlugin(plugin://plugin.video.jacktook/?action=trakt_auth)`). | Token saved in both, not expired. |
+| Ratings | Paste the free OMDb key (omdbapi.com) into TMDb Helper's `omdb_apikey`. | `GET https://www.omdbapi.com/?apikey=KEY&i=tt0816692` returns a title. |
+| YouTube | The add-on needs your own free Google API key, client ID and secret. Shows the address of the YouTube add-on's own key page (`http://XBOX-IP:50152/youtube/api`) to paste them from a phone, then runs its sign-in (`RunPlugin(plugin://plugin.video.youtube/sign/in/)`). | Keys present and an access token for the current user in `access_manager.json`. |
+| Live TV | Playlist (M3U) link and guide (XMLTV) link, typed or pasted. Writes PVR IPTV Simple instance 1 (`addon_data/pvr.iptvsimple/instance-settings-1.xml`: `m3uPathType` 1, `m3uUrl`, `epgPathType` 1, `epgUrl`, daily refresh) and restarts the add-on. | Downloads the playlist head and counts channels; guide link answers. |
+| Subtitles | French, English, Arabic search languages are already set. Optional OpenSubtitles account for more results (a4kSubtitles `opensubtitles.username`, `opensubtitles.password`). | a4kSubtitles is the default service. |
+
+Never store any of these values in the repo or the logs: tokens, keys and
+links stay in the add-ons' own settings on the Xbox. Logs say only "set" or
+"missing".
+
+## Look
+
+Uses Kodi's select dialog with details (AF3 draws it in the build's style):
+row label, status as the second line, a small status icon (ready, not set,
+needs attention). Later it can move to a custom window that matches the design
+PDF; the steps and tests stay the same.
