@@ -35,7 +35,8 @@ def _stop_with_notice(log):
 
 
 def handle(name, addon_id, log):
-    """Run the action for key NAME. Returns True when NAME was a key."""
+    """Run the action for key NAME. Returns True when NAME was a key, or the
+    name of a request for the service idle loop (str)."""
     playing_behind = background_playing()
     if name == 'y':
         # Y: back to what is playing, otherwise search.
@@ -53,8 +54,8 @@ def handle(name, addon_id, log):
         else:
             xbmc.executebuiltin('Action(Play)')
     elif name == 'menu':
-        # Menu: Options. Until the Options window exists, the service settings.
-        xbmc.executebuiltin('Addon.OpenSettings({})'.format(addon_id))
+        # Menu: Options. For now the setup page (opened by the service's idle loop).
+        return 'open_setup'
     else:
         return False
     return True
