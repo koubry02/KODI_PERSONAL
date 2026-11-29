@@ -1,5 +1,5 @@
 {
-  "_comment": "Jacktook defaults, applied once per service version (Jacktook is the source layer in TMDb Helper's player slot). Stremio is enabled so you can sign in to your Stremio account (the setup page does it) and use the add-ons you already have there, including Torrentio with your debrid key; no key is stored in this repo. Trakt is enabled with scrobbling on so Jacktook marks what you watch. Auto next episode (docs/design page 27): countdown card with a 10 s timer, 'Still watching?' after 3 episodes in a row, and the next episode's source found while you watch. CAM and screener copies are skipped; a debrid expiry warning comes 7 days ahead. auto_play is not set here: the service turns it on only while its source rules patch is in place (service.py, patch_jacktook_source_rules), so auto-play always follows the build's rules and starts only cached sources. Jacktook's own subtitle automation is off because a4kSubtitles is Kodi's default subtitle service in this build. Widget refresh popups are off (no add-on messages on screen).",
+  "_comment": "Jacktook defaults, applied once per service version (Jacktook is the source layer in TMDb Helper's player slot). Stremio is enabled so you can sign in to your Stremio account (the setup page does it) and use the add-ons you already have there, including Torrentio with your debrid key; no key is stored in this repo. Trakt is enabled with scrobbling on so Jacktook marks what you watch. Auto next episode (docs/design page 27): countdown card with a 10 s timer, 'Still watching?' after 3 episodes in a row, and the next episode's source found while you watch. CAM and screener copies are skipped; a debrid expiry warning comes 7 days ahead. auto_play is not set here: the service turns it on only while its source rules patch is in place (service.py, patch_jacktook_source_rules), so auto-play always follows the build's rules and starts only cached sources. Jacktook's own subtitle automation is off because a4kSubtitles is Kodi's default subtitle service in this build. Widget refresh popups are off (no add-on messages on screen). Skip intro button on (design page 25); skipping by itself stays off (Options > Playback).",
   "target_addon": "plugin.video.jacktook",
   "settings": {
     "stremio_enabled": "true",
@@ -13,6 +13,7 @@
     "cam_screener_enabled": "false",
     "debrid_expiration_enabled": "true",
     "debrid_expiration_threshold": "7",
-    "widget_refresh_notification": "false"
+    "widget_refresh_notification": "false",
+    "skip_intro_enabled": "true"
   }
 }

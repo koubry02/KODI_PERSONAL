@@ -52,8 +52,17 @@ BACKGROUND_ITEMS = (
 )
 
 
-def wanted_items(playing_behind):
-    return BACKGROUND_ITEMS if playing_behind else DEFAULT_ITEMS
+# Per-screen button bars (window id -> items), used when nothing plays behind.
+SCREEN_ITEMS = {
+    11106: (('a', 'Watch'), ('b', 'Back'), ('x', 'Options'), ('y', 'Search')),   # Live TV
+    11104: (('a', 'Play'), ('b', 'Back'), ('x', 'Options'), ('y', 'Search')),    # YouTube
+}
+
+
+def wanted_items(playing_behind, window_id=None):
+    if playing_behind:
+        return BACKGROUND_ITEMS
+    return SCREEN_ITEMS.get(window_id, DEFAULT_ITEMS)
 
 
 def layout(items):
@@ -138,7 +147,7 @@ class ButtonHints(object):
             if window_id not in HUB_WINDOWS:
                 return
             from resources.lib.keys import background_playing
-            items = wanted_items(background_playing())
+            items = wanted_items(background_playing(), window_id)
             if self.controls and (window_id != self.window_id or self.items != items
                                   or not self._alive()):
                 self._remove()

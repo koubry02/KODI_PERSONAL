@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.21'
+SERVICE_VERSION = '1.0.23'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -539,6 +539,21 @@ def resolve_af3_path():
     except Exception:
         return None
     return xbmcvfs.translatePath(af3.getAddonInfo('path'))
+
+
+def apply_skin_patches():
+    """Data-driven skin edits (resources/skinpatches/*.json, engine
+    resources/lib/skinpatch.py): each file is checked as valid XML before it is
+    replaced, and an edit whose text no longer matches is skipped."""
+    af3_path = resolve_af3_path()
+    if not af3_path:
+        return []
+    try:
+        from resources.lib import skinpatch
+        return skinpatch.apply(af3_path, os.path.join(ADDON_PATH, 'resources', 'skinpatches'), log)
+    except Exception as exc:
+        log('Skin patch: failed: {}'.format(exc), xbmc.LOGERROR)
+        return []
 
 
 def _copy_if_different(src_data, dest_dir, dest, label):
@@ -2636,6 +2651,7 @@ def hourly_maintenance(monitor):
     patch_af3_loading_screen()
     patch_af3_search_back()
     patch_af3_home_back()
+    apply_skin_patches()
     patch_jacktook_source_rules()
     apply_branding()
     apply_keymap()
@@ -2748,6 +2764,7 @@ def main():
     patch_af3_loading_screen()
     patch_af3_search_back()
     patch_af3_home_back()
+    apply_skin_patches()
     patch_jacktook_source_rules()
     apply_branding()
     apply_keymap()

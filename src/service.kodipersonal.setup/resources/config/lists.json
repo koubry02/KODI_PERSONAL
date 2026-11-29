@@ -99,6 +99,66 @@
             "vote_count.lte": "3000",
             "sort_by": "vote_average.desc"
           }
+        },
+        {
+          "label": "Action",
+          "_comment": "Discover genre row (design: Discover chips). Well rated movies of this genre, popular first.",
+          "params": {
+            "info": "discover",
+            "tmdb_type": "movie",
+            "with_genres": "28",
+            "vote_average.gte": "6.5",
+            "vote_count.gte": "300",
+            "sort_by": "popularity.desc"
+          }
+        },
+        {
+          "label": "Sci-Fi",
+          "_comment": "Discover genre row (design: Discover chips). Well rated movies of this genre, popular first.",
+          "params": {
+            "info": "discover",
+            "tmdb_type": "movie",
+            "with_genres": "878",
+            "vote_average.gte": "6.5",
+            "vote_count.gte": "300",
+            "sort_by": "popularity.desc"
+          }
+        },
+        {
+          "label": "Comedy",
+          "_comment": "Discover genre row (design: Discover chips). Well rated movies of this genre, popular first.",
+          "params": {
+            "info": "discover",
+            "tmdb_type": "movie",
+            "with_genres": "35",
+            "vote_average.gte": "6.5",
+            "vote_count.gte": "300",
+            "sort_by": "popularity.desc"
+          }
+        },
+        {
+          "label": "Drama",
+          "_comment": "Discover genre row (design: Discover chips). Well rated movies of this genre, popular first.",
+          "params": {
+            "info": "discover",
+            "tmdb_type": "movie",
+            "with_genres": "18",
+            "vote_average.gte": "6.5",
+            "vote_count.gte": "300",
+            "sort_by": "popularity.desc"
+          }
+        },
+        {
+          "label": "Thriller",
+          "_comment": "Discover genre row (design: Discover chips). Well rated movies of this genre, popular first.",
+          "params": {
+            "info": "discover",
+            "tmdb_type": "movie",
+            "with_genres": "53",
+            "vote_average.gte": "6.5",
+            "vote_count.gte": "300",
+            "sort_by": "popularity.desc"
+          }
         }
       ]
     },

@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.21" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.23" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -92,7 +92,11 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.21
+    <news>v1.0.23
+- Pause screen, glow in the poster's colour, now playing in the top bar, Y searches only the tab you are in, genre rows on Discover, subtitle language in Options &gt; Playback, skip intro on, button bar per screen.
+v1.0.22
+- Mini player: what plays in the background sits top right with title and end time; Y full screen, View stop. Skin changes now come from data files and are checked before they are written.
+v1.0.21
 - Surprise me in the Options menu. Rating badges: IMDb, Rotten Tomatoes, Metacritic (movies) or Trakt (series).
 v1.0.20
 - Options menu: Playback (auto next, countdown, still watching, skip intro, YouTube autoplay, pause when minimised, new episodes notice) and Phone remote. YouTube autoplay plays the next video of the row. New episodes notice once a day.
