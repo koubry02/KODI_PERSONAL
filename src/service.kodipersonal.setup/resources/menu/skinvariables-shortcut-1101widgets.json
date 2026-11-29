@@ -33,5 +33,40 @@
         "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&vote_average.gte=7.5&vote_count.gte=200&vote_count.lte=3000&sort_by=vote_average.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
         "guid": "guid-6b1592a7"
+    },
+    {
+        "label": "Action",
+        "icon": "",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_genres=28&vote_average.gte=6.5&vote_count.gte=300&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "target": "videos",
+        "guid": "guid-90955752"
+    },
+    {
+        "label": "Sci-Fi",
+        "icon": "",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_genres=878&vote_average.gte=6.5&vote_count.gte=300&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "target": "videos",
+        "guid": "guid-370fd8c1"
+    },
+    {
+        "label": "Comedy",
+        "icon": "",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_genres=35&vote_average.gte=6.5&vote_count.gte=300&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "target": "videos",
+        "guid": "guid-be31742c"
+    },
+    {
+        "label": "Drama",
+        "icon": "",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_genres=18&vote_average.gte=6.5&vote_count.gte=300&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "target": "videos",
+        "guid": "guid-7818bcfd"
+    },
+    {
+        "label": "Thriller",
+        "icon": "",
+        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&with_genres=53&vote_average.gte=6.5&vote_count.gte=300&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+        "target": "videos",
+        "guid": "guid-5ae10f24"
     }
 ]

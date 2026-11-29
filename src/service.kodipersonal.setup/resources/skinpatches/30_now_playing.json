@@ -1,0 +1,12 @@
+{
+  "_comment": "Now playing in the top bar (design: top bar): music or a YouTube video in listen mode shows its title before the clock.",
+  "edits": [
+    {
+      "name": "now playing",
+      "file": "1080i/Includes_Furniture.xml",
+      "marker": "KODIPERSONAL now playing v1",
+      "find": "                <label>$INFO[System.Time]$VAR[Furniture_Header_Right_Temperature, \u2022 ,]</label>",
+      "replace": "                <!-- KODIPERSONAL now playing v1 -->\n                <label>$INFO[MusicPlayer.Title,[COLOR B3FFFFFF]Playing  [/COLOR],   \u2022   ]$INFO[System.Time]$VAR[Furniture_Header_Right_Temperature, \u2022 ,]</label>"
+    }
+  ]
+}

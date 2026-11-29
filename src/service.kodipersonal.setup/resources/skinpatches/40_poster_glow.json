@@ -1,0 +1,12 @@
+{
+  "_comment": "Poster-hue glow (design: cinema layout). The colour comes from tickers.PosterGlow (Home property kodipersonal.glow).",
+  "edits": [
+    {
+      "name": "poster glow",
+      "file": "1080i/Includes_Background.xml",
+      "marker": "KODIPERSONAL poster glow v1",
+      "find": "            <include>Background_Blur</include>\n            <include>Background_Artwork</include>\n        </control>\n    </include>\n\n    <include name=\"Background_Main_Overlay\">",
+      "replace": "            <include>Background_Blur</include>\n            <include>Background_Artwork</include>\n            <control type=\"image\">\n                <!-- KODIPERSONAL poster glow v1 -->\n                <description>Glow in the colour of the focused poster (design: cinema layout)</description>\n                <texture colordiffuse=\"$INFO[Window(Home).Property(kodipersonal.glow)]\">special://home/addons/service.kodipersonal.setup/resources/branding/glow.png</texture>\n                <visible>!String.IsEmpty(Window(Home).Property(kodipersonal.glow))</visible>\n                <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"500\">Visible</animation>\n                <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"300\">Hidden</animation>\n            </control>\n        </control>\n    </include>\n\n    <include name=\"Background_Main_Overlay\">"
+    }
+  ]
+}
