@@ -76,7 +76,8 @@ Finish with **Test everything**: every row should say OK.
 The gear icon in the top bar, or Menu on the controller:
 
 - **Surprise me**: a random well-rated movie or series you have not watched.
-  Play, Another one, or Close.
+  Play, Another one, or Close. Discover also starts with a Surprise me row:
+  20 random picks, new each time it loads.
 - **Setup**: link and test your accounts again.
 - **Aerial**: start the screensaver.
 - **Playback**:

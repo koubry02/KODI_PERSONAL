@@ -1,0 +1,91 @@
+{
+  "_comment": "Align with the design (owner photos 2026-11-29): the top bar is always shown, bright on the tabs and dimmed anywhere else (KP.InRows flag set where AF3 cleared HomeSwitcher.IsVisible, cleared when the tabs get focus); one info block under the bar with meta and plot, no extra line; no NFO placeholder flag. Rule: an edit that replaces an earlier edit keeps the earlier marker, so the earlier one never re-applies.",
+  "edits": [
+    {
+      "name": "rows flag (set when focus leaves the tabs)",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "SetProperty(KP.InRows,True,Home)",
+      "all": true,
+      "find": "ClearProperty(HomeSwitcher.IsVisible,Home)",
+      "replace": "SetProperty(KP.InRows,True,Home)"
+    },
+    {
+      "name": "rows flag on the row names",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "SetProperty(KP.InRows,1,Home)",
+      "all": true,
+      "find": "<onfocus condition=\"$PARAM[home_switcher]\">SetProperty(HomeSwitcher.IsVisible,True,Home)</onfocus>",
+      "replace": "<onfocus>SetProperty(KP.InRows,1,Home)</onfocus>"
+    },
+    {
+      "name": "rows flag cleared on the tabs",
+      "file": "1080i/Includes_Home.xml",
+      "marker": "ClearProperty(KP.InRows,Home)",
+      "find": "<onfocus>SetProperty(HomeSwitcher.IsVisible,True,Home)</onfocus>",
+      "replace": "<onfocus>SetProperty(HomeSwitcher.IsVisible,True,Home)</onfocus>\n                <onfocus>ClearProperty(KP.InRows,Home)</onfocus>"
+    },
+    {
+      "name": "top bar always shown",
+      "file": "1080i/Includes_Home.xml",
+      "marker": "KODIPERSONAL top bar always v1",
+      "find": "        <control type=\"group\">\n            <visible>!String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible))</visible>\n            <include content=\"Animation_ConditionalFade\">\n                <param name=\"condition\">$EXP[Exp_Hubs_Window_IsMultiSearch]</param>\n            </include>",
+      "replace": "        <control type=\"group\">\n            <!-- KODIPERSONAL top bar always v1 -->\n            <include content=\"Animation_ConditionalFade\">\n                <param name=\"condition\">$EXP[Exp_Hubs_Window_IsMultiSearch]</param>\n            </include>"
+    },
+    {
+      "name": "tabs never fade out",
+      "file": "1080i/Includes_Home.xml",
+      "marker": "<param name=\"fade_visible\">true</param>",
+      "find": "<param name=\"fade_visible\">!String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible))</param>",
+      "replace": "<param name=\"fade_visible\">true</param>"
+    },
+    {
+      "name": "dim tab bar v3",
+      "file": "1080i/Includes_Home.xml",
+      "marker": "KODIPERSONAL dim tab bar v3",
+      "find": "<animation effect=\"fade\" start=\"100\" end=\"30\" time=\"200\" condition=\"!Control.HasFocus(300) + !Control.HasFocus(399)\">Conditional</animation>",
+      "replace": "<!-- KODIPERSONAL dim tab bar v3 --><animation effect=\"fade\" start=\"100\" end=\"30\" time=\"200\" condition=\"!String.IsEmpty(Window(Home).Property(KP.InRows))\">Conditional</animation>"
+    },
+    {
+      "name": "info always in rows layout",
+      "file": "1080i/Includes_Expressions.xml",
+      "marker": "KODIPERSONAL slide info v1",
+      "find": "<expression name=\"Exp_Hubs_SlideInfo\">[!String.IsEmpty(Window(Home).Property(HomeSwitcher.IsVisible)) + !Skin.HasSetting(HomeSwitcher.Vertical)]</expression>",
+      "replace": "<!-- KODIPERSONAL slide info v1: one info layout, under the top bar -->\n    <expression name=\"Exp_Hubs_SlideInfo\">false</expression>"
+    },
+    {
+      "name": "info sits under the top bar",
+      "file": "1080i/Includes_Home.xml",
+      "marker": "KODIPERSONAL info offset v1",
+      "find": "        <param name=\"start\">0,-200</param>\n        <param name=\"end\">0</param>\n        <param name=\"condition\">$EXP[Exp_Hubs_SlideInfo]</param>",
+      "replace": "        <!-- KODIPERSONAL info offset v1 -->\n        <param name=\"start\">0,-110</param>\n        <param name=\"end\">0</param>\n        <param name=\"condition\">$EXP[Exp_Hubs_SlideInfo]</param>"
+    },
+    {
+      "name": "cinema info v2 (one info block, no duplicate)",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "KODIPERSONAL cinema info v2",
+      "find": "                        <!-- KODIPERSONAL cinema info v1 -->\n                        <param name=\"visible_line\">true</param>\n                        <param name=\"visible_plot\">true</param>\n                        <param name=\"visible_meta\">true</param>\n                        <param name=\"include_details\">false</param>",
+      "replace": "                        <!-- KODIPERSONAL cinema info v1 --><!-- KODIPERSONAL cinema info v2 -->\n                        <param name=\"visible_line\">false</param>\n                        <param name=\"visible_plot\">false</param>\n                        <param name=\"visible_meta\">false</param>\n                        <param name=\"include_details\">false</param>"
+    },
+    {
+      "name": "no extra line under the plot",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "KODIPERSONAL no info line v1",
+      "find": "                    <param name=\"visible_line\">true</param>\n                    <param name=\"visible_plot\">true</param>\n                    <param name=\"visible_meta\">true</param>\n                    <param name=\"include_title\">false</param>",
+      "replace": "                    <!-- KODIPERSONAL no info line v1 -->\n                    <param name=\"visible_line\">false</param>\n                    <param name=\"visible_plot\">true</param>\n                    <param name=\"visible_meta\">true</param>\n                    <param name=\"include_title\">false</param>"
+    },
+    {
+      "name": "no NFO placeholder flag",
+      "file": "1080i/Includes_Info.xml",
+      "marker": "KODIPERSONAL no nfo flag v1",
+      "find": "<param name=\"fallback\">flags/color/resolution/nfo.png</param>",
+      "replace": "<!-- KODIPERSONAL no nfo flag v1 --><param name=\"fallback\"></param>"
+    },
+    {
+      "name": "meta and plot follow the logo down",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "KODIPERSONAL info block offset v1",
+      "find": "            <control type=\"group\">\n                <visible>!$EXP[Exp_Hubs_SlideInfo]</visible>\n                <include>Info_Panel_Dimensions</include>\n                <include>Home_Info_Animation</include>",
+      "replace": "            <control type=\"group\">\n                <visible>!$EXP[Exp_Hubs_SlideInfo]</visible>\n                <include>Info_Panel_Dimensions</include>\n                <include>Home_Info_Animation</include>\n                <!-- KODIPERSONAL info block offset v1: 90 px lower, with the logo, under the top bar -->\n                <animation effect=\"slide\" start=\"0,90\" end=\"0,90\" time=\"0\" condition=\"true\">Conditional</animation>"
+    }
+  ]
+}

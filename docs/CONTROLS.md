@@ -152,3 +152,14 @@ The buttons follow the Xbox keyboard:
 | Menu | Done |
 | View | Symbols |
 
+## Search
+
+Y searches the tab you are in: Movies, Series, Live TV channels. On YouTube,
+Y asks what to look for, then Videos, Live now, Channels or Playlists, and for
+videos how recent (Any time, Today, This week, This month, This year).
+
+## Live TV guide
+
+X on a programme opens Kodi's menu with **Add reminder**: Kodi tells you when
+it starts.
+
