@@ -297,13 +297,21 @@ Measure before and after; remove only what nothing in the design uses.
 - [ ] Our own text: setup page, notifications, test pages, settings labels,
       add-on names (service "Setup", repository "Updates"): no add-on or build
       names (see UI rules in section 3).
-- [ ] Third-party screens the user sees, restyled or replaced so they carry no
-      branding: Jacktook's debrid QR dialog, source list and loading screen,
-      next-episode card; TMDb Helper notifications and context menu entries;
-      the AF3 version label in its settings sidebar ("arctic.fuse v3.5.12");
-      YouTube add-on notifications. Patch their skin files or strings the same
-      way as the AF3 patches (marker, backup, re-apply after updates); list here
-      what cannot be changed.
+- [x] (service 1.0.18, `apply_branding`) Third-party screens: text swaps,
+      re-applied after updates, skipped when the text changed upstream.
+      Jacktook: notification heading "Playback" with a plain info icon (was
+      the add-on name and logo), the search progress line, the scraper
+      dialog heading, and its logo/fanart fallback images replaced with blank
+      and dark ones (loading screen, source list). TMDb Helper: the "finding
+      players" progress dialog shown on every play, library and window
+      notifications, maintenance messages. AF3: "arctic.fuse v..." footer and
+      search fallback, and "Kodi .. AF3 v.." labels in settings and dialogs.
+      YouTube notifications say "YouTube" (an account name, allowed).
+      Left as is, not seen in normal use: Jacktook's own settings texts and
+      root menu (donation prompt only shows there), its self-updater dialogs
+      (updates come from the repo), TMDb Helper's player chooser (one player
+      is installed, so it never opens), skin ids on AF3's internal backup
+      settings page. Check on the Xbox for anything missed.
 - [x] (service 1.0.17) One next-episode flow: Jacktook owns the next episode
       of the same show (its card, countdown, "Still watching?"). autoplay.py
       now only plays the next show in Up Next when a show is caught up, never
