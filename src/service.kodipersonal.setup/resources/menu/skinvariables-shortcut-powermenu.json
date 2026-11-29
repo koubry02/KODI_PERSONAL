@@ -1,5 +1,12 @@
 [
     {
+        "label": "Surprise me",
+        "icon": "special://skin/extras/icons/wand-magic-sparkles.png",
+        "path": "NotifyAll(service.kodipersonal.setup,surprise)",
+        "target": "",
+        "guid": "guid-10be9498"
+    },
+    {
         "label": "Setup",
         "icon": "special://skin/extras/icons/sliders.png",
         "path": "NotifyAll(service.kodipersonal.setup,open_setup)",
