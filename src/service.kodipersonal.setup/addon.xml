@@ -44,6 +44,7 @@
     <license>MIT</license>
     <news>v1.0.8
 - Setup page: one page that links and tests everything (Stremio sources, debrid, Trakt, ratings, YouTube, Live TV, subtitles), using each add-on's own sign-in screens, with Test everything. Opens once on first start, with the Menu button and from the settings. Replaces Arctic Fuse 3's own setup wizard, which no longer opens.
+- Auto next episode: 10 s countdown, Still watching? after 3 in a row, next episode's source found early. CAM copies skipped; debrid expiry warning 7 days ahead.
 v1.0.7
 - Controls: installs a keymap for the Xbox controller and media remote (docs/CONTROLS.md). Y is Search, or back to what is playing; View starts Aerial, or stops what plays behind the menus; Play/Pause plays the selected title; channel up/down move between rows; rewind/fast-forward page along a row. In the player B stops and View shrinks to the mini player; Live TV: up/down change channel, Y last channel, Right guide.
 - Button bar: no pill, a soft fade behind it, shown on every main tab, changes when something plays in the background.

@@ -308,6 +308,10 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
   - Services: Real-Debrid, then TorBox as backup.
   - Debrid expiry warning a week before: `debrid_expiration_enabled`,
     `debrid_expiration_threshold = 7`.
+  Applied in 1.0.8: `cam_screener_enabled = false`, debrid expiry 7 days.
+  Not yet: `auto_play` stays false until Change source and the ranking exist
+  and are tested (Stremio/Torrentio results with `show_uncached = false`
+  must be checked first, or sources may disappear).
   The build ranking is a patch to Jacktook's auto-play selection
   (`lib/search.py`, `auto_play()` picks `quality_matches[0]`). Re-apply it
   after Jacktook updates, with a marker and a version check, exactly like the
@@ -331,7 +335,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [ ] Skip intro button (page 25) per Phase 1.
 - [ ] Subtitle nudge bubble (page 26): left/right shift by 0.5 s while the
       subtitle panel is open; dual subtitles per Phase 1.
-- [ ] Auto next episode (page 27) via Jacktook: `playnext_dialog_enabled`,
+- [x] (settings in service 1.0.8; dialog restyle still to do) Auto next episode (page 27) via Jacktook: `playnext_dialog_enabled`,
       `playnext_auto_timeout = 10`, `playnext_threshold = 3` (Still watching?),
       `autoscrape_next_episode = true` (source ready early). Restyle its dialog
       to the card on page 27.
