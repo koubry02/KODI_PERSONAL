@@ -53,7 +53,7 @@
           }
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1101",
@@ -162,7 +162,7 @@
           }
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1102",
@@ -194,7 +194,7 @@
           }
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1103",
@@ -226,7 +226,7 @@
           }
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1104",
@@ -397,5 +397,5 @@
       "path": "Quit()"
     }
   ],
-  "_mode_comment": "Per tab layout (AF3 HomeSwitcher mode). Combined is the design's cinema layout: the focused title's info large on top, the row names as a selector (chips), and one row of posters. Simple has no info panel (seen on the Xbox 2026-11-29). YouTube keeps Standard."
+  "_mode_comment": "Per tab layout (AF3 HomeSwitcher mode). All Standard: Simple has no info panel, and Combined left For You empty with the top bar hidden on the Xbox (2026-11-29). Change only with a photo check; every change forces a slow skin rebuild once."
 }
