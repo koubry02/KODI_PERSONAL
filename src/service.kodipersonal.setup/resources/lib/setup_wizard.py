@@ -102,9 +102,45 @@ def _date(text):
         return ''
 
 
-def _run(builtin):
-    """Run an add-on's own flow and wait until it finishes."""
-    xbmc.executebuiltin(builtin, True)
+BUSY = ('busydialog', 'busydialognocancel')
+
+
+def _busy_only():
+    return any(xbmc.getCondVisibility('Window.IsActive({})'.format(b)) for b in BUSY)
+
+
+def _addon_window_open():
+    """A dialog of the add-on is on screen (not just a spinner)."""
+    return xbmc.getCondVisibility('System.HasActiveModalDialog') and not _busy_only()
+
+
+def _run(builtin, start_timeout=12.0, finish_timeout=900.0):
+    """Run an add-on's own flow (sign-in, QR code...) and come back only once
+    the user is done with it. RunPlugin returns at once while the add-on starts
+    in the background, so the page used to reopen and the add-on's window then
+    appeared on top of it a few seconds later. Now: a spinner while it starts,
+    wait for its window, wait until that has been closed for a moment."""
+    monitor = xbmc.Monitor()
+    xbmc.executebuiltin('ActivateWindow(busydialognocancel)')
+    xbmc.executebuiltin(builtin)
+    waited, started = 0.0, False
+    while waited < start_timeout and not monitor.abortRequested():
+        if _addon_window_open():
+            started = True
+            break
+        monitor.waitForAbort(0.25)
+        waited += 0.25
+    xbmc.executebuiltin('Dialog.Close(busydialognocancel)')
+    if not started:
+        return  # finished without a window (or only a notification)
+    quiet, waited = 0.0, 0.0
+    while waited < finish_timeout and not monitor.abortRequested():
+        # Busy spinners between the add-on's screens count as still working.
+        quiet = 0.0 if xbmc.getCondVisibility('System.HasActiveModalDialog') else quiet + 0.25
+        if quiet >= 1.5:
+            return
+        monitor.waitForAbort(0.25)
+        waited += 0.25
 
 
 # ---------------------------------------------------------------- steps
@@ -467,15 +503,21 @@ class SetupPage(object):
 
     def show(self):
         """The one setup page. Returns when the user picks Done or goes back."""
+        from resources.lib import ui
         focus = 0
         while not xbmc.Monitor().abortRequested():
-            items = []
+            rows = []
             for step in self.steps:
                 state, text = self._status(step)
-                items.append(self._item(step.label, text, state))
-            items.append(self._item('Test everything', 'Check every link and account now', READY, word=False))
-            items.append(self._item('Done', 'Open it again any time: gear icon or Menu, then Setup', READY, word=False))
-            pick = xbmcgui.Dialog().select('Setup', items, preselect=focus, useDetails=True)
+                rows.append({'label': step.label, 'line': text, 'value': STATE_WORD[state],
+                             'status': state, 'detail': text})
+            rows.append({'label': 'Test everything', 'line': 'Check every link and account now',
+                         'icon': 'kp/status_ready.png',
+                         'detail': 'Runs every check above and updates each line.'})
+            rows.append({'label': 'Done', 'line': 'Open it again any time: gear icon or Menu, then Setup',
+                         'detail': 'You can come back to any line later.'})
+            pick = ui.select('Setup', rows, subtitle='Link your accounts once. Each line shows where it stands.',
+                             preselect=focus)
             focus = max(pick, 0)
             if pick < 0 or pick == len(self.steps) + 1:
                 break

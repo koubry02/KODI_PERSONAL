@@ -87,6 +87,11 @@ def handle(name, addon_id, log):
     if xbmcgui.Window(10000).getProperty('kodipersonal.buttontest') == 'true':
         return True   # the button test page is open: buttons only get ticked off
     playing_behind = background_playing()
+    try:  # every press we handle gets a visible reaction on the button bar
+        from resources.lib import hints
+        hints.flash({'menu': 'menu', 'playermenu': 'menu'}.get(name, name))
+    except Exception:
+        pass
     if name == 'y':
         # Y: back to what is playing, otherwise search.
         xbmc.executebuiltin('Action(FullScreen)' if playing_behind else

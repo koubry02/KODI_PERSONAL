@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.25'
+SERVICE_VERSION = '1.0.28'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2099,6 +2099,19 @@ BRANDING_TEXT = (
          'Dialog().ok("Jacktook",', 'Dialog().ok("Sources",'),
         (os.path.join('resources', 'language', 'English', 'strings.po'),
          'msgid "Jacktook [COLOR FFFF6B00]%s[/COLOR]"', 'msgid "[COLOR FFFF6B00]%s[/COLOR]"'),
+        # Stremio answers a wrong email or password with an error message, not
+        # a failed request, so Jacktook carried on and showed a misleading
+        # "Add-ons Import Failed, check the log". Raise Stremio's own reason
+        # instead, so its "Login Failed" box says what is wrong.
+        (os.path.join('lib', 'api', 'stremio', 'api_client.py'),
+         '        self.authKey = res.get("result", {}).get("authKey", None)\n'
+         '        return self.authKey\n',
+         '        self.authKey = res.get("result", {}).get("authKey", None)\n'
+         '        if not self.authKey:  # KODIPERSONAL stremio login reason\n'
+         '            err = res.get("error") or {}\n'
+         '            msg = err.get("message") if isinstance(err, dict) else str(err)\n'
+         '            raise ValueError(msg or "Stremio did not accept the email or password")\n'
+         '        return self.authKey\n'),
     )),
     ('plugin.video.themoviedb.helper', (
         (os.path.join('resources', 'tmdbhelper', 'lib', 'player', 'dialog', 'player.py'),
@@ -2808,6 +2821,7 @@ def main():
     try:
         from resources.lib.hints import ButtonHints
         hints = ButtonHints(ADDON, log, os.path.join(ADDON_PATH, 'resources', 'hints'))
+        hints.start(monitor)
     except Exception as exc:
         log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
@@ -2869,8 +2883,6 @@ def main():
                 autoplay.tick()
             except Exception as exc:
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
-        if hints is not None:
-            hints.tick()
         tickers.tick_all(watchers, log)
         if monitor.take('surprise'):
             try:
