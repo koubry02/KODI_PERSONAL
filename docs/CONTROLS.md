@@ -136,3 +136,19 @@ The bar at the bottom shows only what matters right now (see TODO Phase 2):
 default A Select, B Back, X Options, Y Search; background play adds Y Now
 playing and View Stop; Live TV shows Y Last channel; the guide shows X Remind
 me and Y Now; Surprise me shows Y Another one. The player shows no bar.
+
+## Keyboard (search, sign-in codes)
+
+Kodi draws its own keyboard; the Xbox system keyboard cannot be used by Kodi.
+The buttons follow the Xbox keyboard:
+
+| Button | Action |
+|---|---|
+| A | Type the key |
+| B | Close the keyboard |
+| X | Backspace |
+| Y / left stick click | Shift |
+| LB / RB, LT / RT | Move the cursor |
+| Menu | Done |
+| View | Symbols |
+
