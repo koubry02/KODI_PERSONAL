@@ -179,7 +179,7 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       second run with the remote when it arrives. Until then, remote-only
       mappings in `docs/CONTROLS.md` stay as planned but unconfirmed.
 
-- [~] Poster colour for the glow. TMDb Helper's colour extraction needs PIL.
+- [x] Poster colour for the glow (PIL confirmed on the Xbox). TMDb Helper's colour extraction needs PIL.
       Kodi Omega's win10-x64 (Xbox) build dependencies include
       `pillow-6.2.1-win10-x64` (`project/BuildDependencies/scripts/0_package.target-win10-x64.list`),
       so it should be available; the Xbox check confirms it. Test whether
@@ -204,8 +204,19 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       events skip Kodi's long-press handling). "Hold B to stop" became "View =
       Stop while something plays in the background" and a Stop button in the
       player controls. Design and `docs/CONTROLS.md` updated.
-- [?] Key test on the Xbox (controller and media remote): which buttons
-      arrive and under which name. Shipped as a 2-minute test mode that shows a
+- [~] Key test on the Xbox (controller and media remote): which buttons
+      arrive and under which name. First run (2026-11-29, controller): the
+      keymap test confused the owner (buttons also acted on the screen, B could
+      not go back). Replaced in 1.0.9 by a dedicated page
+      (`resources/lib/buttontest.py`) that asks for one button at a time; tap B
+      three times to close. Results go to the log and `xbox_check.txt`.
+- [x] Xbox check results (2026-11-29): Kodi 22.0-RC2 (21.90.902), UWP, Python
+      3.14.10; PIL available (script.module.pil 5.1.0), so the poster-colour
+      glow can use real poster colours. AF3 3.5.12, TMDb Helper 6.22.7, Trakt
+      module 1.3.6, Jacktook 1.22.0, YouTube 7.4.4, IPTV Simple 22.6.5,
+      Aerial 3.0.3, a4kSubtitles 3.26.1. **The Xbox runs Kodi 22 (Piers)**:
+      check every Kodi-version assumption (keymaps, window names, PVR instance
+      settings) against Kodi 22, not 21. Shipped as a 2-minute test mode that shows a
       notification per button (see Phase 1 diagnostic).
 - [?] Kore pairing by QR code. If Kore cannot scan a QR, show IP and port with
       steps instead (or suggest Yatse).
