@@ -131,14 +131,14 @@ class ButtonHints(object):
             return
         glow, label, text = parts
         try:
-            glow.setVisible(True)
+            glow.setColorDiffuse('DDFFFFFF')
             label.setLabel(text, textColor='FFFFFFFF')
         except Exception:
             return
 
         def revert():
             try:
-                glow.setVisible(False)
+                glow.setColorDiffuse('00FFFFFF')
                 label.setLabel(text, textColor=TEXT_COLOR)
             except Exception:
                 pass
@@ -183,9 +183,11 @@ class ButtonHints(object):
         self.by_key = {}
         glows = []
         for key, text, gx, lx, lw in layout(items):
+            # Fully transparent until a press: hiding it after adding it let it
+            # flash on for a frame every time the bar was rebuilt (tab switch).
             glow = xbmcgui.ControlImage(gx - 40, ROW_CY - 57, GLYPH + 80, 114,
                                         os.path.join(self.media, 'glow.png'), aspectRatio=0,
-                                        colorDiffuse='DDFFFFFF')
+                                        colorDiffuse='00FFFFFF')
             glows.append(glow)
             controls.append(glow)
             controls.append(xbmcgui.ControlImage(
@@ -197,8 +199,6 @@ class ButtonHints(object):
             controls.append(label)
             self.by_key[key] = (glow, label, text)
         window.addControls(controls)
-        for glow in glows:
-            glow.setVisible(False)
         self.window = window
         self.window_id = window_id
         self.controls = controls
@@ -243,10 +243,8 @@ class ButtonHints(object):
                     c.setVisible(False)
                 self.visible = False
             elif not idle and not self.visible:
-                glows = [parts[0] for parts in self.by_key.values()]
                 for c in self.controls:
-                    if c not in glows:  # press glows only show on a press
-                        c.setVisible(True)
+                    c.setVisible(True)
                 self.visible = True
         except Exception as exc:
             self.log('Button bar: {}'.format(exc), xbmc.LOGWARNING)
