@@ -293,5 +293,28 @@
             "tmdb_type": "movie",
             "sort_by": "vote_average.desc"
         }
+    ],
+    "_powermenu_comment": "Items of the Options menu (AF3 window 1170), opened by the Settings (gear) icon in the top bar and by the Menu button. Replaces AF3's default (Favourites, File manager, Profiles, Exit): no file manager or profiles on this build.",
+    "powermenu": [
+        {
+            "label": "Setup",
+            "icon": "special://skin/extras/icons/sliders.png",
+            "path": "NotifyAll(service.kodipersonal.setup,open_setup)"
+        },
+        {
+            "label": "Aerial",
+            "icon": "special://skin/extras/icons/mountain-sun.png",
+            "path": "ActivateScreensaver"
+        },
+        {
+            "label": "$LOCALIZE[5]",
+            "icon": "special://skin/extras/icons/gear.png",
+            "path": "ActivateWindow(settings)"
+        },
+        {
+            "label": "$LOCALIZE[13009]",
+            "icon": "special://skin/extras/icons/power.png",
+            "path": "Quit()"
+        }
     ]
 }

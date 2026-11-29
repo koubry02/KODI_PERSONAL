@@ -1,0 +1,30 @@
+[
+    {
+        "label": "Setup",
+        "icon": "special://skin/extras/icons/sliders.png",
+        "path": "NotifyAll(service.kodipersonal.setup,open_setup)",
+        "target": "",
+        "guid": "guid-c0777640"
+    },
+    {
+        "label": "Aerial",
+        "icon": "special://skin/extras/icons/mountain-sun.png",
+        "path": "ActivateScreensaver",
+        "target": "",
+        "guid": "guid-3e5f3b0d"
+    },
+    {
+        "label": "$LOCALIZE[5]",
+        "icon": "special://skin/extras/icons/gear.png",
+        "path": "ActivateWindow(settings)",
+        "target": "",
+        "guid": "guid-62be433c"
+    },
+    {
+        "label": "$LOCALIZE[13009]",
+        "icon": "special://skin/extras/icons/power.png",
+        "path": "Quit()",
+        "target": "",
+        "guid": "guid-25d3a080"
+    }
+]
