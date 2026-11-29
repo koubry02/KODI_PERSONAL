@@ -166,8 +166,13 @@ class ButtonHints(object):
 
         def loop():
             while not monitor.abortRequested():
-                if home.getProperty('kodipersonal.buttonbar') != token:
+                owner = home.getProperty('kodipersonal.buttonbar')
+                if owner and owner != token:
                     break        # a newer bar took over
+                if not owner:
+                    # A skin reload (menu rebuild after an update) wipes Home
+                    # properties. That used to stop the bar for good.
+                    home.setProperty('kodipersonal.buttonbar', token)
                 self.tick()
                 if monitor.waitForAbort(interval):
                     break
@@ -271,6 +276,16 @@ class ButtonHints(object):
             self._guess_press(window_id)
             if window_id not in HUB_WINDOWS:
                 return
+            # A dialog or the keyboard is on top: hide and touch nothing else.
+            # Adding or removing controls under an open keyboard is not safe.
+            dialog_up = xbmc.getCondVisibility('System.HasActiveModalDialog') or \
+                xbmc.getCondVisibility('Window.IsVisible(virtualkeyboard)')
+            if dialog_up:
+                if self.visible:
+                    for c in self.controls:
+                        c.setVisible(False)
+                    self.visible = False
+                return
             from resources.lib.keys import background_playing
             items = wanted_items(background_playing(), window_id)
             if self.controls and (window_id != self.window_id or self.items != items
@@ -286,9 +301,7 @@ class ButtonHints(object):
                 self.flash(pending[0])
                 self.hold_until = time.time() + FLASH_SECONDS
             held = time.time() < getattr(self, 'hold_until', 0)
-            idle = not held and xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS or \
-                (not held and xbmc.getCondVisibility('System.HasActiveModalDialog')) or \
-                xbmc.getCondVisibility('Window.IsActive(virtualkeyboard)')
+            idle = not held and xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS
             if idle and self.visible:
                 for c in self.controls:
                     c.setVisible(False)

@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.35'
+SERVICE_VERSION = '1.0.36'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -548,6 +548,16 @@ def apply_skin_patches():
     af3_path = resolve_af3_path()
     if not af3_path:
         return []
+    # Files the patches need inside the skin (fonts must sit in its fonts folder).
+    assets = os.path.join(ADDON_PATH, 'resources', 'skinassets')
+    for root, _dirs, files in os.walk(assets):
+        for name in files:
+            src = os.path.join(root, name)
+            rel = os.path.relpath(src, assets)
+            dest = os.path.join(af3_path, rel)
+            data = _read_bytes(src)
+            if data is not None:
+                _copy_if_different(data, os.path.dirname(dest), dest, 'Skin asset ' + rel)
     try:
         from resources.lib import skinpatch
         return skinpatch.apply(af3_path, os.path.join(ADDON_PATH, 'resources', 'skinpatches'), log)
