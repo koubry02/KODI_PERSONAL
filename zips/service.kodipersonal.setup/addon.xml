@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="KODI Personal Setup (Xbox)"
-       version="1.0.11"
+       version="1.0.12"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -42,7 +42,9 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.11
+    <news>v1.0.12
+- Tabs and rows from the design: For You is the first tab and the home screen (Continue Watching, This Week, Up Next, Continue Movies, Watchlist), then Discover (Trending Series and Movies, Recommended Shows and Movies, Hidden Gems), Movies and Series (Trending, Sci-Fi, Top Rated), YouTube (Home, Subscriptions, Watch Later, Playlists, Liked, History), Live TV.
+v1.0.11
 - Controller layout: Kodi 22 reads the Xbox controller as a game controller, so the controls now cover it too. LB/RB switch tabs (episodes in the player, channels in Live TV), LT/RT page along a row (10 s back / 30 s forward in the player), left stick click plays or pauses. Y, View, Menu, B and X work as in docs/CONTROLS.md.
 v1.0.10
 - Button test fixed: every button now reports its own name (as a game controller or as a remote), so Y is recorded as whatever Kodi receives instead of blocking. Nothing else reacts during the test. The Xbox check shows once more.
