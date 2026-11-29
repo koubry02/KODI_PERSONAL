@@ -385,7 +385,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       has trailer support via TMDb Helper `info=videos`); badges; Play, Trailer,
       Watchlist, Rate; three top reviews; below: Trailers and teasers, Cast,
       More like this, Collection.
-- [ ] Reviews page: Most liked, Newest, Highest rated, Critics (TMDb); spoilers
+- [~] (1.0.23: AF3's reviews row on the details page is back on) Reviews page: Most liked, Newest, Highest rated, Critics (TMDb); spoilers
       hidden until A.
 - [ ] Actor page: photo, facts, filmography sorted by IMDb with Best rated,
       Newest, Movies, Series, Not watched chips.

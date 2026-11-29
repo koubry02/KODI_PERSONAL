@@ -19,7 +19,7 @@
     "indicator.disablelibrary": true,
     "indicator.disablepvrguidecatchup": true,
     "videoinfo.widgets.disablecrew": true,
-    "videoinfo.widgets.disablecomments": true,
+    "videoinfo.widgets.disablecomments": false,
     "videoinfo.widgets.disablecollection": true,
     "VideoInfo.Widgets.DisableOnlineGallery": true,
     "defaultconfig.initdone": true,
@@ -70,5 +70,6 @@
     "HomeSwitcher.LoopBack"
   ],
   "_options_comment": "The top-bar button AF3 calls Power opens the Options menu (window 1170); it shows a gear and stays on (LoopBack reset). HomeSwitcher.OnUp 'none' stops Up on the tab bar from opening the side menu: only the gear and the Menu button open it.",
-  "_comment_ratings": "Rating badges (design: ratings): IMDb, Rotten Tomatoes critics, then Metacritic (movies) or Trakt (series). IMDb and Rotten Tomatoes come from the OMDb key set on the Setup page."
+  "_comment_ratings": "Rating badges (design: ratings): IMDb, Rotten Tomatoes critics, then Metacritic (movies) or Trakt (series). IMDb and Rotten Tomatoes come from the OMDb key set on the Setup page.",
+  "_comment_reviews": "Reviews row on the details page is on (design: reviews); it was off in early builds."
 }
