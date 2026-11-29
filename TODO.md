@@ -174,7 +174,10 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       each remote button, including long presses). Re-run from the service
       settings. The report is also saved to the service profile as
       `xbox_check.txt` and logged. Waiting for the owner's results; record them
-      below and update `docs/CONTROLS.md`.
+      below and update `docs/CONTROLS.md`. The owner has ordered the media remote
+      (not arrived yet on 2026-11-29): first run is controller only; ask for a
+      second run with the remote when it arrives. Until then, remote-only
+      mappings in `docs/CONTROLS.md` stay as planned but unconfirmed.
 
 - [?] Poster colour for the glow. TMDb Helper's colour extraction needs PIL,
       which may not exist on Kodi for Xbox. Test whether
