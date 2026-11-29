@@ -101,6 +101,21 @@ Product:
 - Source auto-pick follows the owner's rules (Section 5, Play). Seeds are shown
   in the source list and used as the second tie-breaker.
 
+UI rules (owner, 2026-11-29):
+- **No branding.** Nothing on screen names an add-on, a tool or the build:
+  no Jacktook, TMDb Helper, a4kSubtitles, Arctic Fuse, IPTV Simple,
+  SkinVariables, KODI_PERSONAL, version numbers or add-on logos. Use plain
+  words: Sources, Ratings, Subtitles, Live TV, Setup, Options. Names of
+  accounts the user signs in to (Real-Debrid, TorBox, Trakt, Stremio, YouTube,
+  OMDb) stay, because the user must know which account a code is for.
+  Technical names may appear only in logs and in the Xbox check report.
+- **Every interaction is smart and well thought out:** one clear thing to do
+  per screen, sensible defaults, no dead ends, B always gets out, no duplicate
+  prompts (one next-episode countdown, one "Still watching?").
+- **Top bar right side:** now-playing pill (only while something plays),
+  Search, Aerial, **Settings** (opens Options: accounts and setup, playback
+  switches, source rules, phone remote, Kodi settings), divider, clock, weather.
+
 Hard limits and facts:
 - Do not add or commit the Microsoft/Xbox logo. The owner uploads their own
   `splash/logo.png`; the build only fetches it.
@@ -277,6 +292,26 @@ Measure before and after; remove only what nothing in the design uses.
       and reviews fetched for the focused item only.
 - [ ] Target and result: write the before and after times here.
 
+### Phase 1d: plain words and one flow per job (owner, 2026-11-29)
+
+- [ ] Our own text: setup page, notifications, test pages, settings labels,
+      add-on names (service "Setup", repository "Updates"): no add-on or build
+      names (see UI rules in section 3).
+- [ ] Third-party screens the user sees, restyled or replaced so they carry no
+      branding: Jacktook's debrid QR dialog, source list and loading screen,
+      next-episode card; TMDb Helper notifications and context menu entries;
+      the AF3 version label in its settings sidebar ("arctic.fuse v3.5.12");
+      YouTube add-on notifications. Patch their skin files or strings the same
+      way as the AF3 patches (marker, backup, re-apply after updates); list here
+      what cannot be changed.
+- [ ] One next-episode flow: `resources/lib/autoplay.py` (old Up Next fallback,
+      written for Red Light, which is gone) and Jacktook's playnext both exist.
+      Keep Jacktook's countdown for the next episode; keep autoplay.py only for
+      "show caught up, play the next show in Up Next" if the owner wants it, with
+      one shared "Still watching?" count. Otherwise remove autoplay.py and its
+      settings.
+- [ ] Settings button in the top bar (with the Cinema top bar in Phase 2).
+
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)
 
 All AF3 changes are applied by the service as patches to files it owns, with a
@@ -287,7 +322,8 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [ ] Top bar (page 2):
   - tabs at 29 px, current tab underlined; tab under focus becomes a white pill;
   - right cluster: now-playing pill (only while something plays), search icon,
-    Aerial icon, thin divider, clock, moon or sun icon, temperature;
+    Aerial icon, Settings icon, thin divider, clock, moon or sun icon,
+    temperature;
   - soft dark fade behind the bar.
   Done when every hub window shows the same bar and the focus states match page 2.
 - [x] Keymap `special://profile/keymaps/kodipersonal.xml` written by the
