@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.34'
+SERVICE_VERSION = '1.0.35'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2890,6 +2890,12 @@ def main():
             except Exception as exc:
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
         tickers.tick_all(watchers, log)
+        if monitor.take('youtube_search'):
+            try:
+                from resources.lib import youtube_search
+                youtube_search.run(log)
+            except Exception as exc:
+                log('YouTube search: failed: {}'.format(exc), xbmc.LOGERROR)
         if monitor.take('surprise'):
             try:
                 surprise.open()

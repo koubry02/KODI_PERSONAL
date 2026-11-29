@@ -1,5 +1,12 @@
 [
     {
+        "label": "Surprise me",
+        "icon": "",
+        "path": "plugin://service.kodipersonal.setup/?row=surprise&type=movie",
+        "target": "videos",
+        "guid": "guid-ee137392"
+    },
+    {
         "label": "Trending Series",
         "icon": "",
         "path": "plugin://plugin.video.themoviedb.helper/?info=trending_day&tmdb_type=tv&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true&labelformatting=false",

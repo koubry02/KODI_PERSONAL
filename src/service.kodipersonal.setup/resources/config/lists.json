@@ -70,6 +70,11 @@
       "type": "widgets",
       "widgets": [
         {
+          "label": "Surprise me",
+          "_comment": "20 well-rated titles you have not watched, drawn at random each load (plugin.py of the setup add-on).",
+          "path": "plugin://service.kodipersonal.setup/?row=surprise&type=movie"
+        },
+        {
           "label": "Trending Series",
           "params": {
             "info": "trending_day",
