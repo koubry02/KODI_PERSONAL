@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.15'
+SERVICE_VERSION = '1.0.16'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2066,6 +2066,170 @@ def patch_af3_search_back():
     return True
 
 
+# Source rules (resources/lib/kp_source_rules.py, TODO Phase 4). Jacktook picks
+# the first source in its list when it auto-plays, so the build re-orders the
+# list with the owner's rules (usable, cached, 4K, same release group, size,
+# HDR10, Atmos, Real-Debrid then TorBox, bigger, seeds) and lets auto-play
+# start only a usable, cached source; with none, the source list opens.
+# Three small edits plus a helper block, all or nothing:
+#   lib/search.py       rank final_results before auto-play or the list,
+#                       and pick from the ranked list in auto_play()
+#   lib/utils/player/utils.py  same for the next episode found while watching
+# Applied on every start (a Jacktook update replaces the files), idempotent
+# (marker), and it stands down if any anchor is missing, leaving Jacktook stock.
+# auto_play is switched on only while the patch is in place.
+JT_RULES_MARKER = '# KODIPERSONAL source rules v1'
+JT_RULES_HELPERS = (
+    '\n\n' + JT_RULES_MARKER + '\n'
+    'def _kp_rules():\n'
+    '    import importlib.util\n'
+    '    import sys\n'
+    '    import xbmcvfs\n'
+    '    mod = sys.modules.get("kp_source_rules")\n'
+    '    if mod is None:\n'
+    '        path = xbmcvfs.translatePath(\n'
+    '            "special://home/addons/service.kodipersonal.setup/resources/lib/kp_source_rules.py")\n'
+    '        spec = importlib.util.spec_from_file_location("kp_source_rules", path)\n'
+    '        mod = importlib.util.module_from_spec(spec)\n'
+    '        spec.loader.exec_module(mod)\n'
+    '        sys.modules["kp_source_rules"] = mod\n'
+    '    return mod\n'
+    '\n\n'
+    'def _kp_rank(results, mode="", tv_data=None):\n'
+    '    try:\n'
+    '        return _kp_rules().rank(results, mode, tv_data)\n'
+    '    except Exception as e:\n'
+    '        kodilog(f"Source rules skipped: {e}")\n'
+    '        return results\n'
+    '\n\n'
+    'def _kp_is_ranked(results):\n'
+    '    try:\n'
+    '        return _kp_rules().is_ranked(results)\n'
+    '    except Exception:\n'
+    '        return False\n'
+    '\n\n'
+    'def _kp_autoplay_ok(result):\n'
+    '    try:\n'
+    '        return _kp_rules().autoplay_ok(result)\n'
+    '    except Exception:\n'
+    '        return False\n')
+JT_RULES_FILES = (
+    (os.path.join('lib', 'search.py'), (
+        ('    if not final_results:\n        notification(translation(90358))\n',
+         '    final_results = _kp_rank(final_results, mode, tv_data)  ' + JT_RULES_MARKER + '\n'
+         '    if not final_results:\n        notification(translation(90358))\n'),
+        ('    preferred_quality = str(get_setting("auto_play_quality"))\n'
+         '    quality_matches = [\n'
+         '        r for r in filtered_results if preferred_quality.lower() in r.quality.lower()\n'
+         '    ]\n',
+         '    if _kp_is_ranked(filtered_results):  ' + JT_RULES_MARKER + '\n'
+         '        quality_matches = [r for r in filtered_results if _kp_autoplay_ok(r)]\n'
+         '    else:\n'
+         '        preferred_quality = str(get_setting("auto_play_quality"))\n'
+         '        quality_matches = [\n'
+         '            r for r in filtered_results if preferred_quality.lower() in r.quality.lower()\n'
+         '        ]\n'),
+    )),
+    (os.path.join('lib', 'utils', 'player', 'utils.py'), (
+        ('        results = raw_results\n        _extract_quality_from_titles(results)\n',
+         '        results = raw_results\n        _extract_quality_from_titles(results)\n'
+         '        results = _kp_rank(results, item_data.get("mode", ""), next_tv_data)  '
+         + JT_RULES_MARKER + '\n'),
+        ('        preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
+         '        quality_matches = [r for r in results if preferred_quality.lower() in r.quality.lower()]\n'
+         '        if not quality_matches:\n'
+         '            quality_matches = results\n',
+         '        if _kp_is_ranked(results):  ' + JT_RULES_MARKER + '\n'
+         '            quality_matches = [r for r in results if _kp_autoplay_ok(r)]\n'
+         '            if not quality_matches:\n'
+         '                kodilog("Autoscrape: no cached source for the next episode")\n'
+         '                return\n'
+         '        else:\n'
+         '            preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
+         '            quality_matches = [r for r in results if preferred_quality.lower() in r.quality.lower()]\n'
+         '            if not quality_matches:\n'
+         '                quality_matches = results\n'),
+    )),
+)
+
+
+def _jacktook_rules_plan(jt_path):
+    """Return [(target, new_text)] for files that still need the patch, None if
+    any anchor is missing (stand down), or [] when everything is in place."""
+    plan = []
+    for relpath, edits in JT_RULES_FILES:
+        target = os.path.join(jt_path, relpath)
+        if not os.path.isfile(target):
+            log('Source rules: {} not found in Jacktook; standing down.'.format(relpath),
+                xbmc.LOGWARNING)
+            return None
+        with open(target, 'r', encoding='utf-8') as fh:
+            text = fh.read()
+        if JT_RULES_MARKER in text:
+            continue
+        for old, new in edits:
+            if text.count(old) != 1:
+                log('Source rules: anchor not found once in {}; Jacktook changed, '
+                    'standing down.'.format(relpath), xbmc.LOGWARNING)
+                return None
+            text = text.replace(old, new, 1)
+        text = text.rstrip('\n') + JT_RULES_HELPERS
+        compile(text, target, 'exec')
+        plan.append((target, text))
+    return plan
+
+
+def patch_jacktook_source_rules():
+    """Apply the source rules patch, then set Jacktook's auto_play to match
+    (on with the patch, off without it). Returns True when the patch is in place."""
+    try:
+        jt = xbmcaddon.Addon(JACKTOOK_ID)
+    except Exception:
+        return False
+    in_place = False
+    try:
+        jt_path = xbmcvfs.translatePath(jt.getAddonInfo('path'))
+        plan = _jacktook_rules_plan(jt_path)
+        if plan is not None:
+            for target, text in plan:
+                tmp = target + '.kodipersonal.tmp'
+                with open(tmp, 'w', encoding='utf-8') as fh:
+                    fh.write(text)
+                os.replace(tmp, target)
+                cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
+                stem = os.path.splitext(os.path.basename(target))[0] + '.'
+                if os.path.isdir(cache_dir):
+                    for name in os.listdir(cache_dir):
+                        if name.startswith(stem):
+                            try:
+                                os.remove(os.path.join(cache_dir, name))
+                            except Exception:
+                                pass
+                log('Source rules: patched {}.'.format(os.path.relpath(target, jt_path)))
+            in_place = True
+    except Exception as exc:
+        log('Source rules patch failed: {}'.format(exc), xbmc.LOGERROR)
+        in_place = False
+    want = {'auto_play': 'true' if in_place else 'false'}
+    if in_place:
+        want['auto_play_quality'] = '4K'
+    for key, value in want.items():
+        if jt.getSetting(key) != value:
+            jt.setSetting(key, value)
+            log('Source rules: Jacktook {} set to {}.'.format(key, value))
+    return in_place
+
+
+def update_playing_release(player, home):
+    """Keep the Home property with the playing file name current, so the next
+    episode can keep the same release group (kp_source_rules.rank)."""
+    try:
+        name = player.getPlayingFile() if player.isPlayingVideo() else ''
+    except Exception:
+        name = ''
+    if name and home.getProperty('kodipersonal.playing_release') != name:
+        home.setProperty('kodipersonal.playing_release', name)
+
 AF3_HOME_RELPATH = os.path.join('1080i', 'Includes_Home.xml')
 AF3_HOME_BACK_MARKER = '<!-- KODIPERSONAL home back v1 -->'
 AF3_HOME_BACK_OLD = (
@@ -2348,6 +2512,7 @@ def hourly_maintenance(monitor):
     patch_af3_loading_screen()
     patch_af3_search_back()
     patch_af3_home_back()
+    patch_jacktook_source_rules()
     apply_keymap()
     log('Hourly maintenance end.')
 
@@ -2458,6 +2623,7 @@ def main():
     patch_af3_loading_screen()
     patch_af3_search_back()
     patch_af3_home_back()
+    patch_jacktook_source_rules()
     apply_keymap()
 
     # Assert Kodi's two update policies (install automatically, and accept
@@ -2532,9 +2698,12 @@ def main():
     log('Startup timing: service start steps done {:.1f} s after the service started.'.format(
         time.time() - SERVICE_STARTED_AT))
     home_ready_logged = False
+    release_player = xbmc.Player()
+    release_home = xbmcgui.Window(10000)
     while not monitor.abortRequested():
         if monitor.waitForAbort(1):
             break
+        update_playing_release(release_player, release_home)
         if not home_ready_logged and xbmc.getCondVisibility('Window.IsActive(home)') \
                 and not xbmc.getCondVisibility('System.HasActiveModalDialog'):
             home_ready_logged = True
