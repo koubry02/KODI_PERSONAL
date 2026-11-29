@@ -469,7 +469,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 Kodi keeps playing when you leave full screen; this phase makes it visible and
 controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 
-- [ ] Mini player: AF3 VideoWindow in the empty top-right area of hub windows
+- [~] (1.0.22, `resources/skinpatches/10_mini_player.json` via the skin patch engine `resources/lib/skinpatch.py`: new skin edits are JSON files) Mini player, not focusable yet (Y/View control it): AF3 VideoWindow in the empty top-right area of hub windows
       while `Player.HasVideo` and not full screen. Title and "Ends at" under it.
       Focusable (move up to it): Full screen, Pause, Stop.
 - [x] (1.0.20, `tickers.PauseWhenMinimised`, off by default) Switch: "Pause movies and series when minimised" (YouTube and Live TV
