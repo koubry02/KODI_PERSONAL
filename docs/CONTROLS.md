@@ -28,8 +28,11 @@ the keymap section is `<remote>`, never `<gamepad>` or `<joystick>`.
 | Xbox button | none | opens the Xbox guide |
 | Volume, mute | none | control the TV or soundbar directly |
 
-Hold: Kodi receives repeat events with a hold time for remote buttons. Whether
-`mod="longpress"` works on Xbox is confirmed by the key test (TODO Phase 1).
+No long press: on Xbox, button events go straight to `CInputManager::HandleKey`
+(`XBMC_BUTTON`), which skips Kodi's long-press logic, and `<remote>` keymap
+entries cannot carry `mod="longpress"` (only keyboard entries can). Holding a
+button just repeats it. So nothing in this build relies on holding a button.
+Checked in the Kodi Omega source on 2026-11-29.
 
 ## Routing
 
@@ -47,12 +50,11 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 | B / Back | Back. On a tab's first row: jump to For You |
 | X | Options for the selected item (watchlist, watched, trailer, choose source) |
 | Y | Search (scoped to the current tab). While something plays in the background: open it |
-| View | Start Aerial |
+| View | Start Aerial. While something plays in the background: Stop it |
 | Menu | Options (playback switches, source rules, phone remote) |
 | Play/Pause | Play the selected title directly (skips details). While something plays in the background: pause or resume it |
 | Rewind / Fast-forward | Page left / right along the current row |
 | Channel up / down | Previous / next row in the tab (one row per press, like scrolling). In long lists and grids: page up / down |
-| Hold B | Stop background playback (if long press works; otherwise use the mini player's Stop) |
 
 Changing tabs: press up to reach the top bar, then left or right.
 
@@ -60,7 +62,7 @@ Changing tabs: press up to reach the top bar, then left or right.
 
 | Button | Action |
 |---|---|
-| OK/A | Show the controls |
+| OK/A | Show the controls (Pause, Subtitles, Audio, Change source, Next episode, Stop) |
 | Play/Pause | Pause / resume |
 | Left / Right | 10 s back / forward |
 | Up / Down | Next chapter or big step forward / back |
@@ -68,10 +70,9 @@ Changing tabs: press up to reach the top bar, then left or right.
 | Channel up / down | Next / previous episode |
 | X | Subtitles and more panel |
 | Y | The on-screen prompt if one is showing (Skip intro, Play next), otherwise what is playing (4K, HDR10, Atmos) |
-| View | Same as Y without prompts: what is playing |
+| View | What is playing (4K, HDR10, Atmos) |
 | Menu | Controls (same as OK) |
 | B / Back | Mini player (keeps playing) |
-| Hold B | Stop |
 
 ## Live TV, TiviMate style
 
@@ -100,5 +101,5 @@ Changing tabs: press up to reach the top bar, then left or right.
 
 The bar at the bottom shows only what matters right now (see TODO Phase 2):
 default A Select, B Back, X Options, Y Search; background play adds Y Now
-playing and Hold B Stop; Live TV shows Y Last channel; the guide shows X Remind
+playing and View Stop; Live TV shows Y Last channel; the guide shows X Remind
 me and Y Now; Surprise me shows Y Another one. The player shows no bar.

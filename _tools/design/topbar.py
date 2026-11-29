@@ -3,7 +3,7 @@ states=[('Default: where you are is underlined',dict(active='For You')),
         ('Moving along the tabs: the tab under focus turns white',dict(active='Movies',tab_focus=True)),
         ('On search',dict(active='Movies',icon_focus='search')),
         ('On Aerial',dict(active='Movies',icon_focus='aerial')),
-        ('Something playing in the background: Y opens it',dict(active='Series',now_playing='How tides really work'))]
+        ('Something playing in the background: Y opens it, View stops it',dict(active='Series',now_playing='How tides really work'))]
 out=Image.new('RGBA',(W,H),(8,9,9,255)); d=BD(out); y=40
 for lab,kw in states:
     strip=glow_bg(hue(3),strength=0.35).crop((0,0,W,H)); header(strip,**kw)
