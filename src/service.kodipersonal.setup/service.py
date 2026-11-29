@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.9'
+SERVICE_VERSION = '1.0.10'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2200,6 +2200,14 @@ class ServiceMonitor(xbmc.Monitor):
         if sender != ADDON_ID:
             return
         name = method.split('.', 1)[-1]
+        if name.startswith('btn.'):
+            # Button test page (resources/lib/buttontest.py): a button named itself.
+            try:
+                from resources.lib import buttontest
+                buttontest.on_button(name[4:])
+            except Exception as exc:
+                log('Button test: {} failed: {}'.format(name, exc), xbmc.LOGERROR)
+            return
         if name.startswith('key.'):
             # Controller and remote buttons from the keymap: act now.
             try:

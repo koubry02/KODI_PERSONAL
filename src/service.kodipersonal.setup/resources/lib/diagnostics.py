@@ -21,7 +21,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
-CHECK_REVISION = 'xbox-check-2'
+CHECK_REVISION = 'xbox-check-3'
 KEYTEST_FILE = 'kodipersonal_keytest.xml'
 
 ADDONS = (
@@ -123,6 +123,12 @@ class XboxCheck(object):
 
     # -- keymap helpers -------------------------------------------------
     def remove_leftover_keytest(self):
+        try:
+            from resources.lib.buttontest import remove_keymap
+            if remove_keymap():
+                self.log('Xbox check: removed a leftover button test keymap (v2).')
+        except Exception:
+            pass
         path = _keytest_path()
         if os.path.exists(path):
             try:
