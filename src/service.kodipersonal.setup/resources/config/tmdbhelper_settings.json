@@ -20,7 +20,7 @@
     "seasons_specials": "true",
     "mpaa_prefix": "Rated",
     "ignore_regionreleasefilter": "true",
-    "widgets_nextpage": "true",
+    "widgets_nextpage": "false",
     "pagemulti_tmdb": "1",
     "pagemulti_trakt": "1",
     "pagemulti_sync": "1",

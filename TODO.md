@@ -341,6 +341,12 @@ on the Xbox at the end):
   Discover, Movies, Series; the row names act as the chip menu. YouTube stays
   Standard. Search icon in the top bar (AF3's own). Live TV hub: square logos,
   no recordings/music/picture/game. Player controls show title and time.
+- 1.0.34 alignment pass (owner photos): top bar always shown, dimmed outside the
+  tabs (own KP.InRows flag), one info block under the bar (meta + plot, no extra
+  line, no NFO flag, year not date, no stars), brighter poster glow with a warm
+  default, no TMDB Next page card, no red unaired labels, one button bar only
+  (ghost labels), Live TV empty hint. Skin edits that supersede earlier ones keep
+  the earlier marker so nothing re-applies.
 - Still AF3 stock: details page layout, source list (Jacktook), Live TV guide
   look, YouTube listen/screen-off modes, Your year. Check photos first.
 
