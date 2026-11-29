@@ -1,0 +1,12 @@
+{
+  "_comment": "Cinema (Combined) layout: AF3 hides the top bar while the row selector has focus (home_switcher false). Keep it shown; 50_dim_tab_bar dims it there (owner, 2026-11-29).",
+  "edits": [
+    {
+      "name": "combined top bar",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "KODIPERSONAL combined top bar v1",
+      "find": "                                <include content=\"Hub_Widget_Switcher\" condition=\"String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined)\">\n                                    <param name=\"include_content\">skinvariables-$PARAM[window]widgets-combined-selector</param>\n                                    <param name=\"top\">520</param>\n                                    <param name=\"wall\">false</param>\n                                </include>",
+      "replace": "                                <include content=\"Hub_Widget_Switcher\" condition=\"String.IsEqual(Skin.String(HomeSwitcher.$PARAM[window].Mode),Combined)\">\n                                    <!-- KODIPERSONAL combined top bar v1 -->\n                                    <param name=\"include_content\">skinvariables-$PARAM[window]widgets-combined-selector</param>\n                                    <param name=\"top\">520</param>\n                                    <param name=\"wall\">false</param>\n                                    <param name=\"home_switcher\">true</param>\n                                </include>"
+    }
+  ]
+}
