@@ -52,7 +52,8 @@
             "tmdb_type": "both"
           }
         }
-      ]
+      ],
+      "mode": "Simple"
     },
     {
       "slot": "1101",
@@ -160,7 +161,8 @@
             "sort_by": "popularity.desc"
           }
         }
-      ]
+      ],
+      "mode": "Simple"
     },
     {
       "slot": "1102",
@@ -191,7 +193,8 @@
             "tmdb_type": "movie"
           }
         }
-      ]
+      ],
+      "mode": "Simple"
     },
     {
       "slot": "1103",
@@ -222,7 +225,8 @@
             "tmdb_type": "tv"
           }
         }
-      ]
+      ],
+      "mode": "Simple"
     },
     {
       "slot": "1104",
@@ -257,7 +261,8 @@
           "label": "History",
           "path": "plugin://plugin.video.youtube/kodion/playback_history/"
         }
-      ]
+      ],
+      "mode": "Standard"
     },
     {
       "slot": "1106",
@@ -391,5 +396,6 @@
       "icon": "special://skin/extras/icons/power.png",
       "path": "Quit()"
     }
-  ]
+  ],
+  "_mode_comment": "Per tab layout (AF3 HomeSwitcher mode). Simple is the design's cinema layout: the focused title large on top, one row below, row names as a chip menu. YouTube keeps Standard (rows)."
 }

@@ -330,6 +330,20 @@ Measure before and after; remove only what nothing in the design uses.
 
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)
 
+Done in 1.0.28 to 1.0.29 (owner asked for the whole design in one pass, tested
+on the Xbox at the end):
+- Our own screens share one look: `resources/lib/ui.py` with windows generated
+  from design tokens by `_tools/ui/build_windows.py` (Setup, Options, playback
+  menu side panel, Surprise me card). Press glow on every handled button.
+- Smart button bar (hints.py): A says Play / Open / Watch, B hidden where it does
+  nothing, follows focus 4x a second, Y/View/Menu glow when pressed.
+- Cinema layout from AF3's own Simple mode (lists.json `mode` per tab): For You,
+  Discover, Movies, Series; the row names act as the chip menu. YouTube stays
+  Standard. Search icon in the top bar (AF3's own). Live TV hub: square logos,
+  no recordings/music/picture/game. Player controls show title and time.
+- Still AF3 stock: details page layout, source list (Jacktook), Live TV guide
+  look, YouTube listen/screen-off modes, Your year. Check photos first.
+
 All AF3 changes are applied by the service as patches to files it owns, with a
 marker comment and a backup, re-applied after AF3 updates (see
 `patch_af3_loading_screen()` and `heal_menu_after_skin_update()` for the

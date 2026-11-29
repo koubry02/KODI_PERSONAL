@@ -148,6 +148,7 @@ def build():
             # AF3 hub type the service writes: Custom (our widget rows), or one of
             # AF3's own hub types for a 'stock' section (for example LiveTV).
             "hub_type": section.get("hub_type", "Custom") if slot != "home" else "",
+            "mode": section.get("mode", "Standard"),
         })
 
         if kind == "widgets":
