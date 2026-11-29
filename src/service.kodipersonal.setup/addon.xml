@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.13"
+       version="1.0.21"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -42,7 +42,23 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.13
+    <news>v1.0.21
+- Surprise me in the Options menu. Rating badges: IMDb, Rotten Tomatoes, Metacritic (movies) or Trakt (series).
+v1.0.20
+- Options menu: Playback (auto next, countdown, still watching, skip intro, YouTube autoplay, pause when minimised, new episodes notice) and Phone remote. YouTube autoplay plays the next video of the row. New episodes notice once a day.
+v1.0.19
+- Menu while watching opens the playback menu: Change source, Subtitles, Audio, Stop after this episode, Sleep timer.
+v1.0.18
+- No add-on names on screen: notifications, the play progress dialog, loading and source screens, and the skin's version labels are plain now.
+v1.0.17
+- One next-episode flow: the next episode card is the only countdown and "Still watching?". The optional next show in Up Next (when a show is caught up) shares its countdown and counter.
+v1.0.16
+- Source rules: sources are ordered by your rules and auto-play is on. Cached comes first (a cached 1080p beats an uncached 4K) and auto-play only starts a cached source; with none, the list opens. Then 4K, same release for the next episode, size by type, HDR10 (no DV-only), Atmos, Real-Debrid then TorBox, bigger, seeds.
+v1.0.15
+- Faster start: no library scans, UPnP or AirPlay at start; no add-on refresh popups. Every startup step is timed in the log, plus when Home is first ready, and the installed add-ons are listed once, to find what else to cut.
+v1.0.14
+- B on Home no longer opens the side menu: on the tab bar it goes to For You (or does nothing there). The gear icon in the top bar and the Menu button open the Options menu: Setup, Aerial, Settings, Exit.
+v1.0.13
 - Search: B closes it. From results or the keyboard, B goes back to the search field first; on the field, B closes Search (it used to close only with Left or Right).
 v1.0.12
 - Tabs and rows from the design: For You is the first tab and the home screen (Continue Watching, This Week, Up Next, Continue Movies, Watchlist), then Discover (Trending Series and Movies, Recommended Shows and Movies, Hidden Gems), Movies and Series (Trending, Sci-Fi, Top Rated), YouTube (Home, Subscriptions, Watch Later, Playlists, Liked, History), Live TV.

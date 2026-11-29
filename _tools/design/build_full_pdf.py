@@ -18,7 +18,7 @@ lines(64,H-320,['Same layout on every tab: the selected title large on the left,
  'Series and YouTube play on by themselves, each with its own switch.',
  'Button hints without a pill, hidden after 8 seconds. French and English subtitles.'],size=20,width=1000)
 footer2(); c.showPage()
-shot('Top bar','topbar_spec.jpg','Same on every tab. Left: the tabs, the current one underlined. Right: what is playing (only when something is), search, Aerial, then the clock and tonight\'s weather. Press up from any row to reach the tabs.')
+shot('Top bar','topbar_spec.jpg','Same on every tab. Left: the tabs, the current one underlined. Right: what is playing (only when something is), search, Aerial, Settings, then the clock and tonight\'s weather. Press up from any row to reach the tabs.')
 page(); title('Controller and remote','Same buttons on the Xbox controller and the media remote. Full table in docs/CONTROLS.md.')
 cols=[('Browsing',[('OK / A','Open'),('B / Back','Back; first row: For You'),('X','Options for this item'),('Y','Search this tab (Now playing if something plays)'),('View','Start Aerial'),('Menu','Options'),('Play/Pause','Play this title now'),('Rewind / FF','Page along the row'),('Channel up / down','Previous / next row'),('View (while playing)','Stop background play')]),
  ('Watching',[('OK / A','Show controls'),('Play/Pause','Pause'),('Left / Right','10 s back / forward'),('Up / Down','Chapter or big step'),('Rewind / FF','10 s back / 30 s forward'),('Channel up / down','Next / previous episode'),('X','Subtitles and more'),('Y','Skip intro, Play next, or info'),('B / Back','Stop'),('View','Mini player')]),
@@ -80,7 +80,7 @@ shot('Your year','q_year.jpg','Your Trakt year: hours watched, top genre, most w
 page(); title('Before I build it')
 lines(64,H-170,['The rows, tabs, button hints, player screens and switches are fully in the build\'s control.',
  'The poster-colour glow needs each poster\'s colour, which may not work on Kodi for Xbox. I will test it first; the fallback is a glow coloured by genre.',
- 'Auto-pick uses Jacktook\'s own rules for quality, instant-only, size, CAM, codecs, backup service and same release for the next episode. Separate size ranges for 4K, 1080p and episodes, bigger-then-more-seeds on ties, and putting Atmos and HDR10 first are added by the build.',
+ 'Cached comes first: a cached source always beats an uncached one, and auto-play only starts a cached source (with none, the list opens). Then quality, HDR10 (DV-only skipped), Atmos, size by type, CAM skipped, same release for the next episode, Real-Debrid then TorBox, and bigger file then more seeds on ties.',
  'Kodi on Xbox plays the HDR10 version of Dolby Vision files. Files that are Dolby Vision only show wrong colours, so the rules skip them.',
  'Skip intro, dual subtitles and the YouTube date and length filters need testing on the Xbox; anything that does not work reliably gets dropped rather than half-working.',
  'Scores need a free OMDb key, entered once on the Xbox. It never goes into the public repo.',

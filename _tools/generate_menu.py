@@ -298,6 +298,16 @@ def build():
     write_menu(fname, hubs_items)
     written.add(fname)
 
+    # Options menu (AF3 window 1170: gear icon in the top bar, Menu button).
+    if cfg.get("powermenu"):
+        fname = "{}powermenu.json".format(FILE_PREFIX)
+        items = [{"label": i["label"], "icon": i.get("icon", ""), "path": i["path"],
+                  "target": i.get("target", ""), "guid": guid_for("powermenu", i["label"])}
+                 for i in cfg["powermenu"]]
+        write_menu(fname, items)
+        written.add(fname)
+        log("Options menu: {} item(s).".format(len(items)))
+
     # Remove any stale generated menu files no longer in the blueprint.
     for existing in os.listdir(MENU_DIR):
         if existing.startswith(FILE_PREFIX) and existing.endswith(".json"):

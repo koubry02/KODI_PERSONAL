@@ -1,297 +1,335 @@
 {
-    "_comment": "Menu blueprint for AF3, koubry02 Xbox build. generate_menu.py turns this into AF3 skinvariables files: a home (For You) widget file, per-slot widget files, the hubs menu and a slot manifest. Information architecture: Discover = what is new and trending, For You = what I am in the middle of (Trakt), Movies and Series = browse by list and genre, YouTube = the YouTube add-on's own feeds, Live TV = AF3's native Live TV hub (PVR IPTV Simple). A widget row is either TMDb Helper params, an info/tmdb_type pair, or a raw plugin 'path' (YouTube rows). A section of type 'stock' switches on one of AF3's own hub types (hub_type) instead of custom rows. Sci-fi and mystery rows reflect the owner's taste. Provider IDs are TMDb watch-provider IDs, region US, used only to find what is new on streaming. No secrets here.",
-    "watch_region": "US",
-    "monetization": "flatrate",
-    "widget_suffix": "&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
-    "tmdbh": "plugin://plugin.video.themoviedb.helper/",
-    "_my_services_comment": "Every subscribed provider, OR joined for the Discover 'on My Services' rows. %7C is an encoded pipe: TMDb Helper decodes it to the OR separator TMDb expects, and keeping it encoded stops Kodi reading a raw pipe in a plugin path as a protocol option separator. Keep in step with the provider sections below.",
-    "sections": [
+  "_comment": "Menu blueprint for AF3, koubry02 Xbox build. generate_menu.py turns this into AF3 skinvariables files: a home (For You) widget file, per-slot widget files, the hubs menu and a slot manifest. Information architecture: Discover = what is new and trending, For You = what I am in the middle of (Trakt), Movies and Series = browse by list and genre, YouTube = the YouTube add-on's own feeds, Live TV = AF3's native Live TV hub (PVR IPTV Simple). A widget row is either TMDb Helper params, an info/tmdb_type pair, or a raw plugin 'path' (YouTube rows). A section of type 'stock' switches on one of AF3's own hub types (hub_type) instead of custom rows. Sci-fi and mystery rows reflect the owner's taste. Provider IDs are TMDb watch-provider IDs, region US, used only to find what is new on streaming. No secrets here.",
+  "watch_region": "US",
+  "monetization": "flatrate",
+  "widget_suffix": "&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+  "tmdbh": "plugin://plugin.video.themoviedb.helper/",
+  "_my_services_comment": "Every subscribed provider, OR joined for the Discover 'on My Services' rows. %7C is an encoded pipe: TMDb Helper decodes it to the OR separator TMDb expects, and keeping it encoded stops Kodi reading a raw pipe in a plugin path as a protocol option separator. Keep in step with the provider sections below.",
+  "sections": [
+    {
+      "slot": "home",
+      "name": "For You",
+      "type": "widgets",
+      "widgets": [
         {
-            "slot": "home",
-            "name": "For You",
-            "type": "widgets",
-            "widgets": [
-                {
-                    "label": "Continue Watching",
-                    "_comment": "Trakt playback progress for episodes: started but not finished, most recently paused first. Highest intent, so first. TMDb Helper's current trakt_ondeck maps tmdb_type binarily (episode for tv, movie otherwise), so 'both' silently collapsed to movies only; movies get their own row below.",
-                    "params": {
-                        "info": "trakt_ondeck",
-                        "tmdb_type": "tv"
-                    }
-                },
-                {
-                    "label": "This Week",
-                    "_comment": "Trakt calendar of the shows you follow, airing today and the next six days (design: This week).",
-                    "params": {
-                        "startdate": "0",
-                        "days": "7",
-                        "info": "trakt_calendar",
-                        "tmdb_type": "tv",
-                        "length": "8"
-                    }
-                },
-                {
-                    "label": "Up Next",
-                    "params": {
-                        "info": "trakt_nextepisodes",
-                        "tmdb_type": "tv"
-                    }
-                },
-                {
-                    "label": "Continue Movies",
-                    "_comment": "Trakt playback progress for movies: started but not finished, most recently paused first.",
-                    "params": {
-                        "info": "trakt_ondeck",
-                        "tmdb_type": "movie"
-                    }
-                },
-                {
-                    "label": "Watchlist",
-                    "params": {
-                        "info": "trakt_watchlist",
-                        "tmdb_type": "both"
-                    }
-                }
-            ]
+          "label": "Continue Watching",
+          "_comment": "Trakt playback progress for episodes: started but not finished, most recently paused first. Highest intent, so first. TMDb Helper's current trakt_ondeck maps tmdb_type binarily (episode for tv, movie otherwise), so 'both' silently collapsed to movies only; movies get their own row below.",
+          "params": {
+            "info": "trakt_ondeck",
+            "tmdb_type": "tv"
+          }
         },
         {
-            "slot": "1101",
-            "name": "Discover",
-            "icon": "compass.png",
-            "type": "widgets",
-            "widgets": [
-                {
-                    "label": "Trending Series",
-                    "params": {
-                        "info": "trending_day",
-                        "tmdb_type": "tv"
-                    }
-                },
-                {
-                    "label": "Trending Movies",
-                    "params": {
-                        "info": "trending_day",
-                        "tmdb_type": "movie"
-                    }
-                },
-                {
-                    "label": "Recommended Shows",
-                    "params": {
-                        "info": "trakt_recommendations",
-                        "tmdb_type": "tv"
-                    }
-                },
-                {
-                    "label": "Recommended Movies",
-                    "params": {
-                        "info": "trakt_recommendations",
-                        "tmdb_type": "movie"
-                    }
-                },
-                {
-                    "label": "Hidden Gems",
-                    "_comment": "Well rated (7.5+) but not widely seen (200 to 3000 votes): the design's Hidden gems row.",
-                    "params": {
-                        "info": "discover",
-                        "tmdb_type": "movie",
-                        "vote_average.gte": "7.5",
-                        "vote_count.gte": "200",
-                        "vote_count.lte": "3000",
-                        "sort_by": "vote_average.desc"
-                    }
-                }
-            ]
+          "label": "This Week",
+          "_comment": "Trakt calendar of the shows you follow, airing today and the next six days (design: This week).",
+          "params": {
+            "startdate": "0",
+            "days": "7",
+            "info": "trakt_calendar",
+            "tmdb_type": "tv",
+            "length": "8"
+          }
         },
         {
-            "slot": "1102",
-            "name": "Movies",
-            "icon": "film.png",
-            "type": "widgets",
-            "widgets": [
-                {
-                    "label": "Trending",
-                    "params": {
-                        "info": "trending_week",
-                        "tmdb_type": "movie"
-                    }
-                },
-                {
-                    "label": "Sci-Fi",
-                    "params": {
-                        "info": "discover",
-                        "tmdb_type": "movie",
-                        "with_genres": "878",
-                        "sort_by": "popularity.desc"
-                    }
-                },
-                {
-                    "label": "Top Rated",
-                    "params": {
-                        "info": "top_rated",
-                        "tmdb_type": "movie"
-                    }
-                }
-            ]
+          "label": "Up Next",
+          "params": {
+            "info": "trakt_nextepisodes",
+            "tmdb_type": "tv"
+          }
         },
         {
-            "slot": "1103",
-            "name": "Series",
-            "icon": "tv.png",
-            "type": "widgets",
-            "widgets": [
-                {
-                    "label": "Trending",
-                    "params": {
-                        "info": "trending_week",
-                        "tmdb_type": "tv"
-                    }
-                },
-                {
-                    "label": "Sci-Fi and Fantasy",
-                    "params": {
-                        "info": "discover",
-                        "tmdb_type": "tv",
-                        "with_genres": "10765",
-                        "sort_by": "popularity.desc"
-                    }
-                },
-                {
-                    "label": "Top Rated",
-                    "params": {
-                        "info": "top_rated",
-                        "tmdb_type": "tv"
-                    }
-                }
-            ]
+          "label": "Continue Movies",
+          "_comment": "Trakt playback progress for movies: started but not finished, most recently paused first.",
+          "params": {
+            "info": "trakt_ondeck",
+            "tmdb_type": "movie"
+          }
         },
         {
-            "slot": "1104",
-            "name": "YouTube",
-            "icon": "play.png",
-            "type": "widgets",
-            "widgets": [
-                {
-                    "label": "Home",
-                    "path": "plugin://plugin.video.youtube/special/recommendations/"
-                },
-                {
-                    "label": "Subscriptions",
-                    "_comment": "Needs the YouTube add-on signed in (TV code).",
-                    "path": "plugin://plugin.video.youtube/special/my_subscriptions/"
-                },
-                {
-                    "label": "Watch Later",
-                    "path": "plugin://plugin.video.youtube/kodion/watch_later/list/"
-                },
-                {
-                    "label": "Playlists",
-                    "path": "plugin://plugin.video.youtube/channel/mine/playlists/",
-                    "_comment": "Your playlists (needs sign-in)."
-                },
-                {
-                    "label": "Liked",
-                    "path": "plugin://plugin.video.youtube/channel/mine/playlist/LL/",
-                    "_comment": "Liked videos (needs sign-in)."
-                },
-                {
-                    "label": "History",
-                    "path": "plugin://plugin.video.youtube/kodion/playback_history/"
-                }
-            ]
-        },
-        {
-            "slot": "1106",
-            "name": "Live TV",
-            "icon": "livetv.png",
-            "type": "stock",
-            "hub_type": "LiveTV",
-            "_comment": "AF3's native Live TV hub (channels and guide from PVR IPTV Simple). 1106 keeps the hubs contiguous so all five are text tabs."
+          "label": "Watchlist",
+          "params": {
+            "info": "trakt_watchlist",
+            "tmdb_type": "both"
+          }
         }
-    ],
-    "_search_widgets_comment": "Rows on the Search hub, in order. Overrides AF3's default set, which led with four local library rows (Movies, TV Shows, Albums, Artists) that are always empty on this streaming build and pushed the TMDb results below the fold. Paths are AF3's built-in DefaultSearch providers.",
-    "search_widgets": [
+      ]
+    },
+    {
+      "slot": "1101",
+      "name": "Discover",
+      "icon": "compass.png",
+      "type": "widgets",
+      "widgets": [
         {
-            "label": "TV Shows",
-            "path": "DefaultSearch-TMDBShows",
-            "icon": "special://skin/extras/icons/tv.png",
-            "widget_style": "Poster"
+          "label": "Trending Series",
+          "params": {
+            "info": "trending_day",
+            "tmdb_type": "tv"
+          }
         },
         {
-            "label": "Movies",
-            "path": "DefaultSearch-TMDBMovies",
-            "icon": "special://skin/extras/icons/film.png",
-            "widget_style": "Poster"
+          "label": "Trending Movies",
+          "params": {
+            "info": "trending_day",
+            "tmdb_type": "movie"
+          }
         },
         {
-            "label": "People",
-            "path": "DefaultSearch-TMDBPeople",
-            "icon": "special://skin/extras/icons/person.png",
-            "widget_style": "Poster"
-        }
-    ],
-    "_known_slots_comment": "Every AF3 custom hub slot. The setup service switches off any slot here that is not in sections, so pages from older layouts disappear cleanly. 1105 is AF3's Search hub and is never a custom slot.",
-    "known_slots": [
-        "1101",
-        "1102",
-        "1103",
-        "1104",
-        "1106",
-        "1107",
-        "1108",
-        "1109"
-    ],
-    "_provider_rows_comment": "Rows for submenu-type sub-pages. Unused since AF3 3.4.x lifted the slot cap; kept so a submenu section can still be declared.",
-    "provider_rows": [
-        {
-            "label": "Latest Series",
-            "tmdb_type": "tv",
-            "sort_by": "first_air_date.desc"
+          "label": "Recommended Shows",
+          "params": {
+            "info": "trakt_recommendations",
+            "tmdb_type": "tv"
+          }
         },
         {
-            "label": "Trending Series",
-            "tmdb_type": "tv",
-            "sort_by": "popularity.desc"
+          "label": "Recommended Movies",
+          "params": {
+            "info": "trakt_recommendations",
+            "tmdb_type": "movie"
+          }
         },
         {
-            "label": "Latest Movies",
+          "label": "Hidden Gems",
+          "_comment": "Well rated (7.5+) but not widely seen (200 to 3000 votes): the design's Hidden gems row.",
+          "params": {
+            "info": "discover",
             "tmdb_type": "movie",
-            "sort_by": "primary_release_date.desc"
-        }
-    ],
-    "_full_provider_rows_comment": "One template for every provider page, so rows read the same on each service. 'extra' params are appended to the discover query. New rows use relative date windows (t-30 = 30 days ago, t = today) so they stay current with no maintenance: movies released in the last 30 days, and series with an episode aired in the last 14 days, which catches premieres and returning seasons. No rating or vote filters by choice, so Top Rated is a plain vote_average sort.",
-    "full_provider_rows": [
-        {
-            "label": "New Movies",
-            "tmdb_type": "movie",
-            "sort_by": "popularity.desc",
-            "extra": {
-                "primary_release_date.gte": "t-30",
-                "primary_release_date.lte": "t"
-            }
-        },
-        {
-            "label": "New and Returning Series",
-            "tmdb_type": "tv",
-            "sort_by": "popularity.desc",
-            "extra": {
-                "air_date.gte": "t-14",
-                "air_date.lte": "t"
-            }
-        },
-        {
-            "label": "Trending Series",
-            "tmdb_type": "tv",
-            "sort_by": "popularity.desc"
-        },
-        {
-            "label": "Trending Movies",
-            "tmdb_type": "movie",
-            "sort_by": "popularity.desc"
-        },
-        {
-            "label": "Top Rated",
-            "tmdb_type": "movie",
+            "vote_average.gte": "7.5",
+            "vote_count.gte": "200",
+            "vote_count.lte": "3000",
             "sort_by": "vote_average.desc"
+          }
         }
-    ]
+      ]
+    },
+    {
+      "slot": "1102",
+      "name": "Movies",
+      "icon": "film.png",
+      "type": "widgets",
+      "widgets": [
+        {
+          "label": "Trending",
+          "params": {
+            "info": "trending_week",
+            "tmdb_type": "movie"
+          }
+        },
+        {
+          "label": "Sci-Fi",
+          "params": {
+            "info": "discover",
+            "tmdb_type": "movie",
+            "with_genres": "878",
+            "sort_by": "popularity.desc"
+          }
+        },
+        {
+          "label": "Top Rated",
+          "params": {
+            "info": "top_rated",
+            "tmdb_type": "movie"
+          }
+        }
+      ]
+    },
+    {
+      "slot": "1103",
+      "name": "Series",
+      "icon": "tv.png",
+      "type": "widgets",
+      "widgets": [
+        {
+          "label": "Trending",
+          "params": {
+            "info": "trending_week",
+            "tmdb_type": "tv"
+          }
+        },
+        {
+          "label": "Sci-Fi and Fantasy",
+          "params": {
+            "info": "discover",
+            "tmdb_type": "tv",
+            "with_genres": "10765",
+            "sort_by": "popularity.desc"
+          }
+        },
+        {
+          "label": "Top Rated",
+          "params": {
+            "info": "top_rated",
+            "tmdb_type": "tv"
+          }
+        }
+      ]
+    },
+    {
+      "slot": "1104",
+      "name": "YouTube",
+      "icon": "play.png",
+      "type": "widgets",
+      "widgets": [
+        {
+          "label": "Home",
+          "path": "plugin://plugin.video.youtube/special/recommendations/"
+        },
+        {
+          "label": "Subscriptions",
+          "_comment": "Needs the YouTube add-on signed in (TV code).",
+          "path": "plugin://plugin.video.youtube/special/my_subscriptions/"
+        },
+        {
+          "label": "Watch Later",
+          "path": "plugin://plugin.video.youtube/kodion/watch_later/list/"
+        },
+        {
+          "label": "Playlists",
+          "path": "plugin://plugin.video.youtube/channel/mine/playlists/",
+          "_comment": "Your playlists (needs sign-in)."
+        },
+        {
+          "label": "Liked",
+          "path": "plugin://plugin.video.youtube/channel/mine/playlist/LL/",
+          "_comment": "Liked videos (needs sign-in)."
+        },
+        {
+          "label": "History",
+          "path": "plugin://plugin.video.youtube/kodion/playback_history/"
+        }
+      ]
+    },
+    {
+      "slot": "1106",
+      "name": "Live TV",
+      "icon": "livetv.png",
+      "type": "stock",
+      "hub_type": "LiveTV",
+      "_comment": "AF3's native Live TV hub (channels and guide from PVR IPTV Simple). 1106 keeps the hubs contiguous so all five are text tabs."
+    }
+  ],
+  "_search_widgets_comment": "Rows on the Search hub, in order. Overrides AF3's default set, which led with four local library rows (Movies, TV Shows, Albums, Artists) that are always empty on this streaming build and pushed the TMDb results below the fold. Paths are AF3's built-in DefaultSearch providers.",
+  "search_widgets": [
+    {
+      "label": "TV Shows",
+      "path": "DefaultSearch-TMDBShows",
+      "icon": "special://skin/extras/icons/tv.png",
+      "widget_style": "Poster"
+    },
+    {
+      "label": "Movies",
+      "path": "DefaultSearch-TMDBMovies",
+      "icon": "special://skin/extras/icons/film.png",
+      "widget_style": "Poster"
+    },
+    {
+      "label": "People",
+      "path": "DefaultSearch-TMDBPeople",
+      "icon": "special://skin/extras/icons/person.png",
+      "widget_style": "Poster"
+    }
+  ],
+  "_known_slots_comment": "Every AF3 custom hub slot. The setup service switches off any slot here that is not in sections, so pages from older layouts disappear cleanly. 1105 is AF3's Search hub and is never a custom slot.",
+  "known_slots": [
+    "1101",
+    "1102",
+    "1103",
+    "1104",
+    "1106",
+    "1107",
+    "1108",
+    "1109"
+  ],
+  "_provider_rows_comment": "Rows for submenu-type sub-pages. Unused since AF3 3.4.x lifted the slot cap; kept so a submenu section can still be declared.",
+  "provider_rows": [
+    {
+      "label": "Latest Series",
+      "tmdb_type": "tv",
+      "sort_by": "first_air_date.desc"
+    },
+    {
+      "label": "Trending Series",
+      "tmdb_type": "tv",
+      "sort_by": "popularity.desc"
+    },
+    {
+      "label": "Latest Movies",
+      "tmdb_type": "movie",
+      "sort_by": "primary_release_date.desc"
+    }
+  ],
+  "_full_provider_rows_comment": "One template for every provider page, so rows read the same on each service. 'extra' params are appended to the discover query. New rows use relative date windows (t-30 = 30 days ago, t = today) so they stay current with no maintenance: movies released in the last 30 days, and series with an episode aired in the last 14 days, which catches premieres and returning seasons. No rating or vote filters by choice, so Top Rated is a plain vote_average sort.",
+  "full_provider_rows": [
+    {
+      "label": "New Movies",
+      "tmdb_type": "movie",
+      "sort_by": "popularity.desc",
+      "extra": {
+        "primary_release_date.gte": "t-30",
+        "primary_release_date.lte": "t"
+      }
+    },
+    {
+      "label": "New and Returning Series",
+      "tmdb_type": "tv",
+      "sort_by": "popularity.desc",
+      "extra": {
+        "air_date.gte": "t-14",
+        "air_date.lte": "t"
+      }
+    },
+    {
+      "label": "Trending Series",
+      "tmdb_type": "tv",
+      "sort_by": "popularity.desc"
+    },
+    {
+      "label": "Trending Movies",
+      "tmdb_type": "movie",
+      "sort_by": "popularity.desc"
+    },
+    {
+      "label": "Top Rated",
+      "tmdb_type": "movie",
+      "sort_by": "vote_average.desc"
+    }
+  ],
+  "_powermenu_comment": "Items of the Options menu (AF3 window 1170), opened by the Settings (gear) icon in the top bar and by the Menu button. Replaces AF3's default (Favourites, File manager, Profiles, Exit): no file manager or profiles on this build.",
+  "powermenu": [
+    {
+      "label": "Surprise me",
+      "icon": "special://skin/extras/icons/wand-magic-sparkles.png",
+      "path": "NotifyAll(service.kodipersonal.setup,surprise)"
+    },
+    {
+      "label": "Setup",
+      "icon": "special://skin/extras/icons/sliders.png",
+      "path": "NotifyAll(service.kodipersonal.setup,open_setup)"
+    },
+    {
+      "label": "Aerial",
+      "icon": "special://skin/extras/icons/mountain-sun.png",
+      "path": "ActivateScreensaver"
+    },
+    {
+      "label": "Playback",
+      "icon": "special://skin/extras/icons/circle-play.png",
+      "path": "NotifyAll(service.kodipersonal.setup,options.playback)"
+    },
+    {
+      "label": "Phone remote",
+      "icon": "special://skin/extras/icons/mobile-screen.png",
+      "path": "NotifyAll(service.kodipersonal.setup,options.remote)"
+    },
+    {
+      "label": "$LOCALIZE[5]",
+      "icon": "special://skin/extras/icons/gear.png",
+      "path": "ActivateWindow(settings)"
+    },
+    {
+      "label": "$LOCALIZE[13009]",
+      "icon": "special://skin/extras/icons/power.png",
+      "path": "Quit()"
+    }
+  ]
 }

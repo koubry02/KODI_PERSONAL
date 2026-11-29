@@ -470,7 +470,7 @@ class SetupPage(object):
                 state, text = self._status(step)
                 items.append(self._item(step.label, text, state))
             items.append(self._item('Test everything', 'Check every link and account now', READY))
-            items.append(self._item('Done', 'You can open this page again with the Menu button', READY))
+            items.append(self._item('Done', 'Open it again from the gear icon or the Menu button, then Setup', READY))
             pick = xbmcgui.Dialog().select('Setup', items, useDetails=True)
             if pick < 0 or pick == len(self.steps) + 1:
                 break
