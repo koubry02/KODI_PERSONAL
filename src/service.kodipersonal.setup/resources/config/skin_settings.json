@@ -39,7 +39,16 @@
     "OSD.DisplayInfoOnControls": true,
     "InfoLine.movie.EnableYear": true,
     "InfoLine.episode.EnableYear": true,
-    "InfoLine.season.EnableYear": true
+    "InfoLine.season.EnableYear": true,
+    "InfoLine.movie.DisableStars": true,
+    "InfoLine.movie.DisablePremiered": true,
+    "InfoLine.episode.DisableStars": true,
+    "InfoLine.episode.DisablePremiered": true,
+    "InfoLine.season.DisableStars": true,
+    "InfoLine.season.DisablePremiered": true,
+    "InfoLine.tvshow.DisableStars": true,
+    "InfoLine.tvshow.DisablePremiered": true,
+    "InfoLine.tvshow.EnableYear": true
   },
   "strings": {
     "background.dialogimage": "Chalk",
@@ -83,5 +92,5 @@
   "_options_comment": "The top-bar button AF3 calls Power opens the Options menu (window 1170); it shows a gear and stays on (LoopBack reset). HomeSwitcher.OnUp 'none' stops Up on the tab bar from opening the side menu: only the gear and the Menu button open it.",
   "_comment_ratings": "Rating badges (design: ratings): IMDb, Rotten Tomatoes critics, then Metacritic (movies) or Trakt (series). IMDb and Rotten Tomatoes come from the OMDb key set on the Setup page.",
   "_comment_reviews": "Reviews row on the details page is on (design: reviews); it was off in early builds.",
-  "_comment_design": "Design pass: Search icon in the top bar next to the gear (AF3's own button); Live TV hub closer to TiviMate: square channel logos, no recordings, music, picture or game sections. Player controls show the title, episode and time with the buttons (design page 22). No fanart behind the screens (Skin.FlixArt.Visibility Off): the design is a dark background with a glow in the poster's colour."
+  "_comment_design": "Design pass: Search icon in the top bar next to the gear (AF3's own button); Live TV hub closer to TiviMate: square channel logos, no recordings, music, picture or game sections. Player controls show the title, episode and time with the buttons (design page 22). No fanart behind the screens (Skin.FlixArt.Visibility Off): the design is a dark background with a glow in the poster's colour. Meta line as in the design: year (not the full date), no stars; ratings come as badges."
 }

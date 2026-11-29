@@ -8,8 +8,8 @@
 # Rules, so a patch can never break the skin:
 #   - the marker (put it inside "replace" as an XML comment) means "already
 #     applied": the edit is skipped;
-#   - "find" must occur exactly once, or the edit is skipped and logged (the
-#     skin changed upstream);
+#   - "find" must occur exactly once (or at least once with "all": true, which
+#     replaces every occurrence), or the edit is skipped and logged;
 #   - every edit for one file is applied together, the result must parse as
 #     XML, and only then the file is replaced (temp file + rename). Otherwise
 #     the file is left untouched.
@@ -48,11 +48,12 @@ def plan(skin_path, edits, log):
         for e in file_edits:
             if e['marker'] in new:
                 continue
-            if new.count(e['find']) != 1:
+            found = new.count(e['find'])
+            if found == 0 or (found != 1 and not e.get('all')):
                 log('Skin patch: "{}" does not match {} (skin changed); skipped.'.format(
                     e['name'], relpath))
                 continue
-            new = new.replace(e['find'], e['replace'], 1)
+            new = new.replace(e['find'], e['replace'], -1 if e.get('all') else 1)
         if new == text:
             continue
         try:
