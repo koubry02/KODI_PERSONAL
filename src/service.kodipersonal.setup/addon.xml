@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.13"
+       version="1.0.14"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -42,7 +42,9 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.13
+    <news>v1.0.14
+- B on Home no longer opens the side menu: on the tab bar it goes to For You (or does nothing there). The gear icon in the top bar and the Menu button open the Options menu: Setup, Aerial, Settings, Exit.
+v1.0.13
 - Search: B closes it. From results or the keyboard, B goes back to the search field first; on the field, B closes Search (it used to close only with Left or Right).
 v1.0.12
 - Tabs and rows from the design: For You is the first tab and the home screen (Continue Watching, This Week, Up Next, Continue Movies, Watchlist), then Discover (Trending Series and Movies, Recommended Shows and Movies, Hidden Gems), Movies and Series (Trending, Sci-Fi, Top Rated), YouTube (Home, Subscriptions, Watch Later, Playlists, Liked, History), Live TV.
