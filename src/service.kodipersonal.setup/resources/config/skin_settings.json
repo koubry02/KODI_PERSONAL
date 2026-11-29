@@ -54,7 +54,9 @@
     "dialoginfo.others.item01": "Trailer",
     "dialoginfo.others.item02": "Trakt",
     "dialoginfo.others.item03": "Wikipedia",
-    "TMDbHelper.UseLocalWindowIDs": "10000|11101|11102|11103|11104|11105|11106|11107|11108|11109"
+    "TMDbHelper.UseLocalWindowIDs": "10000|11101|11102|11103|11104|11105|11106|11107|11108|11109",
+    "HomeSwitcher.Power.Icon": "special://skin/extras/icons/gear.png",
+    "HomeSwitcher.OnUp": "none"
   },
   "_reset_comment": "Skin settings to actively clear on every start (Skin.Reset). The Discover spotlight is a large always-on hero image plus its own widget on the home screen, a big memory cost on a 2 GB stick, so we remove it for the lite profile.",
   "reset": [
@@ -62,6 +64,8 @@
     "HomeSwitcher.Home.Spotlight.Label",
     "HomeSwitcher.Home.Spotlight.Target",
     "HomeSwitcher.home.Spotlight.icon",
-    "SetupWizard.Pending"
-  ]
+    "SetupWizard.Pending",
+    "HomeSwitcher.LoopBack"
+  ],
+  "_options_comment": "The top-bar button AF3 calls Power opens the Options menu (window 1170); it shows a gear and stays on (LoopBack reset). HomeSwitcher.OnUp 'none' stops Up on the tab bar from opening the side menu: only the gear and the Menu button open it."
 }

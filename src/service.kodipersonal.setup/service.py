@@ -1999,6 +1999,54 @@ def patch_af3_search_back():
     return True
 
 
+AF3_HOME_RELPATH = os.path.join('1080i', 'Includes_Home.xml')
+AF3_HOME_BACK_MARKER = '<!-- KODIPERSONAL home back v1 -->'
+AF3_HOME_BACK_OLD = (
+    '            <onback condition="Player.HasMedia + ![$PARAM[multisearch]]">SetProperty(FullscreenRefocus,SetFocus(300))</onback>\n'
+    '            <onback condition="Player.HasMedia + ![$PARAM[multisearch]]">309</onback>\n'
+    '            <onback condition="!Player.HasMedia + ![$PARAM[multisearch]]">303</onback>\n')
+AF3_HOME_BACK_NEW = (
+    '            ' + AF3_HOME_BACK_MARKER + '\n'
+    '            <onback condition="![$PARAM[multisearch]] + !Window.IsActive(home)">ActivateWindow(home)</onback>\n'
+    '            <onback condition="![$PARAM[multisearch]] + Window.IsActive(home)">SetFocus(300)</onback>\n')
+
+
+def patch_af3_home_back():
+    """B on the tab bar: on another tab it goes to For You; on For You it does
+    nothing. AF3 sent it to the side menu (control 303) or the now-playing
+    button; the side menu now opens only from the gear icon and the Menu button
+    (docs/CONTROLS.md). Applies from the next skin load."""
+    af3_path = resolve_af3_path()
+    if not af3_path:
+        return False
+    path = os.path.join(af3_path, AF3_HOME_RELPATH)
+    data = _read_bytes(path)
+    if not data:
+        return False
+    text = data.decode('utf-8')
+    if AF3_HOME_BACK_MARKER in text:
+        return False
+    if text.count(AF3_HOME_BACK_OLD) != 1:
+        log('Home back: AF3 tab bar Back actions not found as expected; leaving them alone.',
+            xbmc.LOGWARNING)
+        return False
+    tmp = path + '.kodipersonal.tmp'
+    try:
+        with open(tmp, 'wb') as fh:
+            fh.write(text.replace(AF3_HOME_BACK_OLD, AF3_HOME_BACK_NEW, 1).encode('utf-8'))
+        os.replace(tmp, path)
+    except Exception as exc:
+        log('Home back: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except Exception:
+            pass
+        return False
+    log('Home back: B on the tab bar now goes to For You (from the next skin load).')
+    return True
+
+
 def apply_splash():
     # Kodi shows special://home/media/splash.jpg, else splash.png, while it
     # starts, stretched to fill the screen. The build turns a logo PNG into a
@@ -2232,6 +2280,7 @@ def hourly_maintenance(monitor):
     apply_splash()
     patch_af3_loading_screen()
     patch_af3_search_back()
+    patch_af3_home_back()
     apply_keymap()
     log('Hourly maintenance end.')
 
@@ -2340,6 +2389,7 @@ def main():
     apply_splash()
     patch_af3_loading_screen()
     patch_af3_search_back()
+    patch_af3_home_back()
     apply_keymap()
 
     # Assert Kodi's two update policies (install automatically, and accept

@@ -97,8 +97,9 @@ def handle(name, addon_id, log):
         # LB / RB: previous / next main tab, in menu order; lists elsewhere scroll.
         _switch_tab(-1 if name == 'tabprev' else 1, log)
     elif name == 'menu':
-        # Menu: Options. For now the setup page (opened by the service's idle loop).
-        return 'open_setup'
+        # Menu: the Options menu, same as the gear icon in the top bar (Setup,
+        # Aerial, Settings, Exit).
+        xbmc.executebuiltin('ActivateWindow(1170)')
     else:
         return False
     return True

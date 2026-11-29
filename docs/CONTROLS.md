@@ -69,16 +69,17 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 | Button | Action |
 |---|---|
 | D-pad, OK/A | Move, open |
-| B / Back | Back. On a tab's first row: jump to For You |
+| B / Back | Back. From a row: up to the tab bar. On the tab bar: For You (on For You it does nothing; it never opens the side menu) |
 | X | Options for the selected item (watchlist, watched, trailer, choose source) |
 | Y | Search (scoped to the current tab). While something plays in the background: open it |
 | View | Start Aerial. While something plays in the background: Stop it |
-| Menu | Options (playback switches, source rules, phone remote) |
+| Menu | The Options menu, same as the gear icon in the top bar: Setup, Aerial, Settings, Exit |
 | Play/Pause | Play the selected title directly (skips details). While something plays in the background: pause or resume it |
 | Rewind / Fast-forward | Page left / right along the current row |
 | Channel up / down | Previous / next row in the tab (one row per press, like scrolling). In long lists and grids: page up / down |
 
 Changing tabs: LB / RB, or press up to reach the top bar, then left or right.
+Up on the tab bar does nothing (AF3 opened its side menu there).
 
 Search: B from results or the keyboard goes to the search field; B on the
 field closes Search (AF3 patch `patch_af3_search_back`; SkinVariables' search

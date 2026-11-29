@@ -17,7 +17,8 @@ to do.
 
 - By itself once, on the first start after the build is installed, when Home
   is idle (setting `setup_done` is false). Before the Xbox check.
-- From the **Menu** button (Options) at any time.
+- From **Setup** in the Options menu (gear icon in the top bar, or the Menu
+  button) at any time.
 - From the setup service settings: "Open the setup page".
 
 ## The page
