@@ -30,7 +30,7 @@ controller.
   patches AF3 files it owns, installs TMDb Helper players, builds the splash and
   so on. Everything is idempotent: read first, write only when different.
 
-The approved design is **`docs/design/kodi_xbox_screens.pdf`** (46 pages). The
+The approved design is **`docs/design/kodi_xbox_screens.pdf`** (47 pages). The
 scripts that drew it are in `_tools/design/` (see the README there). When this
 file and the PDF disagree, the latest owner message wins, then this file, then
 the PDF.
@@ -58,8 +58,8 @@ the PDF.
   - Jacktook settings asserted (Stremio enabled, Trakt and scrobbling, autoplay,
     subtitle automation). Official Trakt script disabled to avoid double
     scrobbles.
-  - a4kSubtitles default service; languages currently French, English, Arabic
-    (**Arabic must be removed**, see Phase 0).
+  - a4kSubtitles default service; search languages French, English, Arabic
+    (keep as is).
   - Button hints overlay (`resources/lib/hints.py`) on Home, hides after 8 s.
     It still draws the old **pill** background (must change, see Phase 2).
   - Splash: fetches `splash/logo.png` from this repo, centres it on black, saves
@@ -88,8 +88,9 @@ Product:
   (background play, Live TV, Surprise me, player).
 - Top bar order on the right: **now-playing pill (only when something plays),
   search, Aerial, divider, clock, weather icon and temperature**.
-- Subtitles: **French and English only. No Arabic anywhere** (UI, subtitle
-  languages, genre chips, dual subtitles).
+- Subtitles: French and English in the UI (subtitle panel offers French,
+  English, French + English, Off). **Arabic stays in the a4kSubtitles search
+  languages** (owner, 2026-11-29: "Leave arabic its ok"). No Arabic genre chip.
 - **No profiles.**
 - Do **not** show "No ads" or SponsorBlock anywhere in the UI. They run
   silently in the background.
@@ -157,9 +158,10 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
 - [x] Approved design PDF and its generator scripts committed
       (`docs/design/`, `_tools/design/`).
 - [x] Offline stub harness committed (`_tools/stub/`).
-- [ ] Remove Arabic: `resources/config/subtitle_settings.json` languages become
-      `["French", "English"]`; update README "Subtitles" line; bump service.
-      Done when the stub run prints `['French', 'English']`.
+- [x] Arabic decision: keep Arabic in the a4kSubtitles search languages (no
+      change to `subtitle_settings.json`).
+- [x] Controls decided and documented in `docs/CONTROLS.md` (controller and
+      media remote, every context).
 - [ ] Remind the owner to upload `splash/logo.png` (their own logo).
 
 ### Phase 1: feasibility tests on the Xbox (do these first, they decide scope)
@@ -178,11 +180,18 @@ ask the owner to run it, read the log.
       Drop it if unreliable.
 - [?] Dolby Vision-only detection from release names (titles with DV and no
       HDR/HDR10 tag) is good enough for the "skip DV-only" rule.
-- [?] YouTube search filters for upload date and length exist in the add-on.
-      If not, drop those two chips and keep Videos, Channels, Playlists, Live.
+- [x] YouTube search filters: add-on 7.4 passes `publishedAfter` and
+      `videoDuration` (short under 4 min, medium 4 to 20 min, long over 20 min)
+      through search URLs. Chips: Any time, This week, 4 to 20 min, Over 20 min.
 - [?] Aerial running for a long time keeps the Xbox and TV awake.
-- [?] Gamepad keymap on UWP: `mod="longpress"` on B, and the bumper names for
-      LB/RB tab switching.
+- [x] LB/RB: impossible. Kodi for Xbox maps the controller to remote buttons
+      and drops bumpers, triggers and stick clicks (RemoteControlXbox.cpp).
+      Channel up/down on the remote scroll rows instead; tabs are reached by
+      pressing up.
+- [?] Key test on the Xbox (controller and media remote): which buttons
+      arrive and under which name, and whether `mod="longpress"` works on
+      `back`, `select`, `info`. Shipped as a 2-minute test mode that shows a
+      notification per button (see Phase 1 diagnostic).
 - [?] Kore pairing by QR code. If Kore cannot scan a QR, show IP and port with
       steps instead (or suggest Yatse).
 
@@ -191,7 +200,7 @@ ask the owner to run it, read the log.
 All AF3 changes are applied by the service as patches to files it owns, with a
 marker comment and a backup, re-applied after AF3 updates (see
 `patch_af3_loading_screen()` and `heal_menu_after_skin_update()` for the
-pattern). Design page: 2 (top bar), every page for the button bar.
+pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar.
 
 - [ ] Top bar (page 2):
   - tabs at 29 px, current tab underlined; tab under focus becomes a white pill;
@@ -199,10 +208,12 @@ pattern). Design page: 2 (top bar), every page for the button bar.
     Aerial icon, thin divider, clock, moon or sun icon, temperature;
   - soft dark fade behind the bar.
   Done when every hub window shows the same bar and the focus states match page 2.
-- [ ] LB/RB jump between tabs from anywhere (gamepad keymap shipped by the service).
+- [ ] Keymap `special://profile/keymaps/kodipersonal.xml` written by the
+      service from `docs/CONTROLS.md`, `<remote>` sections only; state-dependent
+      buttons go through `NotifyAll(service.kodipersonal.setup,key.<name>)`.
 - [ ] Button bar without pill in `resources/lib/hints.py`: remove the bar caps,
       keep glyphs plus labels, centred, 32 px glyphs. Add context sets:
-      default (A Select, B Back, X Options); background play (adds Y Now
+      default (A Select, B Back, X Options, Y Search); background play (adds Y Now
       playing, B Hold to stop); Live TV (Y Last channel, guide: X Remind me,
       Y Now); Surprise me (Y Another one); player (no bar).
 - [ ] Cinema layout tokens: hero title 84 px, meta 29 px, plot 27 px, one row of
@@ -210,7 +221,7 @@ pattern). Design page: 2 (top bar), every page for the button bar.
       Movies, Series, YouTube.
 - [ ] Poster-hue glow (or genre fallback, per Phase 1).
 
-### Phase 3: Browse (pages 4 to 15)
+### Phase 3: Browse (pages 5 to 16)
 
 - [ ] For You first and home. Rows: Continue Watching, This week (Trakt
       calendar, by day), Up Next, Watchlist. Remove the other rows from
@@ -244,12 +255,12 @@ pattern). Design page: 2 (top bar), every page for the button bar.
 - [ ] Actor page: photo, facts, filmography sorted by IMDb with Best rated,
       Newest, Movies, Series, Not watched chips.
 
-### Phase 4: Play (pages 17 to 26)
+### Phase 4: Play (pages 18 to 27)
 
 - [ ] First-run card: link debrid with QR and device code (Real-Debrid, TorBox,
       AllDebrid, Premiumize) using Jacktook's own auth actions. Login stays on
       the Xbox. Also asks for the OMDb key.
-- [ ] Source rules (Options > Sources), page 18. Map to Jacktook settings where
+- [ ] Source rules (Options > Sources), page 19. Map to Jacktook settings where
       they exist and add a small ranking step where they do not:
   - Quality 4K first, then 1080p: `auto_play_quality`, fallback to the next quality.
   - Picture HDR10 first, skip DV-only: `hdr10_enabled`, `hdr_enabled`,
@@ -271,31 +282,31 @@ pattern). Design page: 2 (top bar), every page for the button bar.
   after Jacktook updates, with a marker and a version check, exactly like the
   AF3 patches. If Jacktook changes that function, skip the patch and log it.
 - [ ] "Getting it ready" loading screen and "Choose a source" list restyled to
-      match (pages 19, 20): badges, release type, seeds, size, Ready; Ready
+      match (pages 20, 21): badges, release type, seeds, size, Ready; Ready
       now, 4K, 1080p, All chips. These are Jacktook windows
       (`resources/skins/Default/1080i/`), patched by the service.
 - [ ] When nothing is ready: offer 1080p or "show all sources", never a bare
       error.
-- [ ] Player OSD (page 21): nothing on screen while watching; A shows title,
+- [ ] Player OSD (page 22): nothing on screen while watching; A shows title,
       episode, chapter progress, time and "Ends at", badges for what is really
       playing (4K, HDR10, Atmos), buttons Pause, Subtitles, Audio, Change
       source, Next episode, More. Left/right seek 10 s, up/down bigger steps.
       No seek thumbnails.
-- [ ] Subtitles panel (page 22): French, English, French + English, Off;
+- [ ] Subtitles panel (page 23): French, English, French + English, Off;
       Remember for this show (per-show language memory kept by the service);
       Subtitle timing; Find more subtitles; Stop after this episode; Sleep timer.
-- [ ] Pause screen (page 23): dims after a few seconds; title, episode plot, time
+- [ ] Pause screen (page 24): dims after a few seconds; title, episode plot, time
       left, ends at, clock and weather.
-- [ ] Skip intro button (page 24) per Phase 1.
-- [ ] Subtitle nudge bubble (page 25): left/right shift by 0.5 s while the
+- [ ] Skip intro button (page 25) per Phase 1.
+- [ ] Subtitle nudge bubble (page 26): left/right shift by 0.5 s while the
       subtitle panel is open; dual subtitles per Phase 1.
-- [ ] Auto next episode (page 26) via Jacktook: `playnext_dialog_enabled`,
+- [ ] Auto next episode (page 27) via Jacktook: `playnext_dialog_enabled`,
       `playnext_auto_timeout = 10`, `playnext_threshold = 3` (Still watching?),
       `autoscrape_next_episode = true` (source ready early). Restyle its dialog
-      to the card on page 26.
+      to the card on page 27.
 - [ ] B during playback goes to the mini player (Phase 5), not to a stop prompt.
 
-### Phase 5: background play (pages 27 to 29, 33 to 36)
+### Phase 5: background play (pages 28 to 30, 34 to 37)
 
 Kodi keeps playing when you leave full screen; this phase makes it visible and
 controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
@@ -312,7 +323,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - [ ] Sleep timer and Stop after this episode also end background play.
 - [ ] Now-playing pill in the top bar for audio-only playback.
 
-### Phase 6: YouTube (pages 31 to 37)
+### Phase 6: YouTube (pages 32 to 38)
 
 - [ ] YouTube tab rows: Home (recommendations), Subscriptions, Watch Later,
       Playlists, History, Liked, Channels. Paths in `lists.json` use the 7.x
@@ -334,7 +345,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
       any button wakes; audio stops when the queue ends.
 - [ ] SponsorBlock stays enabled, never mentioned in the UI.
 
-### Phase 7: Live TV, TiviMate style (pages 39, 40)
+### Phase 7: Live TV, TiviMate style (pages 40, 41)
 
 - [ ] Channels screen: groups list (Favourites, All channels, playlist groups),
       numbered channels with logos and now-playing progress, live preview,
@@ -346,16 +357,16 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - [ ] Daily playlist and EPG refresh in the background (silent).
 - [ ] Recordings only with a PVR backend; hide if none.
 
-### Phase 8: search (pages 37, 42)
+### Phase 8: search (pages 38, 43)
 
 - [ ] Search inside a tab searches only that tab (YouTube, Movies, Series, Live
       TV channels and programmes). An "Everywhere" chip switches to global.
 - [ ] Global search from For You and Discover: All, Movies, Series, YouTube,
       Live TV, People; IMDb badge on every card.
-- [ ] YouTube filters: Videos, Channels, Playlists, Live (+ date and length per
-      Phase 1).
+- [ ] YouTube filters: Videos, Channels, Playlists, Live; Any time, This week,
+      4 to 20 min, Over 20 min.
 
-### Phase 9: comfort (pages 43 to 45)
+### Phase 9: comfort (pages 44 to 46)
 
 - [ ] Options > Playback: Auto next episode, Countdown (10 s), Still watching?
       (3), Get the next episode ready early, YouTube autoplay, YouTube
@@ -379,6 +390,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 | Thing | Path |
 |---|---|
 | Approved design | `docs/design/kodi_xbox_screens.pdf` |
+| Controls (controller and remote) | `docs/CONTROLS.md` |
 | Mockup generators | `_tools/design/` |
 | Offline harness | `_tools/stub/` |
 | Setup service | `src/service.kodipersonal.setup/service.py` |

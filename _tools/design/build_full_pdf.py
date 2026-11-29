@@ -18,7 +18,22 @@ lines(64,H-320,['Same layout on every tab: the selected title large on the left,
  'Series and YouTube play on by themselves, each with its own switch.',
  'Button hints without a pill, hidden after 8 seconds. French and English subtitles.'],size=20,width=1000)
 footer2(); c.showPage()
-shot('Top bar','topbar_spec.jpg','Same on every tab. Left: the tabs, the current one underlined. Right: what is playing (only when something is), search, Aerial, then the clock and tonight\'s weather. LB and RB jump between tabs from anywhere.')
+shot('Top bar','topbar_spec.jpg','Same on every tab. Left: the tabs, the current one underlined. Right: what is playing (only when something is), search, Aerial, then the clock and tonight\'s weather. Press up from any row to reach the tabs.')
+page(); title('Controller and remote','Same buttons on the Xbox controller and the media remote. Full table in docs/CONTROLS.md.')
+cols=[('Browsing',[('OK / A','Open'),('B / Back','Back; first row: For You'),('X','Options for this item'),('Y','Search this tab (Now playing if something plays)'),('View','Start Aerial'),('Menu','Options'),('Play/Pause','Play this title now'),('Rewind / FF','Page along the row'),('Channel up / down','Previous / next row'),('Hold B','Stop background play')]),
+ ('Watching',[('OK / A','Show controls'),('Play/Pause','Pause'),('Left / Right','10 s back / forward'),('Up / Down','Chapter or big step'),('Rewind / FF','10 s back / 30 s forward'),('Channel up / down','Next / previous episode'),('X','Subtitles and more'),('Y','Skip intro, Play next, or info'),('B / Back','Mini player'),('Hold B','Stop')]),
+ ('Live TV',[('Up / Down','Change channel'),('Channel up / down','Change channel'),('OK / A','Channel list'),('Left','Groups'),('Right / View','Guide'),('Y','Last channel'),('X','Remind, favourite, record'),('Play/Pause','Pause (timeshift)'),('B / Back','Mini player'),('In guide: Y','Jump to now')])]
+x=64
+for head,rows in cols:
+    c.setFillColor(ACC); c.setFont('InterSB',20); c.drawString(x,H-180,head); yy=H-220
+    for k,v in rows:
+        c.setFillColor(FG); c.setFont('InterSB',14); c.drawString(x,yy,k)
+        c.setFillColor(DIM); c.setFont('Inter',14)
+        for j,ln in enumerate(simpleSplit(v,'Inter',14,350-140)): c.drawString(x+140,yy-j*18,ln)
+        yy-=max(1,len(simpleSplit(v,'Inter',14,210)))*18+16
+    x+=390
+c.setFillColor(DIM); c.setFont('Inter',14); c.drawString(64,90,'Xbox button, volume and mute stay with the Xbox and the TV. LB, RB and the triggers do not reach Kodi on Xbox.')
+footer2(); c.showPage()
 section('1','Browse','Home, discovery, details and reviews')
 shot('For You','cin_0.jpg','Continue where you left off, with progress on every card. Up Next and Watchlist below.')
 shot('This week','q_week.jpg','New episodes of the shows you follow, by day, from Trakt. A row on For You.')
