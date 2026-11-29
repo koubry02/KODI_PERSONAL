@@ -78,7 +78,11 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 | Rewind / Fast-forward | Page left / right along the current row |
 | Channel up / down | Previous / next row in the tab (one row per press, like scrolling). In long lists and grids: page up / down |
 
-Changing tabs: press up to reach the top bar, then left or right.
+Changing tabs: LB / RB, or press up to reach the top bar, then left or right.
+
+Search: B from results or the keyboard goes to the search field; B on the
+field closes Search (AF3 patch `patch_af3_search_back`; SkinVariables' search
+window never closes on Back by itself).
 
 ## Watching a movie or episode
 

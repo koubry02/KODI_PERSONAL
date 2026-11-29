@@ -133,7 +133,7 @@ class StremioStep(Step):
 
     def status(self):
         if _addon(JACKTOOK) is None:
-            return ATTENTION, 'Jacktook is not installed yet'
+            return ATTENTION, 'Still installing. Restart Kodi once.'
         if _get(JACKTOOK, 'stremio_loggedin') == 'true' and _get(JACKTOOK, 'stremio_auth_key'):
             email = _get(JACKTOOK, 'stremio_email')
             return READY, 'Your Stremio add-ons' + (' (' + email + ')' if email else '')
@@ -158,7 +158,7 @@ class DebridStep(Step):
 
     def status(self):
         if _addon(JACKTOOK) is None:
-            return ATTENTION, 'Jacktook is not installed yet'
+            return ATTENTION, 'Still installing. Restart Kodi once.'
         linked = self._linked()
         if not linked:
             return TODO, 'Link Real-Debrid or TorBox for instant sources and account checks'
@@ -194,7 +194,7 @@ class DebridStep(Step):
 
     def run(self):
         if _addon(JACKTOOK) is None:
-            xbmcgui.Dialog().ok('Debrid', 'Jacktook is not installed yet. Restart Kodi once and try again.')
+            xbmcgui.Dialog().ok('Debrid', 'Still installing. Restart Kodi once and try again.')
             return
         names = ['{}{}'.format(d[0], '  (linked)' if _get(JACKTOOK, d[2]) else '') for d in DEBRID]
         pick = xbmcgui.Dialog().select('Which debrid service?', names)
@@ -227,10 +227,10 @@ class TraktStep(Step):
 
     def run(self):
         if not self._tmdbh_linked():
-            xbmcgui.Dialog().ok('Trakt 1 of 2', 'First code: lists and history (TMDb Helper).')
+            xbmcgui.Dialog().ok('Trakt 1 of 2', 'First code: your lists and history.')
             _run('RunScript({},action=authenticate)'.format(TMDBH_TRAKT))
         if not self._jacktook_linked():
-            xbmcgui.Dialog().ok('Trakt 2 of 2', 'Second code: watch progress and resume points (Jacktook).')
+            xbmcgui.Dialog().ok('Trakt 2 of 2', 'Second code: watch progress and resume points.')
             _set(JACKTOOK, 'trakt_enabled', 'true')
             _run('RunPlugin(plugin://{}/?action=trakt_auth)'.format(JACKTOOK))
 
@@ -281,7 +281,7 @@ class YouTubeStep(Step):
 
     def status(self):
         if _addon(YOUTUBE) is None:
-            return ATTENTION, 'The YouTube add-on is not installed yet'
+            return ATTENTION, 'Still installing. Restart Kodi once.'
         if not self._keys_set():
             return TODO, 'Your own free Google API keys, then sign in'
         if not self._signed_in():
@@ -349,7 +349,7 @@ class LiveTVStep(Step):
 
     def status(self):
         if _addon(IPTV) is None:
-            return ATTENTION, 'PVR IPTV Simple is not installed yet'
+            return ATTENTION, 'Still installing. Restart Kodi once.'
         values = self._read()
         if not values.get('m3uUrl'):
             return TODO, 'Your playlist (M3U) link and guide (XMLTV) link'
@@ -395,7 +395,7 @@ class SubtitlesStep(Step):
 
     def status(self):
         if _addon(A4K) is None:
-            return ATTENTION, 'a4kSubtitles is not installed yet'
+            return ATTENTION, 'Still installing. Restart Kodi once.'
         if _get(A4K, 'opensubtitles.username'):
             return READY, 'French, English, Arabic; OpenSubtitles account set'
         return READY, 'French, English, Arabic. Optional: OpenSubtitles account for more results'
@@ -471,7 +471,7 @@ class SetupPage(object):
                 items.append(self._item(step.label, text, state))
             items.append(self._item('Test everything', 'Check every link and account now', READY))
             items.append(self._item('Done', 'You can open this page again with the Menu button', READY))
-            pick = xbmcgui.Dialog().select('Set up KODI_PERSONAL', items, useDetails=True)
+            pick = xbmcgui.Dialog().select('Setup', items, useDetails=True)
             if pick < 0 or pick == len(self.steps) + 1:
                 break
             if pick == len(self.steps):

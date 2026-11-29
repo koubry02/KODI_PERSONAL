@@ -27,8 +27,7 @@ waiting. You install one zip; it pulls in everything else and configures it.
    ```
    Name it `kodipersonal`, OK.
 3. Settings > Add-ons > **Install from zip file** > `kodipersonal` > `repo.zip`.
-4. Settings > Add-ons > **Install from repository** > KODI_PERSONAL Xbox
-   Repository > Services > **KODI Personal Setup (Xbox)** > Install. Say yes to
+4. Settings > Add-ons > **Install from repository** > Updates > Services > **Setup** > Install. Say yes to
    the extra add-ons. This pulls Arctic Fuse 3, TMDb Helper and its Trakt
    provider, Jacktook, a4kSubtitles, YouTube, SponsorBlock and the rest.
 5. If the skin did not switch, Settings > Interface > Skin > **Arctic Fuse 3**.
