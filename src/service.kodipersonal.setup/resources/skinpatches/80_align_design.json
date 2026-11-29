@@ -79,6 +79,13 @@
       "marker": "KODIPERSONAL no nfo flag v1",
       "find": "<param name=\"fallback\">flags/color/resolution/nfo.png</param>",
       "replace": "<!-- KODIPERSONAL no nfo flag v1 --><param name=\"fallback\"></param>"
+    },
+    {
+      "name": "meta and plot follow the logo down",
+      "file": "1080i/Includes_Hubs.xml",
+      "marker": "KODIPERSONAL info block offset v1",
+      "find": "            <control type=\"group\">\n                <visible>!$EXP[Exp_Hubs_SlideInfo]</visible>\n                <include>Info_Panel_Dimensions</include>\n                <include>Home_Info_Animation</include>",
+      "replace": "            <control type=\"group\">\n                <visible>!$EXP[Exp_Hubs_SlideInfo]</visible>\n                <include>Info_Panel_Dimensions</include>\n                <include>Home_Info_Animation</include>\n                <!-- KODIPERSONAL info block offset v1: 90 px lower, with the logo, under the top bar -->\n                <animation effect=\"slide\" start=\"0,90\" end=\"0,90\" time=\"0\" condition=\"true\">Conditional</animation>"
     }
   ]
 }
