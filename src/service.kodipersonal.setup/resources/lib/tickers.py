@@ -203,7 +203,81 @@ class _EndWatcher(xbmc.Player):
         self.events.append('stopped')
 
 
-WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay)
+HUBS = frozenset([10000] + list(range(11101, 11110)))
+
+
+class PosterGlow(object):
+    """Colour of the focused poster for the glow behind the hero. Reads the
+    image Kodi already cached (special://thumbnails), so no download; work runs
+    in a thread and results are kept per image."""
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log = log
+        self.last, self.cache, self.retry_at = '', {}, 0.0
+        self.home = xbmcgui.Window(10000)
+
+    def tick(self):
+        if xbmcgui.getCurrentWindowId() not in HUBS or xbmc.getCondVisibility('Player.HasVideo'):
+            return
+        art = xbmc.getInfoLabel('ListItem.Art(poster)') or xbmc.getInfoLabel('ListItem.Art(thumb)')
+        if not art:
+            return
+        if art == self.last and not (self.retry_at and time.time() > self.retry_at):
+            return
+        self.last, self.retry_at = art, 0.0
+        if art in self.cache:
+            self.home.setProperty('kodipersonal.glow', self.cache[art])
+            return
+        import threading
+        threading.Thread(target=self._work, args=(art,), name='kodipersonal-glow').start()
+
+    def _work(self, art):
+        colour = poster_colour(art)
+        if not colour:
+            self.retry_at = time.time() + 2  # not cached yet; look again soon
+            return
+        self.cache[art] = colour
+        if art == self.last:
+            self.home.setProperty('kodipersonal.glow', colour)
+
+
+def poster_colour(art):
+    """'AARRGGBB' for the most vivid colour of a cached image, or ''."""
+    import os
+    import xbmcvfs
+    try:
+        from PIL import Image
+    except ImportError:
+        return ''
+    name = xbmc.getCacheThumbName(art)[:-4]
+    path = ''
+    for ext in ('.jpg', '.png'):
+        candidate = xbmcvfs.translatePath('special://thumbnails/{}/{}{}'.format(name[0], name, ext))
+        if os.path.isfile(candidate):
+            path = candidate
+            break
+    if not path:
+        return ''
+    try:
+        im = Image.open(path).convert('RGB').resize((24, 36))
+    except Exception:
+        return ''
+    best, total = [0.0, 0.0, 0.0], 0.0
+    for r, g, b in im.getdata():
+        hi, lo = max(r, g, b), min(r, g, b)
+        sat = (hi - lo) / 255.0
+        weight = sat * sat * (hi / 255.0) + 0.001
+        best[0] += r * weight
+        best[1] += g * weight
+        best[2] += b * weight
+        total += weight
+    r, g, b = (int(c / total) for c in best)
+    hi = max(r, g, b, 1)
+    scale = 230.0 / hi  # bright enough to read as light, never white
+    return '99{:02X}{:02X}{:02X}'.format(*(min(255, int(c * scale)) for c in (r, g, b)))
+
+
+WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow)
 
 
 def build(addon, log, jsonrpc):

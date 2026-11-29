@@ -354,7 +354,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [ ] Cinema layout tokens: hero title 84 px, meta 29 px, plot 27 px, one row of
       cards, "Below:" peek line, glow background. Apply to For You, Discover,
       Movies, Series, YouTube.
-- [ ] Poster-hue glow (or genre fallback, per Phase 1).
+- [x] (1.0.23, tickers.PosterGlow + skinpatches/40_poster_glow.json) Poster-hue glow from Kodi's cached poster (PIL), no download.
 
 ### Phase 3: Browse (pages 5 to 16)
 
@@ -365,7 +365,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       follows, aired since last start). One small toast, top right.
 - [ ] Aerial button in the top bar: `ActivateScreensaver`. Tooltip "Start Aerial
       now". Aerial does not start by itself while something plays.
-- [ ] Discover: genre chips (For you, Action, Sci-Fi, Drama, Comedy, Thriller,
+- [~] (1.0.23: genre rows Action, Sci-Fi, Comedy, Drama, Thriller on Discover; real chips need the skin seen) Discover: genre chips (For you, Action, Sci-Fi, Drama, Comedy, Thriller,
       Animation, Documentary, French cinema, Surprise me). French cinema means
       original language French. Rows under a genre sort by IMDb and can hide
       watched. Below: Because you watched X, Trending, New this week, Hidden
@@ -385,7 +385,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       has trailer support via TMDb Helper `info=videos`); badges; Play, Trailer,
       Watchlist, Rate; three top reviews; below: Trailers and teasers, Cast,
       More like this, Collection.
-- [ ] Reviews page: Most liked, Newest, Highest rated, Critics (TMDb); spoilers
+- [~] (1.0.23: AF3's reviews row on the details page is back on) Reviews page: Most liked, Newest, Highest rated, Critics (TMDb); spoilers
       hidden until A.
 - [ ] Actor page: photo, facts, filmography sorted by IMDb with Best rated,
       Newest, Movies, Series, Not watched chips.
@@ -449,12 +449,12 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       playing (4K, HDR10, Atmos), buttons Pause, Subtitles, Audio, Change
       source, Next episode, Stop. Left/right seek 10 s, up/down bigger steps.
       No seek thumbnails.
-- [ ] Subtitles panel (page 23): French, English, French + English, Off;
+- [~] (1.0.23, Options > Playback: French, English, Original, Off + auto find; French + English together is not possible in Kodi) Subtitles panel (page 23): French, English, French + English, Off;
       Remember for this show (per-show language memory kept by the service);
       Subtitle timing; Find more subtitles; Stop after this episode; Sleep timer.
-- [ ] Pause screen (page 24): dims after a few seconds; title, episode plot, time
+- [x] (1.0.23, skinpatches/20_pause_screen.json) Pause screen (page 24): dims after a few seconds; title, episode plot, time
       left, ends at, clock and weather.
-- [ ] Skip intro button (page 25) per Phase 1.
+- [x] (1.0.23) Skip intro button (page 25): Jacktook's skip intro on by default; auto-skip in Options > Playback.
 - [ ] Subtitle nudge bubble (page 26): left/right shift by 0.5 s while the
       subtitle panel is open; dual subtitles per Phase 1.
 - [x] (settings in service 1.0.8; dialog restyle still to do) Auto next episode (page 27) via Jacktook: `playnext_dialog_enabled`,
@@ -469,7 +469,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 Kodi keeps playing when you leave full screen; this phase makes it visible and
 controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 
-- [ ] Mini player: AF3 VideoWindow in the empty top-right area of hub windows
+- [~] (1.0.22, `resources/skinpatches/10_mini_player.json` via the skin patch engine `resources/lib/skinpatch.py`: new skin edits are JSON files) Mini player, not focusable yet (Y/View control it): AF3 VideoWindow in the empty top-right area of hub windows
       while `Player.HasVideo` and not full screen. Title and "Ends at" under it.
       Focusable (move up to it): Full screen, Pause, Stop.
 - [x] (1.0.20, `tickers.PauseWhenMinimised`, off by default) Switch: "Pause movies and series when minimised" (YouTube and Live TV
@@ -481,7 +481,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - [~] (1.0.19, playback menu) Sleep timer (15/30/60/90 min, Kodi alarm that
       stops playback, so background play too) and Stop after this episode (closes
       the next-episode card when it opens). Still to do: in the subtitles panel too.
-- [ ] Now-playing pill in the top bar for audio-only playback.
+- [x] (1.0.23, skinpatches/30_now_playing.json) Now playing in the top bar for audio-only playback (title before the clock).
 
 ### Phase 6: YouTube (pages 32 to 38)
 
@@ -519,7 +519,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 
 ### Phase 8: search (pages 38, 43)
 
-- [ ] Search inside a tab searches only that tab (YouTube, Movies, Series, Live
+- [x] (1.0.23, keys.SCOPED_SEARCH: Y in Movies, Series, YouTube, Live TV) Search inside a tab searches only that tab (YouTube, Movies, Series, Live
       TV channels and programmes). An "Everywhere" chip switches to global.
 - [ ] Global search from For You and Discover: All, Movies, Series, YouTube,
       Live TV, People; IMDb badge on every card.
