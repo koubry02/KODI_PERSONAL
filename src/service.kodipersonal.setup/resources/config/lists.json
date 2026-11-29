@@ -51,6 +51,14 @@
             "info": "trakt_watchlist",
             "tmdb_type": "both"
           }
+        },
+        {
+          "label": "Popular right now",
+          "_comment": "Always has content, so For You is never empty (the cinema layout hides empty rows, and the Trakt rows are empty until Trakt is linked).",
+          "params": {
+            "info": "trending_week",
+            "tmdb_type": "movie"
+          }
         }
       ],
       "mode": "Combined"
