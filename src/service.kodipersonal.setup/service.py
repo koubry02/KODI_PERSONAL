@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.19'
+SERVICE_VERSION = '1.0.20'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2825,6 +2825,10 @@ def main():
         time.time() - SERVICE_STARTED_AT))
     home_ready_logged = False
     release_player = xbmc.Player()
+    from resources.lib import tickers
+    from resources.lib.options import Options
+    watchers = tickers.build(ADDON, log, _jsonrpc)
+    options = Options(log, _jsonrpc, os.path.join(CONFIG_DIR, 'options.json'))
     try:
         from resources.lib.player_menu import PlayerMenu
         player_menu = PlayerMenu(log)
@@ -2848,6 +2852,13 @@ def main():
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
         if hints is not None:
             hints.tick()
+        tickers.tick_all(watchers, log)
+        for request in [r for r in list(monitor.requests) if r.startswith('options.')]:
+            monitor.take(request)
+            try:
+                options.open(request[len('options.'):])
+            except Exception as exc:
+                log('Options: {} failed: {}'.format(request, exc), xbmc.LOGERROR)
         if player_menu is not None:
             try:
                 if monitor.take('player_menu'):

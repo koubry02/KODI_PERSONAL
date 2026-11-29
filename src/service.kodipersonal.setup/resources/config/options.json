@@ -1,0 +1,46 @@
+{
+  "_comment": "Options pages (resources/lib/options.py). Opened from the Options menu with NotifyAll(service.kodipersonal.setup,options.<page>). Plain words only, no add-on names.",
+  "pages": {
+    "playback": {
+      "title": "Playback",
+      "rows": [
+        {"label": "Auto next episode", "type": "switch",
+         "bind": [{"addon": "plugin.video.jacktook", "id": "playnext_dialog_enabled", "on": "true", "off": "false"}]},
+        {"label": "Countdown", "type": "choice",
+         "bind": [{"addon": "plugin.video.jacktook", "id": "playnext_auto_timeout"}],
+         "values": [{"label": "5 seconds", "value": "5"}, {"label": "10 seconds", "value": "10"},
+                    {"label": "15 seconds", "value": "15"}, {"label": "20 seconds", "value": "20"}]},
+        {"label": "Ask \"Still watching?\"", "type": "choice",
+         "bind": [{"addon": "plugin.video.jacktook", "id": "playnext_threshold"}],
+         "values": [{"label": "After 2 in a row", "value": "2"}, {"label": "After 3 in a row", "value": "3"},
+                    {"label": "After 5 in a row", "value": "5"}, {"label": "Never", "value": "0"}]},
+        {"label": "Get the next episode ready early", "type": "switch",
+         "bind": [{"addon": "plugin.video.jacktook", "id": "autoscrape_next_episode", "on": "true", "off": "false"}]},
+        {"label": "When a show is caught up, play the next show", "type": "switch",
+         "bind": [{"own": "autoplay_enabled"}]},
+        {"label": "Skip intro button", "type": "switch",
+         "bind": [{"addon": "plugin.video.jacktook", "id": "skip_intro_enabled", "on": "true", "off": "false"}]},
+        {"label": "Skip intros by themselves", "type": "switch",
+         "bind": [{"addon": "plugin.video.jacktook", "id": "skip_intro_auto", "on": "true", "off": "false"}]},
+        {"label": "YouTube autoplay", "type": "switch",
+         "bind": [{"own": "youtube_autoplay"}]},
+        {"label": "Pause movies and series when minimised", "type": "switch",
+         "bind": [{"own": "pause_when_minimised"}]},
+        {"label": "New episodes notice when Kodi starts", "type": "switch",
+         "bind": [{"own": "new_episode_notice"}]}
+      ]
+    },
+    "remote": {
+      "title": "Phone remote",
+      "rows": [
+        {"label": "Phone remote", "type": "switch", "hook": "ensure_web_password",
+         "bind": [{"kodi": "services.webserver", "on": true, "off": false},
+                  {"kodi": "services.zeroconf", "on": true}]},
+        {"label": "Address", "type": "info", "source": "web_address"},
+        {"label": "Login", "type": "info", "source": "web_login"},
+        {"label": "On your phone", "type": "info",
+         "text": "Install Kore (Android) or Official Kodi Remote (iPhone), add a media center with this address and login"}
+      ]
+    }
+  }
+}

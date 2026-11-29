@@ -361,7 +361,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [x] (service 1.0.12; This Week is a row for now, the by-day look comes with the Cinema layout) For You first and home. Rows: Continue Watching, This week (Trakt
       calendar, by day), Up Next, Watchlist. Remove the other rows from
       `lists.json`.
-- [ ] New episode notice when Kodi starts (Trakt calendar, shows the user
+- [x] (1.0.20, `tickers.NewEpisodesNotice`, once a day, 15 s after Home) New episode notice when Kodi starts (Trakt calendar, shows the user
       follows, aired since last start). One small toast, top right.
 - [ ] Aerial button in the top bar: `ActivateScreensaver`. Tooltip "Start Aerial
       now". Aerial does not start by itself while something plays.
@@ -472,7 +472,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - [ ] Mini player: AF3 VideoWindow in the empty top-right area of hub windows
       while `Player.HasVideo` and not full screen. Title and "Ends at" under it.
       Focusable (move up to it): Full screen, Pause, Stop.
-- [ ] Switch: "Pause movies and series when minimised" (YouTube and Live TV
+- [x] (1.0.20, `tickers.PauseWhenMinimised`, off by default) Switch: "Pause movies and series when minimised" (YouTube and Live TV
       always keep playing).
 - [ ] Button bar switches to the background-play set (Y Now playing, View
       Stop). View stops playback from any hub; a toast confirms ("Stopped.
@@ -494,7 +494,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - [ ] Context menu on a video (X): Play, Listen (audio only,
       `play/?video_id=...&audio_only=1`), Play next, Add to queue, Save to Watch
       Later, Go to channel.
-- [ ] Autoplay (the add-on has none): service listens for YouTube playback
+- [x] (1.0.20, `tickers.YouTubeAutoplay`: next item of the row you started from, 8 s countdown, B cancels) Autoplay (the add-on has none): service listens for YouTube playback
       ending, takes the first related video
       (`special/related_videos/?video_id=...`), shows the countdown card (8 s,
       A play now, B cancel), plays it. Own switch and countdown setting. Uses
@@ -528,10 +528,13 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 
 ### Phase 9: comfort (pages 44 to 46)
 
-- [ ] Options > Playback: Auto next episode, Countdown (10 s), Still watching?
-      (3), Get the next episode ready early, YouTube autoplay, YouTube
-      countdown (8 s), Pause when minimised.
-- [ ] Options > Phone remote: QR or IP/port for Kore (per Phase 1).
+- [x] (1.0.20) Options > Playback, built from data (`resources/config/options.json`,
+      engine `resources/lib/options.py`; new pages are JSON only): Auto next episode,
+      Countdown, Still watching?, next episode ready early, next show when caught up,
+      Skip intro button, Skip intros by themselves, YouTube autoplay, Pause when
+      minimised, New episodes notice. In the Options menu (gear or Menu).
+- [x] (1.0.20) Options > Phone remote: switch (Kodi web server + zeroconf, makes a
+      6-digit password on first use), address, login, which app to install.
 - [ ] Your year: Trakt stats (hours, movies, series, top genre, most watched,
       busiest month, longest binge).
 

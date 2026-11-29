@@ -115,6 +115,27 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <setting id="youtube_autoplay" type="boolean" label="YouTube autoplay">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="pause_when_minimised" type="boolean" label="Pause movies and series when minimised">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="new_episode_notice" type="boolean" label="New episodes notice when Kodi starts">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="new_episode_day" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="autoplay_wrap" type="boolean" label="Go back to the top of Up Next when the row runs out">
           <level>0</level>
           <default>false</default>

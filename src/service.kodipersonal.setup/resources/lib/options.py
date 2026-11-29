@@ -1,0 +1,192 @@
+# -*- coding: utf-8 -*-
+# KODI_PERSONAL build: Options pages from data (resources/config/options.json).
+#
+# One engine for every Options page. A page is a title and a list of rows:
+#   switch  on/off, bound to one or more settings (all change together)
+#   choice  pick one value from a short list, bound to one setting
+#   info    a line of text; its value can come from a named source (INFO)
+#   action  runs a Kodi builtin
+# A binding points at a setting anywhere:
+#   {"addon": "<add-on id>", "id": "<setting>", "on": "true", "off": "false"}
+#   {"kodi": "<Kodi setting id>", "on": true, "off": false}
+#   {"own": "<this add-on's setting>"}            (on/off default true/false)
+# "off" may be left out to leave that setting alone when switching off.
+# A row with "requires": "<add-on id>" only shows when that add-on is installed.
+# A switch may name "hook": a function in HOOKS run after switching on.
+# B closes the page; A changes the focused row; the list stays open so several
+# things can be changed in one visit.
+
+import json
+import os
+import random
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+
+OWN_ID = 'service.kodipersonal.setup'
+
+
+class Options(object):
+    def __init__(self, log, jsonrpc, config_path):
+        self.log = log
+        self.jsonrpc = jsonrpc
+        self.config_path = config_path
+
+    # ---- settings anywhere --------------------------------------------------
+
+    def _get(self, b):
+        if 'kodi' in b:
+            resp = self.jsonrpc('Settings.GetSettingValue', {'setting': b['kodi']}) or {}
+            return (resp.get('result') or {}).get('value')
+        addon_id = b.get('addon') or OWN_ID
+        key = b.get('id') or b.get('own')
+        try:
+            return xbmcaddon.Addon(addon_id).getSetting(key)
+        except Exception:
+            return None
+
+    def _set(self, b, value):
+        if 'kodi' in b:
+            self.jsonrpc('Settings.SetSettingValue', {'setting': b['kodi'], 'value': value})
+            return
+        addon_id = b.get('addon') or OWN_ID
+        key = b.get('id') or b.get('own')
+        try:
+            xbmcaddon.Addon(addon_id).setSetting(key, str(value))
+        except Exception as exc:
+            self.log('Options: could not set {} {}: {}'.format(addon_id, key, exc), xbmc.LOGWARNING)
+
+    @staticmethod
+    def _on_value(b):
+        return b['on'] if 'on' in b else ('true' if 'kodi' not in b else True)
+
+    @staticmethod
+    def _off_value(b):
+        if 'off' in b:
+            return b['off']
+        if 'kodi' in b:
+            return None
+        return 'false' if ('own' in b or 'on' not in b) else None
+
+    def _same(self, a, b):
+        return str(a).lower() == str(b).lower()
+
+    # ---- rows ---------------------------------------------------------------
+
+    @staticmethod
+    def _installed(addon_id):
+        try:
+            xbmcaddon.Addon(addon_id)
+            return True
+        except Exception:
+            return False
+
+    def _state(self, row):
+        kind = row.get('type', 'switch')
+        if kind == 'switch':
+            b = row['bind'][0]
+            on = self._same(self._get(b), self._on_value(b))
+            return on, 'On' if on else 'Off'
+        if kind == 'choice':
+            current = self._get(row['bind'][0])
+            for v in row['values']:
+                if self._same(v['value'], current):
+                    return current, v['label']
+            return current, str(current or '')
+        if kind == 'info':
+            source = INFO.get(row.get('source', ''))
+            return None, source(self) if source else row.get('text', '')
+        return None, row.get('text', '')
+
+    def _change(self, row):
+        kind = row.get('type', 'switch')
+        if kind == 'switch':
+            on, _ = self._state(row)
+            for b in row['bind']:
+                value = self._off_value(b) if on else self._on_value(b)
+                if value is not None:
+                    self._set(b, value)
+            if not on and row.get('hook') in HOOKS:
+                HOOKS[row['hook']](self)
+            self.log('Options: {} {}'.format(row['label'], 'off' if on else 'on'))
+        elif kind == 'choice':
+            labels = [v['label'] for v in row['values']]
+            pick = xbmcgui.Dialog().select(row['label'], labels)
+            if pick >= 0:
+                for b in row['bind']:
+                    self._set(b, row['values'][pick]['value'])
+                self.log('Options: {} = {}'.format(row['label'], labels[pick]))
+        elif kind == 'action' and row.get('builtin'):
+            xbmc.executebuiltin(row['builtin'])
+            return False
+        return True
+
+    # ---- page ---------------------------------------------------------------
+
+    def pages(self):
+        try:
+            with open(self.config_path, 'r', encoding='utf-8') as fh:
+                return json.load(fh).get('pages', {})
+        except Exception as exc:
+            self.log('Options: could not read {}: {}'.format(self.config_path, exc), xbmc.LOGERROR)
+            return {}
+
+    def open(self, page_id):
+        page = self.pages().get(page_id)
+        if not page:
+            self.log('Options: no page {}'.format(page_id), xbmc.LOGWARNING)
+            return
+        focus = 0
+        while True:
+            rows = [r for r in page['rows']
+                    if not r.get('requires') or self._installed(r['requires'])]
+            items = []
+            for row in rows:
+                _, value = self._state(row)
+                item = xbmcgui.ListItem(row['label'], value)
+                items.append(item)
+            pick = xbmcgui.Dialog().select(page['title'], items, preselect=focus, useDetails=True)
+            if pick < 0:
+                return
+            focus = pick
+            if not self._change(rows[pick]):
+                return
+
+
+# ---- named value sources for info rows -----------------------------------------
+
+def _web_address(opts):
+    resp = opts.jsonrpc('Settings.GetSettingValue', {'setting': 'services.webserverport'}) or {}
+    port = (resp.get('result') or {}).get('value') or 8080
+    ip = xbmc.getIPAddress() or 'not connected'
+    on = (opts.jsonrpc('Settings.GetSettingValue', {'setting': 'services.webserver'}) or {}) \
+        .get('result', {}).get('value')
+    return '{}  port {}'.format(ip, port) if on else 'Turn on the phone remote first'
+
+
+def _web_login(opts):
+    user = (opts.jsonrpc('Settings.GetSettingValue', {'setting': 'services.webserverusername'})
+            or {}).get('result', {}).get('value') or 'kodi'
+    pwd = (opts.jsonrpc('Settings.GetSettingValue', {'setting': 'services.webserverpassword'})
+           or {}).get('result', {}).get('value') or ''
+    return 'User {}  password {}'.format(user, pwd) if pwd else 'User {}, no password'.format(user)
+
+
+INFO = {'web_address': _web_address, 'web_login': _web_login}
+
+
+# ---- hooks run after a switch turns on ----------------------------------------
+
+def _ensure_web_password(opts):
+    """Kodi asks for a password before the web server may run. Make one (shown
+    on the page, kept only in Kodi's settings on this Xbox)."""
+    resp = opts.jsonrpc('Settings.GetSettingValue', {'setting': 'services.webserverpassword'}) or {}
+    if not (resp.get('result') or {}).get('value'):
+        pwd = '{:06d}'.format(random.SystemRandom().randint(0, 999999))
+        opts.jsonrpc('Settings.SetSettingValue',
+                     {'setting': 'services.webserverpassword', 'value': pwd})
+        opts.log('Options: phone remote password created (shown on the page, not logged).')
+
+
+HOOKS = {'ensure_web_password': _ensure_web_password}
