@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.18'
+SERVICE_VERSION = '1.0.19'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2825,6 +2825,12 @@ def main():
         time.time() - SERVICE_STARTED_AT))
     home_ready_logged = False
     release_player = xbmc.Player()
+    try:
+        from resources.lib.player_menu import PlayerMenu
+        player_menu = PlayerMenu(log)
+    except Exception as exc:
+        player_menu = None
+        log('Playback menu: could not start ({}).'.format(exc), xbmc.LOGERROR)
     release_home = xbmcgui.Window(10000)
     while not monitor.abortRequested():
         if monitor.waitForAbort(1):
@@ -2842,6 +2848,13 @@ def main():
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
         if hints is not None:
             hints.tick()
+        if player_menu is not None:
+            try:
+                if monitor.take('player_menu'):
+                    player_menu.open()
+                player_menu.tick()
+            except Exception as exc:
+                log('Playback menu: failed: {}'.format(exc), xbmc.LOGERROR)
         if setup is not None:
             if monitor.take('open_setup'):
                 setup.request()

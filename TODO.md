@@ -428,8 +428,10 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
   sources, otherwise the list opens. The playing file name is kept in Home
   property `kodipersonal.playing_release` for the same-group rule.
   Verified against Jacktook 1.22.0's unit tests (same results as stock).
-  Still to do: Change source in the player, DTS-HD/DD sound tiers.
-  Not yet: `auto_play` stays false until Change source and the ranking exist
+  Change source: Menu while watching (service 1.0.19, `resources/lib/player_menu.py`)
+  opens Jacktook's source list for what is playing (force_select).
+  Still to do: DTS-HD/DD sound tiers.
+  Superseded (1.0.16): `auto_play` stayed false until Change source and the ranking existed
   and are tested (Stremio/Torrentio results with `show_uncached = false`
   must be checked first, or sources may disappear).
   The build ranking is a patch to Jacktook's auto-play selection
@@ -476,7 +478,9 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
       Stop). View stops playback from any hub; a toast confirms ("Stopped.
       Glass Coast is in Continue Watching, at 47:10.") and the bar returns to
       normal.
-- [ ] Sleep timer and Stop after this episode also end background play.
+- [~] (1.0.19, playback menu) Sleep timer (15/30/60/90 min, Kodi alarm that
+      stops playback, so background play too) and Stop after this episode (closes
+      the next-episode card when it opens). Still to do: in the subtitles panel too.
 - [ ] Now-playing pill in the top bar for audio-only playback.
 
 ### Phase 6: YouTube (pages 32 to 38)

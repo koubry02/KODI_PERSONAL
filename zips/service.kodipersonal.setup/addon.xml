@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.18"
+       version="1.0.19"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -42,7 +42,9 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.18
+    <news>v1.0.19
+- Menu while watching opens the playback menu: Change source, Subtitles, Audio, Stop after this episode, Sleep timer.
+v1.0.18
 - No add-on names on screen: notifications, the play progress dialog, loading and source screens, and the skin's version labels are plain now.
 v1.0.17
 - One next-episode flow: the next episode card is the only countdown and "Still watching?". The optional next show in Up Next (when a show is caught up) shares its countdown and counter.
