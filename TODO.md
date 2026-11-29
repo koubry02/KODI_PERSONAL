@@ -1,0 +1,392 @@
+# TODO: Kodi on Xbox, the approved design and how to build it
+
+This file is the hand-off for whoever continues this work, human or AI. It
+describes the project, every decision the owner has made, the approved design,
+and a detailed checklist. Read it top to bottom before changing anything.
+
+Repo convention: no em dashes in docs, messages or UI strings.
+
+---
+
+## 1. What this project is
+
+A self-updating personal Kodi build for an **Xbox Series X** (Kodi 21 Omega,
+UWP). The goal is a Stremio-like experience on the Xbox: open a movie or series,
+press Play, and it plays from the owner's debrid service, with Trakt history,
+subtitles, YouTube and Live TV, all in one calm, minimal UI driven by the Xbox
+controller.
+
+- Repo: https://github.com/koubry02/KODI_PERSONAL (public, fork of
+  AANOTHERWORLD/KODI_PERSONAL).
+- Kodi source URL on the Xbox: `https://koubry02.github.io/KODI_PERSONAL/`.
+- Stack: Arctic Fuse 3 (AF3) skin, TMDb Helper (metadata, lists, players),
+  Trakt (one shared account, also linked to Stremio), Jacktook (source layer,
+  runs Stremio add-ons such as Torrentio with debrid), a4kSubtitles, YouTube
+  add-on (anxdpanic), SponsorBlock, PVR IPTV Simple, Aerial screensaver
+  (screensaver.atv4), Open-Meteo weather.
+- How it works: `repository.aanotherworld` aggregates upstream repos plus this
+  repo's own zips. `service.kodipersonal.setup` is a self-healing service that
+  runs on every Kodi start and hourly. It asserts settings, deploys the menu,
+  patches AF3 files it owns, installs TMDb Helper players, builds the splash and
+  so on. Everything is idempotent: read first, write only when different.
+
+The approved design is **`docs/design/kodi_xbox_screens.pdf`** (46 pages). The
+scripts that drew it are in `_tools/design/` (see the README there). When this
+file and the PDF disagree, the latest owner message wins, then this file, then
+the PDF.
+
+---
+
+## 2. State of `main` right now
+
+- Service `service.kodipersonal.setup` **1.0.5**, repository add-on **2.0.1**,
+  `resource.images.arctic.splash` stand-in **9.0.0** (empty, so AF3 does not
+  download the 78 MB Arctic Splash pack).
+- Merged PRs #1 to #5:
+  - #1 Xbox build: Jacktook, Xbox audio profile, YouTube, Live TV, button hints, splash.
+  - #2 skip the 78 MB Arctic Splash download; dark Xbox background.
+  - #3 Aerial screensaver.
+  - #4 metric units (Celsius, km/h).
+  - #5 removed OpenWizard (and disables it if present); AF3 loading screen
+    replaced by a pulsing logo on black.
+- Shipped behaviour (see `README.md` and `service.py`):
+  - Xbox profile detected via `System.Platform.UWP`.
+  - Playback profile: passthrough AC3, E-AC3, TrueHD; DTS decoded; refresh-rate
+    switching on start/stop; advancedsettings-xbox.xml (540/1080 textures).
+  - TMDb Helper default players = `jacktook.select.json` (play_movie and
+    play_episode), installed by the service.
+  - Jacktook settings asserted (Stremio enabled, Trakt and scrobbling, autoplay,
+    subtitle automation). Official Trakt script disabled to avoid double
+    scrobbles.
+  - a4kSubtitles default service; languages currently French, English, Arabic
+    (**Arabic must be removed**, see Phase 0).
+  - Button hints overlay (`resources/lib/hints.py`) on Home, hides after 8 s.
+    It still draws the old **pill** background (must change, see Phase 2).
+  - Splash: fetches `splash/logo.png` from this repo, centres it on black, saves
+    `special://home/media/splash.png`. The owner has **not uploaded** a logo
+    yet, so the built-in placeholder (ring with play mark) is used.
+  - AF3 loading screen (`1080i/Custom_1198_Dialog_Startup.xml`) replaced with a
+    black screen and a 240x240 logo that pulses (marker
+    `<!-- KODIPERSONAL loading screen v1 -->`, original backed up in the profile).
+  - Aerial screensaver, metric units, dark background (`xbox_night_bg.jpg`,
+    dialog colour Coal) on Xbox.
+  - Menu: home plus hub slots 1101 to 1104 and stock Live TV in 1106; Search is
+    1105. Tabs are patched in `shortcuts/generator/data/base/home_hubs.xml`.
+
+---
+
+## 3. Owner decisions and constraints (do not revisit without asking)
+
+Product:
+- Layout is **Cinema**: black background with a soft glow in the hue of the
+  selected poster; selected title large on the left; one row of cards at the
+  bottom. Same layout on every tab.
+- Tab order: **For You, Discover, Movies, Series, YouTube, Live TV**. For You is
+  the first and home tab. Minimal and breathy: at most three rows per tab.
+- Button bar: the **"alternative" style**: no pill, just coloured A/B/X/Y
+  circles and labels, hidden after 8 s idle, and it **changes with context**
+  (background play, Live TV, Surprise me, player).
+- Top bar order on the right: **now-playing pill (only when something plays),
+  search, Aerial, divider, clock, weather icon and temperature**.
+- Subtitles: **French and English only. No Arabic anywhere** (UI, subtitle
+  languages, genre chips, dual subtitles).
+- **No profiles.**
+- Do **not** show "No ads" or SponsorBlock anywhere in the UI. They run
+  silently in the background.
+- Live TV follows **TiviMate** design and features.
+- YouTube gets all features: Home, Subscriptions, Watch Later, Playlists,
+  History, Liked, Channels, Search, autoplay, Listen mode.
+- Auto next episode and YouTube autoplay each have their **own on/off switch**.
+- Source auto-pick follows the owner's rules (Section 5, Play). Seeds are shown
+  in the source list and used as the second tie-breaker.
+
+Hard limits and facts:
+- Do not add or commit the Microsoft/Xbox logo. The owner uploads their own
+  `splash/logo.png`; the build only fetches it.
+- Never commit secrets (debrid tokens, Trakt tokens, OMDb key, API keys). They
+  are entered on the Xbox and stay there.
+- Kodi on Xbox **pauses when you go to the Xbox Home screen** and resumes when
+  you come back. Background play therefore exists only inside Kodi.
+- Kodi on Xbox plays the **HDR10 layer** of Dolby Vision files. Dolby
+  Vision-only files (profile 5, no HDR10 fallback) show wrong colours, so the
+  rules skip them. Show "HDR10", never "Dolby Vision", in the UI.
+- Owner preferences for messages: direct and concise, no filler, no em dashes.
+
+---
+
+## 4. Working practices for this repo
+
+- Branch per feature, open a PR, the owner merges. Push straight to `main` only
+  when the owner asks.
+- GitHub: GraphQL is blocked in this environment, so `gh pr create` fails. Use
+  REST:
+  `gh api repos/koubry02/KODI_PERSONAL/pulls -f title=... -f head=BRANCH -f base=main -F body=@body.md`.
+  The Pages API is blocked too; Pages already serves `main`.
+- Release flow for any change to a shipped add-on:
+  1. bump the add-on version in its `addon.xml` and add a `<news>` entry;
+  2. `python3 _tools/generate_menu.py` if menu or lists changed;
+  3. `python3 _tools/generate_repo.py`;
+  4. `git checkout` the font and splash zips if they changed without a source
+     change (the generator re-zips them and creates byte churn);
+  5. commit, push, PR.
+- Version floors in the service `addon.xml` imports are `0.0.1`
+  (presence only) so no pin can be unsatisfiable.
+- Upstream sources aggregated by the repository add-on: koubry02 raw zips;
+  jurialmunkey repo (nexus, omega); Sam-Max Jacktook
+  (`https://raw.githubusercontent.com/Sam-Max/repository.jacktook/master/repo/zips/`);
+  a4kSubtitles (verbatim dir block).
+- Xbox install gotchas already solved (keep in `docs/FIRST_RUN.md`):
+  SkinVariables needs "Update official add-ons from: Any repositories";
+  install stuck means install dependencies one by one; the "Keep skin?" dialog
+  needs Right then A; skip AF3's own setup wizard.
+- Offline testing: `_tools/stub/` fakes the xbmc modules (see its README).
+  Run every touched function there before pushing.
+- Commit messages and PR bodies end with the attribution lines the environment
+  asks for.
+
+---
+
+## 5. Checklist
+
+Legend: `[ ]` to do, `[x]` done, `[?]` needs a feasibility test on the Xbox
+first. Each item says where the work goes and how to know it is done. Page
+numbers refer to `docs/design/kodi_xbox_screens.pdf`.
+
+### Phase 0: housekeeping
+
+- [x] Approved design PDF and its generator scripts committed
+      (`docs/design/`, `_tools/design/`).
+- [x] Offline stub harness committed (`_tools/stub/`).
+- [ ] Remove Arabic: `resources/config/subtitle_settings.json` languages become
+      `["French", "English"]`; update README "Subtitles" line; bump service.
+      Done when the stub run prints `['French', 'English']`.
+- [ ] Remind the owner to upload `splash/logo.png` (their own logo).
+
+### Phase 1: feasibility tests on the Xbox (do these first, they decide scope)
+
+Ship a small diagnostic in the service (log lines plus a one-off notification),
+ask the owner to run it, read the log.
+
+- [?] Poster colour for the glow. TMDb Helper's colour extraction needs PIL,
+      which may not exist on Kodi for Xbox. Test whether
+      `TMDbHelper.ListItem.*Color*` properties fill on Xbox. Fallback: glow
+      colour by genre (map in a JSON: sci-fi blue, drama amber, and so on).
+- [?] Skip intro: pick an approach (remembered intro end per show, stored by the
+      service, or chapters). Drop it if unreliable.
+- [?] Dual subtitles (French + English at once) on Xbox. Kodi shows one subtitle
+      stream; the usual trick is merging two SRTs into one ASS with two styles.
+      Drop it if unreliable.
+- [?] Dolby Vision-only detection from release names (titles with DV and no
+      HDR/HDR10 tag) is good enough for the "skip DV-only" rule.
+- [?] YouTube search filters for upload date and length exist in the add-on.
+      If not, drop those two chips and keep Videos, Channels, Playlists, Live.
+- [?] Aerial running for a long time keeps the Xbox and TV awake.
+- [?] Gamepad keymap on UWP: `mod="longpress"` on B, and the bumper names for
+      LB/RB tab switching.
+- [?] Kore pairing by QR code. If Kore cannot scan a QR, show IP and port with
+      steps instead (or suggest Yatse).
+
+### Phase 2: shared chrome (top bar, button bar, layout tokens)
+
+All AF3 changes are applied by the service as patches to files it owns, with a
+marker comment and a backup, re-applied after AF3 updates (see
+`patch_af3_loading_screen()` and `heal_menu_after_skin_update()` for the
+pattern). Design page: 2 (top bar), every page for the button bar.
+
+- [ ] Top bar (page 2):
+  - tabs at 29 px, current tab underlined; tab under focus becomes a white pill;
+  - right cluster: now-playing pill (only while something plays), search icon,
+    Aerial icon, thin divider, clock, moon or sun icon, temperature;
+  - soft dark fade behind the bar.
+  Done when every hub window shows the same bar and the focus states match page 2.
+- [ ] LB/RB jump between tabs from anywhere (gamepad keymap shipped by the service).
+- [ ] Button bar without pill in `resources/lib/hints.py`: remove the bar caps,
+      keep glyphs plus labels, centred, 32 px glyphs. Add context sets:
+      default (A Select, B Back, X Options); background play (adds Y Now
+      playing, B Hold to stop); Live TV (Y Last channel, guide: X Remind me,
+      Y Now); Surprise me (Y Another one); player (no bar).
+- [ ] Cinema layout tokens: hero title 84 px, meta 29 px, plot 27 px, one row of
+      cards, "Below:" peek line, glow background. Apply to For You, Discover,
+      Movies, Series, YouTube.
+- [ ] Poster-hue glow (or genre fallback, per Phase 1).
+
+### Phase 3: Browse (pages 4 to 15)
+
+- [ ] For You first and home. Rows: Continue Watching, This week (Trakt
+      calendar, by day), Up Next, Watchlist. Remove the other rows from
+      `lists.json`.
+- [ ] New episode notice when Kodi starts (Trakt calendar, shows the user
+      follows, aired since last start). One small toast, top right.
+- [ ] Aerial button in the top bar: `ActivateScreensaver`. Tooltip "Start Aerial
+      now". Aerial does not start by itself while something plays.
+- [ ] Discover: genre chips (For you, Action, Sci-Fi, Drama, Comedy, Thriller,
+      Animation, Documentary, French cinema, Surprise me). French cinema means
+      original language French. Rows under a genre sort by IMDb and can hide
+      watched. Below: Because you watched X, Trending, New this week, Hidden
+      gems (IMDb 7.5+, few votes).
+- [ ] Surprise me: random unwatched title, IMDb 7+, current genre; card with
+      Play, Another one (Y), Trailer.
+- [ ] Movies: Trending, Sci-Fi, Top Rated. Series: Trending, Sci-Fi and
+      Fantasy, Top Rated.
+- [ ] Rating badges on heroes and IMDb score on every poster: OMDb (IMDb,
+      Rotten Tomatoes critics and audience, Metacritic) via TMDb Helper's
+      `omdb_apikey`; Trakt rating. The OMDb key is entered on the Xbox
+      (first-run card), never committed.
+- [ ] Most liked review under the selected title while browsing: TMDb Helper
+      Trakt comments, sorted by likes, limit 1, in a hidden list keyed on the
+      focused item. One line: likes, user, quote.
+- [ ] Details page: muted trailer in the background after a short delay (AF3
+      has trailer support via TMDb Helper `info=videos`); badges; Play, Trailer,
+      Watchlist, Rate; three top reviews; below: Trailers and teasers, Cast,
+      More like this, Collection.
+- [ ] Reviews page: Most liked, Newest, Highest rated, Critics (TMDb); spoilers
+      hidden until A.
+- [ ] Actor page: photo, facts, filmography sorted by IMDb with Best rated,
+      Newest, Movies, Series, Not watched chips.
+
+### Phase 4: Play (pages 17 to 26)
+
+- [ ] First-run card: link debrid with QR and device code (Real-Debrid, TorBox,
+      AllDebrid, Premiumize) using Jacktook's own auth actions. Login stays on
+      the Xbox. Also asks for the OMDb key.
+- [ ] Source rules (Options > Sources), page 18. Map to Jacktook settings where
+      they exist and add a small ranking step where they do not:
+  - Quality 4K first, then 1080p: `auto_play_quality`, fallback to the next quality.
+  - Picture HDR10 first, skip DV-only: `hdr10_enabled`, `hdr_enabled`,
+    `dolby_vision_enabled` plus build ranking.
+  - Sound Atmos/TrueHD, then DTS-HD, then DD: build ranking (Jacktook has no
+    audio ranking).
+  - Only instant sources: `show_uncached = false`.
+  - Size by type: 4K movies 15 to 80 GB, 1080p movies 4 to 20 GB, episodes 1 to
+    15 GB. Jacktook has one global `minimum_size`/`maximum_size`; per-type
+    ranges are build-added.
+  - Tie-break: bigger file first, then more seeds.
+  - Skip CAM and screeners: `cam_screener_enabled = false`.
+  - Same release for the next episode: Jacktook `preferred_group`.
+  - Services: Real-Debrid, then TorBox as backup.
+  - Debrid expiry warning a week before: `debrid_expiration_enabled`,
+    `debrid_expiration_threshold = 7`.
+  The build ranking is a patch to Jacktook's auto-play selection
+  (`lib/search.py`, `auto_play()` picks `quality_matches[0]`). Re-apply it
+  after Jacktook updates, with a marker and a version check, exactly like the
+  AF3 patches. If Jacktook changes that function, skip the patch and log it.
+- [ ] "Getting it ready" loading screen and "Choose a source" list restyled to
+      match (pages 19, 20): badges, release type, seeds, size, Ready; Ready
+      now, 4K, 1080p, All chips. These are Jacktook windows
+      (`resources/skins/Default/1080i/`), patched by the service.
+- [ ] When nothing is ready: offer 1080p or "show all sources", never a bare
+      error.
+- [ ] Player OSD (page 21): nothing on screen while watching; A shows title,
+      episode, chapter progress, time and "Ends at", badges for what is really
+      playing (4K, HDR10, Atmos), buttons Pause, Subtitles, Audio, Change
+      source, Next episode, More. Left/right seek 10 s, up/down bigger steps.
+      No seek thumbnails.
+- [ ] Subtitles panel (page 22): French, English, French + English, Off;
+      Remember for this show (per-show language memory kept by the service);
+      Subtitle timing; Find more subtitles; Stop after this episode; Sleep timer.
+- [ ] Pause screen (page 23): dims after a few seconds; title, episode plot, time
+      left, ends at, clock and weather.
+- [ ] Skip intro button (page 24) per Phase 1.
+- [ ] Subtitle nudge bubble (page 25): left/right shift by 0.5 s while the
+      subtitle panel is open; dual subtitles per Phase 1.
+- [ ] Auto next episode (page 26) via Jacktook: `playnext_dialog_enabled`,
+      `playnext_auto_timeout = 10`, `playnext_threshold = 3` (Still watching?),
+      `autoscrape_next_episode = true` (source ready early). Restyle its dialog
+      to the card on page 26.
+- [ ] B during playback goes to the mini player (Phase 5), not to a stop prompt.
+
+### Phase 5: background play (pages 27 to 29, 33 to 36)
+
+Kodi keeps playing when you leave full screen; this phase makes it visible and
+controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
+
+- [ ] Mini player: AF3 VideoWindow in the empty top-right area of hub windows
+      while `Player.HasVideo` and not full screen. Title and "Ends at" under it.
+      Focusable (move up to it): Full screen, Pause, Stop.
+- [ ] Switch: "Pause movies and series when minimised" (YouTube and Live TV
+      always keep playing).
+- [ ] Button bar switches to the background-play set (Y Now playing, Hold B to
+      stop). Long-press B stops playback anywhere; a toast confirms ("Stopped.
+      Glass Coast is in Continue Watching, at 47:10.") and the bar returns to
+      normal.
+- [ ] Sleep timer and Stop after this episode also end background play.
+- [ ] Now-playing pill in the top bar for audio-only playback.
+
+### Phase 6: YouTube (pages 31 to 37)
+
+- [ ] YouTube tab rows: Home (recommendations), Subscriptions, Watch Later,
+      Playlists, History, Liked, Channels. Paths in `lists.json` use the 7.x
+      add-on routes (`special/recommendations/`, `special/my_subscriptions/`,
+      `kodion/watch_later/list/`, `kodion/playback_history/`). Note: add-on
+      8.0 (beta in Nov 2026) renames routes (`browse`, `related`, `search`, ...)
+      with a compat map; re-check paths when 8.0 ships.
+- [ ] Context menu on a video (X): Play, Listen (audio only,
+      `play/?video_id=...&audio_only=1`), Play next, Add to queue, Save to Watch
+      Later, Go to channel.
+- [ ] Autoplay (the add-on has none): service listens for YouTube playback
+      ending, takes the first related video
+      (`special/related_videos/?video_id=...`), shows the countdown card (8 s,
+      A play now, B cancel), plays it. Own switch and countdown setting. Uses
+      the queue first if the user queued something.
+- [ ] Listen mode screen: now playing, queue beside it, Pause, Watch video,
+      Screen off.
+- [ ] Screen off: black window with a faint drifting clock and title (OLED safe);
+      any button wakes; audio stops when the queue ends.
+- [ ] SponsorBlock stays enabled, never mentioned in the UI.
+
+### Phase 7: Live TV, TiviMate style (pages 39, 40)
+
+- [ ] Channels screen: groups list (Favourites, All channels, playlist groups),
+      numbered channels with logos and now-playing progress, live preview,
+      now/next, catch-up flag.
+- [ ] Guide: full EPG grid with a red now line; X Remind me (Kodi PVR
+      reminders); Y jumps to now.
+- [ ] Y = last channel in Live TV (verify the Kodi action; number 0 toggles to
+      the previous channel in Kodi Live TV).
+- [ ] Daily playlist and EPG refresh in the background (silent).
+- [ ] Recordings only with a PVR backend; hide if none.
+
+### Phase 8: search (pages 37, 42)
+
+- [ ] Search inside a tab searches only that tab (YouTube, Movies, Series, Live
+      TV channels and programmes). An "Everywhere" chip switches to global.
+- [ ] Global search from For You and Discover: All, Movies, Series, YouTube,
+      Live TV, People; IMDb badge on every card.
+- [ ] YouTube filters: Videos, Channels, Playlists, Live (+ date and length per
+      Phase 1).
+
+### Phase 9: comfort (pages 43 to 45)
+
+- [ ] Options > Playback: Auto next episode, Countdown (10 s), Still watching?
+      (3), Get the next episode ready early, YouTube autoplay, YouTube
+      countdown (8 s), Pause when minimised.
+- [ ] Options > Phone remote: QR or IP/port for Kore (per Phase 1).
+- [ ] Your year: Trakt stats (hours, movies, series, top genre, most watched,
+      busiest month, longest binge).
+
+### Phase 10: docs and release
+
+- [ ] Update `README.md` and `docs/FIRST_RUN.md` (debrid linking, OMDb key, no
+      Arabic, new features). Keep `docs/FIRST_RUN_CARD.md` to one screen.
+- [ ] Bump versions, regenerate the repo, restore zip churn, PR per phase.
+- [ ] After each merge, ask the owner to restart Kodi twice on the Xbox and
+      report back; read the Kodi log if something fails.
+
+---
+
+## 6. Where things live
+
+| Thing | Path |
+|---|---|
+| Approved design | `docs/design/kodi_xbox_screens.pdf` |
+| Mockup generators | `_tools/design/` |
+| Offline harness | `_tools/stub/` |
+| Setup service | `src/service.kodipersonal.setup/service.py` |
+| Button hints | `src/service.kodipersonal.setup/resources/lib/hints.py` |
+| PNG splash builder | `src/service.kodipersonal.setup/resources/lib/pngsplash.py` |
+| Rows and menu | `src/service.kodipersonal.setup/resources/config/lists.json`, `resources/menu/` |
+| Add-on settings asserted | `resources/config/*_settings.json` |
+| TMDb Helper player | `resources/players/jacktook.select.json` |
+| Repository add-on | `src/repository.aanotherworld/addon.xml` |
+| Generators | `_tools/generate_menu.py`, `_tools/generate_repo.py` |
+| Older specs | `docs/BUILD_SPEC.md`, `docs/PHASE2_SCOPE.md` (AF3 fork sizing) |
