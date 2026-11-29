@@ -15,7 +15,7 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
-        <setting id="show_button_hints" type="boolean" label="Show Xbox controller button hints on Home">
+        <setting id="show_button_hints" type="boolean" label="Show the button bar">
           <level>0</level>
           <default>true</default>
           <control type="toggle" />

@@ -2,7 +2,7 @@
 # KODI_PERSONAL build: menu generator.
 # Reads service.kodipersonal.setup/resources/config/lists.json and writes the
 # AF3 skinvariables files into service.kodipersonal.setup/resources/menu/:
-#   - the home (Discover) widget file (rows shown on the home section)
+#   - the home (For You) widget file (rows shown on the home section)
 #   - one widget file per home slot (rows shown on that section)
 #   - optionally a submenu file for a 'submenu' section (AF3 native
 #     Custom_Submenu subgroups); no section uses this since AF3 3.4.x

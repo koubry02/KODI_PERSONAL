@@ -1,5 +1,12 @@
 [
     {
+        "label": "Home",
+        "icon": "",
+        "path": "plugin://plugin.video.youtube/special/recommendations/",
+        "target": "videos",
+        "guid": "guid-be4538ab"
+    },
+    {
         "label": "Subscriptions",
         "icon": "",
         "path": "plugin://plugin.video.youtube/special/my_subscriptions/",
@@ -7,18 +14,25 @@
         "guid": "guid-1835ec64"
     },
     {
-        "label": "Recommended",
-        "icon": "",
-        "path": "plugin://plugin.video.youtube/special/recommendations/",
-        "target": "videos",
-        "guid": "guid-fb6d7954"
-    },
-    {
         "label": "Watch Later",
         "icon": "",
         "path": "plugin://plugin.video.youtube/kodion/watch_later/list/",
         "target": "videos",
         "guid": "guid-e5d4f9ab"
+    },
+    {
+        "label": "Playlists",
+        "icon": "",
+        "path": "plugin://plugin.video.youtube/channel/mine/playlists/",
+        "target": "videos",
+        "guid": "guid-30228d75"
+    },
+    {
+        "label": "Liked",
+        "icon": "",
+        "path": "plugin://plugin.video.youtube/channel/mine/playlist/LL/",
+        "target": "videos",
+        "guid": "guid-32fffb32"
     },
     {
         "label": "History",

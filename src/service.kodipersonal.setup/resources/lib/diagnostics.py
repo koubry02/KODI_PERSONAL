@@ -74,7 +74,7 @@ def build_report(service_version, log):
     pil_ok, pil_text = _pil_status(log)
     lines = []
     add = lines.append
-    add('KODI_PERSONAL Xbox check, service {}'.format(service_version))
+    add('Xbox check, version {}'.format(service_version))
     add('')
     add('[B]This Xbox[/B]')
     add('Kodi: {}'.format(xbmc.getInfoLabel('System.BuildVersion') or 'unknown'))
@@ -155,7 +155,7 @@ class XboxCheck(object):
         except OSError:
             pass
         dialog = xbmcgui.Dialog()
-        dialog.textviewer('KODI_PERSONAL: Xbox check', text)
+        dialog.textviewer('Xbox check', text)
         self.addon.setSetting('xbox_check_rev', CHECK_REVISION)
         from resources.lib.buttontest import run_button_test
         media = os.path.join(xbmcvfs.translatePath(self.addon.getAddonInfo('path')),

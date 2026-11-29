@@ -1,24 +1,10 @@
 [
     {
-        "label": "Trending This Week",
+        "label": "Trending",
         "icon": "",
         "path": "plugin://plugin.video.themoviedb.helper/?info=trending_week&tmdb_type=tv&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
-        "guid": "guid-1128f54c"
-    },
-    {
-        "label": "Popular",
-        "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=popular&tmdb_type=tv&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
-        "target": "videos",
-        "guid": "guid-0d1e4ebe"
-    },
-    {
-        "label": "New and Returning",
-        "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=tv&with_watch_providers=8%7C1899%7C350%7C337%7C9&watch_region=US&with_watch_monetization_types=flatrate&air_date.gte=t-14&air_date.lte=t&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
-        "target": "videos",
-        "guid": "guid-0157d92d"
+        "guid": "guid-f67c4a3e"
     },
     {
         "label": "Sci-Fi and Fantasy",
@@ -26,13 +12,6 @@
         "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=tv&with_genres=10765&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
         "target": "videos",
         "guid": "guid-4a074583"
-    },
-    {
-        "label": "Mystery and Crime",
-        "icon": "",
-        "path": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=tv&with_genres=9648%7C80&sort_by=popularity.desc&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
-        "target": "videos",
-        "guid": "guid-5e2dba3c"
     },
     {
         "label": "Top Rated",
