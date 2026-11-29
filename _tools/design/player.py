@@ -21,7 +21,7 @@ def osd():
     d.text((112,712),'S2 E5  ·  The Lighthouse',font=font('m',28),fill=(255,255,255,190))
     qbadges(b,1810-370,722,['4K','HDR10','Atmos'])
     progress(b,800,0.41,'24:12  /  58:40','Ends at 22:19')
-    ctrl_row(b,890,['❚❚  Pause','Subtitles','Audio','Change source','Next episode','More'],1)
+    ctrl_row(b,890,['❚❚  Pause','Subtitles','Audio','Change source','Next episode','■  Stop'],1)
     d.text((W-110,60),'21:40',font=font('m',30),fill=(255,255,255,200),anchor='ra')
     return b
 def options():

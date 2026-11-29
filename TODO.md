@@ -179,8 +179,10 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       second run with the remote when it arrives. Until then, remote-only
       mappings in `docs/CONTROLS.md` stay as planned but unconfirmed.
 
-- [?] Poster colour for the glow. TMDb Helper's colour extraction needs PIL,
-      which may not exist on Kodi for Xbox. Test whether
+- [~] Poster colour for the glow. TMDb Helper's colour extraction needs PIL.
+      Kodi Omega's win10-x64 (Xbox) build dependencies include
+      `pillow-6.2.1-win10-x64` (`project/BuildDependencies/scripts/0_package.target-win10-x64.list`),
+      so it should be available; the Xbox check confirms it. Test whether
       `TMDbHelper.ListItem.*Color*` properties fill on Xbox. Fallback: glow
       colour by genre (map in a JSON: sci-fi blue, drama amber, and so on).
 - [?] Skip intro: pick an approach (remembered intro end per show, stored by the
@@ -198,9 +200,12 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       and drops bumpers, triggers and stick clicks (RemoteControlXbox.cpp).
       Channel up/down on the remote scroll rows instead; tabs are reached by
       pressing up.
+- [x] Long press: impossible on Xbox (remote keymaps have no `mod`; Xbox button
+      events skip Kodi's long-press handling). "Hold B to stop" became "View =
+      Stop while something plays in the background" and a Stop button in the
+      player controls. Design and `docs/CONTROLS.md` updated.
 - [?] Key test on the Xbox (controller and media remote): which buttons
-      arrive and under which name, and whether `mod="longpress"` works on
-      `back`, `select`, `info`. Shipped as a 2-minute test mode that shows a
+      arrive and under which name. Shipped as a 2-minute test mode that shows a
       notification per button (see Phase 1 diagnostic).
 - [?] Kore pairing by QR code. If Kore cannot scan a QR, show IP and port with
       steps instead (or suggest Yatse).
@@ -224,7 +229,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [ ] Button bar without pill in `resources/lib/hints.py`: remove the bar caps,
       keep glyphs plus labels, centred, 32 px glyphs. Add context sets:
       default (A Select, B Back, X Options, Y Search); background play (adds Y Now
-      playing, B Hold to stop); Live TV (Y Last channel, guide: X Remind me,
+      playing, View Stop); Live TV (Y Last channel, guide: X Remind me,
       Y Now); Surprise me (Y Another one); player (no bar).
 - [ ] Cinema layout tokens: hero title 84 px, meta 29 px, plot 27 px, one row of
       cards, "Below:" peek line, glow background. Apply to For You, Discover,
@@ -300,7 +305,7 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
 - [ ] Player OSD (page 22): nothing on screen while watching; A shows title,
       episode, chapter progress, time and "Ends at", badges for what is really
       playing (4K, HDR10, Atmos), buttons Pause, Subtitles, Audio, Change
-      source, Next episode, More. Left/right seek 10 s, up/down bigger steps.
+      source, Next episode, Stop. Left/right seek 10 s, up/down bigger steps.
       No seek thumbnails.
 - [ ] Subtitles panel (page 23): French, English, French + English, Off;
       Remember for this show (per-show language memory kept by the service);
@@ -326,8 +331,8 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
       Focusable (move up to it): Full screen, Pause, Stop.
 - [ ] Switch: "Pause movies and series when minimised" (YouTube and Live TV
       always keep playing).
-- [ ] Button bar switches to the background-play set (Y Now playing, Hold B to
-      stop). Long-press B stops playback anywhere; a toast confirms ("Stopped.
+- [ ] Button bar switches to the background-play set (Y Now playing, View
+      Stop). View stops playback from any hub; a toast confirms ("Stopped.
       Glass Coast is in Continue Watching, at 47:10.") and the bar returns to
       normal.
 - [ ] Sleep timer and Stop after this episode also end background play.

@@ -9,7 +9,7 @@ def mini():
     bar(b,BG_BAR); return b
 def bar(b,items):
     BD(b).rectangle([0,H-82,W,H],fill=(0,0,0,255)); hints2(b,items)
-BG_BAR=[('A','Select'),('B','Back'),('X','Options'),('Y','Now playing'),('B','Hold to stop')]
+BG_BAR=[('A','Select'),('B','Back'),('X','Options'),('Y','Now playing'),('V','Stop')]
 def mini_focus():
     b=screen('For You',1,'Continue Watching','land','Quiet Harbor','Series · S2 E5 "The Lighthouse"','Resume · 32 min left',None,'Below:   Up Next   ·   Watchlist',progress=[0.7,0.3,0.55,0.15,0.8],focus_card=False); d=BD(b)
     x0,y0,w,h=1330,150,480,270
@@ -22,7 +22,7 @@ def mini_focus():
         f=font('s',23); bw=d.textlength(t,font=f)+40; foc=i==2
         d.rounded_rectangle([bx,y0+h+62,bx+bw,y0+h+112],radius=25,fill=(255,255,255,240) if foc else (255,255,255,26),outline=None if foc else (255,255,255,60),width=2)
         d.text((bx+bw/2,y0+h+87),t,font=f,fill=(0,0,0,255) if foc else (255,255,255,225),anchor='mm'); bx+=bw+12
-    bar(b,[('A','Select'),('Y','Full screen'),('B','Back'),('B','Hold to stop')]); return b
+    bar(b,[('A','Select'),('Y','Full screen'),('B','Back'),('V','Stop')]); return b
 def pill():
     b=screen('Movies',3,'Trending','poster','Glass Coast','Movie · 2025 · 1h 54m · Drama · 4K · Atmos',None,'Two sisters return to the house\nthe tide is slowly taking back.','',ratings=[('imdb','7.8'),('rt','91%'),('mc','74')],hdr={'now_playing':'How tides really work'})
     bar(b,BG_BAR); return b
@@ -49,7 +49,7 @@ def listen():
     for i,(tt,m) in enumerate(q):
         th=rounded(art(176,99,i+6).resize((176,99)),10); b.alpha_composite(th,(900,y))
         d.text((1100,y+18),tt,font=font('s',25),fill='white'); d.text((1100,y+56),m,font=font('r',22),fill=(255,255,255,140)); y+=124
-    hints2(b,[('A','Select'),('X','Queue'),('Y','Watch video'),('B','Back, keeps playing'),('B','Hold to stop')]); return b
+    hints2(b,[('A','Select'),('X','Queue'),('Y','Watch video'),('B','Back, keeps playing'),('V','Stop')]); return b
 def dim():
     b=Image.new('RGBA',(W,H),(0,0,0,255)); d=BD(b)
     d.text((1240,700),'21:40',font=font('m',60),fill=(255,255,255,70))

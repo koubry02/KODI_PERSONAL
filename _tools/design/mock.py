@@ -96,7 +96,11 @@ def hints2(base,items):
     widths=[32+10+d.textlength(l,font=f) for _,l in items]; total=sum(widths)+34*(len(items)-1)
     x=(W-total)//2; cy=H-52
     for (k,l),wd in zip(items,widths):
-        d.ellipse([x,cy-16,x+32,cy+16],fill=KEYC[k]+(240,)); d.text((x+16,cy+1),k,font=font('b',18),fill=(16,16,16),anchor='mm')
+        if k=='V':
+            d.ellipse([x,cy-16,x+32,cy+16],fill=(70,70,70,240))
+            d.rounded_rectangle([x+8,cy-8,x+19,cy+3],radius=2,outline=(235,235,235,255),width=2); d.rounded_rectangle([x+13,cy-3,x+24,cy+8],radius=2,fill=(70,70,70,255),outline=(235,235,235,255),width=2)
+        else:
+            d.ellipse([x,cy-16,x+32,cy+16],fill=KEYC[k]+(240,)); d.text((x+16,cy+1),k,font=font('b',18),fill=(16,16,16),anchor='mm')
         d.text((x+42,cy),l,font=f,fill=(255,255,255,195),anchor='lm'); x+=wd+34
 def hints(base,alpha=60,style='none'):
     hints2(base,[('A','Select'),('B','Back'),('X','Options')])
