@@ -21,8 +21,8 @@ footer2(); c.showPage()
 shot('Top bar','topbar_spec.jpg','Same on every tab. Left: the tabs, the current one underlined. Right: what is playing (only when something is), search, Aerial, then the clock and tonight\'s weather. Press up from any row to reach the tabs.')
 page(); title('Controller and remote','Same buttons on the Xbox controller and the media remote. Full table in docs/CONTROLS.md.')
 cols=[('Browsing',[('OK / A','Open'),('B / Back','Back; first row: For You'),('X','Options for this item'),('Y','Search this tab (Now playing if something plays)'),('View','Start Aerial'),('Menu','Options'),('Play/Pause','Play this title now'),('Rewind / FF','Page along the row'),('Channel up / down','Previous / next row'),('View (while playing)','Stop background play')]),
- ('Watching',[('OK / A','Show controls'),('Play/Pause','Pause'),('Left / Right','10 s back / forward'),('Up / Down','Chapter or big step'),('Rewind / FF','10 s back / 30 s forward'),('Channel up / down','Next / previous episode'),('X','Subtitles and more'),('Y','Skip intro, Play next, or info'),('B / Back','Mini player'),('View','What is playing')]),
- ('Live TV',[('Up / Down','Change channel'),('Channel up / down','Change channel'),('OK / A','Channel list'),('Left','Groups'),('Right / View','Guide'),('Y','Last channel'),('X','Remind, favourite, record'),('Play/Pause','Pause (timeshift)'),('B / Back','Mini player'),('In guide: Y','Jump to now')])]
+ ('Watching',[('OK / A','Show controls'),('Play/Pause','Pause'),('Left / Right','10 s back / forward'),('Up / Down','Chapter or big step'),('Rewind / FF','10 s back / 30 s forward'),('Channel up / down','Next / previous episode'),('X','Subtitles and more'),('Y','Skip intro, Play next, or info'),('B / Back','Stop'),('View','Mini player')]),
+ ('Live TV',[('Up / Down','Change channel'),('Channel up / down','Change channel'),('OK / A','Channel list'),('Left','Groups'),('Right','Guide'),('Y','Last channel'),('X','Remind, favourite, record'),('Play/Pause','Pause (timeshift)'),('B / Back','Stop'),('View','Mini player'),('In guide: Y','Jump to now')])]
 x=64
 for head,rows in cols:
     c.setFillColor(ACC); c.setFont('InterSB',20); c.drawString(x,H-180,head); yy=H-220
@@ -52,13 +52,13 @@ shot('Link your debrid','d_link.jpg','First run only. Scan the code with your ph
 shot('Source rules','d_rules.jpg','Play follows these rules on its own, in this order. Size has a minimum, to skip poor re-encodes, and a maximum, so huge files do not stall. You set them once under Options.')
 shot('Getting it ready','d_loading.jpg','What you see after pressing Play, usually for a few seconds. X opens the full source list instead.')
 shot('Choose a source','d_sources.jpg','Only when you ask for it: hold A on Play, or Change source in the player. Ready sources first, best match on top, with size and seeds on every line.')
-shot('Player','p_osd.jpg','Nothing on screen while watching. Press A for this: progress with chapters, when it ends, what is playing, and one row of buttons ending with Stop.')
+shot('Player','p_osd.jpg','Nothing on screen while watching. Press A for this: progress with chapters, when it ends, what is playing, and one row of buttons. B stops; View shrinks it to the mini player.')
 shot('Subtitles and more','p_options.jpg','French or English, or both at once. Remembered per show. Stop after this episode and the sleep timer live here too.')
 shot('Pause screen','p_pause.jpg','A few seconds after pausing: title, episode plot, time left, when it ends and the clock.')
 shot('Skip intro','p_skip.jpg','Appears during the intro. Once you skip it, later episodes of the same show remember where the intro ends.')
 shot('Subtitle timing and dual subtitles','p_sync.jpg','Left and right nudge subtitles that are out of sync. With French + English on, both show at once.')
 shot('Auto next episode','next_episode.jpg','When the credits start, the next episode counts down and plays. Its source is found while you watch, so it starts instantly. "Still watching?" after 3 in a row.')
-shot('Keep watching while you browse','bg_mini.jpg','B during playback shrinks the video into this corner, where it covers no rows. The button bar changes while it plays: Y goes back to it, View stops it. Movies and series can pause instead, with a switch.')
+shot('Keep watching while you browse','bg_mini.jpg','View during playback shrinks the video into this corner, where it covers no rows. The button bar changes while it plays: Y goes back to it, View stops it. Movies and series can pause instead, with a switch.')
 shot('Stopping background play','bg_mini_focus.jpg','Press View anywhere, as the button bar says, or move up to the mini player and press Stop. Starting something else also stops it. Your place is saved, so stopping never loses it.')
 shot('After stopping','bg_stopped.jpg','A short notice confirms it and says where to pick it up again, and the button bar goes back to normal. Sleep timer and Stop after this episode also end background play.')
 section('3','YouTube','Your account, autoplay, listening and search')

@@ -319,7 +319,8 @@ pattern). Design pages: 2 (top bar), 3 (controls), every page for the button bar
       `playnext_auto_timeout = 10`, `playnext_threshold = 3` (Still watching?),
       `autoscrape_next_episode = true` (source ready early). Restyle its dialog
       to the card on page 27.
-- [ ] B during playback goes to the mini player (Phase 5), not to a stop prompt.
+- [ ] In full-screen playback (player and Live TV): B stops (place saved), View
+      shrinks to the mini player (Phase 5). Owner's choice.
 
 ### Phase 5: background play (pages 28 to 30, 34 to 37)
 
