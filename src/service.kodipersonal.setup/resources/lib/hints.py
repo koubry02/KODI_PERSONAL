@@ -59,10 +59,44 @@ SCREEN_ITEMS = {
 }
 
 
+def _a_label(window_id):
+    """What A does on the focused thing, in one word."""
+    if window_id == 11106:
+        return 'Watch'
+    if xbmc.getCondVisibility('Control.HasFocus(300)'):
+        return 'Open'                       # the tab bar
+    if xbmc.getCondVisibility('ListItem.IsFolder'):
+        return 'Open'
+    if xbmc.getCondVisibility('ListItem.IsPlayable') or \
+            xbmc.getInfoLabel('ListItem.DBType') in ('movie', 'episode', 'video', 'musicvideo'):
+        return 'Play'
+    return 'Select'
+
+
 def wanted_items(playing_behind, window_id=None):
-    if playing_behind:
-        return BACKGROUND_ITEMS
-    return SCREEN_ITEMS.get(window_id, DEFAULT_ITEMS)
+    """The bar for what is on screen now: A says what it will do, B only shows
+    when it does something (not on the For You tab bar)."""
+    base = BACKGROUND_ITEMS if playing_behind else SCREEN_ITEMS.get(window_id, DEFAULT_ITEMS)
+    on_home_tabs = window_id == HOME_WINDOW and xbmc.getCondVisibility('Control.HasFocus(300)')
+    out = []
+    for key, text in base:
+        if key == 'a':
+            text = _a_label(window_id)
+        if key == 'b' and on_home_tabs:
+            continue
+        out.append((key, text))
+    return tuple(out)
+
+
+ACTIVE = None   # the running bar, for flash() from keys.py
+FLASH_SECONDS = 0.3
+
+
+def flash(key):
+    """A button we handle was pressed: its glyph and label glow briefly."""
+    bar = ACTIVE
+    if bar is not None:
+        bar.flash(key)
 
 
 def layout(items):
@@ -87,6 +121,41 @@ class ButtonHints(object):
         self.window = None
         self.window_id = None
         self.visible = False
+        self.by_key = {}
+        global ACTIVE
+        ACTIVE = self
+
+    def flash(self, key):
+        parts = self.by_key.get(key)
+        if not parts or not self.visible:
+            return
+        glow, label, text = parts
+        try:
+            glow.setVisible(True)
+            label.setLabel(text, textColor='FFFFFFFF')
+        except Exception:
+            return
+
+        def revert():
+            try:
+                glow.setVisible(False)
+                label.setLabel(text, textColor=TEXT_COLOR)
+            except Exception:
+                pass
+        import threading
+        threading.Timer(FLASH_SECONDS, revert).start()
+
+    def start(self, monitor, interval=0.25):
+        """Run the bar in its own loop, so it follows focus quickly."""
+        import threading
+
+        def loop():
+            while not monitor.abortRequested():
+                self.tick()
+                if monitor.waitForAbort(interval):
+                    break
+            self.stop()
+        threading.Thread(target=loop, name='kodipersonal-buttonbar', daemon=True).start()
 
     def _enabled(self):
         try:
@@ -111,14 +180,25 @@ class ButtonHints(object):
         controls = [xbmcgui.ControlImage(0, 1080 - FADE_H, SCREEN_W, FADE_H,
                                          os.path.join(self.media, 'fade.png'), aspectRatio=0)]
         half = GLYPH // 2
+        self.by_key = {}
+        glows = []
         for key, text, gx, lx, lw in layout(items):
+            glow = xbmcgui.ControlImage(gx - 40, ROW_CY - 57, GLYPH + 80, 114,
+                                        os.path.join(self.media, 'glow.png'), aspectRatio=0,
+                                        colorDiffuse='DDFFFFFF')
+            glows.append(glow)
+            controls.append(glow)
             controls.append(xbmcgui.ControlImage(
                 gx, ROW_CY - half, GLYPH, GLYPH, os.path.join(self.media, key + '.png'),
                 aspectRatio=2))
-            controls.append(xbmcgui.ControlLabel(
+            label = xbmcgui.ControlLabel(
                 lx, ROW_CY - 25, lw + ITEM_GAP, 50, text, font=FONT,
-                textColor=TEXT_COLOR, alignment=XBFONT_CENTER_Y))
+                textColor=TEXT_COLOR, alignment=XBFONT_CENTER_Y)
+            controls.append(label)
+            self.by_key[key] = (glow, label, text)
         window.addControls(controls)
+        for glow in glows:
+            glow.setVisible(False)
         self.window = window
         self.window_id = window_id
         self.controls = controls
@@ -163,8 +243,10 @@ class ButtonHints(object):
                     c.setVisible(False)
                 self.visible = False
             elif not idle and not self.visible:
+                glows = [parts[0] for parts in self.by_key.values()]
                 for c in self.controls:
-                    c.setVisible(True)
+                    if c not in glows:  # press glows only show on a press
+                        c.setVisible(True)
                 self.visible = True
         except Exception as exc:
             self.log('Button bar: {}'.format(exc), xbmc.LOGWARNING)

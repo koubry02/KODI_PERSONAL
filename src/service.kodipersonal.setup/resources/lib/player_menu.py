@@ -98,11 +98,10 @@ class PlayerMenu(object):
                             'On: no next episode' if on else 'Off'))
         sleep = self.home.getProperty(SLEEP_PROPERTY)
         entries.append(('sleep', 'Sleep timer', 'Stops at {}'.format(sleep) if sleep else 'Off'))
-        items = []
-        for _key, label, label2 in entries:
-            item = xbmcgui.ListItem(label, label2)
-            items.append(item)
-        choice = xbmcgui.Dialog().select('Playback', items, useDetails=True)
+        from resources.lib import ui
+        rows = [{'label': label, 'line': label2} for _key, label, label2 in entries]
+        choice = ui.select('Playback', rows, subtitle=now['show'] or now['title'], layout='side',
+                           hints=[('a', 'Select'), ('b', 'Back')])
         if choice < 0:
             return
         key = entries[choice][0]

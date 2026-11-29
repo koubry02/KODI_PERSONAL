@@ -141,12 +141,17 @@ class Options(object):
         while True:
             rows = [r for r in page['rows']
                     if not r.get('requires') or self._installed(r['requires'])]
+            from resources.lib import ui
             items = []
             for row in rows:
                 _, value = self._state(row)
-                item = xbmcgui.ListItem(row['label'], value)
-                items.append(item)
-            pick = xbmcgui.Dialog().select(page['title'], items, preselect=focus, useDetails=True)
+                if row.get('type') == 'info':
+                    items.append({'label': row['label'], 'line': value, 'detail': value})
+                else:
+                    items.append({'label': row['label'], 'value': value,
+                                  'line': row.get('help', ''), 'detail': row.get('help', '')})
+            pick = ui.select(page['title'], items, subtitle=page.get('subtitle', ''),
+                             preselect=focus, hints=[('a', 'Change'), ('b', 'Back')])
             if pick < 0:
                 return
             focus = pick

@@ -1,0 +1,150 @@
+# -*- coding: utf-8 -*-
+# KODI_PERSONAL build: the build's own screens, one look (docs/design).
+#
+#   select(title, rows, ...)  a list page: title, subtitle, rows with a status
+#                             icon, a value on the right and a short line under
+#                             the name, a detail panel for the focused row, and
+#                             the button hints. layout='side' shows it as a
+#                             panel on the right over what is playing.
+#   card(title, ...)          one item with poster, meta, text and up to three
+#                             buttons (Surprise me, confirmations).
+# Both windows are generated from shared design tokens by
+# _tools/ui/build_windows.py (resources/skins/Default/1080i/kp_*.xml).
+# select() returns the chosen row index or -1 (B); card() returns the button
+# index or -1 (B).
+
+import os
+
+import xbmcaddon
+import xbmcgui
+
+ADDON_PATH = xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
+
+COLOURS = {'ready': 'FF66BB6A', 'todo': 'B3FFFFFF', 'attention': 'FFE8AA28', '': 'B3FFFFFF'}
+ACTION_BACK = (9, 10, 92)  # parent dir, previous menu, back
+# Which hint glows for an action (every press gets a visible reaction).
+ACTION_KEY = {7: 'a', 100: 'a', 9: 'b', 10: 'b', 92: 'b', 117: 'x', 11: 'y'}
+PRESS_MS = 200  # how long the glow shows before a press closes the window
+
+
+def _flash(window, action_id):
+    key = ACTION_KEY.get(action_id)
+    if not key:
+        return
+    slots = [i for i in range(1, 5) if window.getProperty('hint{}.key'.format(i)) == key]
+    for i in slots:
+        window.setProperty('hint{}.pressed'.format(i), 'true')
+
+    def clear():
+        for i in slots:
+            try:
+                window.clearProperty('hint{}.pressed'.format(i))
+            except Exception:
+                pass
+    import threading
+    threading.Timer(0.3, clear).start()
+
+
+def _close_after_glow(window):
+    import xbmc
+    xbmc.sleep(PRESS_MS)
+    window.close()
+
+
+def status_icon(state):
+    return 'kp/status_{}.png'.format(state) if state else ''
+
+
+def _hints(window, hints):
+    for i in range(1, 5):
+        key, label = hints[i - 1] if i <= len(hints) else ('', '')
+        window.setProperty('hint{}.key'.format(i), key)
+        window.setProperty('hint{}.label'.format(i), label)
+
+
+class _ListWindow(xbmcgui.WindowXMLDialog):
+    def __init__(self, *args, **kwargs):
+        self.spec = kwargs.pop('spec')
+        self.choice = -1
+        super().__init__(*args)
+
+    def onInit(self):
+        spec = self.spec
+        for key in ('title', 'subtitle', 'glow', 'layout'):
+            self.setProperty(key, spec.get(key) or '')
+        _hints(self, spec.get('hints') or [('a', 'Select'), ('b', 'Back')])
+        cid = 200 if spec.get('layout') == 'side' else 100
+        self.list = self.getControl(cid)
+        self.list.reset()
+        for row in spec['rows']:
+            item = xbmcgui.ListItem(row.get('label', ''), row.get('line', ''))
+            state = row.get('status', '')
+            item.setProperty('icon', row.get('icon') or status_icon(state))
+            item.setProperty('value', row.get('value', ''))
+            item.setProperty('status', state)
+            item.setProperty('detail', row.get('detail') or row.get('line', ''))
+            self.list.addItem(item)
+        if spec['rows']:
+            self.list.selectItem(max(0, min(spec.get('preselect', 0), len(spec['rows']) - 1)))
+        self.setFocus(self.list)
+
+    def onClick(self, control_id):
+        if control_id in (100, 200):
+            self.choice = self.list.getSelectedPosition()
+            _close_after_glow(self)
+
+    def onAction(self, action):
+        _flash(self, action.getId())
+        if action.getId() in ACTION_BACK:
+            self.choice = -1
+            _close_after_glow(self)
+
+
+def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glow=''):
+    """rows: [{'label', 'line', 'value', 'status' ('ready'|'todo'|'attention'),
+    'detail', 'icon'}]. Returns the index picked, or -1."""
+    window = _ListWindow('kp_list.xml', ADDON_PATH, 'Default', '1080i', spec={
+        'title': title, 'subtitle': subtitle, 'rows': rows, 'preselect': preselect,
+        'layout': layout, 'hints': hints, 'glow': glow})
+    window.doModal()
+    choice = window.choice
+    del window
+    return choice
+
+
+class _CardWindow(xbmcgui.WindowXMLDialog):
+    def __init__(self, *args, **kwargs):
+        self.spec = kwargs.pop('spec')
+        self.choice = -1
+        super().__init__(*args)
+
+    def onInit(self):
+        spec = self.spec
+        for key in ('kicker', 'title', 'meta', 'text', 'poster', 'fanart', 'glow'):
+            self.setProperty(key, spec.get(key) or '')
+        buttons = spec.get('buttons') or []
+        for i in range(3):
+            self.setProperty('button{}'.format(i), buttons[i] if i < len(buttons) else '')
+        _hints(self, spec.get('hints') or [('a', 'Select'), ('b', 'Back')])
+        self.setFocusId(300)
+
+    def onClick(self, control_id):
+        if 300 <= control_id <= 302:
+            self.choice = control_id - 300
+            _close_after_glow(self)
+
+    def onAction(self, action):
+        _flash(self, action.getId())
+        if action.getId() in ACTION_BACK:
+            self.choice = -1
+            _close_after_glow(self)
+
+
+def card(title, buttons, kicker='', meta='', text='', poster='', fanart='', glow='', hints=None):
+    window = _CardWindow('kp_card.xml', ADDON_PATH, 'Default', '1080i', spec={
+        'title': title, 'buttons': buttons, 'kicker': kicker, 'meta': meta, 'text': text,
+        'poster': poster, 'fanart': fanart, 'glow': glow, 'hints': hints})
+    window.doModal()
+    choice = window.choice
+    del window
+    return choice
