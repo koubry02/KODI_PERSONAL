@@ -210,6 +210,21 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
 - [?] Kore pairing by QR code. If Kore cannot scan a QR, show IP and port with
       steps instead (or suggest Yatse).
 
+### Phase 1b: setup wizard (owner request, 2026-11-29)
+
+Spec: `docs/SETUP_WIZARD.md`. One setup page that links and tests everything,
+replacing Arctic Fuse 3's own setup wizard.
+
+- [ ] Stop the AF3 wizard: `Skin.Reset(SetupWizard.Pending)`, close window
+      11130 if it opens.
+- [ ] Setup page (`resources/lib/setup_wizard.py`): Debrid, Trakt, Ratings
+      (OMDb), YouTube, Live TV, Subtitles, Test everything, Done. Each step runs
+      the add-on's own flow, then tests it.
+- [ ] Opens once on first start (`setup_done`), from Menu (Options) and from the
+      service settings.
+- [ ] `docs/FIRST_RUN.md` and `docs/FIRST_RUN_CARD.md`: replace the manual
+      sign-in steps with "follow the setup page".
+
 ### Phase 2: shared chrome (top bar, button bar, layout tokens)
 
 All AF3 changes are applied by the service as patches to files it owns, with a
@@ -407,6 +422,7 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 |---|---|
 | Approved design | `docs/design/kodi_xbox_screens.pdf` |
 | Controls (controller and remote) | `docs/CONTROLS.md` |
+| Setup wizard spec | `docs/SETUP_WIZARD.md` |
 | Mockup generators | `_tools/design/` |
 | Offline harness | `_tools/stub/` |
 | Setup service | `src/service.kodipersonal.setup/service.py` |
