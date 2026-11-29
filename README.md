@@ -28,7 +28,7 @@ What the setup service applies on every start:
 
 Follow [docs/FIRST_RUN.md](docs/FIRST_RUN.md). In short: enable Unknown
 sources, add the source `https://koubry02.github.io/KODI_PERSONAL/`, install
-`repo.zip`, install **KODI Personal Setup (Xbox)** from the repository, restart
+`repo.zip`, install **Setup** from the repository, restart
 twice, then follow the setup page that opens (Stremio, debrid, Trakt, ratings,
 YouTube, Live TV) and press Test everything. The Menu button opens it again.
 

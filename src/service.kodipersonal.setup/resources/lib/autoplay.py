@@ -207,7 +207,7 @@ class UpNextAutoplay(object):
         except Exception as exc:  # noqa: BLE001
             self.log('Autoplay: could not switch the setting off: {}'.format(exc),
                      xbmc.LOGERROR)
-        xbmcgui.Dialog().notification('KODI Personal',
+        xbmcgui.Dialog().notification('Playback',
                                       'Autoplay could not start the next episode and is now off.',
                                       xbmcgui.NOTIFICATION_WARNING, 8000)
 

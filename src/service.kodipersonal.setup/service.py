@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.12'
+SERVICE_VERSION = '1.0.13'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -305,7 +305,7 @@ def rotate_logfile():
 
 def notify(message):
     if ADDON.getSettingBool('show_notifications'):
-        xbmcgui.Dialog().notification('KODI Personal', message,
+        xbmcgui.Dialog().notification('Setup', message,
                                       xbmcgui.NOTIFICATION_INFO, 4000)
 
 
@@ -452,7 +452,7 @@ def check_jacktook_trakt(force_notice=False):
     if force_notice or now - _last_jacktook_notice >= JACKTOOK_CHECK_INTERVAL:
         _last_jacktook_notice = now
         xbmcgui.Dialog().notification(
-            'KODI Personal', 'Sign in to Trakt in Jacktook so watched status syncs.',
+            'Trakt', 'Watch progress is not linked. Press Menu, then Trakt.',
             xbmcgui.NOTIFICATION_WARNING, 8000)
     return False
 
@@ -1141,7 +1141,7 @@ def clear_texture_cache_once():
         log('Texture cache clear done for revision {}; {} item(s) removed. The first '
             'browse after this will be slower while art re-caches under the new '
             'caps.'.format(TEXTURE_CLEAR_REVISION, deleted))
-        notify('Art cache reset for the performance update.')
+        notify('Artwork refreshed.')
     except Exception as exc:
         log('Texture cache clear failed: {}'.format(exc), xbmc.LOGERROR)
     log('===== Texture cache clear end =====')
@@ -1951,6 +1951,54 @@ def patch_af3_loading_screen():
     return True
 
 
+AF3_SEARCH_RELPATH = os.path.join('1080i', 'Includes_Search.xml')
+AF3_SEARCH_MARKER = '<!-- KODIPERSONAL search back v1 -->'
+AF3_SEARCH_EDIT = '<control type="edit" id="100">'
+
+
+def patch_af3_search_back():
+    """B closes Search from the search field (docs/CONTROLS.md).
+
+    AF3's search is SkinVariables' multisearch window, which never closes on
+    Back (window.py: the skin closes it by clicking button 109); only Right on
+    the field did that. B anywhere else already moves focus to the field, so
+    with this patch: results or keyboard, B goes to the field; on the field, B
+    closes Search. Applies from the next skin load."""
+    af3_path = resolve_af3_path()
+    if not af3_path:
+        return False
+    path = os.path.join(af3_path, AF3_SEARCH_RELPATH)
+    data = _read_bytes(path)
+    if not data:
+        log('Search back: {} not found; AF3 changed, leaving it alone.'.format(
+            AF3_SEARCH_RELPATH), xbmc.LOGWARNING)
+        return False
+    text = data.decode('utf-8')
+    if AF3_SEARCH_MARKER in text:
+        return False
+    if text.count(AF3_SEARCH_EDIT) != 1:
+        log('Search back: search field not found as expected in {}; leaving it alone.'.format(
+            AF3_SEARCH_RELPATH), xbmc.LOGWARNING)
+        return False
+    new_text = text.replace(AF3_SEARCH_EDIT, AF3_SEARCH_EDIT + '\n                ' + AF3_SEARCH_MARKER
+                            + '\n                <onback>SendClick(109)</onback>', 1)
+    tmp = path + '.kodipersonal.tmp'
+    try:
+        with open(tmp, 'wb') as fh:
+            fh.write(new_text.encode('utf-8'))
+        os.replace(tmp, path)
+    except Exception as exc:
+        log('Search back: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except Exception:
+            pass
+        return False
+    log('Search back: B on the search field now closes Search (from the next skin load).')
+    return True
+
+
 def apply_splash():
     # Kodi shows special://home/media/splash.jpg, else splash.png, while it
     # starts, stretched to fill the screen. The build turns a logo PNG into a
@@ -2062,7 +2110,7 @@ def run_setup():
     ok = all(results)
     if ok:
         ADDON.setSetting('last_applied_version', ADDON_VERSION)
-        notify('Build defaults applied.')
+        notify('Settings applied.')
         log('Setup pass complete; recorded version {}.'.format(ADDON_VERSION))
     else:
         log('Setup pass incomplete; will retry on next start.', xbmc.LOGWARNING)
@@ -2183,6 +2231,7 @@ def hourly_maintenance(monitor):
     apply_screensaver()
     apply_splash()
     patch_af3_loading_screen()
+    patch_af3_search_back()
     apply_keymap()
     log('Hourly maintenance end.')
 
@@ -2290,6 +2339,7 @@ def main():
     apply_screensaver()
     apply_splash()
     patch_af3_loading_screen()
+    patch_af3_search_back()
     apply_keymap()
 
     # Assert Kodi's two update policies (install automatically, and accept
