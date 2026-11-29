@@ -141,6 +141,7 @@
       <pageminus>PageDown</pageminus>
     </remote>
     <joystick profile="game.controller.default">
+      <x>ContextMenu</x>
       <lefttrigger>PageUp</lefttrigger>
       <righttrigger>PageDown</righttrigger>
     </joystick>

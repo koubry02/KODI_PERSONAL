@@ -16,7 +16,7 @@ _TMDBH_SEARCH = 'ActivateWindow(videos,plugin://plugin.video.themoviedb.helper/?
 SCOPED_SEARCH = {
     11102: _TMDBH_SEARCH.format('movie'),
     11103: _TMDBH_SEARCH.format('tv'),
-    11104: 'ActivateWindow(videos,plugin://plugin.video.youtube/kodion/search/input/,return)',
+    11104: 'youtube_search',   # our search with filters (resources/lib/youtube_search.py)
     11106: 'ActivateWindow(tvsearch)',
 }
 
@@ -94,8 +94,13 @@ def handle(name, addon_id, log):
         pass
     if name == 'y':
         # Y: back to what is playing, otherwise search.
-        xbmc.executebuiltin('Action(FullScreen)' if playing_behind else
-                            SCOPED_SEARCH.get(xbmcgui.getCurrentWindowId(), SEARCH_WINDOW))
+        target = SCOPED_SEARCH.get(xbmcgui.getCurrentWindowId(), SEARCH_WINDOW)
+        if playing_behind:
+            xbmc.executebuiltin('Action(FullScreen)')
+        elif target == 'youtube_search':
+            return 'youtube_search'   # runs in the service idle loop (it opens dialogs)
+        else:
+            xbmc.executebuiltin(target)
     elif name == 'view':
         # View: stop what plays behind the menus, otherwise start Aerial.
         if playing_behind:
