@@ -1,0 +1,1 @@
+<addon id="script.test.probe" name="Test probe" version="1.0.0" provider-name="test"><requires><import addon="xbmc.python" version="3.0.0"/></requires><extension point="xbmc.python.script" library="default.py"/></addon>
