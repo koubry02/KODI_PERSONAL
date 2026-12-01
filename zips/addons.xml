@@ -104,7 +104,7 @@
     <platform>all</platform>
     <license>MIT</license>
     <news>v1.0.38
-- Rows stack down the page on every tab, more space under the info. Movies rows only show films out at home; new In cinemas and Coming soon rows. Show logos on episode cards. Bigger top icons, no "Busy" temperature. Button bar fix. Choose source in the context menu. Subtitles: the file's own track first, else automatic search. Live TV loads only live channels. Aerial in SDR. Playback rules work again with the latest Playback update. Send log in the menu.
+- Rows stack down the page on every tab, more space under the info. Movies rows only show films out at home; new In cinemas and Coming soon rows. Show logos on episode cards. Bigger top icons, no "Busy" temperature. Button bar fix. Choose source in the context menu. Subtitles: the file's own track first, else automatic search. Live TV loads only live channels. Aerial in SDR. Playback rules work again with the latest Playback update. Send log in the menu. A dark Starting playback screen covers the gap before the first frame. Series pages open faster and list seasons. HDR and audio badges in the player, ratings in the info line, chapter cards with artwork. Rows are fetched quietly after start so tabs fill at once.
 v1.0.37
 - Top bar: Search, Aerial and Settings on the right (press right from Live TV), clock. Row groups show as one strip with past and next groups and arrows.
 v1.0.36

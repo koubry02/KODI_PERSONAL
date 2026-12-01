@@ -401,8 +401,82 @@ class SubtitlesAuto(object):
         xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
 
 
+class PlayStartCover(object):
+    """From the moment a source starts resolving (Jacktook patch sets
+    Home property kodipersonal.starting) until the first frame, a dark
+    "Starting playback" screen covers whatever is behind, so Home never
+    flashes in between (owner, 2026-12-01). Polls every 0.1 s in its own
+    thread; gives up after 20 s or as soon as a real dialog needs the user."""
+
+    LIMIT = 20.0
+
+    def __init__(self, addon, log, jsonrpc):
+        import threading
+        self.log = log
+        self.home = xbmcgui.Window(10000)
+        self.win, self.own_dialog = None, None
+        self.monitor = xbmc.Monitor()
+        threading.Thread(target=self._loop, name='kodipersonal-playcover', daemon=True).start()
+
+    def tick(self):
+        pass
+
+    def _loop(self):
+        while not self.monitor.abortRequested():
+            try:
+                self._step()
+            except Exception as exc:
+                self.log('Play cover: {}'.format(exc), xbmc.LOGWARNING)
+                self._close()
+            if self.monitor.waitForAbort(0.1):
+                break
+        self._close()
+
+    def _step(self):
+        try:
+            stamp = float(self.home.getProperty('kodipersonal.starting') or 0)
+        except ValueError:
+            stamp = 0
+        fresh = stamp and time.time() - stamp < self.LIMIT
+        if not fresh:
+            if stamp:
+                self.home.clearProperty('kodipersonal.starting')
+            self._close()
+            return
+        if xbmc.getCondVisibility('Window.IsVisible(fullscreenvideo)') or \
+                (xbmc.getCondVisibility('Player.HasVideo') and self.win is None):
+            # Playing (or this was a background pre-fetch during playback).
+            self.home.clearProperty('kodipersonal.starting')
+            self._close()
+            return
+        top = _blocking()
+        if self.win is not None and top and top != self.own_dialog:
+            # The add-on asks something (source list, error): step aside.
+            self.home.clearProperty('kodipersonal.starting')
+            self._close()
+            return
+        if self.win is None and not top:
+            self.win = xbmcgui.WindowXMLDialog('kp_starting.xml', self._path(), 'Default', '1080i')
+            self.win.show()
+            xbmc.sleep(50)
+            self.own_dialog = xbmcgui.getCurrentWindowDialogId()
+
+    @staticmethod
+    def _path():
+        import xbmcaddon
+        return xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
+
+    def _close(self):
+        if self.win is not None:
+            try:
+                self.win.close()
+            except Exception:
+                pass
+            self.win, self.own_dialog = None, None
+
+
 WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint,
-            SubtitlesAuto)
+            SubtitlesAuto, PlayStartCover)
 
 
 def build(addon, log, jsonrpc):

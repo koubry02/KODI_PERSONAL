@@ -1,5 +1,5 @@
 {
- "_comment": "Owner 2026-12-01: rows stack vertically on every tab (Standard mode, set in lists.json), so the horizontal group strip from 91 goes back to the skin's own; 70 px more between the info block and the first row. Top icons bigger (44 px glyph, 76 px disc) and brighter; the temperature only shows once the weather is fetched (no \"Busy\"). Episode cards carry the show logo so Continue Watching and Up Next say which show it is.",
+ "_comment": "Owner 2026-12-01: rows stack vertically on every tab (Standard mode, set in lists.json), so the horizontal group strip from 91 goes back to the skin's own; 70 px more between the info block and the first row. Top icons bigger (44 px glyph, 76 px disc) and brighter; the temperature only shows once the weather is fetched (no \"Busy\"). Episode cards carry the show logo so Continue Watching and Up Next say which show it is. Chapter cards in the player use the film artwork instead of empty grey boxes (streams have no chapter thumbnails).",
  "edits": [
   {
    "name": "group strip back to the skin's own (v2)",
@@ -35,6 +35,13 @@
    "marker": "KODIPERSONAL episode logo v1",
    "find": "                    <visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape))</visible>\n                </include>\n",
    "replace": "                    <visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape))</visible>\n                </include>\n                <!-- KODIPERSONAL episode logo v1 -->\n                <include content=\"Object_ClearLogo_WithShadow\">\n                    <param name=\"diffuse\">$PARAM[diffuse]</param>\n                    <param name=\"icon\">$INFO[ListItem.Art(tvshow.clearlogo)]</param>\n                    <visible>String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible>\n                </include>\n"
+  },
+  {
+   "name": "chapters use the film's artwork",
+   "file": "1080i/VideoOSDBookmarks.xml",
+   "marker": "KODIPERSONAL chapter art v1",
+   "find": "                    <param name=\"use_label2\">true</param>\n                    <include>OSD_List_Dimensions</include>",
+   "replace": "                    <param name=\"use_label2\">true</param>\n                    <param name=\"icon\">$INFO[Player.Art(fanart)]</param><!-- KODIPERSONAL chapter art v1 -->\n                    <include>OSD_List_Dimensions</include>"
   }
  ]
 }

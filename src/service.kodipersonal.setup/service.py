@@ -2109,6 +2109,19 @@ def patch_af3_search_back():
 # before they replace the original, and their bytecode is dropped.
 BRANDING_TEXT = (
     ('plugin.video.jacktook', (
+        # Mark the moment a source starts resolving: the service covers the
+        # screen until the first frame, so Home never flashes in between.
+        (os.path.join('lib', 'utils', 'player', 'utils.py'),
+         'def resolve_playback_url(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:\n'
+         '    indexer_type: str = data.get("type", "")\n',
+         'def resolve_playback_url(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:\n'
+         '    try:  # KODIPERSONAL play cover\n'
+         '        import time as _kp_time\n'
+         '        import xbmcgui as _kp_gui\n'
+         '        _kp_gui.Window(10000).setProperty("kodipersonal.starting", str(_kp_time.time()))\n'
+         '    except Exception:\n'
+         '        pass\n'
+         '    indexer_type: str = data.get("type", "")\n'),
         # Nothing ticked under "Select Stream Addons" means: use every stream
         # add-on from the account (owner, 2026-12-01), minus info-only ones.
         (os.path.join('lib', 'clients', 'stremio', 'helpers.py'),
@@ -2915,6 +2928,13 @@ def main():
         hints.start(monitor)
     except Exception as exc:
         log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
+    # Warm every tab's rows once, shortly after start (resources/lib/warmup.py).
+    try:
+        from resources.lib import warmup
+        warmup.start(ADDON_PATH, log)
+    except Exception as exc:
+        log('Warm-up: could not start ({}).'.format(exc), xbmc.LOGWARNING)
 
     # Xbox check (resources/lib/diagnostics.py): a one-off report and a
     # temporary button test, shown once on the Xbox profile and on request
