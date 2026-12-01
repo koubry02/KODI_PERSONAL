@@ -26,6 +26,22 @@ HOME_WINDOW = 10000
 HUB_WINDOWS = frozenset([HOME_WINDOW] + list(range(11101, 11110)))
 
 IDLE_HIDE_SECONDS = 8
+
+# Dialogs that do not cover the screen the bar describes: busy spinners (they
+# pop up while rows load), volume bar, toasts, and the skin's own overlay
+# dialogs (custom ids 1100 to 1199, the top bar lives in one of them).
+PASSIVE_DIALOGS = frozenset([0, 9999, 10138, 10160, 10104, 10107, 10120])
+
+
+def blocking_dialog():
+    """Id of a dialog that really covers the screen (keyboard, select, OK,
+    context menu, add-on windows), else 0."""
+    if xbmc.getCondVisibility('Window.IsVisible(virtualkeyboard)'):
+        return 10103
+    top = xbmcgui.getCurrentWindowDialogId()
+    if top in PASSIVE_DIALOGS or 11100 <= top <= 11199 or 1100 <= top <= 1199:
+        return 0
+    return top
 SCREEN_W = 1920       # skin coordinates (Arctic Fuse 3 is 1920x1080)
 FADE_H = 150
 ROW_CY = 1028         # vertical centre of glyphs and labels
@@ -248,6 +264,7 @@ class ButtonHints(object):
             controls.append(label)
             self.by_key[key] = (glow, label, text)
         window.addControls(controls)
+        xbmcgui.Window(10000).setProperty('kodipersonal.bar_built', '1')
         self.window = window
         self.window_id = window_id
         self.controls = controls
@@ -256,14 +273,12 @@ class ButtonHints(object):
         self.log('Button bar on window {} ({}).'.format(window_id, ', '.join(i[1] for i in items)))
 
     def _alive(self):
-        # After a skin reload the window is rebuilt and our controls are gone.
-        if not self.visible:
-            return True
-        try:
-            return bool(xbmc.getCondVisibility(
-                'Control.IsVisible({})'.format(self.controls[0].getId())))
-        except Exception:
-            return False
+        # After a skin reload the window is rebuilt and our controls are gone;
+        # the reload also wipes Home properties, so a flag set at build time
+        # tells us. (Control.IsVisible on our ids was wrong: Python control ids
+        # start at 3000 and can clash with the skin's own controls, which made
+        # the bar rebuild itself every tick and never show.)
+        return xbmcgui.Window(10000).getProperty('kodipersonal.bar_built') == '1'
 
     def tick(self):
         try:
@@ -278,8 +293,8 @@ class ButtonHints(object):
                 return
             # A dialog or the keyboard is on top: hide and touch nothing else.
             # Adding or removing controls under an open keyboard is not safe.
-            dialog_up = xbmc.getCondVisibility('System.HasActiveModalDialog') or \
-                xbmc.getCondVisibility('Window.IsVisible(virtualkeyboard)')
+            dialog_up = blocking_dialog()
+            self._why('dialog {}'.format(dialog_up) if dialog_up else '')
             if dialog_up:
                 if self.visible:
                     for c in self.controls:
@@ -302,6 +317,7 @@ class ButtonHints(object):
                 self.hold_until = time.time() + FLASH_SECONDS
             held = time.time() < getattr(self, 'hold_until', 0)
             idle = not held and xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS
+            self._why('idle' if idle else 'shown on {}'.format(window_id))
             if idle and self.visible:
                 for c in self.controls:
                     c.setVisible(False)
@@ -316,6 +332,13 @@ class ButtonHints(object):
             self.items = None
             self.window = None
             self.window_id = None
+
+    def _why(self, reason):
+        """Log the bar's state once per change, so the Xbox log shows why it
+        is hidden (dialog id, idle) or where it is shown."""
+        if reason and reason != getattr(self, 'last_why', None):
+            self.last_why = reason
+            self.log('Button bar: {}.'.format(reason))
 
     def stop(self):
         self._remove()

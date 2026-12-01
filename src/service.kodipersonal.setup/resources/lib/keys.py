@@ -71,7 +71,8 @@ def tab_windows():
 def _switch_tab(step, log):
     windows = tab_windows()
     current = xbmcgui.getCurrentWindowId()
-    if current not in windows or xbmc.getCondVisibility('System.HasActiveModalDialog'):
+    from resources.lib.hints import blocking_dialog
+    if current not in windows or blocking_dialog():
         xbmc.executebuiltin('Action(ScrollUp)' if step < 0 else 'Action(ScrollDown)')
         return
     target = windows.index(current) + step

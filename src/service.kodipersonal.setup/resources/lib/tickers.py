@@ -20,6 +20,11 @@ import time
 import xbmc
 import xbmcgui
 
+
+def _blocking():
+    from resources.lib.hints import blocking_dialog
+    return blocking_dialog()
+
 TMDBH = 'plugin://plugin.video.themoviedb.helper/'
 CALENDAR = TMDBH + '?info=trakt_calendar&tmdb_type=tv&startdate=-1&days=2'
 
@@ -91,7 +96,7 @@ class NewEpisodesNotice(object):
         if self.addon.getSetting('setup_done') != 'true' or not _trakt_linked():
             return
         on_home = xbmc.getCondVisibility('Window.IsActive(home)') and \
-            not xbmc.getCondVisibility('System.HasActiveModalDialog') and \
+            not _blocking() and \
             not xbmc.getCondVisibility('Player.HasMedia')
         if not on_home:
             self.home_since = None
@@ -252,7 +257,12 @@ class PosterGlow(object):
         colour = poster_colour(art)
         if not colour:
             self.retry_at = time.time() + 2  # not cached yet; look again soon
+            self.misses = getattr(self, 'misses', 0) + 1
+            if self.misses in (1, 10, 100):
+                self.log('Poster glow: no cached image yet for {} (miss {}).'.format(
+                    art[-60:], self.misses))
             return
+        self.misses = 0
         self.cache[art] = colour
         if art == self.last:
             self.home.setProperty('kodipersonal.glow', colour)
@@ -317,7 +327,82 @@ class LiveTVEmptyHint(object):
                                       xbmcgui.NOTIFICATION_INFO, 8000)
 
 
-WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint)
+_LANG_CODES = {
+    'french': ('fre', 'fra', 'fr', 'french', 'francais', 'français'),
+    'english': ('eng', 'en', 'english'),
+    'arabic': ('ara', 'ar', 'arabic'),
+}
+
+
+class SubtitlesAuto(object):
+    """Subtitles without asking (owner, 2026-12-01). Kodi already turns on a
+    track in the subtitle language when the file has one. When it has none,
+    start the subtitle search; with "first match" on, Kodi downloads the
+    first result by itself. Movies and episodes only (not YouTube, not TV)."""
+
+    DELAY = 4.0
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log, self.jsonrpc = log, jsonrpc
+        self.player = xbmc.Player()
+        self.file, self.started_at, self.done = None, 0.0, True
+        # Once: turn on "download the first match" (the Options switch can
+        # still turn it off afterwards).
+        try:
+            if addon.getSetting('subs_auto_default_v1') != 'true':
+                jsonrpc('Settings.SetSettingValue',
+                        {'setting': 'subtitles.downloadfirst', 'value': True})
+                addon.setSetting('subs_auto_default_v1', 'true')
+        except Exception:
+            pass
+
+    def _setting(self, key):
+        try:
+            return ((self.jsonrpc('Settings.GetSettingValue', {'setting': key}) or {}).get('result') or {}).get('value')
+        except Exception:
+            return None
+
+    def tick(self):
+        if not xbmc.getCondVisibility('Player.HasVideo'):
+            self.file, self.done = None, True
+            return
+        try:
+            current = self.player.getPlayingFile()
+        except Exception:
+            return
+        if current != self.file:
+            self.file, self.started_at, self.done = current, time.time(), False
+            return
+        if self.done or time.time() - self.started_at < self.DELAY:
+            return
+        self.done = True
+        if xbmc.getCondVisibility('PVR.IsPlayingTV') or 'plugin.video.youtube' in current \
+                or xbmc.getCondVisibility('VideoPlayer.Content(livetv)'):
+            return
+        if not self._setting('subtitles.downloadfirst'):
+            return
+        want = str(self._setting('locale.subtitlelanguage') or '').lower()
+        if want in ('', 'none', 'original', 'default', 'forced_only'):
+            return
+        codes = _LANG_CODES.get(want, (want,))
+        try:
+            streams = [str(x).lower() for x in self.player.getAvailableSubtitleStreams()]
+        except Exception:
+            streams = []
+        index = next((i for i, lang in enumerate(streams)
+                      if any(lang.startswith(c) for c in codes)), None)
+        if index is not None:
+            # The file has its own track in that language: use it.
+            self.player.setSubtitleStream(index)
+            self.player.showSubtitles(True)
+            self.log('Subtitles: using the file\'s own {} track.'.format(want))
+            return
+        self.log('Subtitles: none in {} inside the file; searching.'.format(want))
+        xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
+
+
+WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint,
+            SubtitlesAuto)
 
 
 def build(addon, log, jsonrpc):
