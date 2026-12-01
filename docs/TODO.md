@@ -1,0 +1,2 @@
+- Subtitles do not load by themselves: our "auto find" switch maps to Kodi's subtitles.downloadfirst, which only picks the first result once the subtitle dialog is open. Nothing starts a search at playback. Turn on a4kSubtitles' own auto search at playback start (and check the OpenSubtitles login is set).
+- Pink and white picture on some titles: Dolby Vision profile 5 releases (DV only, no HDR10 base). Kodi on Xbox cannot decode DV, so the colours come out pink/green. Source ranking should drop DV-only releases and prefer HDR10, DV with HDR10 fallback, or SDR.
