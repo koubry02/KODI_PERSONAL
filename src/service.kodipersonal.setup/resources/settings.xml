@@ -130,6 +130,24 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <setting id="livetv_source" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="livetv_refreshed" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="subs_auto_default_v1" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="new_episode_day" type="string">
           <level>0</level>
           <default></default>

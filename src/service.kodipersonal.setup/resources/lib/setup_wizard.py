@@ -114,8 +114,9 @@ def _addon_window_open():
     """A window of the add-on is on screen (not just our spinner)."""
     if any(xbmc.getCondVisibility('Window.IsVisible({})'.format(d)) for d in FLOW_DIALOGS):
         return True
-    top = xbmcgui.getCurrentWindowDialogId()
-    return top not in (0, 9999) and top not in BUSY_IDS
+    from resources.lib.hints import blocking_dialog
+    top = blocking_dialog()
+    return bool(top) and top not in BUSY_IDS
 
 
 def _run(builtin, start_timeout=12.0, finish_timeout=900.0, quiet_needed=3.0):
@@ -142,7 +143,8 @@ def _run(builtin, start_timeout=12.0, finish_timeout=900.0, quiet_needed=3.0):
     # busy. Only a few seconds with nothing open means the add-on is done.
     quiet, waited = 0.0, 0.0
     while waited < finish_timeout and not monitor.abortRequested():
-        busy = xbmc.getCondVisibility('System.HasActiveModalDialog') or _addon_window_open()
+        from resources.lib.hints import blocking_dialog
+        busy = bool(blocking_dialog()) or _addon_window_open()
         quiet = 0.0 if busy else quiet + 0.25
         if quiet >= quiet_needed:
             return
@@ -395,7 +397,7 @@ class LiveTVStep(Step):
         if _addon(IPTV) is None:
             return ATTENTION, 'Still installing. Restart Kodi once.'
         values = self._read()
-        if not values.get('m3uUrl'):
+        if not values.get('m3uUrl') and not values.get('m3uPath'):
             return TODO, 'Your playlist (M3U) link and guide (XMLTV) link'
         return READY, 'Playlist set' + (', guide set' if values.get('epgUrl') else ', no guide')
 
@@ -404,7 +406,16 @@ class LiveTVStep(Step):
         if state != READY:
             return state, text
         values = self._read()
-        code, body = _http(values['m3uUrl'], max_bytes=4 * 1024 * 1024)
+        from resources.lib import livetv
+        if values.get('m3uPathType') == '0' and values.get('m3uPath'):
+            try:
+                with open(values['m3uPath'], 'rb') as fh:
+                    channels = fh.read().count(b'#EXTINF')
+            except Exception:
+                channels = 0
+            return (READY, '{} live channels'.format(channels)) if channels else \
+                (ATTENTION, 'The playlist has no channels')
+        code, body = _http(livetv.source_url() or values['m3uUrl'], max_bytes=4 * 1024 * 1024)
         if code != 200 or not isinstance(body, bytes):
             return ATTENTION, 'The playlist link did not answer ({})'.format(code)
         channels = body.count(b'#EXTINF')
@@ -421,17 +432,32 @@ class LiveTVStep(Step):
         if _addon(IPTV) is None:
             return
         values = self._read()
-        m3u = xbmcgui.Dialog().input('Playlist (M3U) link', values.get('m3uUrl', '')).strip()
+        from resources.lib import livetv as _lt
+        m3u = xbmcgui.Dialog().input('Playlist (M3U) link', _lt.source_url() or values.get('m3uUrl', '')).strip()
         if not m3u:
             return
         epg = xbmcgui.Dialog().input('Guide (XMLTV) link, optional', values.get('epgUrl', '')).strip()
-        new = {'m3uPathType': '1', 'm3uUrl': m3u,
-               'm3uRefreshMode': '2', 'm3uRefreshHour': '4'}   # refresh once a day at 04:00
         if epg:
-            new.update({'epgPathType': '1', 'epgUrl': epg})
-        self._write(new)
-        self.log('Setup: IPTV Simple playlist set{}.'.format(' and guide set' if epg else ''))
-        self._restart_addon()
+            self._write({'epgPathType': '1', 'epgUrl': epg})
+        # Keep only the live channels (an Xtream link also carries every film
+        # and series, which made Live TV load for minutes). Falls back to the
+        # plain remote link if the download fails.
+        from resources.lib import livetv
+        progress = xbmcgui.DialogProgress()
+        progress.create('Live TV', 'Getting your channels...')
+        try:
+            kept, dropped, _ = livetv.apply(
+                m3u, self.log, lambda k, d: progress.update(
+                    min(95, (k + d) // 500), 'Getting your channels... {} found'.format(k)))
+            progress.close()
+            xbmcgui.Dialog().notification('Live TV', '{} channels ready'.format(kept),
+                                          xbmcgui.NOTIFICATION_INFO, 4000)
+        except Exception as exc:
+            progress.close()
+            self.log('Setup: live-only playlist failed ({}); using the link as is.'.format(exc))
+            self._write({'m3uPathType': '1', 'm3uUrl': m3u,
+                         'm3uRefreshMode': '2', 'm3uRefreshHour': '4'})
+            self._restart_addon()
 
 
 class SubtitlesStep(Step):

@@ -35,6 +35,13 @@
         "guid": "guid-1b8534da"
     },
     {
+        "label": "Send log",
+        "icon": "special://skin/extras/icons/paper-plane.png",
+        "path": "RunScript(script.kodi.loguploader)",
+        "target": "",
+        "guid": "guid-9cf3bfaa"
+    },
+    {
         "label": "$LOCALIZE[5]",
         "icon": "special://skin/extras/icons/gear.png",
         "path": "ActivateWindow(settings)",
