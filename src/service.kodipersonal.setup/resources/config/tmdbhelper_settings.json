@@ -1,5 +1,5 @@
 {
-  "_comment": "Behavior-defining TMDb Helper core settings applied to every device by the setup service. Player slot: Jacktook (jacktook.select.json, shipped in resources/players and copied into TMDb Helper's players folder by the service), so selecting a movie or episode opens Jacktook's source list. Trakt: watched and watchlist read from Trakt; collection off; scrobbling 'never' because Jacktook scrobbles (two Trakt connections in total: TMDb Helper reads, Jacktook writes, which fits Trakt's connected-app limit for free accounts). players_url is empty on purpose: the build ships the one player it uses instead of downloading a third-party players bundle. max_threads caps TMDb Helper parallel requests so its next-episodes sync does not trip Trakt rate limiting. artwork_quality 1 (High) keeps fanart and posters at w1280/w780 instead of original size, which matters for memory.",
+  "_comment": "Behavior-defining TMDb Helper core settings applied to every device by the setup service. Player slot: Jacktook (jacktook.select.json, shipped in resources/players and copied into TMDb Helper's players folder by the service), so selecting a movie or episode opens Jacktook's source list. Trakt: watched and watchlist read from Trakt; collection off; scrobbling 'never' because Jacktook scrobbles (two Trakt connections in total: TMDb Helper reads, Jacktook writes, which fits Trakt's connected-app limit for free accounts). players_url is empty on purpose: the build ships the one player it uses instead of downloading a third-party players bundle. max_threads caps TMDb Helper parallel requests so its next-episodes sync does not trip Trakt rate limiting. artwork_quality 1 (High) keeps fanart and posters at w1280/w780 instead of original size, which matters for memory. seasons_anticipated false: the extra \"Anticipated\" folder fetched every upcoming episode before a series page could open, and showed as a group instead of the seasons (owner, 2026-12-01).",
   "target_addon": "plugin.video.themoviedb.helper",
   "settings": {
     "sync_provider_watched": "trakt",
@@ -16,7 +16,7 @@
     "calendar_flatten": "true",
     "nextaired_linklibrary": "true",
     "seasons_upnext": "true",
-    "seasons_anticipated": "true",
+    "seasons_anticipated": "false",
     "seasons_specials": "true",
     "mpaa_prefix": "Rated",
     "ignore_regionreleasefilter": "true",
