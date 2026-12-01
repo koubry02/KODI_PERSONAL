@@ -4,5 +4,11 @@
   "settings": {
     "screensaver.mode": "screensaver.atv4",
     "screensaver.time": 5
-  }
+  },
+  "addon_settings": {
+    "enable-4k": "true",
+    "enable-hdr": "false",
+    "enable-hevc": "true"
+  },
+  "_addon_settings_comment": "Aerial's own settings, asserted read-first: 4K SDR videos. Apple's HDR aerials are Dolby Vision only, which shows pink and white on a TV without Dolby Vision (owner, 2026-12-01)."
 }

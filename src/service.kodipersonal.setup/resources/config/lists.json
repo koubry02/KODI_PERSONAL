@@ -54,14 +54,18 @@
         },
         {
           "label": "Popular right now",
-          "_comment": "Always has content, so For You is never empty (the cinema layout hides empty rows, and the Trakt rows are empty until Trakt is linked).",
           "params": {
-            "info": "trending_week",
-            "tmdb_type": "movie"
-          }
+            "info": "discover",
+            "tmdb_type": "movie",
+            "sort_by": "popularity.desc",
+            "vote_count.gte": "50",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
+          },
+          "_comment": "Movies you can watch at home now (digital or disc release already out), so nothing here ends in 'No results'."
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1101",
@@ -84,9 +88,14 @@
         {
           "label": "Trending Movies",
           "params": {
-            "info": "trending_day",
-            "tmdb_type": "movie"
-          }
+            "info": "discover",
+            "tmdb_type": "movie",
+            "sort_by": "popularity.desc",
+            "vote_count.gte": "50",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
+          },
+          "_comment": "Movies you can watch at home now (digital or disc release already out), so nothing here ends in 'No results'."
         },
         {
           "label": "Recommended Shows",
@@ -111,7 +120,9 @@
             "vote_average.gte": "7.5",
             "vote_count.gte": "200",
             "vote_count.lte": "3000",
-            "sort_by": "vote_average.desc"
+            "sort_by": "vote_average.desc",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
           }
         },
         {
@@ -123,7 +134,9 @@
             "with_genres": "28",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
-            "sort_by": "popularity.desc"
+            "sort_by": "popularity.desc",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
           }
         },
         {
@@ -135,7 +148,9 @@
             "with_genres": "878",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
-            "sort_by": "popularity.desc"
+            "sort_by": "popularity.desc",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
           }
         },
         {
@@ -147,7 +162,9 @@
             "with_genres": "35",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
-            "sort_by": "popularity.desc"
+            "sort_by": "popularity.desc",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
           }
         },
         {
@@ -159,7 +176,9 @@
             "with_genres": "18",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
-            "sort_by": "popularity.desc"
+            "sort_by": "popularity.desc",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
           }
         },
         {
@@ -171,11 +190,13 @@
             "with_genres": "53",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
-            "sort_by": "popularity.desc"
+            "sort_by": "popularity.desc",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
           }
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1102",
@@ -186,9 +207,14 @@
         {
           "label": "Trending",
           "params": {
-            "info": "trending_week",
-            "tmdb_type": "movie"
-          }
+            "info": "discover",
+            "tmdb_type": "movie",
+            "sort_by": "popularity.desc",
+            "vote_count.gte": "50",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
+          },
+          "_comment": "Movies you can watch at home now (digital or disc release already out), so nothing here ends in 'No results'."
         },
         {
           "label": "Sci-Fi",
@@ -196,7 +222,9 @@
             "info": "discover",
             "tmdb_type": "movie",
             "with_genres": "878",
-            "sort_by": "popularity.desc"
+            "sort_by": "popularity.desc",
+            "with_release_type": "4|5",
+            "release_date.lte": "t"
           }
         },
         {
@@ -205,9 +233,24 @@
             "info": "top_rated",
             "tmdb_type": "movie"
           }
+        },
+        {
+          "label": "In cinemas",
+          "params": {
+            "info": "now_playing",
+            "tmdb_type": "movie"
+          },
+          "_comment": "In theatres, usually no home source yet."
+        },
+        {
+          "label": "Coming soon",
+          "params": {
+            "info": "upcoming",
+            "tmdb_type": "movie"
+          }
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1103",
@@ -239,7 +282,7 @@
           }
         }
       ],
-      "mode": "Combined"
+      "mode": "Standard"
     },
     {
       "slot": "1104",
@@ -398,6 +441,12 @@
       "label": "Phone remote",
       "icon": "special://skin/extras/icons/mobile-screen.png",
       "path": "NotifyAll(service.kodipersonal.setup,options.remote)"
+    },
+    {
+      "label": "Send log",
+      "icon": "special://skin/extras/icons/paper-plane.png",
+      "path": "RunScript(script.kodi.loguploader)",
+      "_comment": "Uploads kodi.log to paste.kodi.tv and shows a short link to send for support."
     },
     {
       "label": "$LOCALIZE[5]",
