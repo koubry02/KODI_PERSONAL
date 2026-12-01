@@ -20,6 +20,11 @@ import time
 import xbmc
 import xbmcgui
 
+
+def _blocking():
+    from resources.lib.hints import blocking_dialog
+    return blocking_dialog()
+
 TMDBH = 'plugin://plugin.video.themoviedb.helper/'
 CALENDAR = TMDBH + '?info=trakt_calendar&tmdb_type=tv&startdate=-1&days=2'
 
@@ -91,7 +96,7 @@ class NewEpisodesNotice(object):
         if self.addon.getSetting('setup_done') != 'true' or not _trakt_linked():
             return
         on_home = xbmc.getCondVisibility('Window.IsActive(home)') and \
-            not xbmc.getCondVisibility('System.HasActiveModalDialog') and \
+            not _blocking() and \
             not xbmc.getCondVisibility('Player.HasMedia')
         if not on_home:
             self.home_since = None
@@ -252,7 +257,12 @@ class PosterGlow(object):
         colour = poster_colour(art)
         if not colour:
             self.retry_at = time.time() + 2  # not cached yet; look again soon
+            self.misses = getattr(self, 'misses', 0) + 1
+            if self.misses in (1, 10, 100):
+                self.log('Poster glow: no cached image yet for {} (miss {}).'.format(
+                    art[-60:], self.misses))
             return
+        self.misses = 0
         self.cache[art] = colour
         if art == self.last:
             self.home.setProperty('kodipersonal.glow', colour)
@@ -317,7 +327,156 @@ class LiveTVEmptyHint(object):
                                       xbmcgui.NOTIFICATION_INFO, 8000)
 
 
-WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint)
+_LANG_CODES = {
+    'french': ('fre', 'fra', 'fr', 'french', 'francais', 'français'),
+    'english': ('eng', 'en', 'english'),
+    'arabic': ('ara', 'ar', 'arabic'),
+}
+
+
+class SubtitlesAuto(object):
+    """Subtitles without asking (owner, 2026-12-01). Kodi already turns on a
+    track in the subtitle language when the file has one. When it has none,
+    start the subtitle search; with "first match" on, Kodi downloads the
+    first result by itself. Movies and episodes only (not YouTube, not TV)."""
+
+    DELAY = 4.0
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log, self.jsonrpc = log, jsonrpc
+        self.player = xbmc.Player()
+        self.file, self.started_at, self.done = None, 0.0, True
+        # Once: turn on "download the first match" (the Options switch can
+        # still turn it off afterwards).
+        try:
+            if addon.getSetting('subs_auto_default_v1') != 'true':
+                jsonrpc('Settings.SetSettingValue',
+                        {'setting': 'subtitles.downloadfirst', 'value': True})
+                addon.setSetting('subs_auto_default_v1', 'true')
+        except Exception:
+            pass
+
+    def _setting(self, key):
+        try:
+            return ((self.jsonrpc('Settings.GetSettingValue', {'setting': key}) or {}).get('result') or {}).get('value')
+        except Exception:
+            return None
+
+    def tick(self):
+        if not xbmc.getCondVisibility('Player.HasVideo'):
+            self.file, self.done = None, True
+            return
+        try:
+            current = self.player.getPlayingFile()
+        except Exception:
+            return
+        if current != self.file:
+            self.file, self.started_at, self.done = current, time.time(), False
+            return
+        if self.done or time.time() - self.started_at < self.DELAY:
+            return
+        self.done = True
+        if xbmc.getCondVisibility('PVR.IsPlayingTV') or 'plugin.video.youtube' in current \
+                or xbmc.getCondVisibility('VideoPlayer.Content(livetv)'):
+            return
+        if not self._setting('subtitles.downloadfirst'):
+            return
+        want = str(self._setting('locale.subtitlelanguage') or '').lower()
+        if want in ('', 'none', 'original', 'default', 'forced_only'):
+            return
+        codes = _LANG_CODES.get(want, (want,))
+        try:
+            streams = [str(x).lower() for x in self.player.getAvailableSubtitleStreams()]
+        except Exception:
+            streams = []
+        index = next((i for i, lang in enumerate(streams)
+                      if any(lang.startswith(c) for c in codes)), None)
+        if index is not None:
+            # The file has its own track in that language: use it.
+            self.player.setSubtitleStream(index)
+            self.player.showSubtitles(True)
+            self.log('Subtitles: using the file\'s own {} track.'.format(want))
+            return
+        self.log('Subtitles: none in {} inside the file; searching.'.format(want))
+        xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
+
+
+class PlayStartCover(object):
+    """From the moment a source starts resolving (Jacktook patch sets
+    Home property kodipersonal.starting) until the first frame, a dark
+    "Starting playback" screen covers whatever is behind, so Home never
+    flashes in between (owner, 2026-12-01). Polls every 0.1 s in its own
+    thread; gives up after 20 s or as soon as a real dialog needs the user."""
+
+    LIMIT = 20.0
+
+    def __init__(self, addon, log, jsonrpc):
+        import threading
+        self.log = log
+        self.home = xbmcgui.Window(10000)
+        self.win, self.own_dialog = None, None
+        self.monitor = xbmc.Monitor()
+        threading.Thread(target=self._loop, name='kodipersonal-playcover', daemon=True).start()
+
+    def tick(self):
+        pass
+
+    def _loop(self):
+        while not self.monitor.abortRequested():
+            try:
+                self._step()
+            except Exception as exc:
+                self.log('Play cover: {}'.format(exc), xbmc.LOGWARNING)
+                self._close()
+            if self.monitor.waitForAbort(0.1):
+                break
+        self._close()
+
+    def _step(self):
+        try:
+            stamp = float(self.home.getProperty('kodipersonal.starting') or 0)
+        except ValueError:
+            stamp = 0
+        fresh = stamp and time.time() - stamp < self.LIMIT
+        if not fresh:
+            if stamp:
+                self.home.clearProperty('kodipersonal.starting')
+            self._close()
+            return
+        if xbmc.getCondVisibility('Window.IsVisible(fullscreenvideo)') or \
+                (xbmc.getCondVisibility('Player.HasVideo') and self.win is None):
+            # Playing (or this was a background pre-fetch during playback).
+            self.home.clearProperty('kodipersonal.starting')
+            self._close()
+            return
+        top = _blocking()
+        if self.win is not None and top and top != self.own_dialog:
+            # The add-on asks something (source list, error): step aside.
+            self.home.clearProperty('kodipersonal.starting')
+            self._close()
+            return
+        if self.win is None and not top:
+            self.win = xbmcgui.WindowXMLDialog('kp_starting.xml', self._path(), 'Default', '1080i')
+            self.win.show()
+            xbmc.sleep(50)
+            self.own_dialog = xbmcgui.getCurrentWindowDialogId()
+
+    @staticmethod
+    def _path():
+        import xbmcaddon
+        return xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
+
+    def _close(self):
+        if self.win is not None:
+            try:
+                self.win.close()
+            except Exception:
+                pass
+            self.win, self.own_dialog = None, None
+
+
+WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint,
+            SubtitlesAuto, PlayStartCover)
 
 
 def build(addon, log, jsonrpc):

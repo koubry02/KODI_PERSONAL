@@ -13,6 +13,11 @@
       "install_if_missing": false
     },
     {
+      "id": "script.kodi.loguploader",
+      "name": "Log uploader (send the log for support)",
+      "critical": false
+    },
+    {
       "id": "repository.jacktook",
       "name": "Jacktook Repo",
       "critical": false,

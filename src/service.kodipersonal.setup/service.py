@@ -59,7 +59,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.37'
+SERVICE_VERSION = '1.0.38'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -1965,6 +1965,14 @@ def apply_screensaver():
     wanted = [(key, value, 'Screensaver setting ' + key, str(value))
               for key, value in cfg.get('settings', {}).items()]
     _assert_kodi_settings(wanted, 'Screensaver setting')
+    try:
+        aerial = xbmcaddon.Addon(cfg.get('addon', 'screensaver.atv4'))
+        for key, value in cfg.get('addon_settings', {}).items():
+            if aerial.getSetting(key) != value:
+                aerial.setSetting(key, value)
+                log('Aerial setting {} set to {}.'.format(key, value))
+    except Exception as exc:
+        log('Aerial settings not applied: {}'.format(exc), xbmc.LOGWARNING)
 
 
 # Arctic Fuse 3's loading screen ("Arctic Fuse, Loading Widgets...") is the
@@ -2101,6 +2109,31 @@ def patch_af3_search_back():
 # before they replace the original, and their bytecode is dropped.
 BRANDING_TEXT = (
     ('plugin.video.jacktook', (
+        # Mark the moment a source starts resolving: the service covers the
+        # screen until the first frame, so Home never flashes in between.
+        (os.path.join('lib', 'utils', 'player', 'utils.py'),
+         'def resolve_playback_url(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:\n'
+         '    indexer_type: str = data.get("type", "")\n',
+         'def resolve_playback_url(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:\n'
+         '    try:  # KODIPERSONAL play cover\n'
+         '        import time as _kp_time\n'
+         '        import xbmcgui as _kp_gui\n'
+         '        _kp_gui.Window(10000).setProperty("kodipersonal.starting", str(_kp_time.time()))\n'
+         '    except Exception:\n'
+         '        pass\n'
+         '    indexer_type: str = data.get("type", "")\n'),
+        # Nothing ticked under "Select Stream Addons" means: use every stream
+        # add-on from the account (owner, 2026-12-01), minus info-only ones.
+        (os.path.join('lib', 'clients', 'stremio', 'helpers.py'),
+         '    selected_ids_list = decode_selected_ids(cache.get(STREMIO_ADDONS_KEY))\n'
+         '    return _resolve_selected_addons(catalog, selected_ids_list)\n',
+         '    selected_ids_list = decode_selected_ids(cache.get(STREMIO_ADDONS_KEY))\n'
+         '    picked = _resolve_selected_addons(catalog, selected_ids_list)  # KODIPERSONAL all\n'
+         '    if not picked:\n'
+         '        skip = ("credit", "trailer", "subtitle")\n'
+         '        picked = [a for a in catalog.get_addons_with_resource("stream")\n'
+         '                  if not any(w in str(a.manifest.name).lower() for w in skip)]\n'
+         '    return picked\n'),
         (os.path.join('lib', 'utils', 'kodi', 'utils.py'),
          'ADDON_NAME = ADDON.getAddonInfo("name")', 'ADDON_NAME = "Playback"'),
         (os.path.join('lib', 'utils', 'kodi', 'utils.py'),
@@ -2130,6 +2163,10 @@ BRANDING_TEXT = (
          '        return self.authKey\n'),
     )),
     ('plugin.video.themoviedb.helper', (
+        # Episodes not aired yet: dimmed white, not red italic (owner, 2026-12-01).
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'items', 'listitem.py'),
+         "label_format_unaired = '[COLOR=ffcc0000][I]{}[/I][/COLOR]'",
+         "label_format_unaired = '[COLOR=99FFFFFF]{}[/COLOR]'"),
         (os.path.join('resources', 'tmdbhelper', 'lib', 'player', 'dialog', 'player.py'),
          "ProgressDialogPersistant('TMDbHelper',", "ProgressDialogPersistant('Playback',"),
         (os.path.join('resources', 'tmdbhelper', 'lib', 'update', 'monitor.py'),
@@ -2286,6 +2323,16 @@ JT_RULES_FILES = (
         ('    if not final_results:\n        notification(translation(90358))\n',
          '    final_results = _kp_rank(final_results, mode, tv_data)  ' + JT_RULES_MARKER + '\n'
          '    if not final_results:\n        notification(translation(90358))\n'),
+        # Jacktook 1.23 moved the quality filter into a helper. Each edit may
+        # list alternatives; the first anchor found once wins.
+        [('    preferred_quality = str(get_setting("auto_play_quality"))\n'
+          '    quality_matches = filter_by_auto_play_quality(filtered_results, preferred_quality)\n',
+          '    if _kp_is_ranked(results):  ' + JT_RULES_MARKER + '\n'
+          '        filtered_results = _kp_rank(filtered_results, mode, tv_data)\n'
+          '        quality_matches = [r for r in filtered_results if _kp_autoplay_ok(r)]\n'
+          '    else:\n'
+          '        preferred_quality = str(get_setting("auto_play_quality"))\n'
+          '        quality_matches = filter_by_auto_play_quality(filtered_results, preferred_quality)\n'),
         ('    preferred_quality = str(get_setting("auto_play_quality"))\n'
          '    quality_matches = [\n'
          '        r for r in filtered_results if preferred_quality.lower() in r.quality.lower()\n'
@@ -2296,13 +2343,27 @@ JT_RULES_FILES = (
          '        preferred_quality = str(get_setting("auto_play_quality"))\n'
          '        quality_matches = [\n'
          '            r for r in filtered_results if preferred_quality.lower() in r.quality.lower()\n'
-         '        ]\n'),
+         '        ]\n')],
     )),
     (os.path.join('lib', 'utils', 'player', 'utils.py'), (
         ('        results = raw_results\n        _extract_quality_from_titles(results)\n',
          '        results = raw_results\n        _extract_quality_from_titles(results)\n'
          '        results = _kp_rank(results, item_data.get("mode", ""), next_tv_data)  '
          + JT_RULES_MARKER + '\n'),
+        [('        preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
+          '        quality_matches = filter_by_auto_play_quality(results, preferred_quality)\n'
+          '        if not quality_matches:\n'
+          '            quality_matches = results\n',
+          '        if _kp_is_ranked(results):  ' + JT_RULES_MARKER + '\n'
+          '            quality_matches = [r for r in results if _kp_autoplay_ok(r)]\n'
+          '            if not quality_matches:\n'
+          '                kodilog("Autoscrape: no cached source for the next episode")\n'
+          '                return\n'
+          '        else:\n'
+          '            preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
+          '            quality_matches = filter_by_auto_play_quality(results, preferred_quality)\n'
+          '            if not quality_matches:\n'
+          '                quality_matches = results\n'),
         ('        preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
          '        quality_matches = [r for r in results if preferred_quality.lower() in r.quality.lower()]\n'
          '        if not quality_matches:\n'
@@ -2316,9 +2377,24 @@ JT_RULES_FILES = (
          '            preferred_quality = str(get_setting("auto_play_quality", "1080p"))\n'
          '            quality_matches = [r for r in results if preferred_quality.lower() in r.quality.lower()]\n'
          '            if not quality_matches:\n'
-         '                quality_matches = results\n'),
+         '                quality_matches = results\n')],
     )),
 )
+
+
+def _jacktook_changed_notice():
+    """Once per Jacktook version: say plainly that our playback rules are off."""
+    try:
+        version = xbmcaddon.Addon(JACKTOOK_ID).getAddonInfo('version')
+        home = xbmcgui.Window(10000)
+        key = 'kodipersonal.jt_notice'
+        if home.getProperty(key) != version:
+            home.setProperty(key, version)
+            xbmcgui.Dialog().notification(
+                'Playback', 'Version {} changed playback; source rules paused until the build '
+                'catches up.'.format(version), xbmcgui.NOTIFICATION_WARNING, 8000)
+    except Exception:
+        pass
 
 
 def _jacktook_rules_plan(jt_path):
@@ -2335,12 +2411,15 @@ def _jacktook_rules_plan(jt_path):
             text = fh.read()
         if JT_RULES_MARKER in text:
             continue
-        for old, new in edits:
-            if text.count(old) != 1:
+        for edit in edits:
+            options = edit if isinstance(edit, list) else [edit]
+            match = next(((o, n) for o, n in options if text.count(o) == 1), None)
+            if match is None:
                 log('Source rules: anchor not found once in {}; Jacktook changed, '
                     'standing down.'.format(relpath), xbmc.LOGWARNING)
+                _jacktook_changed_notice()
                 return None
-            text = text.replace(old, new, 1)
+            text = text.replace(match[0], match[1], 1)
         text = text.rstrip('\n') + JT_RULES_HELPERS
         compile(text, target, 'exec')
         plan.append((target, text))
@@ -2649,6 +2728,15 @@ def hourly_maintenance(monitor):
     global _last_dependency_check
     log('Hourly maintenance start.')
 
+    # Live TV: live-only playlist, refreshed once a day, off the idle loop.
+    try:
+        import threading
+        from resources.lib import livetv
+        threading.Thread(target=livetv.daily, args=(log,), name='kodipersonal-livetv',
+                         daemon=True).start()
+    except Exception as exc:
+        log('Live TV refresh not started: {}'.format(exc), xbmc.LOGWARNING)
+
     if needs_apply():
         log('Settings pass still pending for v{}; retrying.'.format(ADDON_VERSION))
         run_setup()
@@ -2841,6 +2929,13 @@ def main():
     except Exception as exc:
         log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
+    # Warm every tab's rows once, shortly after start (resources/lib/warmup.py).
+    try:
+        from resources.lib import warmup
+        warmup.start(ADDON_PATH, log)
+    except Exception as exc:
+        log('Warm-up: could not start ({}).'.format(exc), xbmc.LOGWARNING)
+
     # Xbox check (resources/lib/diagnostics.py): a one-off report and a
     # temporary button test, shown once on the Xbox profile and on request
     # from the settings. Removes a leftover test keymap on start.
@@ -2868,6 +2963,7 @@ def main():
     # and a menu redeploy only after an AF3 update, when idle on Home. See
     # hourly_maintenance.
     last_maintenance = time.time()
+    loop_started, livetv_started = time.time(), False
     log('Startup timing: service start steps done {:.1f} s after the service started.'.format(
         time.time() - SERVICE_STARTED_AT))
     home_ready_logged = False
@@ -2941,6 +3037,16 @@ def main():
         if time.time() - last_maintenance >= 3600:
             hourly_maintenance(monitor)
             last_maintenance = time.time()
+        if not livetv_started and time.time() - loop_started > 90:
+            # First live-only playlist without waiting for the hourly pass.
+            livetv_started = True
+            try:
+                import threading
+                from resources.lib import livetv
+                threading.Thread(target=livetv.daily, args=(log,), daemon=True,
+                                 name='kodipersonal-livetv').start()
+            except Exception as exc:
+                log('Live TV refresh not started: {}'.format(exc), xbmc.LOGWARNING)
     if hints is not None:
         hints.stop()
     if xbox_check is not None:
