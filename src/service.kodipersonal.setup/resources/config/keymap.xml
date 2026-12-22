@@ -78,6 +78,8 @@
       <back>Stop</back>
       <display>FullScreen</display>
       <select>OSD</select>
+      <up>OSD</up>
+      <down>OSD</down>
       <menu>NotifyAll(service.kodipersonal.setup,key.playermenu)</menu>
       <contentsmenu>ActivateWindow(osdsubtitlesettings)</contentsmenu>
       <info>Info</info>
@@ -90,6 +92,8 @@
     </remote>
     <joystick profile="game.controller.default">
       <a>OSD</a>
+      <up>OSD</up>
+      <down>OSD</down>
       <b>Stop</b>
       <back>FullScreen</back>
       <start>NotifyAll(service.kodipersonal.setup,key.playermenu)</start>

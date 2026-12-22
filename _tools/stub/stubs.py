@@ -50,7 +50,7 @@ sys.modules['xbmcaddon']=xbmcaddon
 xbmcgui=types.ModuleType('xbmcgui')
 class Dialog:
     def notification(self,*a,**k): print('NOTIFY',a[:2])
-xbmcgui.Dialog=Dialog; xbmcgui.NOTIFICATION_INFO=xbmcgui.NOTIFICATION_WARNING=xbmcgui.NOTIFICATION_ERROR=0
+xbmcgui.WindowXMLDialog=object; xbmcgui.Dialog=Dialog; xbmcgui.NOTIFICATION_INFO=xbmcgui.NOTIFICATION_WARNING=xbmcgui.NOTIFICATION_ERROR=0
 class Ctl:
     n=0
     def __init__(self,*a,**k):

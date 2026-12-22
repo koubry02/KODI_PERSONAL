@@ -43,6 +43,7 @@ DEBRID = (
     ('AllDebrid', 'alldebrid_enabled', 'alldebrid_token', 'ad_auth'),
     ('Premiumize', 'premiumize_enabled', 'premiumize_token', 'pm_auth'),
 )
+SELF = 'service.kodipersonal.setup'
 OMDB_TEST_ID = 'tt0816692'   # Interstellar
 HTTP_TIMEOUT = 12
 USER_AGENT = 'KODI_PERSONAL setup'
@@ -283,29 +284,40 @@ class TraktStep(Step):
 
 
 class RatingsStep(Step):
+    # MDBList has IMDb plus Rotten Tomatoes critics and audience. An OMDb key
+    # from an earlier setup keeps working (no audience score).
     key, label = 'ratings', 'Ratings (IMDb, Rotten Tomatoes)'
 
     def status(self):
+        if _get(SELF, 'mdblist_apikey'):
+            return READY, 'MDBList key set'
         if _get(TMDBH, 'omdb_apikey'):
-            return READY, 'OMDb key set'
-        return TODO, 'Free key from omdbapi.com for IMDb and Rotten Tomatoes scores'
+            return READY, 'OMDb key set. A free MDBList key adds audience scores'
+        return TODO, 'Free key: mdblist.com, Preferences, API'
 
     def test(self):
+        key = _get(SELF, 'mdblist_apikey')
+        if key:
+            code, body = _http('https://api.mdblist.com/user?apikey=' + key)
+            data = _json(body) if code == 200 else None
+            if data and not data.get('error'):
+                return READY, 'MDBList key works'
+            return ATTENTION, 'MDBList did not accept the key'
         key = _get(TMDBH, 'omdb_apikey')
         if not key:
             return self.status()
         code, body = _http('https://www.omdbapi.com/?apikey={}&i={}'.format(key, OMDB_TEST_ID))
         data = _json(body) if code == 200 else None
         if data and data.get('Response') == 'True':
-            return READY, 'OMDb key works'
+            return READY, 'OMDb key works (no audience scores)'
         return ATTENTION, 'OMDb did not accept the key'
 
     def run(self):
-        key = xbmcgui.Dialog().input('OMDb key: free at omdbapi.com/apikey.aspx (choose FREE)',
-                                     _get(TMDBH, 'omdb_apikey')).strip()
+        key = xbmcgui.Dialog().input('MDBList key: free at mdblist.com, Preferences, API',
+                                     _get(SELF, 'mdblist_apikey')).strip()
         if key:
-            _set(TMDBH, 'omdb_apikey', key)
-            self.log('Setup: OMDb key set.')
+            _set(SELF, 'mdblist_apikey', key)
+            self.log('Setup: MDBList key set.')
 
 
 class YouTubeStep(Step):

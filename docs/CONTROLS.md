@@ -97,7 +97,7 @@ the background.
 | OK/A | Show the controls (Pause, Subtitles, Audio, Change source, Next episode, Stop) |
 | Play/Pause | Pause / resume |
 | Left / Right | 10 s back / forward |
-| Up / Down | Next chapter or big step forward / back |
+| Up / Down | Show the controls and move through them (Up on Audio, Subtitles or Info opens its panel) |
 | Rewind / Fast-forward | 10 s back / 30 s forward |
 | Channel up / down | Next / previous episode |
 | X | Subtitles and more panel |

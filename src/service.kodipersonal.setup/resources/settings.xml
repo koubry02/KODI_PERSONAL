@@ -100,6 +100,29 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
+        <setting id="mdblist_apikey" type="string" label="MDBList key (IMDb and Rotten Tomatoes scores)">
+          <level>0</level>
+          <default></default>
+          <constraints><allowempty>true</allowempty></constraints>
+          <control type="edit" format="string"><heading>MDBList key</heading></control>
+        </setting>
+        <setting id="freeze_was_on" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="freeze_addon_updates" type="boolean" label="Keep other add-ons on their current version">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="full_pass_stamp" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="af3_menu_version" type="string">
           <level>0</level>
           <default></default>

@@ -1,0 +1,19 @@
+{
+  "_comment": "Owner 2026-12-22: while the play cover is up, progress shows as a line on it instead of a box opening and closing; no \"4 items\" in menus and lists.",
+  "edits": [
+    {
+      "name": "progress stays on the play cover",
+      "file": "1080i/DialogConfirm.xml",
+      "marker": "KODIPERSONAL quiet progress v1",
+      "find": "        <include>DialogConfirm</include>\n",
+      "replace": "        <!-- KODIPERSONAL quiet progress v1 -->\n        <control type=\"group\">\n            <visible>!Window.IsActive(progressdialog) | String.IsEmpty(Window(Home).Property(kodipersonal.cover_up))</visible>\n            <include>DialogConfirm</include>\n        </control>\n        <control type=\"group\">\n            <visible>Window.IsActive(progressdialog) + !String.IsEmpty(Window(Home).Property(kodipersonal.cover_up))</visible>\n            <control type=\"label\">\n                <centerleft>50%</centerleft>\n                <top>640</top>\n                <width>1200</width>\n                <height>40</height>\n                <align>center</align>\n                <font>font_mini</font>\n                <textcolor>99FFFFFF</textcolor>\n                <label>$INFO[Control.GetLabel(9)]</label>\n            </control>\n            <control type=\"progress\">\n                <centerleft>50%</centerleft>\n                <top>700</top>\n                <width>400</width>\n                <height>4</height>\n                <info>System.Progressbar</info>\n                <texturebg colordiffuse=\"33FFFFFF\">common/white.png</texturebg>\n                <midtexture colordiffuse=\"CCFFFFFF\">common/white.png</midtexture>\n                <lefttexture />\n                <righttexture />\n                <visible>Integer.IsGreater(System.Progressbar,0)</visible>\n            </control>\n        </control>\n"
+    },
+    {
+      "name": "no item counts in menus",
+      "file": "1080i/Dialog_Parts.xml",
+      "marker": "KODIPERSONAL no counts v1",
+      "find": "<param name=\"label\">$INFO[Container($PARAM[id]).NumItems,, $PARAM[items_label]]$INFO[Container($PARAM[id]).CurrentPage,  •  $LOCALIZE[31135] ,]$INFO[Container($PARAM[id]).NumPages, $LOCALIZE[20163] ,]$PARAM[details]</param>",
+      "replace": "<!-- KODIPERSONAL no counts v1 --><param name=\"label\">$PARAM[details]</param>"
+    }
+  ]
+}

@@ -178,7 +178,7 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
       change to `subtitle_settings.json`).
 - [x] Controls decided and documented in `docs/CONTROLS.md` (controller and
       media remote, every context).
-- [ ] Remind the owner to upload `splash/logo.png` (their own logo).
+- [x] Startup logo: Kodi's own, still, with a turning circle bottom right (owner, 2026-12-22). `splash/logo.png` is no longer used.
 
 ### Phase 1: feasibility tests on the Xbox (do these first, they decide scope)
 
@@ -272,7 +272,7 @@ Measure before and after; remove only what nothing in the design uses.
 - [x] (1.0.15; baseline still needed from the owner's log) Measure: the service logs how long each startup step takes, and the time
       from Kodi start (first log line) to Home ready and to the service idle
       loop. Get a baseline from the owner's Xbox log (Kodi Logfile Uploader).
-- [ ] Service: at startup do only cheap, read-first asserts; move heavy work
+- [x] (1.0.39, `full_pass_due`: version fingerprint, weekly full pass) Service: at startup do only cheap, read-first asserts; move heavy work
       (dependency check, texture prune, menu redeploy, splash rebuild, AF3
       patches) to after Home is idle or to the hourly pass, and skip it when the
       inputs did not change (hashes or version stamps).
@@ -579,7 +579,8 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 | Offline harness | `_tools/stub/` |
 | Setup service | `src/service.kodipersonal.setup/service.py` |
 | Button hints | `src/service.kodipersonal.setup/resources/lib/hints.py` |
-| PNG splash builder | `src/service.kodipersonal.setup/resources/lib/pngsplash.py` |
+| Skin edits (JSON, checked on skins 3.7.4 to 3.8.7) | `src/service.kodipersonal.setup/resources/skinpatches/` |
+| Saved rows, dates and scores | `src/service.kodipersonal.setup/resources/lib/rows.py`, `ratings.py` |
 | Rows and menu | `src/service.kodipersonal.setup/resources/config/lists.json`, `resources/menu/` |
 | Add-on settings asserted | `resources/config/*_settings.json` |
 | TMDb Helper player | `resources/players/jacktook.select.json` |

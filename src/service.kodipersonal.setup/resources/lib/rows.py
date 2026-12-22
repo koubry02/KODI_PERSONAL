@@ -1,0 +1,345 @@
+# -*- coding: utf-8 -*-
+# KODI_PERSONAL build: rows that show at once (owner, 2026-12-22).
+#
+# Asking TMDb Helper for a row takes seconds: its code has to start, then the
+# list, the artwork and Trakt are looked up. The build keeps the last answer of
+# every row on disk. plugin.py draws a row from that copy straight away, and one
+# background thread in the service refreshes the copies, one at a time.
+#
+#   resources/config/rows.json   {row id: source path}, from generate_menu.py
+#   <profile>/rows/<row id>.json {"time", "reload", "files", "empty"}
+#
+# Trakt rows (what you are watching) are refreshed when TMDb Helper says your
+# history changed and redrawn if they differ. Browse rows only get a newer copy
+# for the next visit, so cards never move under the focus.
+import json
+import os
+import time
+from urllib.parse import unquote
+
+import xbmc
+import xbmcgui
+import xbmcvfs
+
+from resources.lib import ratings
+
+ADDON_ID = 'service.kodipersonal.setup'
+HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROWS_FILE = os.path.join(HERE, 'resources', 'config', 'rows.json')
+PROPS = ['title', 'originaltitle', 'year', 'plot', 'tagline', 'rating', 'votes', 'playcount', 'genre',
+         'studio', 'mpaa', 'runtime', 'premiered', 'firstaired', 'showtitle', 'season', 'episode',
+         'watchedepisodes', 'trailer', 'resume', 'uniqueid', 'imdbnumber', 'art', 'file',
+         'customproperties']
+BROWSE_TTL = 6 * 3600
+TRAKT_TTL = 30 * 60
+SURPRISE_TTL = 24 * 3600
+LIMIT = 40
+POSTERS_AHEAD = 8       # cards visible in a row, roughly
+
+
+def folder():
+    return xbmcvfs.translatePath('special://profile/addon_data/{}/rows/'.format(ADDON_ID))
+
+
+def sources():
+    try:
+        with open(ROWS_FILE, 'r', encoding='utf-8') as fh:
+            return json.load(fh)
+    except Exception:
+        return {}
+
+
+def is_trakt(path):
+    return 'info=trakt_' in path
+
+
+def ttl(path):
+    if path.startswith('surprise:'):
+        return SURPRISE_TTL
+    return TRAKT_TTL if is_trakt(path) else BROWSE_TTL
+
+
+def load(row_id):
+    try:
+        with open(os.path.join(folder(), row_id + '.json'), 'r', encoding='utf-8') as fh:
+            entry = json.load(fh)
+        return entry if isinstance(entry.get('files'), list) else None
+    except Exception:
+        return None
+
+
+def save(row_id, entry):
+    os.makedirs(folder(), exist_ok=True)
+    path = os.path.join(folder(), row_id + '.json')
+    tmp = '{}.{}.tmp'.format(path, os.getpid() if hasattr(os, 'getpid') else 0)
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(entry, fh)
+    os.replace(tmp, path)
+
+
+def stale(entry, path, reload_stamp=''):
+    if entry is None:
+        return True
+    if not 0 <= time.time() - entry.get('time', 0) < ttl(path):
+        return True
+    return is_trakt(path) and bool(reload_stamp) and entry.get('reload') != reload_stamp
+
+
+def _reload_stamp():
+    return xbmcgui.Window(10000).getProperty('TMDbHelper.Widgets.Reload')
+
+
+def _directory(path):
+    """The items of a plugin path, or None when the call failed."""
+    resp = json.loads(xbmc.executeJSONRPC(json.dumps({
+        'jsonrpc': '2.0', 'id': 1, 'method': 'Files.GetDirectory',
+        'params': {'directory': path, 'media': 'video', 'properties': PROPS,
+                   'limits': {'start': 0, 'end': LIMIT}}})))
+    if 'result' not in resp:
+        return None
+    return resp['result'].get('files') or []
+
+
+def _surprise(tmdb_type):
+    import random
+    found, seen = [], set()
+    for page in random.sample(range(1, 16), 2):
+        for f in _directory('plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type={}'
+                            '&vote_average.gte=7&vote_count.gte=800&sort_by=popularity.desc'
+                            '&page={}&labelformatting=false&widget=true'.format(tmdb_type, page)) or []:
+            if f.get('playcount') or f.get('file') in seen:
+                continue
+            seen.add(f.get('file'))
+            found.append(f)
+    random.shuffle(found)
+    return found
+
+
+def refresh(row_id, path):
+    """Fetch a row and save it. Returns (entry to show or None, changed)."""
+    old = load(row_id)
+    stamp = _reload_stamp()
+    if path.startswith('surprise:'):
+        files = _surprise(path.split(':', 1)[1])
+    else:
+        files = _directory(path)
+    if files is not None:
+        files = [f for f in files if f.get('file') and 'nextpage=' not in f['file'].split('?')[-1]
+                 and not str(f.get('label', '')).lower().startswith('next page')]
+    if files is None or (not files and old and old['files'] and
+                         not (is_trakt(path) and old.get('empty'))):
+        # Failed, or suddenly empty: most likely no network. Keep what we have;
+        # a Trakt row may really be empty, so believe it the second time.
+        if files is not None and old:
+            old['empty'] = True
+            save(row_id, old)
+        return old, False
+    entry = {'time': int(time.time()), 'reload': stamp, 'files': files}
+    save(row_id, entry)
+    return entry, old is None or old['files'] != files
+
+
+def _plain(url):
+    """image://https%3a%2f%2f.../ as JSON-RPC gives it, back to the address."""
+    return unquote(url[8:].rstrip('/')) if url.startswith('image://http') else url
+
+
+def _number(value, kind=int):
+    try:
+        return kind(value)
+    except (TypeError, ValueError):
+        return kind(0)
+
+
+def listitem(f, scores=None, home=None):
+    li = xbmcgui.ListItem(f.get('label') or f.get('title') or '', offscreen=True)
+    props = {str(k): str(v) for k, v in (f.get('customproperties') or {}).items()}
+    folder_item = f.get('filetype') == 'directory'
+    if not folder_item:
+        props.setdefault('isplayable', 'true')
+    props['kp.date'] = ratings.date_text(f)
+    props['kp.tag'] = ratings.tag_text(f, home)
+    for key in ('imdb', 'critics', 'audience'):
+        props['kp.' + key] = (scores or {}).get(key, '')
+    if props['kp.critics']:
+        props['kp.critics_icon'] = 'rtfresh' if int(props['kp.critics'].strip('%') or 0) >= 60 else 'rtrotten'
+    if props['kp.audience']:
+        props['kp.audience_icon'] = 'popcorn' if int(props['kp.audience'].strip('%') or 0) >= 60 else 'popcorn_spilt'
+    li.setProperties(props)
+    li.setArt({k: _plain(v) for k, v in (f.get('art') or {}).items() if v})
+    tag = li.getVideoInfoTag()
+    kind = f.get('type')
+    if kind in (None, '', 'unknown'):
+        kind = 'movie' if 'tmdb_type=movie' in f['file'] else 'tvshow' if 'tmdb_type=tv' in f['file'] else 'video'
+    tag.setMediaType(kind)
+    for key, setter in (('title', tag.setTitle), ('originaltitle', tag.setOriginalTitle),
+                        ('plot', tag.setPlot), ('tagline', tag.setTagLine), ('mpaa', tag.setMpaa),
+                        ('premiered', tag.setPremiered), ('firstaired', tag.setFirstAired),
+                        ('showtitle', tag.setTvShowTitle), ('trailer', tag.setTrailer)):
+        if f.get(key):
+            setter(str(f[key]))
+    for key, setter in (('year', tag.setYear), ('playcount', tag.setPlaycount),
+                        ('runtime', tag.setDuration)):
+        if _number(f.get(key)):
+            setter(_number(f[key]))
+    if kind in ('episode', 'season'):
+        if _number(f.get('season', -1)) >= 0:
+            tag.setSeason(_number(f['season']))
+        if _number(f.get('episode', -1)) >= 0:
+            tag.setEpisode(_number(f['episode']))
+    if _number(f.get('rating'), float):
+        tag.setRating(_number(f['rating'], float), _number(str(f.get('votes') or 0).replace(',', '')))
+    for key, setter in (('genre', tag.setGenres), ('studio', tag.setStudios)):
+        if f.get(key):
+            setter([str(x) for x in (f[key] if isinstance(f[key], list) else [f[key]])])
+    ids = {str(k): str(v) for k, v in (f.get('uniqueid') or {}).items() if v}
+    if ids:
+        tag.setUniqueIDs(ids, 'tmdb' if 'tmdb' in ids else next(iter(ids)))
+    resume = f.get('resume') or {}
+    if _number(resume.get('position'), float):
+        tag.setResumePoint(_number(resume['position'], float), _number(resume.get('total'), float))
+    return f['file'], li, folder_item
+
+
+def show(handle, row_id, reload_stamp=''):
+    """Draw a row from its copy; ask the service for a newer one when it is old."""
+    import xbmcplugin
+    path = sources().get(row_id)
+    if not path:
+        xbmcplugin.endOfDirectory(handle, succeeded=False)
+        return
+    entry = load(row_id)
+    if entry is None:
+        entry, _changed = refresh(row_id, path)     # very first time only
+    elif stale(entry, path, reload_stamp):
+        xbmc.executebuiltin('NotifyAll({},row.{})'.format(ADDON_ID, row_id))
+    scores = ratings.Store(folder())
+    items = []
+    for f in (entry or {}).get('files', [])[:LIMIT]:
+        try:
+            key = ratings.title_key(f)
+            items.append(listitem(f, scores.get(key), scores.get('home:' + key).get('date')))
+        except Exception as exc:
+            xbmc.log('[KODIPERSONAL] Row {}: item skipped ({}).'.format(row_id, exc), xbmc.LOGWARNING)
+    kinds = {i[1].getVideoInfoTag().getMediaType() for i in items}
+    content = {'movie': 'movies', 'tvshow': 'tvshows', 'episode': 'episodes',
+               'season': 'seasons'}.get(kinds.pop(), 'videos') if len(kinds) == 1 else 'videos'
+    xbmcplugin.setContent(handle, content)
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+
+
+class Keeper(object):
+    """The one background thread that keeps the copies fresh."""
+
+    START_DELAY = 6
+    CHECK_EVERY = 300
+
+    def __init__(self, log):
+        import queue
+        self.log = log
+        self.queue = queue.Queue()
+        self.monitor = xbmc.Monitor()
+        self.ratings = ratings.Fetcher(folder(), log)
+
+    def start(self):
+        import threading
+        threading.Thread(target=self._loop, name='kodipersonal-rows', daemon=True).start()
+
+    def request(self, row_id):
+        self.queue.put(row_id)
+
+    def _wait_for_quiet(self):
+        """Never during playback; otherwise prefer a pause in button presses."""
+        for _ in range(20):
+            if self.monitor.waitForAbort(0.2):
+                return False
+            if xbmc.getCondVisibility('Player.HasVideo'):
+                while xbmc.getCondVisibility('Player.HasVideo'):
+                    if self.monitor.waitForAbort(2):
+                        return False
+            if xbmc.getGlobalIdleTime() >= 1:
+                break
+        return True
+
+    def _posters(self, files):
+        for f in files[:POSTERS_AHEAD]:
+            art = f.get('art') or {}
+            url = art.get('poster') or art.get('tvshow.poster') or art.get('thumb') or ''
+            if url.startswith('image://http'):
+                handle = xbmcvfs.File(url)      # opening it puts it in Kodi's cache
+                handle.close()
+            if self.monitor.abortRequested():
+                return
+
+    def _releases(self, files):
+        """First digital or disc date of recent films, asked from Jacktook (it
+        has TMDb access; see _kp_releases in service.py). True when one is new."""
+        store = self.ratings.store
+        ids = []
+        for f in files:
+            key = ratings.title_key(f)
+            if not ratings.recent_movie(f) or key.split(':')[1] in ids:
+                continue
+            old = store.get('home:' + key)
+            days = 7 if old.get('date') else 1
+            if not 0 <= time.time() - old.get('t', 0) < days * 86400:
+                ids.append(key.split(':')[1])
+        if not ids or not xbmc.getCondVisibility('System.AddonIsEnabled(plugin.video.jacktook)'):
+            return False
+        new = False
+        for f in _directory('plugin://plugin.video.jacktook/?action=kp_releases&ids=' + ','.join(ids)) or []:
+            tmdb_id, _, date = (f.get('label') or '').partition('|')
+            if tmdb_id in ids:
+                key = 'home:movie:' + tmdb_id
+                new = new or store.get(key).get('date') != date
+                store.put(key, {'date': date})
+        store.save()
+        return new
+
+    def _one(self, row_id, path, asked):
+        entry = load(row_id)
+        if not asked and not stale(entry, path, _reload_stamp()):
+            return False
+        started = time.time()
+        fresh, changed = refresh(row_id, path)
+        if fresh:
+            scored = self.ratings.update(fresh['files'])
+            scored = self._releases(fresh['files']) or scored
+            if changed:
+                self._posters(fresh['files'])
+            if scored or (changed and entry is not None and is_trakt(path)):
+                xbmcgui.Window(10000).setProperty('KP.Row.' + row_id, str(int(time.time())))
+        self.log('Rows: {} {} in {:.1f} s ({} titles).'.format(
+            row_id, 'updated' if changed else 'checked', time.time() - started,
+            len(fresh['files']) if fresh else 0))
+        return True
+
+    def _loop(self):
+        import queue
+        if self.monitor.waitForAbort(self.START_DELAY):
+            return
+        next_check = 0
+        while not self.monitor.abortRequested():
+            asked = set()
+            while True:
+                try:
+                    asked.add(self.queue.get_nowait())
+                except queue.Empty:
+                    break
+            known = sources()
+            due = [r for r in known if r in asked]
+            if time.time() >= next_check:
+                due += [r for r in known if r not in asked]
+                next_check = time.time() + self.CHECK_EVERY
+            for row_id in due:
+                try:
+                    entry = load(row_id)
+                    if stale(entry, known[row_id], _reload_stamp()):
+                        if not self._wait_for_quiet():
+                            return
+                        self._one(row_id, known[row_id], row_id in asked)
+                except Exception as exc:
+                    self.log('Rows: {} failed: {}'.format(row_id, exc), xbmc.LOGWARNING)
+            if self.monitor.waitForAbort(1):
+                return

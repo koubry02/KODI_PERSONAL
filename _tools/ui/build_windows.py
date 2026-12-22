@@ -269,7 +269,7 @@ def starting_window():
     <controls>
         <control type="image"><width>1920</width><height>1080</height>
             <texture colordiffuse="{bg}">kp/white.png</texture></control>
-        <control type="image"><left>360</left><top>40</top><width>1200</width><height>1000</height>
+        <control type="image"><width>1920</width><height>1080</height>
             <texture colordiffuse="$INFO[Window(Home).Property(kodipersonal.glow)]">kp/glow.png</texture></control>
         <control type="label"><left>160</left><top>470</top><width>1600</width><height>80</height><align>center</align>
             <font>{font_title}</font><textcolor>FFFFFFFF</textcolor>

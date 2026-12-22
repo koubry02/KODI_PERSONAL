@@ -11,12 +11,15 @@
 #   background playing  A Select, B Back, X Options, Y Now playing, View Stop
 # (keys.py gives Y and View those meanings; see resources/config/keymap.xml).
 #
-# The bar is drawn by adding image and label controls to the current window from
-# the setup service, so Arctic Fuse 3 itself is never edited. A skin reload or a
-# window change drops added controls, so tick() rebuilds them when needed.
+# The bar is part of the skin (resources/skinpatches/97_button_bar.json, in the
+# overlay window 1182). This module only sets Home properties: which buttons,
+# their labels, whether to show, which one glows. Until 1.0.38 it added controls
+# to the open window from Python; after a skin reload those handles pointed at
+# freed controls and Kodi crashed (found 2026-12-22 with the test Kodi).
 # Off switch: the add-on's General settings.
 
-import os
+import threading
+import time
 
 import xbmc
 import xbmcgui
@@ -42,16 +45,7 @@ def blocking_dialog():
     if top in PASSIVE_DIALOGS or 11100 <= top <= 11199 or 1100 <= top <= 1199:
         return 0
     return top
-SCREEN_W = 1920       # skin coordinates (Arctic Fuse 3 is 1920x1080)
-FADE_H = 150
-ROW_CY = 1028         # vertical centre of glyphs and labels
-GLYPH = 34
-CHAR_W = 14           # rough width of one character of font13 at 1080p
-GAP = 10              # glyph to label
-ITEM_GAP = 34         # between items
-FONT = 'font13'       # every skin must define font13
-TEXT_COLOR = 'D9FFFFFF'
-XBFONT_CENTER_Y = 0x00000004
+SLOTS = 5
 
 # Labels say what the button does right there (owner: representative names),
 # and a button that does nothing on the focused thing is not shown.
@@ -116,68 +110,42 @@ LAST_HANDLED = [0.0]
 
 def flash(key):
     """A button we handle was pressed: its glyph and label glow briefly."""
-    import time
     LAST_HANDLED[0] = time.time()
     bar = ACTIVE
     if bar is not None:
         bar.flash(key)
 
 
-def layout(items):
-    """Return [(key, text, glyph_x, label_x, label_w)] centred on the screen."""
-    widths = [len(text) * CHAR_W for _k, text in items]
-    total = sum(GLYPH + GAP + w for w in widths) + ITEM_GAP * (len(items) - 1)
-    x = (SCREEN_W - total) // 2
-    out = []
-    for (key, text), w in zip(items, widths):
-        out.append((key, text, x, x + GLYPH + GAP, w))
-        x += GLYPH + GAP + w + ITEM_GAP
-    return out
-
-
 class ButtonHints(object):
-    def __init__(self, addon, log, media_dir):
+    def __init__(self, addon, log):
         self.addon = addon
         self.log = log
-        self.media = media_dir
-        self.controls = []
-        self.items = None
-        self.window = None
-        self.window_id = None
-        self.visible = False
-        self.by_key = {}
+        self.home = xbmcgui.Window(HOME_WINDOW)
         global ACTIVE
         ACTIVE = self
 
+    def _set(self, name, value):
+        """Write a property only when it differs. Read back from Kodi, not from
+        a copy: a skin reload wipes Home properties."""
+        name = 'KP.Bar.' + name
+        if self.home.getProperty(name) != value:
+            self.home.setProperty(name, value)
+
     def flash(self, key):
-        parts = self.by_key.get(key)
-        if not parts or not self.visible:
-            return
-        glow, label, text = parts
-        try:
-            glow.setColorDiffuse('DDFFFFFF')
-            label.setLabel(text, textColor='FFFFFFFF')
-        except Exception:
-            return
+        self._set('flash', key)
 
         def revert():
-            try:
-                glow.setColorDiffuse('00FFFFFF')
-                label.setLabel(text, textColor=TEXT_COLOR)
-            except Exception:
-                pass
-        import threading
+            if self.home.getProperty('KP.Bar.flash') == key:
+                self._set('flash', '')
         threading.Timer(FLASH_SECONDS, revert).start()
 
-    def start(self, monitor, interval=0.1):
+    def start(self, monitor, interval=0.25):
         """Run the bar in its own loop, so it follows focus quickly."""
-        import threading
-
         # Only one bar may draw. After an add-on update the old service can
         # still be running for a moment; two bars drew ghost labels on top of
         # each other (seen on the Xbox). The newest bar owns the screen.
         token = '{:.6f}'.format(time.time())
-        home = xbmcgui.Window(HOME_WINDOW)
+        home = self.home
         home.setProperty('kodipersonal.buttonbar', token)
 
         def loop():
@@ -192,14 +160,14 @@ class ButtonHints(object):
                 self.tick()
                 if monitor.waitForAbort(interval):
                     break
-            self.stop()
+            if home.getProperty('kodipersonal.buttonbar') == token:
+                self.stop()
         threading.Thread(target=loop, name='kodipersonal-buttonbar', daemon=True).start()
 
     def _guess_press(self, window_id):
         """A and B go straight to Kodi, so the bar cannot hear them. It watches
         what they did instead: something opened (A glows), something closed
         or we came back to a tab (B glows), the context menu opened (X)."""
-        import time
         dialog = xbmcgui.getCurrentWindowDialogId()
         dialog = None if dialog in (9999, 0) else dialog
         state = (window_id, dialog)
@@ -220,7 +188,7 @@ class ButtonHints(object):
             elif window_id not in HUB_WINDOWS:
                 key = 'a'
         if key:
-            self.pending_flash = (key, time.time())
+            self.flash(key)
 
     def _enabled(self):
         try:
@@ -228,110 +196,27 @@ class ButtonHints(object):
         except Exception:
             return True
 
-    def _remove(self):
-        if self.window is not None and self.controls:
-            try:
-                self.window.removeControls(self.controls)
-            except Exception:
-                pass
-        self.controls = []
-        self.items = None
-        self.window = None
-        self.window_id = None
-        self.visible = False
-
-    def _build(self, window_id, items):
-        window = xbmcgui.Window(window_id)
-        controls = [xbmcgui.ControlImage(0, 1080 - FADE_H, SCREEN_W, FADE_H,
-                                         os.path.join(self.media, 'fade.png'), aspectRatio=0)]
-        half = GLYPH // 2
-        self.by_key = {}
-        glows = []
-        for key, text, gx, lx, lw in layout(items):
-            # Fully transparent until a press: hiding it after adding it let it
-            # flash on for a frame every time the bar was rebuilt (tab switch).
-            glow = xbmcgui.ControlImage(gx - 40, ROW_CY - 57, GLYPH + 80, 114,
-                                        os.path.join(self.media, 'glow.png'), aspectRatio=0,
-                                        colorDiffuse='00FFFFFF')
-            glows.append(glow)
-            controls.append(glow)
-            controls.append(xbmcgui.ControlImage(
-                gx, ROW_CY - half, GLYPH, GLYPH, os.path.join(self.media, key + '.png'),
-                aspectRatio=2))
-            label = xbmcgui.ControlLabel(
-                lx, ROW_CY - 25, lw + ITEM_GAP, 50, text, font=FONT,
-                textColor=TEXT_COLOR, alignment=XBFONT_CENTER_Y)
-            controls.append(label)
-            self.by_key[key] = (glow, label, text)
-        window.addControls(controls)
-        xbmcgui.Window(10000).setProperty('kodipersonal.bar_built', '1')
-        self.window = window
-        self.window_id = window_id
-        self.controls = controls
-        self.items = items
-        self.visible = True
-        self.log('Button bar on window {} ({}).'.format(window_id, ', '.join(i[1] for i in items)))
-
-    def _alive(self):
-        # After a skin reload the window is rebuilt and our controls are gone;
-        # the reload also wipes Home properties, so a flag set at build time
-        # tells us. (Control.IsVisible on our ids was wrong: Python control ids
-        # start at 3000 and can clash with the skin's own controls, which made
-        # the bar rebuild itself every tick and never show.)
-        return xbmcgui.Window(10000).getProperty('kodipersonal.bar_built') == '1'
-
     def tick(self):
         try:
-            if not self._enabled():
-                if self.controls:
-                    self._remove()
-                    self.log('Button bar switched off in settings.')
-                return
             window_id = xbmcgui.getCurrentWindowId()
             self._guess_press(window_id)
-            if window_id not in HUB_WINDOWS:
+            if not self._enabled() or window_id not in HUB_WINDOWS:
+                self._set('show', '')
                 return
-            # A dialog or the keyboard is on top: hide and touch nothing else.
-            # Adding or removing controls under an open keyboard is not safe.
-            dialog_up = blocking_dialog()
-            self._why('dialog {}'.format(dialog_up) if dialog_up else '')
-            if dialog_up:
-                if self.visible:
-                    for c in self.controls:
-                        c.setVisible(False)
-                    self.visible = False
-                return
-            from resources.lib.keys import background_playing
-            items = wanted_items(background_playing(), window_id)
-            if self.controls and (window_id != self.window_id or self.items != items
-                                  or not self._alive()):
-                self._remove()
-            if not self.controls:
-                self._build(window_id, items)
-            # Hidden while idle, and while a dialog or the keyboard is on top
-            # (the bar describes the screen behind it, not the dialog).
-            pending = getattr(self, 'pending_flash', None)
-            if pending and time.time() - pending[1] < 1.5 and pending[0] in self.by_key:
-                self.pending_flash = None
-                self.flash(pending[0])
-                self.hold_until = time.time() + FLASH_SECONDS
-            held = time.time() < getattr(self, 'hold_until', 0)
-            idle = not held and xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS
-            self._why('idle' if idle else 'shown on {}'.format(window_id))
-            if idle and self.visible:
-                for c in self.controls:
-                    c.setVisible(False)
-                self.visible = False
-            elif not idle and not self.visible:
-                for c in self.controls:
-                    c.setVisible(True)
-                self.visible = True
+            dialog_up = blocking_dialog()   # the bar describes the screen behind it
+            idle = xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS
+            self._why('dialog {}'.format(dialog_up) if dialog_up else
+                      'idle' if idle else 'shown on {}'.format(window_id))
+            if not dialog_up and not idle:
+                from resources.lib.keys import background_playing
+                items = wanted_items(background_playing(), window_id)
+                for n in range(SLOTS):
+                    key, text = items[n] if n < len(items) else ('', '')
+                    self._set('{}.key'.format(n + 1), key)
+                    self._set('{}.label'.format(n + 1), text)
+            self._set('show', '' if dialog_up or idle else '1')
         except Exception as exc:
             self.log('Button bar: {}'.format(exc), xbmc.LOGWARNING)
-            self.controls = []
-            self.items = None
-            self.window = None
-            self.window_id = None
 
     def _why(self, reason):
         """Log the bar's state once per change, so the Xbox log shows why it
@@ -341,4 +226,4 @@ class ButtonHints(object):
             self.log('Button bar: {}.'.format(reason))
 
     def stop(self):
-        self._remove()
+        self._set('show', '')

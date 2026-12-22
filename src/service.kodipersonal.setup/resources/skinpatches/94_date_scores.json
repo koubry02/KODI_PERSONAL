@@ -1,0 +1,12 @@
+{
+  "_comment": "Owner 2026-12-22: release date, IMDb, Rotten Tomatoes critics and audience in the info block, before \"Ends at\" (which stays). The kp.* properties come from resources/lib/rows.py.",
+  "edits": [
+    {
+      "name": "date and scores",
+      "file": "1080i/Includes_Info.xml",
+      "marker": "KODIPERSONAL date and scores v1",
+      "find": "                    <!-- EndTime -->\n",
+      "replace": "                    <!-- KODIPERSONAL date and scores v1 -->\n                    <include content=\"Info_Meta_Object\">\n                        <param name=\"icon\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/calendar.png</param>\n                        <param name=\"label\">$INFO[$PARAM[container]$PARAM[listitem].Property(kp.date)]</param>\n                        <param name=\"visible\">!String.IsEmpty($PARAM[container]$PARAM[listitem].Property(kp.date))</param>\n                    </include>\n                    <include content=\"Info_Meta_Object\">\n                        <param name=\"icon\">flags/color/ratings/imdb.png</param>\n                        <param name=\"label\">$INFO[$PARAM[container]$PARAM[listitem].Property(kp.imdb)]</param>\n                        <param name=\"visible\">!String.IsEmpty($PARAM[container]$PARAM[listitem].Property(kp.imdb))</param>\n                    </include>\n                    <include content=\"Info_Meta_Object\">\n                        <param name=\"icon\">flags/color/ratings/$INFO[$PARAM[container]$PARAM[listitem].Property(kp.critics_icon)].png</param>\n                        <param name=\"label\">$INFO[$PARAM[container]$PARAM[listitem].Property(kp.critics)]</param>\n                        <param name=\"visible\">!String.IsEmpty($PARAM[container]$PARAM[listitem].Property(kp.critics))</param>\n                    </include>\n                    <include content=\"Info_Meta_Object\">\n                        <param name=\"icon\">flags/color/ratings/$INFO[$PARAM[container]$PARAM[listitem].Property(kp.audience_icon)].png</param>\n                        <param name=\"label\">$INFO[$PARAM[container]$PARAM[listitem].Property(kp.audience)]</param>\n                        <param name=\"visible\">!String.IsEmpty($PARAM[container]$PARAM[listitem].Property(kp.audience))</param>\n                    </include>\n                    <!-- EndTime -->\n"
+    }
+  ]
+}

@@ -18,7 +18,70 @@
 
 import json
 import os
+import re
 import xml.etree.ElementTree as ET
+
+# Snappy (owner, 2026-12-22): every animation of the skin at 40 percent of its
+# time. One factor for all, delays too, so effects that hand over to each other
+# still meet. The first value stays in a kp0-time/kp0-delay attribute (Kodi ignores it), so it
+# can be undone and patches still find the skin's own text. Spinners and pulses
+# (loop, pulse, rotate) and anything over two seconds keep their time.
+SPEED = 0.4
+_TAG = re.compile(r'<(?:animation|effect)\b[^>]*>')
+_TIME = re.compile(r'(?<![\w-])(time|delay)="(\d+)"(?! kp0-)')
+_ELEMENT = re.compile(r'<(scrolltime|fadetime)((?:(?! kp0)[^>])*)>(\d+)</')
+_UNDO = re.compile(r'(?<![\w-])(time|delay)="\d+" kp0-\1="(\d+)"')
+_UNDO_ELEMENT = re.compile(r'<(scrolltime|fadetime)([^>]*) kp0="(\d+)">\d+</')
+
+
+def _faster(value):
+    return max(1, int(round(int(value) * SPEED)))
+
+
+def quick(text):
+    def tag(m):
+        s = m.group(0)
+        if 'loop="true"' in s or 'pulse="true"' in s or '"rotate"' in s:
+            return s
+        return _TIME.sub(lambda t: t.group(0) if int(t.group(2)) < 2 or int(t.group(2)) > 2000 else
+                         '{0}="{1}" kp0-{0}="{2}"'.format(t.group(1), _faster(t.group(2)), t.group(2)), s)
+
+    def element(m):
+        if int(m.group(3)) < 2 or int(m.group(3)) > 2000:
+            return m.group(0)
+        return '<{}{} kp0="{}">{}</'.format(m.group(1), m.group(2), m.group(3), _faster(m.group(3)))
+    return _ELEMENT.sub(element, _TAG.sub(tag, text))
+
+
+def slow(text):
+    """The text with the skin's own times back."""
+    return _UNDO_ELEMENT.sub(r'<\1\2>\3</', _UNDO.sub(r'\1="\2"', text))
+
+
+def quicken(skin_path, log):
+    """Speed up every window file that is not yet. Returns how many changed."""
+    folder, changed = os.path.join(skin_path, '1080i'), 0
+    for base, _dirs, names in os.walk(folder):
+        for name in names:
+            if not name.endswith('.xml') or name.startswith('script-skinvariables-generator'):
+                continue
+            path = os.path.join(base, name)
+            try:
+                with open(path, 'r', encoding='utf-8', newline='') as fh:
+                    text = fh.read()
+                new = quick(text)
+                if new == text:
+                    continue
+                ET.fromstring(new.encode('utf-8'))
+                with open(path + '.kodipersonal.tmp', 'w', encoding='utf-8', newline='') as fh:
+                    fh.write(new)
+                os.replace(path + '.kodipersonal.tmp', path)
+                changed += 1
+            except Exception as exc:
+                log('Snappy: {} left as it was ({}).'.format(name, exc))
+    if changed:
+        log('Snappy: animations shortened in {} skin file(s).'.format(changed))
+    return changed
 
 
 def load(folder):
@@ -32,7 +95,7 @@ def load(folder):
 
 def plan(skin_path, edits, log):
     """Return {path: new_text} for files that need changes."""
-    by_file = {}
+    by_file, missed = {}, []
     for e in edits:
         by_file.setdefault(e['file'], []).append(e)
     out = {}
@@ -40,7 +103,7 @@ def plan(skin_path, edits, log):
         path = os.path.join(skin_path, *relpath.split('/'))
         try:
             with open(path, 'r', encoding='utf-8', newline='') as fh:
-                text = fh.read()
+                text = slow(fh.read())
         except Exception:
             log('Skin patch: {} not found; skipped.'.format(relpath))
             continue
@@ -54,10 +117,14 @@ def plan(skin_path, edits, log):
                 continue
             found = new.count(e['find'])
             if found == 0 or (found != 1 and not e.get('all')):
-                log('Skin patch: "{}" does not match {} (skin changed); skipped.'.format(
-                    e['name'], relpath))
+                missed.append((e, relpath))
                 continue
             new = new.replace(e['find'], e['replace'], -1 if e.get('all') else 1)
+        for e, _rel in [m for m in missed if m[1] == relpath]:
+            # Quiet when the edit's partner for another skin version applied.
+            if e['marker'] not in new and e.get('partner', e['marker']) not in new:
+                log('Skin patch: "{}" does not match {} (skin changed); skipped.'.format(
+                    e['name'], relpath))
         if new == text:
             continue
         try:
@@ -65,7 +132,7 @@ def plan(skin_path, edits, log):
         except ET.ParseError as exc:
             log('Skin patch: {} would not be valid XML ({}); left untouched.'.format(relpath, exc))
             continue
-        out[path] = new
+        out[path] = quick(new)
     return out
 
 

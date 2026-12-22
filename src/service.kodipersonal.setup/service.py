@@ -22,7 +22,6 @@ import json
 import time
 import shutil
 import re
-import sqlite3
 import zipfile
 
 import xbmc
@@ -59,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.38'
+SERVICE_VERSION = '1.0.39'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -560,7 +559,9 @@ def apply_skin_patches():
                 _copy_if_different(data, os.path.dirname(dest), dest, 'Skin asset ' + rel)
     try:
         from resources.lib import skinpatch
-        return skinpatch.apply(af3_path, os.path.join(ADDON_PATH, 'resources', 'skinpatches'), log)
+        changed = skinpatch.apply(af3_path, os.path.join(ADDON_PATH, 'resources', 'skinpatches'), log)
+        skinpatch.quicken(af3_path, log)
+        return changed
     except Exception as exc:
         log('Skin patch: failed: {}'.format(exc), xbmc.LOGERROR)
         return []
@@ -1308,8 +1309,31 @@ def enforce_addon_update_policy():
     # script.module.infotagger version X could not be satisfied'. 0.7.9 forced
     # addons.updatemode to 0 by mistake; this asserts the correct values, reading
     # first and writing only what differs. Guarded and logged.
+    #
+    # Since 1.0.39 only the build's own add-ons update by themselves; every other
+    # add-on is held at its version by resources/lib/freeze.py. Kodi loads those
+    # rows at start only, so while new rows wait for a restart (or could not be
+    # written) updates are set to notify, and nothing slips through.
+    home = xbmcgui.Window(10000)
+    freeze_on = ADDON.getSetting('freeze_addon_updates') != 'false'
+    safe = True
+    try:
+        from resources.lib import freeze
+        if freeze_on or ADDON.getSetting('freeze_was_on') == 'true':
+            changed = freeze.apply(xbmcvfs.translatePath('special://database/'), freeze_on)
+            ADDON.setSetting('freeze_was_on', 'true' if freeze_on else 'false')
+            if changed:
+                home.setProperty('kodipersonal.freeze_pending', '1')
+                log('Update freeze: {} add-on rule(s) changed; active from the next Kodi '
+                    'start.'.format(changed))
+        safe = not freeze_on or home.getProperty('kodipersonal.freeze_pending') != '1'
+    except Exception as exc:
+        safe = not freeze_on
+        log('Update freeze: could not write the rules ({}); updates stay on notify.'.format(
+            exc), xbmc.LOGWARNING)
     _assert_kodi_settings((
-        ('general.addonupdates', 0, 'Updates', 'install automatically'),
+        ('general.addonupdates', 0 if safe else 1, 'Updates',
+         'install automatically' if safe else 'notify only'),
         ('addons.updatemode', 1, 'Update official add-ons from', 'any repositories'),
     ), 'Update policy')
 
@@ -1873,16 +1897,10 @@ def patch_trakt_calendar_limit():
 
 PLAYERS_DIR = os.path.join(ADDON_PATH, 'resources', 'players')
 TMDBH_PLAYERS_DEST = 'special://profile/addon_data/plugin.video.themoviedb.helper/players/'
-SPLASH_LOGO_LOCAL = os.path.join(ADDON_PATH, 'resources', 'splash', 'logo.png')
-# Your logo, read straight from the repo on every start so a new logo needs no
-# version bump: upload a PNG as splash/logo.png in koubry02/KODI_PERSONAL.
-SPLASH_LOGO_URL = 'https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/splash/logo.png'
+# Written by versions up to 1.0.38 (a custom splash and its plain logo); apply_splash
+# removes them, so Kodi's own startup picture shows.
 SPLASH_DEST_PNG = 'special://home/media/splash.png'
-SPLASH_DEST_JPG = 'special://home/media/splash.jpg'
-# The plain logo (no canvas) for Arctic Fuse 3's loading screen, which draws it
-# centred on black and pulses it slowly (patch_af3_loading_screen).
 LOADING_LOGO_DEST = 'special://home/media/kodipersonal_logo.png'
-LOADING_LOGO_TEXTURE = 'special://home/media/kodipersonal_logo.png'
 
 
 def install_tmdbhelper_players():
@@ -1931,25 +1949,6 @@ def apply_subtitle_settings():
     _assert_kodi_settings(wanted, 'Subtitle setting')
 
 
-def _fetch_repo_logo():
-    # Returns the PNG bytes of splash/logo.png from the repo, or None when there
-    # is none (404) or the network is not up yet.
-    try:
-        try:
-            from urllib.request import urlopen
-        except ImportError:  # pragma: no cover
-            return None
-        with urlopen(SPLASH_LOGO_URL, timeout=10) as resp:
-            data = resp.read(8 * 1024 * 1024)
-        if data[:8] == b'\x89PNG\r\n\x1a\n':
-            return data
-        log('splash/logo.png in the repo is not a PNG; using the built-in mark.',
-            xbmc.LOGWARNING)
-    except Exception as exc:
-        log('No logo in the repo or no network yet ({}); using the built-in mark.'.format(exc))
-    return None
-
-
 def apply_screensaver():
     # Aerial as Kodi's screensaver (screensaver_settings.json), only once it is
     # installed, since Kodi rejects a screensaver add-on that is not there.
@@ -1976,16 +1975,18 @@ def apply_screensaver():
 
 
 # Arctic Fuse 3's loading screen ("Arctic Fuse, Loading Widgets...") is the
-# dialog Custom_1198_Dialog_Startup.xml. Its <controls> block is replaced with a
-# black screen and our logo, centred, fading slowly between full and 30 percent
-# (a pulse) while the widgets load. Its <visible> conditions are kept, so it
-# still appears and disappears exactly when AF3 decides. The patch carries a
-# marker, keeps AF3's original once in the service profile, and is re-applied
-# on every start because an AF3 update replaces the file. Takes effect from the
-# next Kodi start (the skin loads its windows at startup).
+# dialog Custom_1198_Dialog_Startup.xml. Its <controls> block is replaced with
+# Kodi's own startup picture, still, plus a small spinning circle bottom right
+# (owner, 2026-12-22), so Kodi's splash and the skin's loading screen look like
+# one. The <visible> conditions are kept, so it appears and disappears exactly
+# when AF3 decides. The patch carries a marker, keeps AF3's original once in the
+# service profile, and is re-applied after an AF3 update replaces the file.
+# Takes effect from the next Kodi start.
 AF3_LOADING_RELPATH = os.path.join('1080i', 'Custom_1198_Dialog_Startup.xml')
 AF3_LOADING_BACKUP = 'Custom_1198_Dialog_Startup.af3-original.xml'
-AF3_LOADING_MARKER = '<!-- KODIPERSONAL loading screen v1 -->'
+AF3_LOADING_ANY = '<!-- KODIPERSONAL loading screen'
+AF3_LOADING_MARKER = AF3_LOADING_ANY + ' v2 -->'
+KODI_SPLASHES = ('special://xbmc/media/splash.jpg', 'special://xbmc/media/splash.png')
 AF3_LOADING_CONTROLS = """<controls>
         """ + AF3_LOADING_MARKER + """
         <control type="image">
@@ -1996,13 +1997,20 @@ AF3_LOADING_CONTROLS = """<controls>
             <texture colordiffuse="ff000000">common/white.png</texture>
         </control>
         <control type="image">
-            <centerleft>50%</centerleft>
-            <centertop>50%</centertop>
-            <width>240</width>
-            <height>240</height>
-            <aspectratio>keep</aspectratio>
-            <texture background="true">""" + LOADING_LOGO_TEXTURE + """</texture>
-            <animation effect="fade" start="100" end="30" time="1400" tween="sine" easing="inout" pulse="true" condition="true">Conditional</animation>
+            <left>0</left>
+            <top>0</top>
+            <width>100%</width>
+            <height>100%</height>
+            <aspectratio>scale</aspectratio>
+            <texture>@SPLASH@</texture>
+        </control>
+        <control type="image">
+            <right>80</right>
+            <bottom>80</bottom>
+            <width>56</width>
+            <height>56</height>
+            <texture>special://home/addons/service.kodipersonal.setup/resources/branding/spinner.png</texture>
+            <animation effect="rotate" start="0" end="-360" center="auto" time="1000" loop="true" condition="true">Conditional</animation>
         </control>
     </controls>"""
 
@@ -2019,8 +2027,8 @@ def patch_af3_loading_screen():
             AF3_LOADING_RELPATH), xbmc.LOGWARNING)
         return False
     text = data.decode('utf-8')
-    if AF3_LOADING_MARKER in text and LOADING_LOGO_TEXTURE in text:
-        log('Loading screen already shows the build logo.')
+    if AF3_LOADING_MARKER in text:
+        log('Loading screen already in place.')
         return False
     match = re.search(r'<controls>.*</controls>', text, flags=re.S)
     if not match or '<window' not in text:
@@ -2028,12 +2036,14 @@ def patch_af3_loading_screen():
             AF3_LOADING_RELPATH), xbmc.LOGWARNING)
         return False
     try:
-        if AF3_LOADING_MARKER not in text:
+        if AF3_LOADING_ANY not in text:
             with open(os.path.join(PROFILE, AF3_LOADING_BACKUP), 'wb') as fh:
                 fh.write(data)
     except Exception as exc:
         log('Loading screen: could not save AF3 original: {}'.format(exc), xbmc.LOGWARNING)
-    new_text = text[:match.start()] + AF3_LOADING_CONTROLS + text[match.end():]
+    splash = next((s for s in KODI_SPLASHES if xbmcvfs.exists(s)), KODI_SPLASHES[0])
+    new_text = text[:match.start()] + AF3_LOADING_CONTROLS.replace('@SPLASH@', splash) \
+        + text[match.end():]
     tmp = path + '.kodipersonal.tmp'
     try:
         with open(tmp, 'wb') as fh:
@@ -2047,8 +2057,7 @@ def patch_af3_loading_screen():
         except Exception:
             pass
         return False
-    log('Loading screen: AF3 loading screen now shows the build logo, pulsing on '
-        'black (from the next Kodi start).')
+    log('Loading screen: Kodi logo with a spinning circle (from the next Kodi start).')
     return True
 
 
@@ -2122,6 +2131,203 @@ BRANDING_TEXT = (
          '    except Exception:\n'
          '        pass\n'
          '    indexer_type: str = data.get("type", "")\n'),
+        # The cover goes up before the search opens its first progress dialog and
+        # comes down when the search gives up (tickers.PlayStartCover).
+        (os.path.join('lib', 'search.py'),
+         'def run_search_entry(params: dict):\n'
+         '    if _handle_super_quick_play(params):\n',
+         'def _kp_cover_up(params):  # KODIPERSONAL play cover v2\n'
+         '    import time\n'
+         '    import xbmcgui\n'
+         '    home = xbmcgui.Window(10000)\n'
+         '    if home.getProperty("kodipersonal.cover_ready") != "1" or \\\n'
+         '            xbmc.getCondVisibility("Player.HasVideo"):\n'
+         '        return\n'
+         '    home.setProperty("kodipersonal.starting_title", str(params.get("query") or ""))\n'
+         '    home.setProperty("kodipersonal.starting_scope", "1")\n'
+         '    home.setProperty("kodipersonal.starting", str(time.time()))\n'
+         '    for _ in range(20):\n'
+         '        if home.getProperty("kodipersonal.cover_up") == "1":\n'
+         '            break\n'
+         '        xbmc.sleep(50)\n'
+         '\n\n'
+         'def _kp_home_date(tmdb_id):  # KODIPERSONAL releases\n'
+         '    """(premiere, first digital or disc release) of a film, \'\' when unknown."""\n'
+         '    from lib.clients.tmdb.utils.utils import get_tmdb_media_details\n'
+         '    details = get_tmdb_media_details(tmdb_id, "movies")\n'
+         '    dates = []\n'
+         '    for country in getattr(getattr(details, "release_dates", None), "results", None) or []:\n'
+         '        for release in getattr(country, "release_dates", None) or []:\n'
+         '            if getattr(release, "type", 0) in (4, 5):\n'
+         '                dates.append(str(getattr(release, "release_date", "") or "")[:10])\n'
+         '    dates = sorted(d for d in dates if d)\n'
+         '    return str(getattr(details, "release_date", "") or ""), dates[0] if dates else ""\n'
+         '\n'
+         '\n'
+         'def _kp_releases(params):\n'
+         '    """A list of "tmdb id|date" for the setup service (rows.py)."""\n'
+         '    import sys\n'
+         '    from xbmcgui import ListItem\n'
+         '    from xbmcplugin import addDirectoryItem, endOfDirectory\n'
+         '\n'
+         '    def one(tmdb_id):\n'
+         '        try:\n'
+         '            return tmdb_id, _kp_home_date(tmdb_id)[1]\n'
+         '        except Exception:\n'
+         '            return tmdb_id, None\n'
+         '\n'
+         '    ids = [i for i in str(params.get("ids") or "").split(",") if i.isdigit()][:40]\n'
+         '    with ThreadPoolExecutor(max_workers=4) as pool:\n'
+         '        for tmdb_id, date in pool.map(one, ids):\n'
+         '            if date is not None:\n'
+         '                item = ListItem("{}|{}".format(tmdb_id, date), offscreen=True)\n'
+         '                item.setProperty("isplayable", "true")\n'
+         '                addDirectoryItem(int(sys.argv[1]), "plugin://plugin.video.jacktook/?kp=" + tmdb_id, item)\n'
+         '    endOfDirectory(int(sys.argv[1]), cacheToDisc=False)\n'
+         '\n'
+         '\n'
+         'def _kp_go(params):\n'
+         '    """Not out yet? Say so and ask before looking for links."""\n'
+         '    import time\n'
+         '    if xbmc.getCondVisibility("Player.HasVideo"):\n'
+         '        return True\n'
+         '    ids = safe_json_loads(params.get("ids")) or {}\n'
+         '    tmdb_id = str(ids.get("tmdb_id") or "")\n'
+         '    if not tmdb_id.isdigit():\n'
+         '        return True\n'
+         '    today = time.strftime("%Y-%m-%d")\n'
+         '\n'
+         '    def say(date):\n'
+         '        day = time.strptime(date, "%Y-%m-%d")\n'
+         '        return "{} {} {}".format(day.tm_mday, ("January", "February", "March", "April", "May", "June",\n'
+         '                                 "July", "August", "September", "October", "November",\n'
+         '                                 "December")[day.tm_mon - 1], day.tm_year)\n'
+         '\n'
+         '    name = str(params.get("query") or "This title")\n'
+         '    if params.get("mode") == "tv":\n'
+         '        tv = normalize_tv_data(safe_json_loads(params.get("tv_data")))\n'
+         '        date = str(tv.get("air_date") or "")[:10]\n'
+         '        if not date and tv.get("season") is not None and tv.get("episode"):\n'
+         '            from lib.clients.tmdb.utils.utils import tmdb_get\n'
+         '            found = tmdb_get("episode_details", {"id": tmdb_id, "season": tv["season"],\n'
+         '                                                 "episode": tv["episode"]})\n'
+         '            date = str(getattr(found, "air_date", "") or "")[:10]\n'
+         '        if not date or date <= today:\n'
+         '            return True\n'
+         '        head, text = "Not aired yet", "{} {}x{:02d} airs on {}.".format(\n'
+         '            name, tv.get("season"), int(tv.get("episode") or 0), say(date))\n'
+         '    else:\n'
+         '        premiere, home = _kp_home_date(tmdb_id)\n'
+         '        old = time.strftime("%Y-%m-%d", time.localtime(time.time() - 120 * 86400))\n'
+         '        if (home and home <= today) or (not home and (not premiere or premiere <= old)):\n'
+         '            return True\n'
+         '        if premiere > today:\n'
+         '            head, text = "Not released yet", "{} comes out on {}.".format(name, say(premiere))\n'
+         '        else:\n'
+         '            head = "Still in cinemas"\n'
+         '            text = "{} has no digital or Blu-ray release yet.".format(name) if not home else \\\n'
+         '                "{} comes to digital or Blu-ray on {}.".format(name, say(home))\n'
+         '    text += "[CR]Links found now are usually camera recordings or fakes."\n'
+         '    return Dialog().yesno(head, text, nolabel="Cancel", yeslabel="Search anyway")\n'
+         '\n'
+         '\n'
+         'def run_search_entry(params: dict):\n'
+         '    try:\n'
+         '        go = _kp_go(params)\n'
+         '    except Exception as e:\n'
+         '        kodilog(f"Release check skipped: {e}")\n'
+         '        go = True\n'
+         '    if not go:\n'
+         '        cancel_playback()\n'
+         '        return\n'
+         '    try:\n'
+         '        _kp_cover_up(params)\n'
+         '    except Exception as e:\n'
+         '        kodilog(f"Play cover skipped: {e}")\n'
+         '    try:\n'
+         '        return _kp_run_search_entry(params)\n'
+         '    finally:\n'
+         '        import xbmcgui\n'
+         '        for key in ("starting_scope", "starting", "starting_title"):\n'
+         '            xbmcgui.Window(10000).clearProperty("kodipersonal." + key)\n'
+         '\n\n'
+         'def _kp_run_search_entry(params: dict):\n'
+         '    if _handle_super_quick_play(params):\n'),
+        (os.path.join('lib', 'router.py'),
+         '        route_handler = _get_route_handler(action)\n'
+         '        route_handler(action, params)\n',
+         '        if action == "kp_releases":  # KODIPERSONAL releases\n'
+         '            from lib.search import _kp_releases\n'
+         '            _kp_releases(params)\n'
+         '            return\n'
+         '\n'
+         '        kp_handler = _get_route_handler(action)\n'
+         '        kp_handler(action, params)\n'),
+        # The player shows the real title, never the release file name (owner,
+        # 2026-12-22). The search knows it as "query"; auto-play did not pass it.
+        (os.path.join('lib', 'search.py'),
+         '            autoplay_context=autoplay_context,\n'
+         '            playback_context=playback_resume,\n'
+         '        ):\n'
+         '            return\n',
+         '            autoplay_context=autoplay_context,\n'
+         '            playback_context=dict(playback_resume, query=query),  # KODIPERSONAL title\n'
+         '        ):\n'
+         '            return\n'),
+        (os.path.join('lib', 'utils', 'general', 'utils.py'),
+         'def make_listing(data):\n'
+         '    title = data.get("title")\n',
+         'def _kp_titles(data):  # KODIPERSONAL title\n'
+         '    """(show or movie title, episode title) without release names."""\n'
+         '    tv = data.get("tv_data") or {}\n'
+         '    episode = str(tv.get("name") or "").strip()\n'
+         '    name = str(data.get("query") or "").strip()\n'
+         '    if not name:\n'
+         '        raw = unquote(str(data.get("title") or "")).split("\\n")[0]\n'
+         '        raw = re.sub(r"^(\\s*\\[[^\\]]*\\])+", "", raw)\n'
+         '        raw = re.sub(r"[._]+", " ", raw).strip()\n'
+         '        cut = re.search(\n'
+         '            r"\\W+(?:(?:19|20)\\d\\d(?!\\w)(?!\\W+(?:19|20)\\d\\d(?!\\w))|s\\d{1,2}\\W?e\\d|s\\d{1,2}(?!\\w)|\\d{1,2}x\\d\\d|"\n'
+         '            r"(?:2160|1080|720|480)[pi]|4k(?!\\w)|web|bluray)", raw, re.I)\n'
+         '        name = raw[:cut.start()].strip(" -([") if cut else raw\n'
+         '    return name, episode\n'
+         '\n\n'
+         'def _kp_details(data):\n'
+         '    # Plot, artwork and original language for the player screens.\n'
+         '    from lib.clients.tmdb.utils.utils import get_tmdb_media_details\n'
+         '    from xbmcgui import Window\n'
+         '    home = Window(10000)\n'
+         '    home.clearProperty("kodipersonal.original_language")\n'
+         '    tmdb_id = (data.get("ids") or {}).get("tmdb_id")\n'
+         '    if not tmdb_id:\n'
+         '        return\n'
+         '    found = get_tmdb_media_details(tmdb_id, "tv" if data.get("mode") == "tv" else "movies")\n'
+         '    home.setProperty("kodipersonal.original_language",\n'
+         '                     str(getattr(found, "original_language", "") or ""))\n'
+         '    for key in ("overview", "poster_path", "backdrop_path", "vote_average", "vote_count",\n'
+         '                "release_date", "first_air_date"):\n'
+         '        value = getattr(found, key, None)\n'
+         '        if value and not data.get(key):\n'
+         '            data[key] = value\n'
+         '\n\n'
+         'def make_listing(data):\n'
+         '    original = data\n'
+         '    show, episode = _kp_titles(data)\n'
+         '    data = dict(data, title=show or data.get("title"))\n'
+         '    try:\n'
+         '        _kp_details(data)\n'
+         '    except Exception as e:\n'
+         '        kodilog(f"Player details skipped: {e}")\n'
+         '    list_item = _kp_make_listing(data)\n'
+         '    for key in ("episode", "season", "name", "id", "imdb_id"):\n'
+         '        original[key] = data.get(key)\n'
+         '    if data.get("mode") == "tv" and episode:\n'
+         '        list_item.setLabel(episode)\n'
+         '        list_item.getVideoInfoTag().setTitle(episode)\n'
+         '    return list_item\n'
+         '\n\n'
+         'def _kp_make_listing(data):\n'
+         '    title = data.get("title")\n'),
         # Nothing ticked under "Select Stream Addons" means: use every stream
         # add-on from the account (owner, 2026-12-01), minus info-only ones.
         (os.path.join('lib', 'clients', 'stremio', 'helpers.py'),
@@ -2167,6 +2373,37 @@ BRANDING_TEXT = (
         (os.path.join('resources', 'tmdbhelper', 'lib', 'items', 'listitem.py'),
          "label_format_unaired = '[COLOR=ffcc0000][I]{}[/I][/COLOR]'",
          "label_format_unaired = '[COLOR=99FFFFFF]{}[/COLOR]'"),
+        # Season lists, search results: the date and "not out yet" tag that the
+        # build's own rows get from ratings.py.
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'items', 'finaliser.py'),
+         '        return self.list_item.finalise()\n\n\nclass ItemFinaliserPages(',
+         '        try:\n'
+         '            _kp_dates(self.list_item)\n'
+         '        except Exception:\n'
+         '            pass\n'
+         '        return self.list_item.finalise()\n'
+         '\n'
+         '\n'
+         'def _kp_dates(item):  # KODIPERSONAL release tag\n'
+         '    import datetime\n'
+         '    info = item.infolabels\n'
+         "    kind = info.get('mediatype')\n"
+         "    if kind not in ('movie', 'tvshow', 'season', 'episode'):\n"
+         '        return\n'
+         "    date = datetime.date(*[int(i) for i in str(info.get('premiered') or '')[:10].split('-')])\n"
+         '    days = (date - datetime.date.today()).days\n'
+         "    months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()\n"
+         "    short = '{} {}'.format(date.day, months[date.month - 1])\n"
+         "    ahead, past = ('Airs', 'Aired') if kind == 'episode' else ('Out', 'Released')\n"
+         "    near = {-1: 'yesterday', 0: 'today', 1: 'tomorrow'}\n"
+         "    item.infoproperties['kp.date'] = '{} {}'.format(\n"
+         "        ahead if days >= 0 else past, near.get(days) or '{} {}'.format(short, date.year))\n"
+         '    if days > 0:\n'
+         "        text = short if days <= 180 else str(date.year)\n"
+         "        item.infoproperties['kp.tag'] = ('Tomorrow' if days == 1 else text) if kind == 'episode' else 'Out ' + text\n"
+         '\n'
+         '\n'
+         'class ItemFinaliserPages('),
         (os.path.join('resources', 'tmdbhelper', 'lib', 'player', 'dialog', 'player.py'),
          "ProgressDialogPersistant('TMDbHelper',", "ProgressDialogPersistant('Playback',"),
         (os.path.join('resources', 'tmdbhelper', 'lib', 'update', 'monitor.py'),
@@ -2526,58 +2763,20 @@ def patch_af3_home_back():
 
 
 def apply_splash():
-    # Kodi shows special://home/media/splash.jpg, else splash.png, while it
-    # starts, stretched to fill the screen. The build turns a logo PNG into a
-    # black 16:9 canvas with the logo centred (resources/lib/pngsplash.py) and
-    # writes it as splash.png. The logo is splash/logo.png from the repo if you
-    # uploaded one, else the built-in mark. Rebuilt only when the logo changes.
-    # A still image only: Kodi's splash cannot animate.
-    import hashlib
-    logo = _fetch_repo_logo()
-    source = 'repo splash/logo.png'
-    if logo is None:
-        logo = _read_bytes(SPLASH_LOGO_LOCAL)
-        source = 'built-in mark'
-    if not logo:
-        log('No splash logo available; leaving the startup screen alone.')
+    # Kodi's own startup picture stays (owner, 2026-12-22). Up to 1.0.38 the
+    # build wrote its own splash.png and a logo copy; remove those once.
+    if not ADDON.getSetting('splash_logo_hash'):
         return
-    digest = hashlib.sha1(logo).hexdigest()
-    dest_png = xbmcvfs.translatePath(SPLASH_DEST_PNG)
-    dest_jpg = xbmcvfs.translatePath(SPLASH_DEST_JPG)
-    if os.path.exists(dest_jpg):
-        # Kodi prefers splash.jpg over splash.png; remove it so ours shows.
+    for target in (SPLASH_DEST_PNG, LOADING_LOGO_DEST):
+        path = xbmcvfs.translatePath(target)
         try:
-            os.remove(dest_jpg)
-            log('Removed an old splash.jpg so the build splash.png is used.')
+            if os.path.exists(path):
+                os.remove(path)
+                log('Startup splash: removed {}; Kodi shows its own logo.'.format(target))
         except Exception as exc:
-            log('Could not remove old splash.jpg: {}'.format(exc), xbmc.LOGWARNING)
-    # The loading screen uses the plain logo; keep that copy current too.
-    try:
-        logo_dest = xbmcvfs.translatePath(LOADING_LOGO_DEST)
-        if _read_bytes(logo_dest) != logo:
-            os.makedirs(os.path.dirname(logo_dest), exist_ok=True)
-            with open(logo_dest, 'wb') as fh:
-                fh.write(logo)
-            log('Loading screen logo saved ({}).'.format(source))
-    except Exception as exc:
-        log('Could not save the loading screen logo: {}'.format(exc), xbmc.LOGWARNING)
-    if ADDON.getSetting('splash_logo_hash') == digest and os.path.exists(dest_png):
-        log('Startup splash already current ({}).'.format(source))
-        return
-    try:
-        from resources.lib.pngsplash import build_splash
-        data = build_splash(logo)
-        os.makedirs(os.path.dirname(dest_png), exist_ok=True)
-        tmp = dest_png + '.tmp'
-        with open(tmp, 'wb') as fh:
-            fh.write(data)
-        os.replace(tmp, dest_png)
-        ADDON.setSetting('splash_logo_hash', digest)
-        log('Startup splash built from the {} and saved to {} (shows from the next '
-            'Kodi start).'.format(source, SPLASH_DEST_PNG))
-    except Exception as exc:
-        log('Could not build the startup splash from the {}: {}'.format(source, exc),
-            xbmc.LOGWARNING)
+            log('Startup splash: could not remove {}: {}'.format(target, exc), xbmc.LOGWARNING)
+            return
+    ADDON.setSetting('splash_logo_hash', '')
 
 
 KEYMAP_NAME = 'kodipersonal.xml'
@@ -2783,6 +2982,7 @@ class ServiceMonitor(xbmc.Monitor):
     def __init__(self):
         super(ServiceMonitor, self).__init__()
         self.requests = set()
+        self.rows = None    # rows.Keeper, once it runs
 
     def onNotification(self, sender, method, data):
         if sender != ADDON_ID:
@@ -2795,6 +2995,10 @@ class ServiceMonitor(xbmc.Monitor):
                 buttontest.on_button(name[4:])
             except Exception as exc:
                 log('Button test: {} failed: {}'.format(name, exc), xbmc.LOGERROR)
+            return
+        if name.startswith('row.'):
+            if self.rows is not None:
+                self.rows.request(name[4:])
             return
         if name.startswith('key.'):
             # Controller and remote buttons from the keymap: act now.
@@ -2816,38 +3020,65 @@ class ServiceMonitor(xbmc.Monitor):
         return False
 
 
-def main():
-    monitor = ServiceMonitor()
-    rotate_logfile()
-    _install_startup_timing()
-    log('Service started on {} (addon v{}, service v{})'.format(
-        xbmc.getInfoLabel('System.BuildVersion'), ADDON_VERSION, SERVICE_VERSION))
+# Fast start: the full pass (theme, menu, skin patches, branding, Kodi settings)
+# only has work to do after something was updated. When every add-on it touches
+# still has the version it had at the last full pass, start skips it. A full pass
+# still runs at least weekly, and the hourly maintenance re-checks the patches.
+FULL_PASS_SETTING = 'full_pass_stamp'
+FULL_PASS_MAX_AGE = 7 * 86400  # seconds; 604800 = 7 days
+FULL_PASS_ADDONS = (AF3_ID, 'plugin.video.themoviedb.helper', 'plugin.video.jacktook',
+                    'script.skinvariables', 'script.module.tmdbhelper.sync.trakt',
+                    'plugin.video.youtube', 'service.subtitles.a4ksubtitles',
+                    'screensaver.atv4', 'weather.openmeteo')
 
-    # Patch TMDb Helper's episode params before the 20 second settle, so the
-    # home widgets that load during that window already get playable calendar
-    # episodes. Only touches a file; if it changes anything, ask the widgets to
-    # reload after the settle in case they were built from the old code.
-    episode_patch_changed = patch_tmdbhelper_episode_params()
-    # Same window for the Trakt identifiers hotfix (TMDb Helper 6.22.0 with
-    # sync.trakt 1.2.9), so the Trakt rows load on the first widget pass.
-    trakt_ids_patch_changed = patch_trakt_identifiers_session()
-    # Same window for the calendar limit patch, so New From My Shows is full on
-    # the first widget pass.
-    calendar_patch_changed = patch_trakt_calendar_limit()
 
-    # Give Kodi a moment to finish loading addons before we touch other addons.
-    if monitor.waitForAbort(20):
-        return
+def _full_pass_fingerprint():
+    parts = [ADDON_VERSION, xbmc.getInfoLabel('System.BuildVersion'), xbmc.getSkinDir()]
+    for addon_id in FULL_PASS_ADDONS:
+        try:
+            parts.append(xbmcaddon.Addon(addon_id).getAddonInfo('version'))
+        except Exception:
+            parts.append('missing')
+    return ','.join(parts)
 
-    if episode_patch_changed or trakt_ids_patch_changed or calendar_patch_changed:
-        refresh_tmdbhelper_widgets()
 
+def full_pass_due():
+    if needs_apply() or xbmc.getSkinDir() != AF3_ID:
+        return True
+    # The skin was reinstalled (same version, our edits gone).
+    af3_path = resolve_af3_path()
+    data = _read_bytes(os.path.join(af3_path, AF3_LOADING_RELPATH)) if af3_path else None
+    if data and AF3_LOADING_MARKER.encode('utf-8') not in data:
+        return True
+    stamp, _, fingerprint = ADDON.getSetting(FULL_PASS_SETTING).partition('|')
+    try:
+        age = time.time() - float(stamp)
+    except ValueError:
+        return True
+    return not 0 <= age < FULL_PASS_MAX_AGE or fingerprint != _full_pass_fingerprint()
+
+
+def record_full_pass():
+    if not needs_apply() and xbmc.getSkinDir() == AF3_ID:
+        ADDON.setSetting(FULL_PASS_SETTING, '{}|{}'.format(
+            int(time.time()), _full_pass_fingerprint()))
+
+
+MAINTENANCE_IDLE_SECONDS = 120
+
+
+def _maintenance_may_run():
+    # Maintenance reads and rewrites skin and add-on files and blocks the service
+    # loop, so it waits until nothing plays and nobody is pressing buttons.
+    return not xbmc.getCondVisibility('Player.HasMedia') and \
+        xbmc.getGlobalIdleTime() >= MAINTENANCE_IDLE_SECONDS
+
+
+def full_pass(monitor, profile):
+    """Every start step that only matters after an update. False on shutdown."""
     # Clear corrupt cached addon packages first so any install the dependency
     # healer or Kodi's auto update does next fetches a fresh zip.
     purge_addon_package_cache()
-
-    # Detect device profile and apply appropriate settings before other steps.
-    profile = detect_device_profile()
 
     # Theme assets, skin settings, view types and the home menu self-heal on
     # every start, independent of the version gate.
@@ -2864,7 +3095,7 @@ def main():
     # skin settings once the reload has settled so that change sticks.
     if menu_changed:
         if monitor.waitForAbort(SKIN_RELOAD_SETTLE_SECONDS):
-            return
+            return False
         log('Re-applying skin settings after the skin reload.')
         apply_skin_settings()
 
@@ -2886,10 +3117,8 @@ def main():
     apply_branding()
     apply_keymap()
 
-    # Assert Kodi's two update policies (install automatically, and accept
-    # updates from any repository), then log TMDb Helper's Trakt auth health
-    # (it drives the For You rows) so problems leave a trace.
-    enforce_addon_update_policy()
+    # Log TMDb Helper's Trakt auth health (it drives the For You rows) so problems
+    # leave a trace, after Kodi's own settings.
     apply_cache_settings()
     apply_startup_settings()
     apply_weather()
@@ -2905,6 +3134,60 @@ def main():
         run_setup()
     else:
         log('Defaults already current for v{}; nothing to do.'.format(ADDON_VERSION))
+    return True
+
+
+def main():
+    monitor = ServiceMonitor()
+    rotate_logfile()
+    _install_startup_timing()
+    log('Service started on {} (addon v{}, service v{})'.format(
+        xbmc.getInfoLabel('System.BuildVersion'), ADDON_VERSION, SERVICE_VERSION))
+
+    # First of all, before Kodi's own update check gets going.
+    enforce_addon_update_policy()
+
+    # Patch TMDb Helper's episode params before the 20 second settle, so the
+    # home widgets that load during that window already get playable calendar
+    # episodes. Only touches a file; if it changes anything, ask the widgets to
+    # reload after the settle in case they were built from the old code.
+    episode_patch_changed = patch_tmdbhelper_episode_params()
+    # Same window for the Trakt identifiers hotfix (TMDb Helper 6.22.0 with
+    # sync.trakt 1.2.9), so the Trakt rows load on the first widget pass.
+    trakt_ids_patch_changed = patch_trakt_identifiers_session()
+    # Same window for the calendar limit patch, so New From My Shows is full on
+    # the first widget pass.
+    calendar_patch_changed = patch_trakt_calendar_limit()
+
+    # Rows on disk (resources/lib/rows.py): keep every tab ready to show at once.
+    try:
+        from resources.lib import rows
+        monitor.rows = rows.Keeper(log)
+        monitor.rows.start()
+    except Exception as exc:
+        log('Rows: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
+    # Give Kodi a moment to finish loading addons before we touch other addons.
+    full = full_pass_due()
+    if monitor.waitForAbort(20 if full else 8):
+        return
+
+    if episode_patch_changed or trakt_ids_patch_changed or calendar_patch_changed:
+        refresh_tmdbhelper_widgets()
+
+    # Detect device profile and apply appropriate settings before other steps.
+    profile = detect_device_profile()
+
+    if full:
+        log('Start: full pass (first start, an update, or the weekly check).')
+        if not full_pass(monitor, profile):
+            return
+        record_full_pass()
+    else:
+        log('Start: nothing was updated since the last full pass; fast start.')
+        # AF3's own startup can flip a few of these, so they are always checked.
+        apply_skin_settings()
+        check_jacktook_trakt(force_notice=True)
 
     # After the settings pass (so the max_threads cap is live), rebuild TMDb
     # Helper's Trakt sync data once so a blank Up Next recovers.
@@ -2924,17 +3207,10 @@ def main():
     hints = None
     try:
         from resources.lib.hints import ButtonHints
-        hints = ButtonHints(ADDON, log, os.path.join(ADDON_PATH, 'resources', 'hints'))
+        hints = ButtonHints(ADDON, log)
         hints.start(monitor)
     except Exception as exc:
         log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
-
-    # Warm every tab's rows once, shortly after start (resources/lib/warmup.py).
-    try:
-        from resources.lib import warmup
-        warmup.start(ADDON_PATH, log)
-    except Exception as exc:
-        log('Warm-up: could not start ({}).'.format(exc), xbmc.LOGWARNING)
 
     # Xbox check (resources/lib/diagnostics.py): a one-off report and a
     # temporary button test, shown once on the Xbox profile and on request
@@ -3034,7 +3310,7 @@ def main():
                 xbox_check.tick()
             except Exception as exc:
                 log('Xbox check: tick failed: {}'.format(exc), xbmc.LOGERROR)
-        if time.time() - last_maintenance >= 3600:
+        if time.time() - last_maintenance >= 3600 and _maintenance_may_run():
             hourly_maintenance(monitor)
             last_maintenance = time.time()
         if not livetv_started and time.time() - loop_started > 90:
