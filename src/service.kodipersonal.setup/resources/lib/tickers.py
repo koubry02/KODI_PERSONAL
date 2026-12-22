@@ -305,27 +305,43 @@ def poster_colour(art):
     return 'E6{:02X}{:02X}{:02X}'.format(*(min(255, int(c * scale)) for c in (r, g, b)))
 
 
-class LiveTVEmptyHint(object):
-    """Live TV without a playlist showed loading cards forever (a dead end).
-    On the Live TV tab with no channels, say once per start how to add one."""
+class EmptyTab(object):
+    """A tab without content says why, in the middle of the screen (owner,
+    2026-12-22; it was a blank page, or a tiny notice for Live TV). The skin
+    draws the Home properties KP.Empty.title and KP.Empty.text."""
+
+    WAIT = 5            # rows and the channel list need a moment
+    TEXT = {11104: ('Nothing from YouTube yet', 'Sign in under Menu, Setup, YouTube'),
+            11106: ('No channels yet', 'Add your playlist under Menu, Setup, Live TV')}
+    OTHER = ('Nothing to show yet', 'Check the connection, and your accounts under Menu, Setup')
 
     def __init__(self, addon, log, jsonrpc):
-        self.log, self.shown, self.since = log, False, None
+        self.log, self.home, self.window, self.since = log, xbmcgui.Window(10000), None, 0
+
+    def _show(self, title, text):
+        for key, value in (('title', title), ('text', text)):
+            if self.home.getProperty('KP.Empty.' + key) != value:
+                self.home.setProperty('KP.Empty.' + key, value)
+
+    @staticmethod
+    def _filled(window):
+        if window == 11106:
+            return xbmc.getCondVisibility('PVR.HasTVChannels')
+        return any(xbmc.getCondVisibility('Integer.IsGreater(Container({0}).NumItems,0) | '
+                                          'Container({0}).IsUpdating'.format(n)) for n in range(501, 510))
 
     def tick(self):
-        if self.shown or xbmcgui.getCurrentWindowId() != 11106:
-            self.since = None
+        window = xbmcgui.getCurrentWindowId()
+        if window != self.window:
+            self.window, self.since = window, time.time()
+            self._show('', '')
+        if window != 10000 and not 11101 <= window <= 11104 and window != 11106:
             return
-        if xbmc.getCondVisibility('PVR.HasTVChannels'):
-            self.shown = True
-            return
-        self.since = self.since or time.time()
-        if time.time() - self.since < 4:   # give the channel list time to load
-            return
-        self.shown = True
-        self.log('Live TV: no channels yet; showed how to add a playlist.')
-        xbmcgui.Dialog().notification('Live TV', 'No channels yet. Menu > Setup > Live TV to add your playlist',
-                                      xbmcgui.NOTIFICATION_INFO, 8000)
+        if self._filled(window):
+            self._show('', '')
+            self.since = time.time()
+        elif time.time() - self.since >= self.WAIT:
+            self._show(*self.TEXT.get(window, self.OTHER))
 
 
 _LANG_CODES = {
@@ -632,7 +648,7 @@ class PlayStartCover(object):
             self.win = None
 
 
-WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint,
+WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,
             AudioAuto, NoFileNames, SubtitlesAuto, PlayStartCover)
 
 

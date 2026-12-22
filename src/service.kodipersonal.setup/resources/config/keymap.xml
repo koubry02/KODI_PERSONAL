@@ -75,7 +75,7 @@
   </NumericInput>
   <FullscreenVideo>
     <remote>
-      <back>Stop</back>
+      <back>NotifyAll(service.kodipersonal.setup,key.playerback)</back>
       <display>FullScreen</display>
       <select>OSD</select>
       <up>OSD</up>
@@ -94,7 +94,7 @@
       <a>OSD</a>
       <up>OSD</up>
       <down>OSD</down>
-      <b>Stop</b>
+      <b>NotifyAll(service.kodipersonal.setup,key.playerback)</b>
       <back>FullScreen</back>
       <start>NotifyAll(service.kodipersonal.setup,key.playermenu)</start>
       <x>ActivateWindow(osdsubtitlesettings)</x>

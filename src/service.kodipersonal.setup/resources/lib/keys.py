@@ -6,6 +6,8 @@ NotifyAll(service.kodipersonal.setup,key.NAME). ServiceMonitor.onNotification
 calls handle() straight away, so there is no wait for the idle loop.
 """
 
+import time
+
 import xbmc
 import xbmcgui
 
@@ -19,6 +21,9 @@ SCOPED_SEARCH = {
     11104: 'youtube_search',   # our search with filters (resources/lib/youtube_search.py)
     11106: 'ActivateWindow(tvsearch)',
 }
+
+
+STOP_SECONDS = 3.0      # B twice within this time stops playback
 
 
 def _in_fullscreen():
@@ -117,6 +122,22 @@ def handle(name, addon_id, log):
     elif name in ('tabprev', 'tabnext'):
         # LB / RB: previous / next main tab, in menu order; lists elsewhere scroll.
         _switch_tab(-1 if name == 'tabprev' else 1, log)
+    elif name == 'playerback':
+        # B while watching: ask first, a second press within three seconds stops.
+        if not xbmc.getCondVisibility('Player.HasMedia'):
+            return True
+        home = xbmcgui.Window(10000)
+        try:
+            asked = float(home.getProperty('kodipersonal.stop_asked') or 0)
+        except ValueError:
+            asked = 0
+        if 0 <= time.time() - asked < STOP_SECONDS:
+            home.clearProperty('kodipersonal.stop_asked')
+            xbmc.executebuiltin('PlayerControl(Stop)')
+        else:
+            home.setProperty('kodipersonal.stop_asked', str(time.time()))
+            xbmcgui.Dialog().notification('Press B again to stop', 'Your place is saved',
+                                          xbmcgui.NOTIFICATION_INFO, int(STOP_SECONDS * 1000), False)
     elif name == 'playermenu':
         # Menu while watching: the playback menu (Change source, Subtitles,
         # Audio, Stop after this episode, Sleep timer), run by the idle loop.
