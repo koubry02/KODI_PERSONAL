@@ -24,6 +24,7 @@
 
 import os
 import sys
+import re
 import json
 import hashlib
 
@@ -115,6 +116,27 @@ def widget_path(cfg, w, section, as_widget=True):
                          w.get("sort_by", "popularity.desc"), as_widget)
 
 
+def saved_row(path, tab, label, saved):
+    # TMDb Helper rows are drawn from a copy on disk (resources/lib/rows.py):
+    # remember the real source under an id and point the row at our plugin. The
+    # reload part makes Trakt rows ask again after you watched something, the v
+    # part redraws a row once its newer copy is ready. YouTube rows stay as they
+    # are: their context menus only exist on the add-on's own items.
+    if path.startswith("plugin://service.kodipersonal.setup/?row=surprise"):
+        source = "surprise:" + ("tv" if "type=tv" in path else "movie")
+    elif path.startswith("plugin://plugin.video.themoviedb.helper/"):
+        source = path.replace("&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]", "")
+    else:
+        return path
+    row_id = re.sub(r"[^a-z0-9]+", "-", "{} {}".format(tab, label).lower()).strip("-")
+    if row_id in saved:
+        raise ValueError("two rows share the id " + row_id)
+    saved[row_id] = source
+    return ("plugin://service.kodipersonal.setup/?row=saved&id={0}"
+            "&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]"
+            "&v=$INFO[Window(Home).Property(KP.Row.{0})]").format(row_id)
+
+
 def row(label, path, guid, target="videos", icon=""):
     return {"label": label, "icon": icon, "path": path, "target": target, "guid": guid}
 
@@ -134,6 +156,7 @@ def build():
     cfg = load_lists()
     slots = []
     written = set()
+    saved = {}
 
     for section in cfg["sections"]:
         slot = section["slot"]
@@ -154,7 +177,8 @@ def build():
         if kind == "widgets":
             items = []
             for w in section["widgets"]:
-                p = widget_path(cfg, w, section, as_widget=True)
+                p = saved_row(widget_path(cfg, w, section, as_widget=True),
+                              section["name"], w["label"], saved)
                 items.append(row(w["label"], p, guid_for(slot, w["label"]),
                                  target=w.get("target", "videos")))
             fname = "{}{}widgets.json".format(FILE_PREFIX, slot)
@@ -236,6 +260,10 @@ def build():
         sname = "{}searchwidgets.json".format(FILE_PREFIX)
         write_menu(sname, items)
         written.add(sname)
+
+    with open(os.path.join(CONFIG_DIR, "rows.json"), "w", encoding="utf-8") as handle:
+        json.dump(saved, handle, indent=4)
+    log("Wrote rows.json ({} saved row(s))".format(len(saved)))
 
     # Slot manifest the setup service consumes. Recording the full known slot
     # range lets the service switch off any slot a previous layout used. The

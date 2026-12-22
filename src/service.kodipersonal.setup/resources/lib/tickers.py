@@ -15,6 +15,7 @@
 #                       from the list it was started from (switch in Options >
 #                       Playback), after a short countdown B can cancel
 
+import re
 import time
 
 import xbmc
@@ -401,20 +402,159 @@ class SubtitlesAuto(object):
         xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
 
 
-class PlayStartCover(object):
-    """From the moment a source starts resolving (Jacktook patch sets
-    Home property kodipersonal.starting) until the first frame, a dark
-    "Starting playback" screen covers whatever is behind, so Home never
-    flashes in between (owner, 2026-12-01). Polls every 0.1 s in its own
-    thread; gives up after 20 s or as soon as a real dialog needs the user."""
+_NOT_THE_FILM = ('comment', 'descri', 'narrat', 'impaired', 'karaoke', 'isolated')
+_SOUND = ('atmos', 'truehd', 'dtshd_ma', 'eac3', 'dtshd', 'dca', 'dts', 'ac3', 'flac', 'pcm', 'aac')
 
-    LIMIT = 20.0
+
+def _two_letters(code):
+    code = str(code or '').lower().split('-')[0]
+    if code in ('cn', 'cmn', 'yue'):
+        return 'zh'
+    return code if len(code) == 2 else (xbmc.convertLanguage(code, xbmc.ISO_639_1) or '')[:2].lower()
+
+
+def pick_audio(streams, original):
+    """Index of the track to play: the original language, else English, never
+    another dub; the best sound of those. None when neither is there."""
+    for wanted in (original, 'en'):
+        found = [s for s in streams if wanted and _two_letters(s.get('language')) == wanted]
+        plain = [s for s in found
+                 if not any(w in str(s.get('name', '')).lower() for w in _NOT_THE_FILM)] or found
+        if plain:
+            def rank(s):
+                text = '{} {}'.format(s.get('codec', ''), s.get('name', '')).lower()
+                sound = next((i for i, key in enumerate(_SOUND) if key in text), len(_SOUND))
+                return (sound, -int(s.get('channels') or 0), int(s.get('index') or 0))
+            return min(plain, key=rank)['index']
+    return None
+
+
+class AudioAuto(object):
+    """Files often mark a dub as the default track (a Russian one, owner
+    2026-12-22). Once per film or episode, switch to the original language,
+    else English. The original language comes from Jacktook's listing (Home
+    property kodipersonal.original_language). A track you pick later stays."""
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log, self.jsonrpc = log, jsonrpc
+        self.player, self.file, self.tries = xbmc.Player(), None, 0
+
+    def tick(self):
+        if not xbmc.getCondVisibility('Player.HasVideo'):
+            self.file = None
+            return
+        try:
+            current = self.player.getPlayingFile()
+        except Exception:
+            return
+        if current != self.file:
+            self.file, self.tries = current, 5
+        if not self.tries:
+            return
+        self.tries -= 1
+        if xbmc.getCondVisibility('PVR.IsPlayingTV') or 'youtube' in current or 'googlevideo' in current:
+            self.tries = 0
+            return
+        result = (self.jsonrpc('Player.GetProperties', {
+            'playerid': 1, 'properties': ['audiostreams', 'currentaudiostream']}) or {}).get('result') or {}
+        streams = result.get('audiostreams') or []
+        if not streams:
+            return                       # not opened yet; look again next second
+        self.tries = 0
+        original = _two_letters(xbmcgui.Window(10000).getProperty('kodipersonal.original_language'))
+        index = pick_audio(streams, original)
+        now = (result.get('currentaudiostream') or {}).get('index')
+        if index is not None and index != now:
+            self.player.setAudioStream(index)
+            self.log('Audio: track {} instead of {} (original language {}).'.format(
+                index, now, original or 'unknown'))
+
+
+_EXTENSION = re.compile(r'\.(mkv|mp4|avi|m2ts|ts|mov|wmv|webm|iso)$', re.I)
+_RELEASE = re.compile(r'\b(480p|576p|720p|1080[pi]|2160p|4k|uhd|bluray|blu-ray|bdremux|bdrip|brrip|remux|web-?dl'
+                      r'|webrip|hdtv|dvdrip|hdrip|x26[45]|h ?26[45]|hevc|avc|xvid|proper|repack|multi)\b', re.I)
+_EPISODE = re.compile(r'\bs(\d{1,2}) ?e(\d{1,3})\b', re.I)
+_YEAR = re.compile(r'(?<=\S)[ (]+((?:19|20)\d\d)\b\)?(?!.*\b(?:19|20)\d\d\b)')
+
+
+def clean_title(raw):
+    """A readable title for a release or file name, or '' when raw is a normal
+    title already. 'Night.Road.2017.BDREMUX.2160p.mkv' gives 'Night Road'."""
+    raw = str(raw or '').strip()
+    name = _EXTENSION.sub('', raw)
+    parts = re.split(r'[._]', name)          # S.W.A.T. is a title
+    dotted = ' ' not in name and len(parts) > 2 and any(len(p) > 2 for p in parts)
+    if name == raw and not dotted and not _RELEASE.search(raw):
+        return ''
+    name = re.sub(r'^\s*(\[[^\]]*\]\s*)+', '', name)
+    name = re.sub(r'[._]+', ' ', name)
+    episode = _EPISODE.search(name)
+    cuts = [m.start() for m in (episode, _RELEASE.search(name), _YEAR.search(name)) if m and m.start() > 0]
+    title = (name[:min(cuts)] if cuts else name).strip(' -([')
+    if episode and title:
+        title += ' {}x{:02d}'.format(int(episode.group(1)), int(episode.group(2)))
+    return title if title and title != raw else ''
+
+
+class NoFileNames(object):
+    """The player never shows a file name (owner, 2026-12-22). Jacktook is
+    edited to pass the real title; this catches everything else that plays."""
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log, self.player, self.seen = log, xbmc.Player(), None
+
+    def tick(self):
+        if not xbmc.getCondVisibility('Player.HasVideo'):
+            self.seen = None
+            return
+        shown = xbmc.getInfoLabel('VideoPlayer.Title') or xbmc.getInfoLabel('Player.Title')
+        if not shown or shown == self.seen:
+            return
+        self.seen = shown
+        title = clean_title(shown)
+        if not title or xbmc.getCondVisibility('VideoPlayer.Content(livetv)') or \
+                'youtube' in self.player.getPlayingFile():
+            return
+        item = self.player.getPlayingItem()
+        item.setLabel(title)
+        tag = item.getVideoInfoTag()
+        tag.setTitle(title)
+        self.player.updateInfoTag(item)
+        self.seen = title
+
+
+class _CoverWindow(xbmcgui.WindowXMLDialog):
+    """The cover itself. B gives up waiting; everything else is ignored."""
+
+    def onAction(self, action):
+        if action.getId() in (9, 10, 92):     # parent folder, previous menu, back
+            xbmcgui.Window(10000).clearProperty('kodipersonal.starting')
+
+
+class PlayStartCover(object):
+    """One dark "Starting playback" screen from the moment Play is pressed
+    until the first frame (owner, 2026-12-22). Jacktook runs several steps in a
+    row (search, debrid check, resolving), each with its own progress dialog,
+    and the page behind showed through every time one closed.
+
+    The cover goes up BEFORE those dialogs (Jacktook waits for cover_up, see
+    BRANDING_TEXT in service.py), so they and the source list open on top of it
+    and it never has to step aside. Home properties:
+      kodipersonal.starting         time of the last sign of progress
+      kodipersonal.starting_scope   set while Jacktook's search entry runs; it
+                                    clears both itself when it gives up
+      kodipersonal.cover_ready      this thread is running
+      kodipersonal.cover_up         the cover is on screen"""
+
+    LIMIT = 20.0            # a source resolved outside a search
+    SCOPE_LIMIT = 90.0      # a whole search, counted while nothing is on top
+    FULLSCREEN_WAIT = 3.0   # video runs but full screen never opened
 
     def __init__(self, addon, log, jsonrpc):
         import threading
         self.log = log
         self.home = xbmcgui.Window(10000)
-        self.win, self.own_dialog = None, None
+        self.win, self.own_dialog, self.video_since, self.quiet_since = None, None, None, None
         self.monitor = xbmc.Monitor()
         threading.Thread(target=self._loop, name='kodipersonal-playcover', daemon=True).start()
 
@@ -424,59 +564,76 @@ class PlayStartCover(object):
     def _loop(self):
         while not self.monitor.abortRequested():
             try:
+                if self.home.getProperty('kodipersonal.cover_ready') != '1':
+                    self.home.setProperty('kodipersonal.cover_ready', '1')
                 self._step()
             except Exception as exc:
                 self.log('Play cover: {}'.format(exc), xbmc.LOGWARNING)
-                self._close()
+                self._end()
             if self.monitor.waitForAbort(0.1):
                 break
-        self._close()
+        self._end()
+        self.home.clearProperty('kodipersonal.cover_ready')
 
     def _step(self):
+        now = time.time()
         try:
             stamp = float(self.home.getProperty('kodipersonal.starting') or 0)
         except ValueError:
             stamp = 0
-        fresh = stamp and time.time() - stamp < self.LIMIT
-        if not fresh:
-            if stamp:
-                self.home.clearProperty('kodipersonal.starting')
-            self._close()
+        if not stamp:
+            if self.win is not None:
+                self._end()
             return
-        if xbmc.getCondVisibility('Window.IsVisible(fullscreenvideo)') or \
-                (xbmc.getCondVisibility('Player.HasVideo') and self.win is None):
-            # Playing (or this was a background pre-fetch during playback).
-            self.home.clearProperty('kodipersonal.starting')
-            self._close()
+        if xbmc.getCondVisibility('Player.HasVideo'):
+            if self.win is None:
+                self._end()          # a background pre-fetch during playback
+                return
+            self.video_since = self.video_since or now
+            if xbmc.getCondVisibility('Window.IsActive(fullscreenvideo)') or \
+                    now - self.video_since > self.FULLSCREEN_WAIT:
+                self._end()
             return
-        top = _blocking()
-        if self.win is not None and top and top != self.own_dialog:
-            # The add-on asks something (source list, error): step aside.
-            self.home.clearProperty('kodipersonal.starting')
-            self._close()
+        self.video_since = None
+        if self.win is None:
+            self._open()
+            self.quiet_since = now
             return
-        if self.win is None and not top:
-            self.win = xbmcgui.WindowXMLDialog('kp_starting.xml', self._path(), 'Default', '1080i')
-            self.win.show()
-            xbmc.sleep(50)
-            self.own_dialog = xbmcgui.getCurrentWindowDialogId()
+        top = xbmcgui.getCurrentWindowDialogId()
+        if self.own_dialog is None and top >= 13000:
+            self.own_dialog = top
+        if top not in (self.own_dialog, 0, 9999):
+            self.quiet_since = now   # a list or a question is waiting for the user
+        scoped = self.home.getProperty('kodipersonal.starting_scope') == '1'
+        if now - max(stamp, self.quiet_since) > (self.SCOPE_LIMIT if scoped else self.LIMIT):
+            self.log('Play cover: nothing started in time; closed.')
+            self._end()
+
+    def _open(self):
+        self.win = _CoverWindow('kp_starting.xml', self._path(), 'Default', '1080i')
+        self.win.show()
+        xbmc.sleep(50)
+        self.home.setProperty('kodipersonal.cover_up', '1')
 
     @staticmethod
     def _path():
         import xbmcaddon
         return xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 
-    def _close(self):
+    def _end(self):
+        for key in ('starting', 'cover_up'):
+            self.home.clearProperty('kodipersonal.' + key)
+        self.video_since = self.own_dialog = None
         if self.win is not None:
             try:
                 self.win.close()
             except Exception:
                 pass
-            self.win, self.own_dialog = None, None
+            self.win = None
 
 
 WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, LiveTVEmptyHint,
-            SubtitlesAuto, PlayStartCover)
+            AudioAuto, NoFileNames, SubtitlesAuto, PlayStartCover)
 
 
 def build(addon, log, jsonrpc):

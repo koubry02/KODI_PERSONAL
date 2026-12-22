@@ -1,0 +1,63 @@
+{
+  "_comment": "Owner 2026-12-22: a tag on cards that are not out yet (property kp.tag from rows.py and from the TMDb Helper edit in service.py); the list footer is only the slider, no item and page counts; no stray dot or gap before the stars.",
+  "edits": [
+    {
+      "name": "release tag on the cards",
+      "file": "1080i/Includes_Objects.xml",
+      "marker": "KODIPERSONAL release tag v1",
+      "find": "        <param name=\"right\">25</param>\n        <definition>\n            <control type=\"group\">\n                <nested />\n                <centerbottom>0</centerbottom>\n                <right>$PARAM[right]</right>\n                <width>64</width>\n",
+      "replace": "        <param name=\"right\">25</param>\n        <definition>\n            <!-- KODIPERSONAL release tag v1 -->\n            <control type=\"group\">\n                <left>12</left>\n                <top>12</top>\n                <width>172</width>\n                <height>42</height>\n                <visible>!String.IsEmpty(ListItem.Property(kp.tag))</visible>\n                <control type=\"image\">\n                    <texture border=\"16\" colordiffuse=\"FFFFC233\">common/box.png</texture>\n                </control>\n                <control type=\"label\">\n                    <align>center</align>\n                    <aligny>center</aligny>\n                    <font>font_mini_bold</font>\n                    <textcolor>FF101010</textcolor>\n                    <label>$INFO[ListItem.Property(kp.tag)]</label>\n                </control>\n            </control>\n            <control type=\"group\">\n                <nested />\n                <centerbottom>0</centerbottom>\n                <right>$PARAM[right]</right>\n                <width>64</width>\n"
+    },
+    {
+      "name": "footer without counts",
+      "file": "1080i/Includes_Furniture.xml",
+      "marker": "KODIPERSONAL footer slider only v1",
+      "find": "                <param name=\"label\">$VAR[Label_Scrollbar_NumItems]</param>\n                <param name=\"sublabel\">$VAR[Label_Scrollbar_NumPages]</param>\n",
+      "replace": "                <!-- KODIPERSONAL footer slider only v1 -->\n                <param name=\"label\"></param>\n                <param name=\"sublabel\"></param>\n"
+    },
+    {
+      "name": "no dot before the stars",
+      "file": "1080i/Includes_Info.xml",
+      "marker": "KODIPERSONAL stars first v1",
+      "find": "            <include content=\"Info_Line_Divider\" condition=\"!$PARAM[tags] + $PARAM[divider]\">\n                <param name=\"visible\">$PARAM[visible]</param>\n            </include>\n            <include content=\"Info_Line_StarRating_Stars\" condition=\"!$PARAM[tags] + $PARAM[divider]\">\n",
+      "replace": "            <!-- KODIPERSONAL stars first v1 -->\n            <include content=\"Info_Line_StarRating_Stars\" condition=\"!$PARAM[tags] + $PARAM[divider]\">\n"
+    },
+    {
+      "name": "no gap for a missing resolution flag",
+      "file": "1080i/Includes_Info.xml",
+      "marker": "KODIPERSONAL no flag gap v1",
+      "find": "<!-- KODIPERSONAL no nfo flag v1 --><param name=\"fallback\"></param>",
+      "replace": "<!-- KODIPERSONAL no nfo flag v1 --><!-- KODIPERSONAL no flag gap v1 --><param name=\"fallback\"></param><param name=\"visible\">!String.IsEmpty($PARAM[source].VideoResolution)</param>"
+    },
+    {
+      "name": "width of the fifth tab",
+      "file": "1080i/Includes_Constants.xml",
+      "marker": "KODIPERSONAL fifth tab v1",
+      "find": "    <constant name=\"view_pad\">80</constant>\n",
+      "replace": "    <constant name=\"view_pad\">80</constant>\n    <!-- KODIPERSONAL fifth tab v1: the skin only generates four; the build shows five (Live TV) -->\n    <constant name=\"home_menu_item_w_4\">152</constant>\n"
+    },
+    {
+      "name": "short day on the options tile",
+      "file": "1080i/Includes_Labels.xml",
+      "marker": "KODIPERSONAL short day v1",
+      "find": "        <value>$INFO[System.Date(DDD)]</value>\n",
+      "replace": "        <!-- KODIPERSONAL short day v1 --><value>$INFO[System.Date(ddd)]</value>\n"
+    },
+    {
+      "name": "short date on the options tile",
+      "file": "1080i/Includes_Labels.xml",
+      "marker": "KODIPERSONAL short date v1",
+      "find": "        <value>$INFO[Window(Home).Property(LongDate)]</value>\n",
+      "replace": "        <!-- KODIPERSONAL short date v1 --><value>$INFO[System.Date(d mmm)]</value>\n",
+      "partner": "short date on the options tile (skin before 3.8.6)"
+    },
+    {
+      "name": "short date on the options tile (skin before 3.8.6)",
+      "file": "1080i/Includes_Labels.xml",
+      "marker": "KODIPERSONAL short date v1",
+      "find": "        <value>$INFO[System.Date(d MMM YYYY)]</value>\n    </variable>\n",
+      "replace": "        <!-- KODIPERSONAL short date v1 --><value>$INFO[System.Date(d mmm)]</value>\n    </variable>\n",
+      "partner": "short date on the options tile"
+    }
+  ]
+}

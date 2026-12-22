@@ -20,9 +20,8 @@ What the setup service applies on every start:
 - **Controls:** one mapping for the Xbox controller and a media remote, every
   context, in [docs/CONTROLS.md](docs/CONTROLS.md) (keymap installed by the
   service). A button bar on the main tabs shows what the buttons do right now.
-- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, a black startup
-  splash with a centred logo (`splash/logo.png`, see below), the ThoughtStream
-  look and AF3 settings.
+- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, Kodi's own
+  startup logo with a turning circle, the ThoughtStream look and AF3 settings.
 
 ## Install on the Xbox
 
@@ -32,12 +31,11 @@ sources, add the source `https://koubry02.github.io/KODI_PERSONAL/`, install
 twice, then follow the setup page that opens (Stremio, debrid, Trakt, ratings,
 YouTube, Live TV) and press Test everything. The Menu button opens it again.
 
-## Startup logo
+## Updates
 
-Upload any PNG as `splash/logo.png` in this repo. The service fetches it, centres
-it on black at about a fifth of the screen height, and saves it as Kodi's
-startup splash. Until a logo is uploaded, the built-in mark (a ring with a play
-symbol) is used. Kodi's splash is a still image; it cannot animate.
+This build updates itself. Every other add-on stays on the version you have
+until you update it (Add-ons, My add-ons), because a new version can undo the
+changes this build makes. Switch: Setup's own settings, General.
 
 ## Change languages, rows or settings
 

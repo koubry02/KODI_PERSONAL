@@ -63,7 +63,7 @@ def copy(src_dir, addon_id=None, gui_fix=False):
     if gui_fix:  # AF3 3.5.x asks for Kodi 22's gui version; this test Kodi is older
         p = os.path.join(d, 'addon.xml')
         s = open(p).read()
-        s = re.sub(r'(addon="xbmc.gui" version=")[^"]*', r'\g<1>5.16.0', s)
+        s = re.sub(r'(addon="xbmc.gui" version=")[^"]*', r'\g<1>5.17.0', s)
         open(p, 'w').write(s)
 
 
@@ -77,6 +77,7 @@ copy(af3, 'skin.arctic.fuse.3', gui_fix=True)
 for r in ('resource.images.weathericons.white', 'resource.images.studios.coloured'):
     stub(r, 'kodi.resource.images', '1.0.0')
 stub('resource.font.robotocjksc', 'kodi.resource.font', '1.0.0')
+stub('resource.font.inter.unicode', 'kodi.resource.font', '1.0.0')
 stub('resource.images.arctic.splash', 'kodi.resource.images', '9.0.0')
 stub('plugin.video.jacktook')
 stub('plugin.video.youtube')

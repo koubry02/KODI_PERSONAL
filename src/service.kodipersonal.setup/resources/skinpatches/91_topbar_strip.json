@@ -41,7 +41,8 @@
    "file": "1080i/Includes_Home.xml",
    "marker": "end=\"-90\" condition=\"true\"",
    "find": "<animation effect=\"slide\" start=\"0\" end=\"-90\" condition=\"Skin.HasSetting(HomeSwitcher.DisableSearch)\">Conditional</animation>",
-   "replace": "<animation effect=\"slide\" start=\"0\" end=\"-90\" condition=\"true\">Conditional</animation>"
+   "replace": "<animation effect=\"slide\" start=\"0\" end=\"-90\" condition=\"true\">Conditional</animation>",
+   "partner": "KODIPERSONAL no search slot v1"
   },
   {
    "name": "wider right group",
