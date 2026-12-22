@@ -272,6 +272,7 @@ def install():
     rows, ratings = None, None
     ratings = _load('ratings')
     _load('plottext')
+    _load('rowdraw')
     rows = _load('rows')
     store = ratings.Store(xbmcvfs.translatePath(DATA))
     clock = threading.Lock()
