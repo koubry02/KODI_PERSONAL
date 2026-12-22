@@ -36,7 +36,7 @@ install, the same switch is in Options > **Phone remote**.
 
    | Order | Where | Add-on |
    |---|---|---|
-   | 1 | Look and feel > Skin | **Arctic Fuse 3** (the biggest: up to 5 minutes; asked to switch, choose No for now) |
+   | 1 | Look and feel > Skin | **Arctic Fuse 3** (the biggest: it waits at 77% while it unpacks about 4,500 files, 15 minutes or more is possible; asked to switch, choose No for now) |
    | 2 | Video add-ons | **TMDbHelper** |
    | 3 | Video add-ons | **Jacktook** |
    | 4 | Subtitles | **a4kSubtitles** |
@@ -53,7 +53,14 @@ install, the same switch is in Options > **Phone remote**.
 
 ### If the install gets stuck
 
-0% for a few minutes is normal. More than 5 minutes on one add-on is not.
+The number counts finished parts, not time, so it can stand still while Kodi works:
+
+- **Arctic Fuse 3 at 77%**: all its parts are in, and it is unpacking the skin.
+- **Setup at 0%**: it is still on the first add-on it needs, the skin.
+
+Stay in Kodi, because the Xbox pauses it when you go to the Xbox home. Quitting
+during the unpacking starts it over. Give the skin 20 minutes and any other
+add-on 5. After that:
 
 1. Look for a question waiting on the screen.
 2. Quit Kodi completely (Xbox button, highlight Kodi, Menu, **Quit**) and open it
