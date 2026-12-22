@@ -13,6 +13,7 @@
 # history changed and redrawn if they differ. Browse rows only get a newer copy
 # for the next visit, so cards never move under the focus.
 import json
+import marshal
 import os
 import time
 from urllib.parse import unquote
@@ -21,7 +22,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import plottext, ratings
+from resources.lib import plottext, ratings, rowdraw
 
 ADDON_ID = 'service.kodipersonal.setup'
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -151,10 +152,8 @@ def _number(value, kind=int):
         return kind(0)
 
 
-def listitem(f, scores=None, home=None, li=None):
-    """(path, card, is folder). li: fill this card instead of a new one."""
-    if li is None:
-        li = xbmcgui.ListItem(f.get('label') or f.get('title') or '', offscreen=True)
+def record(f, scores=None, home=None):
+    """A card as plain values (rowdraw.card makes the list item)."""
     props = {str(k): str(v) for k, v in (f.get('customproperties') or {}).items()}
     folder_item = f.get('filetype') == 'directory'
     if not folder_item:
@@ -168,44 +167,84 @@ def listitem(f, scores=None, home=None, li=None):
         props['kp.critics_icon'] = 'rtfresh' if int(props['kp.critics'].strip('%') or 0) >= 60 else 'rtrotten'
     if props['kp.audience']:
         props['kp.audience_icon'] = 'popcorn' if int(props['kp.audience'].strip('%') or 0) >= 60 else 'popcorn_spilt'
-    li.setProperties(props)
-    li.setArt({k: _plain(v) for k, v in (f.get('art') or {}).items() if v})
-    tag = li.getVideoInfoTag()
     kind = f.get('type')
     if kind in (None, '', 'unknown'):
         kind = 'movie' if 'tmdb_type=movie' in f['file'] else 'tvshow' if 'tmdb_type=tv' in f['file'] else 'video'
-    tag.setMediaType(kind)
-    for key, setter in (('title', tag.setTitle), ('originaltitle', tag.setOriginalTitle),
-                        ('plot', tag.setPlot), ('tagline', tag.setTagLine), ('mpaa', tag.setMpaa),
-                        ('premiered', tag.setPremiered), ('firstaired', tag.setFirstAired),
-                        ('showtitle', tag.setTvShowTitle), ('trailer', tag.setTrailer)):
+    calls = [('setMediaType', (kind,))]
+    for key, setter in (('title', 'setTitle'), ('originaltitle', 'setOriginalTitle'), ('plot', 'setPlot'),
+                        ('tagline', 'setTagLine'), ('mpaa', 'setMpaa'), ('premiered', 'setPremiered'),
+                        ('firstaired', 'setFirstAired'), ('showtitle', 'setTvShowTitle'),
+                        ('trailer', 'setTrailer')):
         if f.get(key):
-            setter(str(f[key]))
-    for key, setter in (('year', tag.setYear), ('playcount', tag.setPlaycount),
-                        ('runtime', tag.setDuration)):
+            calls.append((setter, (str(f[key]),)))
+    for key, setter in (('year', 'setYear'), ('playcount', 'setPlaycount'), ('runtime', 'setDuration')):
         if _number(f.get(key)):
-            setter(_number(f[key]))
+            calls.append((setter, (_number(f[key]),)))
     if kind in ('episode', 'season'):
         if _number(f.get('season', -1)) >= 0:
-            tag.setSeason(_number(f['season']))
+            calls.append(('setSeason', (_number(f['season']),)))
         if _number(f.get('episode', -1)) >= 0:
-            tag.setEpisode(_number(f['episode']))
+            calls.append(('setEpisode', (_number(f['episode']),)))
     if _number(f.get('rating'), float):
-        tag.setRating(_number(f['rating'], float), _number(str(f.get('votes') or 0).replace(',', '')))
-    for key, setter in (('genre', tag.setGenres), ('studio', tag.setStudios)):
+        calls.append(('setRating', (_number(f['rating'], float),
+                                    _number(str(f.get('votes') or 0).replace(',', '')))))
+    for key, setter in (('genre', 'setGenres'), ('studio', 'setStudios')):
         if f.get(key):
-            setter([str(x) for x in (f[key] if isinstance(f[key], list) else [f[key]])])
+            calls.append((setter, ([str(x) for x in (f[key] if isinstance(f[key], list) else [f[key]])],)))
     ids = {str(k): str(v) for k, v in (f.get('uniqueid') or {}).items() if v}
     if ids:
-        tag.setUniqueIDs(ids, 'tmdb' if 'tmdb' in ids else next(iter(ids)))
+        calls.append(('setUniqueIDs', (ids, 'tmdb' if 'tmdb' in ids else next(iter(ids)))))
     resume = f.get('resume') or {}
     if _number(resume.get('position'), float):
-        tag.setResumePoint(_number(resume['position'], float), _number(resume.get('total'), float))
-    return f['file'], li, folder_item
+        calls.append(('setResumePoint', (_number(resume['position'], float),
+                                         _number(resume.get('total'), float))))
+    return (str(f['file']), str(f.get('label') or f.get('title') or ''), props,
+            {str(k): _plain(v) for k, v in (f.get('art') or {}).items() if v}, calls, folder_item)
+
+
+def prepared(row_id):
+    """The copy rowdraw.py draws, or None."""
+    try:
+        with open(os.path.join(folder(), row_id + '.ready'), 'rb') as fh:
+            ready = marshal.loads(fh.read())
+        return ready if ready['format'] == rowdraw.FORMAT else None
+    except Exception:
+        return None
+
+
+def listitem(f, scores=None, home=None, li=None):
+    """(path, card, is folder). li: fill this card instead of a new one."""
+    return rowdraw.card(record(f, scores, home), li)
+
+
+def prepare(row_id, path, entry):
+    """Write the copy rowdraw.py draws. Returns what it holds."""
+    store = ratings.Store(folder())
+    records = []
+    for f in entry.get('files', [])[:LIMIT]:
+        try:
+            key = ratings.title_key(f)
+            records.append(record(f, store.get(key), store.get('home:' + key).get('date')))
+        except Exception as exc:
+            xbmc.log('[KODIPERSONAL] Row {}: item skipped ({}).'.format(row_id, exc), xbmc.LOGWARNING)
+    kinds = {r[4][0][1][0] for r in records}
+    ready = {'format': rowdraw.FORMAT, 'day': time.strftime('%Y%m%d'), 'time': entry.get('time', 0),
+             'ttl': ttl(path), 'trakt': is_trakt(path), 'reload': entry.get('reload') or '', 'records': records,
+             'content': {'movie': 'movies', 'tvshow': 'tvshows', 'episode': 'episodes', 'season': 'seasons'}.get(
+                 kinds.pop(), 'videos') if len(kinds) == 1 else 'videos'}
+    try:
+        os.makedirs(folder(), exist_ok=True)
+        target = os.path.join(folder(), row_id + '.ready')
+        with open(target + '.tmp', 'wb') as fh:
+            fh.write(marshal.dumps(ready))
+        os.replace(target + '.tmp', target)
+    except (OSError, ValueError) as exc:
+        xbmc.log('[KODIPERSONAL] Row {}: copy not written ({}).'.format(row_id, exc), xbmc.LOGWARNING)
+    return ready
 
 
 def show(handle, row_id, reload_stamp=''):
-    """Draw a row from its copy; ask the service for a newer one when it is old."""
+    """The slow way, when rowdraw.py has no usable copy: draw the row and make one."""
     import xbmcplugin
     path = sources().get(row_id)
     if not path:
@@ -216,18 +255,9 @@ def show(handle, row_id, reload_stamp=''):
         entry, _changed = refresh(row_id, path)     # very first time only
     elif stale(entry, path, reload_stamp):
         xbmc.executebuiltin('NotifyAll({},row.{})'.format(ADDON_ID, row_id))
-    scores = ratings.Store(folder())
-    items = []
-    for f in (entry or {}).get('files', [])[:LIMIT]:
-        try:
-            key = ratings.title_key(f)
-            items.append(listitem(f, scores.get(key), scores.get('home:' + key).get('date')))
-        except Exception as exc:
-            xbmc.log('[KODIPERSONAL] Row {}: item skipped ({}).'.format(row_id, exc), xbmc.LOGWARNING)
-    kinds = {i[1].getVideoInfoTag().getMediaType() for i in items}
-    content = {'movie': 'movies', 'tvshow': 'tvshows', 'episode': 'episodes',
-               'season': 'seasons'}.get(kinds.pop(), 'videos') if len(kinds) == 1 else 'videos'
-    xbmcplugin.setContent(handle, content)
+    ready = prepare(row_id, path, entry) if entry else {'content': 'videos', 'records': []}
+    items = [rowdraw.card(r) for r in ready['records']]
+    xbmcplugin.setContent(handle, ready['content'])
     xbmcplugin.addDirectoryItems(handle, items, len(items))
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
 
@@ -311,6 +341,7 @@ class Keeper(object):
             scored = self._releases(fresh['files']) or scored
             if changed:
                 self._posters(fresh['files'])
+            prepare(row_id, path, fresh)
             if scored or (changed and entry is not None and is_trakt(path)):
                 xbmcgui.Window(10000).setProperty('KP.Row.' + row_id, str(int(time.time())))
         self.log('Rows: {} {} in {:.1f} s ({} titles).'.format(
@@ -318,12 +349,24 @@ class Keeper(object):
             len(fresh['files']) if fresh else 0))
         return True
 
+    def _new_day(self, day):
+        """Dates such as "Tomorrow" are part of the prepared copies."""
+        for row_id, path in sources().items():
+            ready, entry = prepared(row_id), load(row_id)
+            if not entry or (ready and ready['day'] == day):
+                continue
+            if prepare(row_id, path, entry)['records'] != (ready or {}).get('records'):
+                xbmcgui.Window(10000).setProperty('KP.Row.' + row_id, str(int(time.time())))
+
     def _loop(self):
         import queue
         if self.monitor.waitForAbort(self.START_DELAY):
             return
-        next_check = 0
+        next_check, day = 0, ''
         while not self.monitor.abortRequested():
+            if day != time.strftime('%Y%m%d'):
+                day = time.strftime('%Y%m%d')
+                self._new_day(day)
             asked = set()
             while True:
                 try:

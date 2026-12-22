@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.41'
+SERVICE_VERSION = '1.0.42'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2283,6 +2283,120 @@ BRANDING_TEXT = (
          '\n'
          '        kp_handler = _get_route_handler(action)\n'
          '        kp_handler(action, params)\n'),
+        # Speed (owner, 2026-12-22). Films older than four months and episodes
+        # that have aired need no look at the release dates before the search.
+        (os.path.join('lib', 'search.py'),
+         '    if not tmdb_id.isdigit():\n'
+         '        return True\n'
+         '    today = time.strftime("%Y-%m-%d")\n',
+         '    if not tmdb_id.isdigit():\n'
+         '        return True\n'
+         '    aired = str(params.get("premiered") or "")[:10]  # KODIPERSONAL known date\n'
+         '    if len(aired) == 10 and aired[:4].isdigit() and aired <= time.strftime(\n'
+         '            "%Y-%m-%d", time.localtime(time.time() - (0 if params.get("mode") == "tv" else 120 * 86400))):\n'
+         '        return True\n'
+         '    today = time.strftime("%Y-%m-%d")\n'),
+        # Once links are there, a slow add-on gets three more seconds, not its
+        # whole timeout.
+        (os.path.join('lib', 'search.py'),
+         'def _collect_search_results(tasks, listener, show_dialog) -> List[TorrentStream]:\n'
+         '    results_by_future = {}\n'
+         '    total_tasks = len(tasks)\n'
+         '    completed_tasks = 0\n'
+         '\n'
+         '    for future in as_completed(tasks):\n',
+         'class _KpPool(ThreadPoolExecutor):  # KODIPERSONAL stragglers\n'
+         '    """Does not wait for lookups that were left behind."""\n'
+         '\n'
+         '    def __exit__(self, *_error):\n'
+         '        self.shutdown(wait=False, cancel_futures=True)\n'
+         '        return False\n'
+         '\n'
+         '\n'
+         'def _kp_completed(tasks, found, grace=3.0):\n'
+         '    """as_completed, ending a moment after the first links arrived."""\n'
+         '    import time\n'
+         '    from concurrent.futures import FIRST_COMPLETED, wait\n'
+         '    waiting, end = set(tasks), None\n'
+         '    while waiting:\n'
+         '        done, waiting = wait(waiting, None if end is None else max(0, end - time.time()), FIRST_COMPLETED)\n'
+         '        if not done:\n'
+         '            kodilog(f"Search: {len(waiting)} slow source(s) left behind")\n'
+         '            return\n'
+         '        for future in done:\n'
+         '            yield future\n'
+         '        if end is None and any(found.values()):\n'
+         '            end = time.time() + grace\n'
+         '\n'
+         '\n'
+         'def _collect_search_results(tasks, listener, show_dialog) -> List[TorrentStream]:\n'
+         '    results_by_future = {}\n'
+         '    total_tasks = len(tasks)\n'
+         '    completed_tasks = 0\n'
+         '\n'
+         '    for future in _kp_completed(tasks, results_by_future):\n'),
+        (os.path.join('lib', 'search.py'),
+         '        with ThreadPoolExecutor(max_workers=_search_worker_count()) as executor:\n'
+         '            _submit_search_tasks(\n',
+         '        with _KpPool(max_workers=_search_worker_count()) as executor:\n'
+         '            _submit_search_tasks(\n'),
+        # Playing the same film or episode again within two hours starts from the
+        # links found before. Jacktook's own cache is keyed by title only (two
+        # films called Dune) and also keeps "nothing found", so it stays unused.
+        # "Choose source" always looks again.
+        (os.path.join('lib', 'search.py'),
+         '    suppress_debrid_dialog = False\n'
+         '    try:\n'
+         '        results = search_client(\n',
+         '    suppress_debrid_dialog = False\n'
+         '    kp_key, kp_links = _kp_recent(params, ids, mode, season, episode)  # KODIPERSONAL play again\n'
+         '    try:\n'
+         '        results = kp_links or search_client(\n'),
+        (os.path.join('lib', 'search.py'),
+         '    final_results = _prepare_stremio_results(preferred_results) + _process_search_results(\n'
+         '        results,\n',
+         '    final_results = _prepare_stremio_results(preferred_results) + _kp_process(kp_key, kp_links)(\n'
+         '        results,\n'),
+        (os.path.join('lib', 'search.py'),
+         '    return bypassed_streams + post_results\n'
+         '\n'
+         '\n'
+         'def ',
+         '    return bypassed_streams + post_results  # KODIPERSONAL play again\n'
+         '\n'
+         '\n'
+         'def _kp_recent(params, ids, mode, season, episode):\n'
+         '    """(key, links found for exactly this title in the last two hours or None)."""\n'
+         '    try:\n'
+         '        tmdb_id = str((ids or {}).get("tmdb_id") or "")\n'
+         '        if not tmdb_id.isdigit() or params.get("force_select") or params.get("scoped_addon_url"):\n'
+         '            return "", None\n'
+         '        key = "kp_links|{}|{}|{}|{}|{}".format(\n'
+         '            mode, tmdb_id, season if mode == "tv" else "", episode if mode == "tv" else "",\n'
+         '            _build_search_cache_scope(""))\n'
+         '        return key, cache.get(key) or None\n'
+         '    except Exception as e:\n'
+         '        kodilog(f"Links found before not used: {e}")\n'
+         '        return "", None\n'
+         '\n'
+         '\n'
+         'def _kp_process(key, links):\n'
+         '    if links:\n'
+         '        return lambda *_args, **_kwargs: links\n'
+         '\n'
+         '    def process(*args, **kwargs):\n'
+         '        found = _process_search_results(*args, **kwargs)\n'
+         '        if key and found:\n'
+         '            try:\n'
+         '                from datetime import timedelta\n'
+         '                cache.set(key, found, timedelta(hours=2))\n'
+         '            except Exception as e:\n'
+         '                kodilog(f"Links not kept: {e}")\n'
+         '        return found\n'
+         '    return process\n'
+         '\n'
+         '\n'
+         'def '),
         # The player shows the real title, never the release file name (owner,
         # 2026-12-22). The search knows it as "query"; auto-play did not pass it.
         (os.path.join('lib', 'search.py'),
@@ -3026,6 +3140,7 @@ class ServiceMonitor(xbmc.Monitor):
     def __init__(self):
         super(ServiceMonitor, self).__init__()
         self.requests = set()
+        self.pressed = False
         self.rows = None    # rows.Keeper, once it runs
 
     def onNotification(self, sender, method, data):
@@ -3051,11 +3166,24 @@ class ServiceMonitor(xbmc.Monitor):
                 request = keys.handle(name[4:], ADDON_ID, log)
                 if isinstance(request, str):
                     self.requests.add(request)
+                    self.pressed = True
             except Exception as exc:
                 log('Keys: {} failed: {}'.format(name, exc), xbmc.LOGERROR)
             return
         if name:
             self.requests.add(name)
+            self.pressed = True
+
+    def idle(self, seconds):
+        """waitForAbort that ends as soon as a button asks for something. Kodi
+        delivers notifications between the short waits, so a press is handled
+        within a few hundredths of a second."""
+        end = time.time() + seconds
+        while time.time() < end and not self.pressed:
+            if self.waitForAbort(0.04):
+                return True
+        self.pressed = False    # a request nobody takes must not keep the loop spinning
+        return False
 
     def take(self, name):
         if name in self.requests:
@@ -3089,6 +3217,10 @@ def _full_pass_fingerprint():
 HOME_TAB_NAME = 'For You'       # as in resources/menu/slots.json
 
 
+def home_tab_name():
+    return xbmc.getInfoLabel('Skin.String(HomeSwitcher.Home.Name)')
+
+
 def full_pass_due():
     if needs_apply() or xbmc.getSkinDir() != AF3_ID:
         return True
@@ -3099,7 +3231,7 @@ def full_pass_due():
         return True
     # Kodi was cut off before it saved the skin's settings: the skin's own names
     # are back. (An empty answer means the skin is still loading.)
-    shown = xbmc.getInfoLabel('Skin.String(HomeSwitcher.Home.Name)')
+    shown = home_tab_name()
     if shown and shown != HOME_TAB_NAME:
         return True
     stamp, _, fingerprint = ADDON.getSetting(FULL_PASS_SETTING).partition('|')
@@ -3219,9 +3351,19 @@ def main():
     except Exception as exc:
         log('Rows: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
+    # Xbox controller button hints on Home (resources/lib/hints.py).
+    hints = None
+    try:
+        from resources.lib.hints import ButtonHints
+        hints = ButtonHints(ADDON, log)
+        hints.start(monitor)
+    except Exception as exc:
+        log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
     # Give Kodi a moment to finish loading addons before we touch other addons.
+    # A normal start only checks settings, so the menus work after a second.
     full = full_pass_due()
-    if monitor.waitForAbort(20 if full else 8):
+    if monitor.waitForAbort(20 if full else 1):
         return
 
     if episode_patch_changed or trakt_ids_patch_changed or calendar_patch_changed:
@@ -3255,15 +3397,6 @@ def main():
         log('Autoplay: could not start ({}); the rest of the service is unaffected.'.format(
             exc), xbmc.LOGERROR)
 
-    # Xbox controller button hints on Home (resources/lib/hints.py).
-    hints = None
-    try:
-        from resources.lib.hints import ButtonHints
-        hints = ButtonHints(ADDON, log)
-        hints.start(monitor)
-    except Exception as exc:
-        log('Button hints: could not start ({}).'.format(exc), xbmc.LOGERROR)
-
     # Xbox check (resources/lib/diagnostics.py): a one-off report and a
     # temporary button test, shown once on the Xbox profile and on request
     # from the settings. Removes a leftover test keymap on start.
@@ -3291,7 +3424,7 @@ def main():
     # and a menu redeploy only after an AF3 update, when idle on Home. See
     # hourly_maintenance.
     last_maintenance = time.time()
-    loop_started, livetv_started = time.time(), False
+    loop_started, livetv_started, settled = time.time(), False, False
     log('Startup timing: service start steps done {:.1f} s after the service started.'.format(
         time.time() - SERVICE_STARTED_AT))
     home_ready_logged = False
@@ -3310,7 +3443,7 @@ def main():
         log('Playback menu: could not start ({}).'.format(exc), xbmc.LOGERROR)
     release_home = xbmcgui.Window(10000)
     while not monitor.abortRequested():
-        if monitor.waitForAbort(1):
+        if monitor.idle(1):
             break
         update_playing_release(release_player, release_home)
         if not home_ready_logged and xbmc.getCondVisibility('Window.IsActive(home)') \
@@ -3318,6 +3451,18 @@ def main():
             home_ready_logged = True
             log('Startup timing: Home idle {:.1f} s after the service started.'.format(
                 time.time() - SERVICE_STARTED_AT))
+        if not settled and time.time() - loop_started > 8:
+            # The skin's own startup may have put some of its defaults back
+            # after our first look; by now it is done.
+            settled = True
+            shown = home_tab_name()
+            if shown and shown != HOME_TAB_NAME:
+                log('Start: the skin put its own defaults back; full pass.')
+                if not full_pass(monitor, profile):
+                    break
+                record_full_pass()
+            else:
+                apply_skin_settings()
         if autoplay is not None:
             try:
                 autoplay.tick()
