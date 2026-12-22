@@ -49,8 +49,7 @@ SLOTS = 5
 
 # Labels say what the button does right there (owner: representative names),
 # and a button that does nothing on the focused thing is not shown.
-SEARCH_LABEL = {11102: 'Search movies', 11103: 'Search series', 11104: 'Search YouTube',
-                11106: 'Search channels'}
+SEARCH_LABEL = {11104: 'Search YouTube', 11106: 'Search channels'}
 TAB_BAR = 300        # AF3: focus on the tabs
 ROW_NAMES = 601      # AF3 cinema layout: the row names (chips)
 INFO_TYPES = ('movie', 'tvshow', 'season', 'episode', 'set')

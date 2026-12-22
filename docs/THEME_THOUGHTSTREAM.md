@@ -1,5 +1,8 @@
 # ThoughtStream theme
 
+> Kept for history. It does not describe the build as it is now: see
+> [README.md](../README.md) and [TODO.md](../TODO.md).
+
 Status: working spec for the thin theme layer on Arctic Fuse 3. The font addon
 is packaged and the setup service applies the accent and seeds the home menu
 from this spec. The base palette and serif title wiring remain design intent

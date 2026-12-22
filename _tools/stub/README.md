@@ -17,3 +17,11 @@ python3 /tmp/stub/run.py
 Extend `stubs.COND`, `stubs.SETTINGS` and `stubs.ADDONS` to simulate other
 states (for example `stubs.COND['System.Platform.UWP'] = True` for the Xbox
 profile, or `stubs.COND['Player.HasMedia'] = True` for playback).
+
+## The other tools
+
+- `_tools/check_updates.py`: downloads the newest version of each add-on this
+  build changes and checks that every edit still fits. Runs weekly on GitHub.
+- `_tools/testkodi/`: the pieces used to run a real Kodi on Linux with this build.
+- `_tools/draw_topbar_icons.py`: draws the icons at the top right.
+- `_tools/ui/build_windows.py`: builds the Setup, Options and playback windows.

@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.43" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.44" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -103,7 +103,9 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.43
+    <news>v1.0.44
+- The button bar in Movies and Series says Search, because Y searches everything there.
+v1.0.43
 - Update-proof: changes that belong together are applied together or not at all, so an update of another add-on can never leave a page or Play half working. New versions are tested automatically every week before they are used.
 - Fixed: release tags and tidy descriptions now also work inside lists such as See all and search in lists. The released version of the lists add-on uses other line endings, so these changes never applied.
 v1.0.42

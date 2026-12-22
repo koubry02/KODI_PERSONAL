@@ -1,15 +1,19 @@
-# KODI_PERSONAL Xbox setup card
+# Xbox setup card
 
-Source URL (step 2):
+Full guide: [FIRST_RUN.md](FIRST_RUN.md). Source address:
 
     https://koubry02.github.io/KODI_PERSONAL/
 
-1. Settings > System > Add-ons > turn on Unknown sources.
-2. Settings > File manager > Add source > paste the URL above (keep the trailing slash) > name it kodipersonal.
-3. Settings > Add-ons > Install from zip file > kodipersonal > repo.zip.
-4. Install from repository > Updates > install Setup (say yes to add-ons).
+1. Settings > System > Add-ons: **Unknown sources** on, **Update official add-ons
+   from** = **Any repositories**.
+2. Settings > File manager > Add source > the address above, slash included > name
+   it `kodipersonal`.
+3. Settings > Add-ons > Install from zip file > `kodipersonal` > `repo.zip`.
+4. Install from repository > Updates, one at a time, waiting for "installed":
+   Arctic Fuse 3, TMDbHelper, Jacktook, a4kSubtitles, then Setup.
 5. Settings > Interface > Skin > Arctic Fuse 3 (if not already).
-6. Restart Kodi twice.
-7. The setup page opens: Stremio, debrid, Trakt, ratings, YouTube, Live TV. Then Test everything. (Menu button opens it again.)
+6. Quit and open Kodi twice.
+7. Setup page: Stremio, debrid, Trakt, ratings, Live TV. Then Test everything.
 
-Done. The Xbox updates itself after this.
+Stuck for more than 5 minutes: quit Kodi, open it again, continue with the next
+missing one. The Menu button opens Options and Setup at any time.

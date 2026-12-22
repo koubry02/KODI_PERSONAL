@@ -1,7 +1,4 @@
-# Startup logo
+# Startup logo (no longer used)
 
-Upload a PNG named `logo.png` to this folder (github.com > Add file > Upload
-files). The Xbox setup service downloads it, centres it on a black 16:9 screen
-and uses it as Kodi's startup splash. Transparent areas become black. Any size
-works; big images are scaled down. Non-interlaced PNG only (the default for
-almost every editor).
+Since 2026-12-22 the build keeps Kodi's own logo, still, with a small turning
+circle at the bottom right. A `logo.png` in this folder is ignored.

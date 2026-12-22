@@ -1,117 +1,125 @@
 # First run: set up the build on the Xbox
 
-The do-it-once guide for Kodi on Xbox Series X. About 15 minutes, mostly
-waiting. You install one zip; it pulls in everything else and configures it.
+The do-it-once guide for Kodi on Xbox Series X. About 30 minutes, mostly waiting.
+Short version: [FIRST_RUN_CARD.md](FIRST_RUN_CARD.md).
 
 ## Before you start
 
-- Kodi 21 (Omega) or newer from the Xbox Store.
-- On the Xbox: Settings > General > TV & display options > Video modes: turn on
-  **Allow 24 Hz**, **Allow 50 Hz**, **HDR10 for video**. Settings > General >
-  Volume & audio output: HDMI audio **Bitstream out**, format **Dolby Atmos for
-  home theater**.
-- Easiest with the Kodi web interface on (Settings > Services > Control > Allow
-  remote control via HTTP) and Yatse on your phone, so you can type and paste.
+- Kodi from the Xbox Store, version 21 or newer.
+- Xbox Settings > General > TV & display options > Video modes: turn on **Allow
+  24 Hz**, **Allow 50 Hz** and **HDR10**.
+- Xbox Settings > General > Volume & audio output: HDMI audio **Bitstream out**,
+  format **Dolby Atmos for home theater**.
+- Have ready: your Stremio login, your debrid login, your Trakt login, a ratings
+  key (below), and your Live TV links if you use them.
+
+**Phone as a remote and keyboard (recommended).** In Kodi: Settings > Services >
+Control > turn on **Allow remote control via HTTP** and set a password. Install
+**Kore** on Android (or Official Kodi Remote on iPhone), on the same Wi-Fi, and add
+the address and login. Now you can paste long keys from the phone. After the
+install, the same switch is in Options > **Phone remote**.
 
 ## Install
 
-1. Kodi: Settings > System > Add-ons > turn on **Unknown sources**, confirm.
-   On the same page set **Update official add-ons from** to **Any
-   repositories** (switch the settings level to Expert, bottom left, if you
-   do not see it). Without this, Kodi refuses the newer Skin Variables that
-   Arctic Fuse 3 needs ("version 2.3.15 could not be satisfied").
-2. Settings > File manager > **Add source** > `<None>`, type exactly, with the
+1. Settings > System > Add-ons: turn on **Unknown sources**. On the same page set
+   **Update official add-ons from** to **Any repositories** (if you do not see
+   it, switch the level at the bottom left to Expert).
+2. Settings > File manager > **Add source** > `<None>`, and type exactly, with the
    slash at the end:
    ```
    https://koubry02.github.io/KODI_PERSONAL/
    ```
    Name it `kodipersonal`, OK.
 3. Settings > Add-ons > **Install from zip file** > `kodipersonal` > `repo.zip`.
-4. Settings > Add-ons > **Install from repository** > Updates > Services > **Setup** > Install. Say yes to
-   the extra add-ons. This pulls Arctic Fuse 3, TMDb Helper and its Trakt
-   provider, Jacktook, a4kSubtitles, YouTube, SponsorBlock and the rest.
-5. If the skin did not switch, Settings > Interface > Skin > **Arctic Fuse 3**.
-   AF3's own setup wizard no longer opens; the build has its own setup page.
-6. **Restart Kodi twice.** The first start applies the theme, menu, Xbox audio
-   and refresh-rate settings, subtitles and the startup splash; the second runs
-   with everything active.
+4. Settings > Add-ons > **Install from repository** > **Updates**. Install these
+   **one at a time**. Wait for the "installed" message before the next one:
+
+   | Order | Where | Add-on |
+   |---|---|---|
+   | 1 | Look and feel > Skin | **Arctic Fuse 3** (the biggest: up to 5 minutes; asked to switch, choose No for now) |
+   | 2 | Video add-ons | **TMDbHelper** |
+   | 3 | Video add-ons | **Jacktook** |
+   | 4 | Subtitles | **a4kSubtitles** |
+   | 5 | Services | **Setup** (last) |
+
+   Setup alone also works, because it asks for all the others. It then fetches
+   about 30 add-ons (60 MB or more) behind one line that stays at 0%, so you cannot
+   see which one is slow.
+5. If the look did not change: Settings > Interface > Skin > **Arctic Fuse 3**.
+   For "Keep this change?", press Right, then A. If a **Welcome** wizard opens,
+   close it with B: the build has its own setup page.
+6. **Restart Kodi twice** (Xbox button, highlight Kodi, Menu, Quit, open again).
+   The first start applies everything, the second runs with it.
+
+### If the install gets stuck
+
+0% for a few minutes is normal. More than 5 minutes on one add-on is not.
+
+1. Look for a question waiting on the screen.
+2. Quit Kodi completely (Xbox button, highlight Kodi, Menu, **Quit**) and open it
+   again. What already installed stays.
+3. Install the parts one at a time, as in step 4.
+4. "Version could not be satisfied" means **Any repositories** is not set (step 1).
+5. The one that stops is the culprit. Try it again later, or on another network.
 
 ## Set up your accounts (once)
 
-After the second restart the **setup page** opens by itself on For You. Open it
-again any time with the **Menu** button, or from the KODI Personal Setup
-settings. Each row shows its status; select it, follow the add-on's own screen
-(a QR code or a short code for your phone), and it comes back tested:
+After the second restart the **setup page** opens by itself. Open it again any
+time with the **Menu** button > Setup. Each line shows where it stands, and comes
+back tested.
 
-- **Sources (Stremio)**: log in to Stremio; Jacktook then uses your Stremio
-  add-ons, such as Torrentio with your debrid key.
-- **Debrid**: Real-Debrid or TorBox (AllDebrid, Premiumize also work), for
-  instant sources and the expiry check.
-- **Trakt**: two short codes. The first is for lists and history (TMDb
-  Helper), the second for watch progress (Jacktook). Trakt allows a free account
-  only a few apps, so do not authorise the official Trakt add-on; the build
-  disables it.
-- **Ratings**: a free OMDb key from omdbapi.com for IMDb and Rotten Tomatoes
-  scores.
-- **YouTube**: your own free Google API key, client ID and secret (YouTube Data
-  API v3), pasted from your phone at the address the page shows, then sign in.
-- **Live TV**: your playlist (M3U) link and guide (XMLTV) link. The page sets up
-  PVR IPTV Simple with a daily refresh and counts your channels.
-- **Subtitles**: ready as is; an OpenSubtitles account is optional.
+- **Sources (Stremio):** log in to Stremio. Your Stremio add-ons, such as Torrentio
+  with your debrid key, are then used here.
+- **Debrid:** Real-Debrid, TorBox, AllDebrid or Premiumize. A code for your phone.
+- **Trakt:** two short codes, one for lists and history, one for watch progress.
+  Trakt allows a free account only a few apps, so do not authorise the official
+  Trakt add-on.
+- **Ratings (IMDb, Rotten Tomatoes):** a free key. Sign in at mdblist.com, open
+  Preferences, and copy the key under API Access. An OMDb key still works, without
+  the audience score.
+- **YouTube:** optional. It needs your own free Google API key, client ID and
+  secret (YouTube Data API v3 in Google Cloud), pasted from your phone at the
+  address the page shows, then a sign-in. With YouTube Premium, skip this and use
+  the official YouTube app on the Xbox.
+- **Live TV:** your playlist (M3U) link and guide (XMLTV) link.
+- **Subtitles:** ready as they are. An OpenSubtitles account is optional.
 
-Finish with **Test everything**: every row should say OK.
+Finish with **Test everything**. The lines you use should say Ready.
+
+A key is like a password: never post one in a chat or in this repo. If you did,
+make a new one on the same page and use that.
 
 ## Check it worked
 
-- Tabs: Discover, For You, Movies, Series, YouTube, Live TV.
-- A bar at the bottom of every main tab shows the buttons; it hides after a few
-  seconds without input and comes back on the next press.
-- Pick a movie: Jacktook shows the source list, you pick one, it plays.
-- A TrueHD Atmos source shows Atmos on the soundbar; a 24p film switches the TV
-  to 24 Hz.
-- The next Kodi start shows the black splash.
+- Tabs: For You, Discover, Movies, Series, YouTube, Live TV.
+- Play a movie: the best ready source starts by itself. If none is ready, the list
+  opens.
+- A TrueHD Atmos source shows Atmos on the soundbar, and a 24p film switches the
+  TV to 24 Hz.
 
 ## The Options menu
 
-The gear icon in the top bar, or Menu on the controller:
+The sliders icon in the top bar, or the Menu button:
 
-- **Surprise me**: a random well-rated movie or series you have not watched.
-  Play, Another one, or Close. Discover also starts with a Surprise me row:
-  20 random picks, new each time it loads.
-- **Setup**: link and test your accounts again.
-- **Aerial**: start the screensaver.
-- **Playback**:
-  - Auto next episode, its countdown, and when to ask "Still watching?".
-  - Skip intro.
-  - YouTube autoplay.
-  - Pause movies and series when you leave full screen.
-  - New episodes notice.
-- **Phone remote**: turn it on, then add the address and login it shows in
-  Kore (Android) or Official Kodi Remote (iPhone).
+- **Surprise me:** a well-rated movie or series you have not watched.
+- **Setup:** link and test your accounts again.
+- **Aerial:** start the screensaver.
+- **Playback:** subtitle language, find missing subtitles, next episode and its
+  countdown, "Still watching?", next show when caught up, skip intro, YouTube
+  autoplay, pause when minimised, new episodes notice.
+- **Phone remote:** the switch, the address and the login for the phone app.
+- **Settings, Send log, Exit.**
 
-While watching, Menu opens the playback menu: Change source, Subtitles, Audio,
-Stop after this episode, Sleep timer.
-
-## Change the startup logo
-
-Upload a PNG as `splash/logo.png` in the GitHub repo (github.com, Add file >
-Upload files). Transparent parts become black and the logo is centred. The
-Xbox picks it up on its next start (or within the hour), and shows it from the
-start after that. No version bump needed.
+While something plays, Menu opens the playback menu instead: Change source,
+Subtitles, Audio, Stop after this episode, Sleep timer.
 
 ## If something is off
 
-- **No sources:** Stremio is not logged in inside Jacktook, or Torrentio in your
-  Stremio account has no debrid configured. Jacktook settings > Sources >
-  Stremio > Login, then Update.
-- **Nothing reaches Trakt:** the service checks Jacktook on every start and
-  hourly, shows a TV notification and logs `Jacktook Trakt problem`. Authorise
-  Trakt in Jacktook. If Trakt refuses a new authorisation, trakt.tv > Settings >
-  Connected Apps should list only TMDb Helper and Jacktook.
-- **No Atmos / soundbar shows PCM:** Xbox bitstream setting, LG Digital Sound
-  Out = Passthrough with eARC on. The build sets Kodi's side.
-- **TMDb Helper will not update (InfoTagger):** the build sets Settings >
-  System > Add-ons > Update official add-ons from = Any repositories on every
-  start; Check for updates afterwards.
-- **Menu or theme wrong:** restart Kodi once more; the build reapplies itself.
-- **Details:** `addon_data/service.kodipersonal.setup/kodipersonal.log`.
+- **No sources:** Setup > Sources (Stremio) again, and check that Torrentio in your
+  Stremio account has your debrid key.
+- **Nothing reaches Trakt:** Setup > Trakt again. In trakt.tv > Settings >
+  Connected Apps, remove apps you do not use.
+- **No Atmos:** check the Xbox audio setting above, and on an LG TV set Digital
+  Sound Out to Pass Through with eARC on.
+- **Look or menu wrong:** restart Kodi once more; the build reapplies itself.
+- **Anything else:** Options > **Send log** shows a short link to the log.
