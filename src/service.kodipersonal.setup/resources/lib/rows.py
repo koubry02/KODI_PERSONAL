@@ -21,7 +21,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import ratings
+from resources.lib import plottext, ratings
 
 ADDON_ID = 'service.kodipersonal.setup'
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -159,6 +159,7 @@ def listitem(f, scores=None, home=None):
         props.setdefault('isplayable', 'true')
     props['kp.date'] = ratings.date_text(f)
     props['kp.tag'] = ratings.tag_text(f, home)
+    props['kp.plot'] = plottext.shorten(f.get('plot'), plottext.plot_lines(f.get('type'), f.get('tagline')))
     for key in ('imdb', 'critics', 'audience'):
         props['kp.' + key] = (scores or {}).get(key, '')
     if props['kp.critics']:

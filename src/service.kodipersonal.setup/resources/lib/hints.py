@@ -90,6 +90,8 @@ def wanted_items(playing_behind, window_id=None):
     items = [('a', _a_label(window_id, focus))]
     if not on_tabs:
         items.append(('b', 'Top'))                 # B in the rows: up to the tabs
+    elif xbmcgui.Window(HOME_WINDOW).getProperty('KP.Top'):
+        items.append(('b', 'Tabs'))                # an icon on the right is selected
     elif window_id != HOME_WINDOW:
         items.append(('b', 'For You'))             # B on another tab: For You
     if on_item:

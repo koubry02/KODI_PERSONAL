@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.39'
+SERVICE_VERSION = '1.0.40'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2404,6 +2404,30 @@ BRANDING_TEXT = (
          '\n'
          '\n'
          'class ItemFinaliserPages('),
+        # The same plot ending as in the build's rows (resources/lib/plottext.py).
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'items', 'finaliser.py'),
+         '    info = item.infolabels\n'
+         "    kind = info.get('mediatype')\n",
+         '    info = item.infolabels\n'
+         '    try:  # KODIPERSONAL plot\n'
+         "        text = _kp_plottext()\n"
+         "        item.infoproperties['kp.plot'] = text.shorten(\n"
+         "            info.get('plot'), text.plot_lines(info.get('mediatype'), info.get('tagline')))\n"
+         '    except Exception:\n'
+         '        pass\n'
+         "    kind = info.get('mediatype')\n"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'items', 'finaliser.py'),
+         '\n\ndef _kp_dates(item):  # KODIPERSONAL release tag\n',
+         '\n\ndef _kp_plottext(loaded=[]):\n'
+         '    if not loaded:\n'
+         '        import importlib.util\n'
+         '        import xbmcvfs\n'
+         '        spec = importlib.util.spec_from_file_location("kp_plottext", xbmcvfs.translatePath(\n'
+         '            "special://home/addons/service.kodipersonal.setup/resources/lib/plottext.py"))\n'
+         '        loaded.append(importlib.util.module_from_spec(spec))\n'
+         '        spec.loader.exec_module(loaded[0])\n'
+         '    return loaded[0]\n'
+         '\n\ndef _kp_dates(item):  # KODIPERSONAL release tag v2\n'),
         (os.path.join('resources', 'tmdbhelper', 'lib', 'player', 'dialog', 'player.py'),
          "ProgressDialogPersistant('TMDbHelper',", "ProgressDialogPersistant('Playback',"),
         (os.path.join('resources', 'tmdbhelper', 'lib', 'update', 'monitor.py'),
@@ -3042,6 +3066,9 @@ def _full_pass_fingerprint():
     return ','.join(parts)
 
 
+HOME_TAB_NAME = 'For You'       # as in resources/menu/slots.json
+
+
 def full_pass_due():
     if needs_apply() or xbmc.getSkinDir() != AF3_ID:
         return True
@@ -3049,6 +3076,11 @@ def full_pass_due():
     af3_path = resolve_af3_path()
     data = _read_bytes(os.path.join(af3_path, AF3_LOADING_RELPATH)) if af3_path else None
     if data and AF3_LOADING_MARKER.encode('utf-8') not in data:
+        return True
+    # Kodi was cut off before it saved the skin's settings: the skin's own names
+    # are back. (An empty answer means the skin is still loading.)
+    shown = xbmc.getInfoLabel('Skin.String(HomeSwitcher.Home.Name)')
+    if shown and shown != HOME_TAB_NAME:
         return True
     stamp, _, fingerprint = ADDON.getSetting(FULL_PASS_SETTING).partition('|')
     try:
