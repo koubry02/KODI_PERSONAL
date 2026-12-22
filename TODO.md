@@ -59,9 +59,10 @@ the PDF.
 ### Open now
 
 - [ ] Fresh install on the Xbox (owner, 2026-12-22): **Setup** stayed at 0% for 10
-      minutes. Every add-on we host or link to downloads fine, so the cause is not
-      known yet. The guide now installs the parts one at a time. Get the name of
-      the add-on that stops, then consider fewer required add-ons.
+      minutes. Likely the skin unpacking (4,468 files): Kodi's list does not move
+      during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
+      says so and installs the parts one at a time. Waiting for the owner to
+      confirm that it finishes, and how long it takes.
 - [ ] Owner's check of 1.0.40 to 1.0.44 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask

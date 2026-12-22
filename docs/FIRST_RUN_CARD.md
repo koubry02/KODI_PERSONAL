@@ -15,5 +15,6 @@ Full guide: [FIRST_RUN.md](FIRST_RUN.md). Source address:
 6. Quit and open Kodi twice.
 7. Setup page: Stremio, debrid, Trakt, ratings, Live TV. Then Test everything.
 
-Stuck for more than 5 minutes: quit Kodi, open it again, continue with the next
+Arctic Fuse 3 stays at 77% while it unpacks: give it 20 minutes, inside Kodi.
+Anything else stuck for more than 5 minutes: quit Kodi, open it again, continue with the next
 missing one. The Menu button opens Options and Setup at any time.
