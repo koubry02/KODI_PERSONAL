@@ -17,7 +17,7 @@ to do.
 
 - By itself once, on the first start after the build is installed, when Home
   is idle (setting `setup_done` is false). Before the Xbox check.
-- From **Setup** in the Options menu (gear icon in the top bar, or the Menu
+- From **Setup** in the Options menu (sliders icon in the top bar, or the Menu
   button) at any time.
 - From the setup service settings: "Open the setup page".
 
@@ -34,7 +34,7 @@ bottom: **Test everything** (re-runs every test and shows a short summary) and
 | Sources (Stremio) | Log in to Stremio in Jacktook (`RunPlugin(plugin://plugin.video.jacktook/?action=stremio_login)`), then refresh the add-on list (`stremio_update`). Jacktook then uses your Stremio add-ons, such as Torrentio with your debrid key. | `stremio_loggedin` is true and an auth key is saved. |
 | Debrid | Pick Real-Debrid, TorBox, AllDebrid or Premiumize (Real-Debrid first). Enables it in Jacktook and runs Jacktook's own QR and code screen (`RunPlugin(plugin://plugin.video.jacktook/?action=rd_auth)`, `tb_auth`, `ad_auth`, `pm_auth`). A second service can be added as backup. | Real-Debrid `GET /rest/1.0/user`, TorBox `GET /v1/api/user/me` with the saved token: premium and expiry date. AllDebrid, Premiumize: token present. |
 | Trakt | Two short codes: TMDb Helper (lists, history: `RunScript(script.module.tmdbhelper.sync.trakt,action=authenticate)`) and Jacktook (watch progress: `RunPlugin(plugin://plugin.video.jacktook/?action=trakt_auth)`). | Token saved in both, not expired. |
-| Ratings | Paste the free OMDb key (omdbapi.com) into TMDb Helper's `omdb_apikey`. | `GET https://www.omdbapi.com/?apikey=KEY&i=tt0816692` returns a title. |
+| Ratings | Paste a free MDBList key (mdblist.com, Preferences, API Access): IMDb and Rotten Tomatoes, critics and audience. An OMDb key (omdbapi.com) is accepted too, without the audience score. | One known title comes back with scores. |
 | YouTube | The add-on needs your own free Google API key, client ID and secret. Shows the address of the YouTube add-on's own key page (`http://XBOX-IP:50152/youtube/api`) to paste them from a phone, then runs its sign-in (`RunPlugin(plugin://plugin.video.youtube/sign/in/)`). | Keys present and an access token for the current user in `access_manager.json`. |
 | Live TV | Playlist (M3U) link and guide (XMLTV) link, typed or pasted. Writes PVR IPTV Simple instance 1 (`addon_data/pvr.iptvsimple/instance-settings-1.xml`: `m3uPathType` 1, `m3uUrl`, `epgPathType` 1, `epgUrl`, daily refresh) and restarts the add-on. | Downloads the playlist head and counts channels; guide link answers. |
 | Subtitles | French, English, Arabic search languages are already set. Optional OpenSubtitles account for more results (a4kSubtitles `opensubtitles.username`, `opensubtitles.password`). | a4kSubtitles is the default service. |
@@ -45,7 +45,8 @@ links stay in the add-ons' own settings on the Xbox. Logs say only "set" or
 
 ## Look
 
-Uses Kodi's select dialog with details (AF3 draws it in the build's style):
-row label, status as the second line, a small status icon (ready, not set,
-needs attention). Later it can move to a custom window that matches the design
-PDF; the steps and tests stay the same.
+A window of its own, in the build's style: the steps on the left with a status
+icon and word (Ready, To do, Check), and the selected step explained on the
+right.
+
+![Setup](images/setup.jpg)

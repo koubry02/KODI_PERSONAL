@@ -10,7 +10,7 @@ Repo convention: no em dashes in docs, messages or UI strings.
 
 ## 1. What this project is
 
-A self-updating personal Kodi build for an **Xbox Series X** (Kodi 21 Omega,
+A self-updating personal Kodi build for an **Xbox Series X** (Kodi 21 or 22,
 UWP). The goal is a Stremio-like experience on the Xbox: open a movie or series,
 press Play, and it plays from the owner's debrid service, with Trakt history,
 subtitles, YouTube and Live TV, all in one calm, minimal UI driven by the Xbox
@@ -39,39 +39,37 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.5**, repository add-on **2.0.1**,
-  `resource.images.arctic.splash` stand-in **9.0.0** (empty, so AF3 does not
-  download the 78 MB Arctic Splash pack).
-- Merged PRs #1 to #5:
-  - #1 Xbox build: Jacktook, Xbox audio profile, YouTube, Live TV, button hints, splash.
-  - #2 skip the 78 MB Arctic Splash download; dark Xbox background.
-  - #3 Aerial screensaver.
-  - #4 metric units (Celsius, km/h).
-  - #5 removed OpenWizard (and disables it if present); AF3 loading screen
-    replaced by a pulsing logo on black.
-- Shipped behaviour (see `README.md` and `service.py`):
-  - Xbox profile detected via `System.Platform.UWP`.
-  - Playback profile: passthrough AC3, E-AC3, TrueHD; DTS decoded; refresh-rate
-    switching on start/stop; advancedsettings-xbox.xml (540/1080 textures).
-  - TMDb Helper default players = `jacktook.select.json` (play_movie and
-    play_episode), installed by the service.
-  - Jacktook settings asserted (Stremio enabled, Trakt and scrobbling, autoplay,
-    subtitle automation). Official Trakt script disabled to avoid double
-    scrobbles.
-  - a4kSubtitles default service; search languages French, English, Arabic
-    (keep as is).
-  - Button hints overlay (`resources/lib/hints.py`) on Home, hides after 8 s.
-    It still draws the old **pill** background (must change, see Phase 2).
-  - Splash: fetches `splash/logo.png` from this repo, centres it on black, saves
-    `special://home/media/splash.png`. The owner has **not uploaded** a logo
-    yet, so the built-in placeholder (ring with play mark) is used.
-  - AF3 loading screen (`1080i/Custom_1198_Dialog_Startup.xml`) replaced with a
-    black screen and a 240x240 logo that pulses (marker
-    `<!-- KODIPERSONAL loading screen v1 -->`, original backed up in the profile).
-  - Aerial screensaver, metric units, dark background (`xbox_night_bg.jpg`,
-    dialog colour Coal) on Xbox.
-  - Menu: home plus hub slots 1101 to 1104 and stock Live TV in 1106; Search is
-    1105. Tabs are patched in `shortcuts/generator/data/base/home_hubs.xml`.
+- Service `service.kodipersonal.setup` **1.0.44**, repository add-on **2.0.2**,
+  `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
+  download a 78 MB pack).
+- Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
+  Jacktook 1.24.0 (`python3 _tools/check_updates.py`, weekly on GitHub).
+- The owner's Xbox ran Kodi 22.0-RC2 (Python 3.14). The build runs on Kodi 21 too.
+- What it does for the user: `README.md`. Each version: `<news>` in the service's
+  `addon.xml`.
+- How it holds together:
+  - every start runs a quick pass; a full pass runs after an update or once a week;
+  - skin changes are JSON files in `resources/skinpatches/`, applied in name order.
+    A `group` goes in whole or not at all, so an update can only cost the page it
+    broke;
+  - rows are saved on disk and drawn by `rowdraw.py`, then refreshed when idle;
+  - search asks the public catalogue Stremio uses (`quicksearch.py`);
+  - other add-ons do not update by themselves (owner decision).
+
+### Open now
+
+- [ ] Fresh install on the Xbox (owner, 2026-12-22): **Setup** stayed at 0% for 10
+      minutes. Every add-on we host or link to downloads fine, so the cause is not
+      known yet. The guide now installs the parts one at a time. Get the name of
+      the add-on that stops, then consider fewer required add-ons.
+- [ ] Owner's check of 1.0.40 to 1.0.44 on the real Xbox: startup, speed, search,
+      top corner, ratings with an MDBList key.
+- [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
+      before removing the tab.
+
+Replaced by later decisions: chapters in the player (removed), "Search movies" and
+"Search series" (Y searches everything, with suggestions), gear icon (now sliders),
+the OMDb key (MDBList first), `splash/logo.png` (Kodi's own logo).
 
 ---
 
@@ -113,12 +111,11 @@ UI rules (owner, 2026-11-29):
   per screen, sensible defaults, no dead ends, B always gets out, no duplicate
   prompts (one next-episode countdown, one "Still watching?").
 - **Top bar right side:** now-playing pill (only while something plays),
-  Search, Aerial, **Settings** (opens Options: accounts and setup, playback
+  Search, Aerial, **Settings** (sliders icon, opens Options: accounts and setup, playback
   switches, source rules, phone remote, Kodi settings), divider, clock, weather.
 
 Hard limits and facts:
-- Do not add or commit the Microsoft/Xbox logo. The owner uploads their own
-  `splash/logo.png`; the build only fetches it.
+- Do not add or commit the Microsoft/Xbox logo, or real posters and stills.
 - Never commit secrets (debrid tokens, Trakt tokens, OMDb key, API keys). They
   are entered on the Xbox and stay there.
 - Kodi on Xbox **pauses when you go to the Xbox Home screen** and resumes when
@@ -560,8 +557,9 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 
 ### Phase 10: docs and release
 
-- [ ] Update `README.md` and `docs/FIRST_RUN.md` (debrid linking, OMDb key, no
-      Arabic, new features). Keep `docs/FIRST_RUN_CARD.md` to one screen.
+- [x] (2026-12-22) `README.md` with pictures (`docs/images/`, invented sample
+      artwork), `docs/FIRST_RUN.md`, card, controls and setup page brought up to
+      date.
 - [ ] Bump versions, regenerate the repo, restore zip churn, PR per phase.
 - [ ] After each merge, ask the owner to restart Kodi twice on the Xbox and
       report back; read the Kodi log if something fails.

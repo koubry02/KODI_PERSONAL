@@ -68,18 +68,19 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 
 | Button | Action |
 |---|---|
-| D-pad, OK/A | Move, open |
+| D-pad, OK/A | Move, open. On a tab, A goes into its rows |
 | B / Back | Back. From a row: up to the tab bar. On the tab bar: For You (on For You it does nothing; it never opens the side menu) |
 | X | Options for the selected item (watchlist, watched, trailer, choose source) |
-| Y | Search (on YouTube and Live TV: search there). While something plays in the background: open it |
+| Y | Search everything (on YouTube and Live TV: search there). While something plays in the background: open it |
 | View | Start Aerial. While something plays in the background: Stop it |
-| Menu | The Options menu, same as the gear icon in the top bar: Surprise me, Setup, Aerial, Playback, Phone remote, Settings, Exit |
+| Menu | The Options menu, same as the sliders icon in the top bar: Surprise me, Setup, Aerial, Playback, Phone remote, Settings, Send log, Exit |
 | Play/Pause | Play the selected title directly (skips details). While something plays in the background: pause or resume it |
 | Rewind / Fast-forward | Page left / right along the current row |
 | Channel up / down | Previous / next row in the tab (one row per press, like scrolling). In long lists and grids: page up / down |
 
 Changing tabs: LB / RB, or press up to reach the top bar, then left or right.
-Up on the tab bar does nothing (AF3 opened its side menu there).
+Up once more, on the tab bar, goes to the icons on the right: Search, Aerial and
+Settings. Down goes back.
 
 Search: opens on the letters, ready to type. B from the results goes back to
 the letters, B on the letters closes Search. Up from the letters: the text

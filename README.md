@@ -1,82 +1,121 @@
 # KODI_PERSONAL (Xbox build)
 
-A self-updating Kodi build for **Kodi on Xbox Series X**, forked from
-[AANOTHERWORLD/KODI_PERSONAL](https://github.com/AANOTHERWORLD/KODI_PERSONAL).
-It is a thin personal layer on top of Arctic Fuse 3 + TMDb Helper + Trakt,
-installed and kept in sync from this one repo, with **Jacktook** as the source
-layer so your Stremio add-ons (Torrentio with debrid) play inside Kodi. Nothing
-secret is stored here; accounts are signed in on the device.
+A self-updating Kodi build for **Xbox Series X**: one calm, fast screen for your
+Stremio sources, Trakt, YouTube and Live TV, made to be read from the couch and
+driven with a controller or a media remote.
 
-What the setup service applies on every start:
+![For You](docs/images/foryou.jpg)
 
-- **Menu:** Discover, For You (Trakt: Continue Watching, Up Next, New From My
-  Shows, Watchlist), Movies, Series, YouTube, Live TV (AF3's own hub over PVR
-  IPTV Simple), plus Search.
-- **Playback:** Jacktook in TMDb Helper's player slot (you pick the source).
-- **Xbox profile:** passthrough for Dolby Digital, Dolby Digital Plus and TrueHD
-  (Atmos over eARC), DTS decoded by Kodi, refresh rate switching on start/stop,
-  Kodi default texture sizes.
-- **Subtitles:** a4kSubtitles as the default service, French, English, Arabic.
-- **Controls:** one mapping for the Xbox controller and a media remote, every
-  context, in [docs/CONTROLS.md](docs/CONTROLS.md) (keymap installed by the
-  service). A button bar on the main tabs shows what the buttons do right now.
-- **Extras:** YouTube + SponsorBlock, PVR IPTV Simple enabled, Kodi's own
-  startup logo with a turning circle, the ThoughtStream look and AF3 settings.
+*The titles and posters in these pictures are invented sample artwork.*
+
+| | |
+|---|---|
+| ![Discover](docs/images/discover.jpg) **Discover** | ![Movies](docs/images/movies.jpg) **Movies** |
+| ![Search](docs/images/search.jpg) **Search**, results with every letter | ![Player](docs/images/player.jpg) **Player** |
+| ![Playback options](docs/images/options.jpg) **Playback options** | ![Setup](docs/images/setup.jpg) **Setup**, every account on one page |
+
+Forked from [AANOTHERWORLD/KODI_PERSONAL](https://github.com/AANOTHERWORLD/KODI_PERSONAL).
+It is a thin layer on top of Arctic Fuse 3, TMDb Helper and Jacktook. It hosts no
+films, series or channels, and stores nothing secret: you sign in to your own
+accounts on the Xbox, and they stay there.
 
 ## Install on the Xbox
 
-Follow [docs/FIRST_RUN.md](docs/FIRST_RUN.md). In short: enable Unknown
-sources, add the source `https://koubry02.github.io/KODI_PERSONAL/`, install
-`repo.zip`, install **Setup** from the repository, restart
-twice, then follow the setup page that opens (Stremio, debrid, Trakt, ratings,
-YouTube, Live TV) and press Test everything. The Menu button opens it again.
+Follow [docs/FIRST_RUN.md](docs/FIRST_RUN.md), about 30 minutes. In short:
+
+1. Turn on **Unknown sources**, and set **Update official add-ons from** to
+   **Any repositories**.
+2. Add the source `https://koubry02.github.io/KODI_PERSONAL/` and install
+   `repo.zip` from it.
+3. Install the parts from the **Updates** repository, one at a time, **Setup** last.
+4. Restart Kodi twice, then follow the setup page that opens.
+
+If the install stays at 0%, see
+[If the install gets stuck](docs/FIRST_RUN.md#if-the-install-gets-stuck).
+
+## What you get
+
+**Tabs**
+
+| Tab | Rows |
+|---|---|
+| For You | Continue Watching, This Week, Up Next, Continue Movies, Watchlist, Popular right now |
+| Discover | Surprise me, Trending Series, Trending Movies, Recommended Shows, Recommended Movies, Hidden Gems, Action, Sci-Fi, Comedy, Drama, Thriller |
+| Movies | Trending, Sci-Fi, Top Rated, In cinemas, Coming soon |
+| Series | Trending, Sci-Fi and Fantasy, Top Rated |
+| YouTube | Your YouTube, once signed in (optional) |
+| Live TV | Your own playlist and guide |
+
+**Browsing**
+
+- Rows are saved on the Xbox and drawn from there, then refreshed quietly.
+- Search answers with every letter and suggests titles while you type.
+- Release dates, and IMDb and Rotten Tomatoes scores (critics and audience).
+- A title that is not out yet carries a tag, and says so before any search.
+
+**Playing**
+
+- Play starts the best ready source by itself: cached first, then 4K, a sensible
+  size, HDR10, then Atmos. If nothing is ready, the list opens instead.
+- **Choose source** (X on a card) or **Change source** (Menu while playing) to
+  pick it yourself.
+- Audio in English, or in the original language of the film or series.
+- Subtitles in French, English and Arabic.
+- Next episode, "Still watching?", skip intro, sleep timer, mini player.
+- Dolby Digital, Dolby Digital Plus and TrueHD (Atmos) go to the soundbar
+  untouched, and the TV follows the film's frame rate.
+
+**Buttons:** the controller and a media remote do the same things, and a bar at
+the bottom shows what each button does right now. Full list in
+[docs/CONTROLS.md](docs/CONTROLS.md).
+
+**YouTube:** the tab is optional and needs your own free Google keys. With YouTube
+Premium, the official YouTube app on the Xbox is simpler.
 
 ## Updates
 
-This build updates itself. Every other add-on stays on the version you have
-until you update it (Add-ons, My add-ons), because a new version can undo the
-changes this build makes. Switch: Setup's own settings, General.
+This build updates itself. To pull an update now: Settings > Add-ons > **Check
+for updates**, then restart Kodi.
 
-## Change languages, rows or settings
+Every other add-on stays on the version you have until you update it (Add-ons >
+My add-ons), because a new version can undo changes this build makes. If one does
+change, the build checks each of its edits first and leaves out only the ones that
+no longer fit. A weekly check on GitHub also tries the build against the newest
+versions. The switch is in Setup's own settings, General.
 
-- Rows: `src/service.kodipersonal.setup/resources/config/lists.json`
-- Subtitle languages: `.../config/subtitle_settings.json`
-- Audio and refresh rate: `.../config/playback_settings.json` (profile `xbox`)
-- Jacktook defaults: `.../config/jacktook_settings.json`
-
-Then follow the maintainer workflow below.
-
-## Updating devices
-
-Nothing to do by hand. Devices update add-ons from the repo on Kodi's normal
-schedule; to pull immediately use Settings > Add-ons > **Check for updates**.
-When the setup service updates, it reapplies the theme and rebuilds the menu on
-the next start, including migrating away from any old menu slots.
-
-## Changing the build (maintainer workflow)
+## Changing the build
 
 Edit once, push once, and every device follows.
 
-1. Edit the blueprint or assets under `src/` (the menu lives in
-   `src/service.kodipersonal.setup/resources/config/lists.json`).
-2. Bump the `version` in that add-on's `addon.xml`.
-3. Run the two generators (Python 3):
+1. Edit under `src/service.kodipersonal.setup/`:
+
+   | What | Where |
+   |---|---|
+   | Tabs and rows | `resources/config/lists.json` |
+   | Subtitle languages | `resources/config/subtitle_settings.json` |
+   | Audio and refresh rate | `resources/config/playback_settings.json` (profile `xbox`) |
+   | Source defaults | `resources/config/jacktook_settings.json` |
+   | Skin changes | `resources/skinpatches/` |
+
+2. Raise the `version` in that add-on's `addon.xml` (and `SERVICE_VERSION` in
+   `service.py`), and add a line to `<news>`.
+3. Run the generators and the checker (Python 3):
    ```
    python3 _tools/generate_menu.py
    python3 _tools/generate_repo.py
+   python3 _tools/check_updates.py
    ```
-4. Commit and push to `main`. Devices pick it up on their next update check.
+4. Commit and push to `main`.
+
+A docs-only change needs no new version. Decisions, open items and working rules
+are in [TODO.md](TODO.md).
 
 ## Troubleshooting
 
-- **Repo will not install in step 3**: use the folder URL with the trailing
-  slash, and if Kodi shows the source empty, remove and re-add it (it caches the
-  old listing), or restart Kodi.
-- **Menu or theme did not change after an update**: make sure the add-on actually
-  updated, then restart Kodi once. The setup service forces a SkinVariables
-  rebuild only when something changed.
-- **A required add-on is missing**: the setup service retries the dependency
-  check on every start; you can also install it by hand from the repository.
-- **Logs**: the setup service writes to its own profile folder,
-  `addon_data/service.kodipersonal.setup/kodipersonal.log`. Look there to see
-  what it applied, or for a dependency or copy warning.
+- **The source looks empty in Kodi:** the address needs the slash at the end.
+  Remove it and add it again, or restart Kodi.
+- **"Version could not be satisfied":** set **Update official add-ons from** to
+  **Any repositories**.
+- **The look or the menu did not change after an update:** restart Kodi once more.
+- **Something else:** Options (Menu button) > **Send log** gives a short link to
+  the log. The build's own log is `addon_data/service.kodipersonal.setup/kodipersonal.log`.

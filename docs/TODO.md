@@ -1,3 +1,8 @@
+# Owner notes, 2026-11-29 to 2026-12-01
+
+> Kept for history, as written then. Most of it has shipped or was replaced by a
+> later decision. The live list is [TODO.md](../TODO.md).
+
 
 ## Next: everything automatic (owner, 2026-11-29)
 - Live TV tab: show the M3U groups as rows.
