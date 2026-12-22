@@ -1,0 +1,38 @@
+# Every Monday, and after a change here: does the build still fit the newest
+# skin, TMDb Helper, Skin Variables and Jacktook? Opens an issue when it does not.
+# The Xbox is not affected: it keeps the versions that work.
+name: Check updates
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/**", "_tools/**"]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Test the newest versions
+        run: |
+          set -o pipefail
+          python3 _tools/check_updates.py | grep -v "^LOG" | tee report.txt
+      - name: Report
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="An add-on update no longer fits the build"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq ".[0].number")
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file report.txt
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file report.txt
+          fi
