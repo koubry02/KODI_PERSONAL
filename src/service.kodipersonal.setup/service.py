@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.42'
+SERVICE_VERSION = '1.0.43'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2617,6 +2617,28 @@ def _write_replaced(target, text):
                         pass
 
 
+def _python_problem(text):
+    """'' when edited Python code is whole: it compiles, and every helper of
+    ours (_kp_...) that is used at all is also there."""
+    import ast
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError) as exc:
+        return 'not valid ({})'.format(exc)
+    used, made = set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            (used if isinstance(node.ctx, ast.Load) else made).add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            made.add(node.name)
+        elif isinstance(node, ast.alias):
+            made.add((node.asname or node.name).split('.')[0])
+        elif isinstance(node, ast.arg):
+            made.add(node.arg)
+    missing = sorted(n for n in used - made if n.lower().startswith('_kp'))
+    return 'helper {} is missing'.format(', '.join(missing)) if missing else ''
+
+
 def apply_branding():
     """Remove add-on names from screens the user sees. Returns the number of
     files changed in this pass (0 when everything is already clean)."""
@@ -2635,13 +2657,25 @@ def apply_branding():
                     text = fh.read()
             except Exception:
                 continue
+            # Released add-ons may have Windows line endings (TMDb Helper does);
+            # the edits are written with plain ones.
+            windows = '\r\n' in text
+            text = text.replace('\r\n', '\n')
             new_text = text
             for old, new in pairs:
                 new_text = new_text.replace(old, new)
             if new_text == text:
                 continue
+            if relpath.endswith('.py'):
+                problem = _python_problem(new_text)
+                if problem:
+                    # An update changed part of what we build on. Leaving the
+                    # file alone costs a feature; a half edited one breaks Play.
+                    log('Branding: {} in {} left alone: {}.'.format(relpath, addon_id, problem),
+                        xbmc.LOGWARNING)
+                    continue
             try:
-                _write_replaced(target, new_text)
+                _write_replaced(target, new_text.replace('\n', '\r\n') if windows else new_text)
                 changed += 1
                 log('Branding: cleaned {} in {}.'.format(relpath, addon_id))
             except Exception as exc:

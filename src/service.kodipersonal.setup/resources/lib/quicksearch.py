@@ -59,6 +59,19 @@ def _load(name):
 
 # --- catalogue -------------------------------------------------------------
 
+# What install() relies on in script.skinvariables, also read by
+# _tools/check_updates.py to test new versions before they reach the Xbox.
+NEEDED = {
+    'filters.UnairedFilter': ('matches',),
+    'sources.SearchSource': ('get_source_results', 'get_results', 'template'),
+    'results.SearchResult': ('listitem', 'get_listitem', 'builtin', 'get_builtin'),
+    'workers.SourceWorker': ('delay_settle', '__init__'),
+    'window.MultiSearchWindow': ('run_search', 'show_results', 'set_text', 'press_key', 'open_result',
+                                 'start_update', 'fill_list', 'onInit', 'stop', 'reset_options', 'is_browsing'),
+    'controller.MultiSearchController': ('get_progress', 'get_sources', 'get_opening_query', 'window_class'),
+}
+
+
 class Catalogue(object):
     """GET over connections that stay open, with everything kept in memory."""
 
@@ -277,17 +290,13 @@ def install():
     store = ratings.Store(xbmcvfs.translatePath(DATA))
     clock = threading.Lock()
 
-    for owner, names in (
-            (filters.UnairedFilter, ('matches',)),
-            (sources.SearchSource, ('get_source_results', 'get_results', 'template')),
-            (results.SearchResult, ('listitem', 'get_listitem', 'builtin', 'get_builtin')),
-            (workers.SourceWorker, ('delay_settle', '__init__')),
-            (window.MultiSearchWindow, ('run_search', 'show_results', 'set_text', 'press_key', 'open_result',
-                                        'start_update', 'fill_list', 'onInit', 'stop', 'research')),
-            (controller.MultiSearchController, ('get_progress', 'get_sources', 'get_opening_query', 'window_class'))):
+    modules = {'controller': controller, 'filters': filters, 'results': results, 'sources': sources,
+               'window': window, 'workers': workers}
+    for place, names in NEEDED.items():
+        module, _, owner = place.partition('.')
         for name in names:
-            if not hasattr(owner, name):
-                raise AttributeError('{}.{}'.format(owner.__name__, name))
+            if not hasattr(getattr(modules[module], owner), name):
+                raise AttributeError('{}.{}'.format(place, name))
     window.KEYBOARD_KEYS, keyboard.SpaceKey, keyboard.BackspaceKey      # noqa: B018
     window.MULTISEARCH_CONTROLS, window.MultiSearchControl.control_id, workers.SettleTimer      # noqa: B018
 
@@ -421,7 +430,15 @@ def install():
     KEYS = tuple(keyboard.CharacterKey(c) for c in 'abcdefghijklmnopqrstuvwxyz1234567890') + (
         named(keyboard.SpaceKey, 'space', 'Space'), named(keyboard.BackspaceKey, 'backspace', 'Delete'),
         named(keyboard.BackspaceKey, 'clear', 'Clear'))
-    window.KEYBOARD_KEYS = KEYS
+    try:
+        with open(xbmcvfs.translatePath('special://skin/1080i/Includes_Search.xml'), 'r', encoding='utf-8') as fh:
+            large = 'KODIPERSONAL search keys v1' in fh.read()
+    except OSError:
+        large = False
+    if large:
+        window.KEYBOARD_KEYS = KEYS
+    else:       # the skin has its own small letters: 14 in a row
+        KEYS = window.KEYBOARD_KEYS
 
     class Window(window.MultiSearchWindow):
         kp_names, kp_saved, kp_shown = (), None, ()

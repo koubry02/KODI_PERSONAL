@@ -587,5 +587,6 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 | Add-on settings asserted | `resources/config/*_settings.json` |
 | TMDb Helper player | `resources/players/jacktook.select.json` |
 | Repository add-on | `src/repository.aanotherworld/addon.xml` |
+| Test against the newest add-on versions | `_tools/check_updates.py`, weekly in `.github/workflows/check-updates.yml` |
 | Generators | `_tools/generate_menu.py`, `_tools/generate_repo.py` |
 | Older specs | `docs/BUILD_SPEC.md`, `docs/PHASE2_SCOPE.md` (AF3 fork sizing) |
