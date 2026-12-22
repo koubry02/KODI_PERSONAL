@@ -71,7 +71,7 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 | D-pad, OK/A | Move, open |
 | B / Back | Back. From a row: up to the tab bar. On the tab bar: For You (on For You it does nothing; it never opens the side menu) |
 | X | Options for the selected item (watchlist, watched, trailer, choose source) |
-| Y | Search (scoped to the current tab). While something plays in the background: open it |
+| Y | Search (on YouTube and Live TV: search there). While something plays in the background: open it |
 | View | Start Aerial. While something plays in the background: Stop it |
 | Menu | The Options menu, same as the gear icon in the top bar: Surprise me, Setup, Aerial, Playback, Phone remote, Settings, Exit |
 | Play/Pause | Play the selected title directly (skips details). While something plays in the background: pause or resume it |
@@ -81,9 +81,9 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 Changing tabs: LB / RB, or press up to reach the top bar, then left or right.
 Up on the tab bar does nothing (AF3 opened its side menu there).
 
-Search: B from results or the keyboard goes to the search field; B on the
-field closes Search (AF3 patch `patch_af3_search_back`; SkinVariables' search
-window never closes on Back by itself).
+Search: opens on the letters, ready to type. B from the results goes back to
+the letters, B on the letters closes Search. Up from the letters: the text
+field, for the Xbox keyboard.
 
 ## Watching a movie or episode
 
@@ -154,7 +154,15 @@ The buttons follow the Xbox keyboard:
 
 ## Search
 
-Y searches the tab you are in: Movies, Series, Live TV channels. On YouTube,
+Results and suggestions change with every letter. The titles under the letters
+complete what is typed (with an empty field: the last searches, then titles of
+the saved rows); A on one goes straight to its results. Films and series come
+from the public catalogue Stremio uses, without a key, over a connection that
+stays open; people, and everything else when it does not answer, from TMDb
+Helper (`resources/lib/quicksearch.py`).
+
+Y opens this search from Movies and Series too, and searches channels in Live
+TV. On YouTube,
 Y asks what to look for, then Videos, Live now, Channels or Playlists, and for
 videos how recent (Any time, Today, This week, This month, This year).
 

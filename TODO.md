@@ -580,6 +580,8 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 | Setup service | `src/service.kodipersonal.setup/service.py` |
 | Button hints | `src/service.kodipersonal.setup/resources/lib/hints.py` |
 | Skin edits (JSON, checked on skins 3.7.4 to 3.8.7) | `src/service.kodipersonal.setup/resources/skinpatches/` |
+| Fast search and suggestions | `src/service.kodipersonal.setup/resources/lib/quicksearch.py` |
+| Top bar icons | `_tools/draw_topbar_icons.py` |
 | Saved rows, dates and scores | `src/service.kodipersonal.setup/resources/lib/rows.py`, `ratings.py` |
 | Rows and menu | `src/service.kodipersonal.setup/resources/config/lists.json`, `resources/menu/` |
 | Add-on settings asserted | `resources/config/*_settings.json` |

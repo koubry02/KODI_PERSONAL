@@ -1,0 +1,54 @@
+{
+  "_comment": "Owner 2026-12-22: search suggestions. Titles that complete the text (resources/lib/quicksearch.py) take the place of the source and content type filters, which only repeat the rows below.",
+  "edits": [
+    {
+      "name": "down from the letters reaches the suggestions",
+      "file": "1080i/Includes_Search.xml",
+      "marker": "KODIPERSONAL search suggestions down v1",
+      "find": "                <include content=\"MultiSearch_OnBack\" />\n                <ondown>102</ondown>\n                <width>700</width>\n",
+      "replace": "                <include content=\"MultiSearch_OnBack\" />\n                <!-- KODIPERSONAL search suggestions down v1 --><ondown>$VAR[KP_Search_Down]</ondown>\n                <width>700</width>\n"
+    },
+    {
+      "name": "suggestions under the letters",
+      "file": "1080i/Includes_Search.xml",
+      "marker": "KODIPERSONAL search suggestions v1",
+      "find": "            <param name=\"onup\">101</param>\n            <param name=\"ondown\">103</param>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">102</param>\n                <label>$LOCALIZE[31851]: $VAR[MultiSearch_Sources_Label] ⌄</label>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">107</param>\n                <label>$LOCALIZE[31324]: $VAR[MultiSearch_DBType_Label] ⌄</label>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">106</param>\n                <label>$LOCALIZE[13007]</label>\n            </include>\n",
+      "replace": "            <!-- KODIPERSONAL search suggestions v1 -->\n            <param name=\"onup\">101</param>\n            <param name=\"ondown\">103</param>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">121</param>\n                <width max=\"460\">auto</width>\n                <label>$INFO[Window.Property(KP.Suggest.121)]</label>\n                <visible>!String.IsEmpty(Window.Property(KP.Suggest.121))</visible>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">122</param>\n                <width max=\"460\">auto</width>\n                <label>$INFO[Window.Property(KP.Suggest.122)]</label>\n                <visible>!String.IsEmpty(Window.Property(KP.Suggest.122))</visible>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">123</param>\n                <width max=\"460\">auto</width>\n                <label>$INFO[Window.Property(KP.Suggest.123)]</label>\n                <visible>!String.IsEmpty(Window.Property(KP.Suggest.123))</visible>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">124</param>\n                <width max=\"460\">auto</width>\n                <label>$INFO[Window.Property(KP.Suggest.124)]</label>\n                <visible>!String.IsEmpty(Window.Property(KP.Suggest.124))</visible>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">125</param>\n                <width max=\"460\">auto</width>\n                <label>$INFO[Window.Property(KP.Suggest.125)]</label>\n                <visible>!String.IsEmpty(Window.Property(KP.Suggest.125))</visible>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">126</param>\n                <width max=\"460\">auto</width>\n                <label>$INFO[Window.Property(KP.Suggest.126)]</label>\n                <visible>!String.IsEmpty(Window.Property(KP.Suggest.126))</visible>\n            </include>\n"
+    },
+    {
+      "name": "up from the filters reaches the suggestions",
+      "file": "1080i/Includes_Search.xml",
+      "marker": "KODIPERSONAL search suggestions up v1",
+      "find": "            <param name=\"onup\">102</param>\n            <param name=\"ondown\">$VAR[MultiSearch_Action_Reset]</param>\n",
+      "replace": "            <!-- KODIPERSONAL search suggestions up v1 -->\n            <param name=\"onup\">$VAR[KP_Search_Up]</param>\n            <param name=\"ondown\">$VAR[MultiSearch_Action_Reset]</param>\n"
+    },
+    {
+      "name": "clear button next to the filters, no arrows",
+      "file": "1080i/Includes_Search.xml",
+      "marker": "KODIPERSONAL search clear v1",
+      "find": "                <label>$LOCALIZE[31016]$INFO[Window.Property(SkinVariables.MultiSearch.SortBy),: ,] ⌄</label>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">104</param>\n                <label>$LOCALIZE[515]: $VAR[MultiSearch_Genre_Label] ⌄</label>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">105</param>\n                <label>$LOCALIZE[31852]: $VAR[MultiSearch_Decade_Label] ⌄</label>\n            </include>\n",
+      "replace": "                <label>$LOCALIZE[31016]$INFO[Window.Property(SkinVariables.MultiSearch.SortBy),: ,]</label>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">104</param>\n                <label>$LOCALIZE[515]: $VAR[MultiSearch_Genre_Label]</label>\n            </include>\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">105</param>\n                <label>$LOCALIZE[31852]: $VAR[MultiSearch_Decade_Label]</label>\n            </include>\n            <!-- KODIPERSONAL search clear v1 -->\n            <include content=\"MultiSearch_Button\">\n                <param name=\"id\">106</param>\n                <label>$LOCALIZE[13007]</label>\n            </include>\n"
+    },
+    {
+      "name": "no counts in search",
+      "file": "1080i/Includes_Search.xml",
+      "marker": "KODIPERSONAL search no counts v1",
+      "find": "$PARAM[label]$INFO[Container($PARAM[id]).NumItems, (,)]</param>",
+      "replace": "$PARAM[label]</param><!-- KODIPERSONAL search no counts v1 -->"
+    },
+    {
+      "name": "search suggestions focus",
+      "file": "1080i/Includes_Search.xml",
+      "marker": "KODIPERSONAL search suggestions focus v1",
+      "find": "    <include name=\"MultiSearch_Buttons\">\n",
+      "replace": "    <!-- KODIPERSONAL search suggestions focus v1 -->\n    <variable name=\"KP_Search_Down\">\n        <value condition=\"!String.IsEmpty(Window.Property(KP.Suggest))\">SetFocus(121)</value>\n        <value>SetFocus(103)</value>\n    </variable>\n    <variable name=\"KP_Search_Empty\">\n        <value condition=\"String.IsEmpty(Control.GetLabel(100))\">$LOCALIZE[137]</value>\n        <value>$LOCALIZE[31861]</value>\n    </variable>\n    <variable name=\"KP_Search_Up\">\n        <value condition=\"!String.IsEmpty(Window.Property(KP.Suggest))\">SetFocus(121)</value>\n        <value>SetFocus(101)</value>\n    </variable>\n    <include name=\"MultiSearch_Buttons\">\n"
+    },
+    {
+      "name": "no \"No results\" before typing",
+      "file": "1080i/Includes_Search.xml",
+      "marker": "KODIPERSONAL search empty label v1",
+      "find": "                    <include content=\"View_Line\">\n                        <param name=\"label\">$LOCALIZE[31861]</param>\n                        <param name=\"top\">20</param>\n",
+      "replace": "                    <include content=\"View_Line\">\n                        <param name=\"label\">$VAR[KP_Search_Empty]</param><!-- KODIPERSONAL search empty label v1 -->\n                        <param name=\"top\">20</param>\n"
+    }
+  ]
+}

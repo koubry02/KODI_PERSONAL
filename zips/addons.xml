@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.40" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.41" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -103,7 +103,11 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.40
+    <news>v1.0.41
+- Search is fast and suggests titles while you type: films and series come at once with every letter instead of starting several add-ons, and the page keeps what it shows until the new results are there. Two hidden extra lookups per pause are gone.
+- New Search page for the sofa: large keys with digits, Space, Delete and Clear, ready on the letters, larger suggestions, filters only with results, B back to the letters and then out. Titles that are not out yet are shown with their tag.
+- New top corner: matching line icons in round buttons, a larger clock, and the temperature with a weather icon.
+v1.0.40
 - Fixed: the selected icon at the top right lights up again. The info panel in the player no longer sits on the description. B on a tab really goes to For You (Kodi jumped straight back).
 - A on a tab opens its rows. Up from the tabs goes to Search, Aerial and Settings. B in the player asks once, the second press stops. An empty tab says why.
 - Easier to read from the sofa: brighter tabs and next row, larger show names on cards, no date under films, plots end with an ellipsis, more space under the info. Menus without the technical entries.
