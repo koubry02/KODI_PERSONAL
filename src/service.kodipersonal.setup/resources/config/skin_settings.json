@@ -29,6 +29,7 @@
     "widgets.enableshowmore": false,
     "startup.enablehubpreloading": false,
     "Search.DisableDiscover": true,
+    "HomeSwitcher.Search.DisableDiscover": true,
     "Header.DisableWeather": false,
     "HomeSwitcher.DisableSearch": false,
     "Hub.1106.SquareChannels": true,

@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.40'
+SERVICE_VERSION = '1.0.41'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2117,6 +2117,26 @@ def patch_af3_search_back():
 # is skipped (the add-on changed), never forced. Python files are compiled
 # before they replace the original, and their bytecode is dropped.
 BRANDING_TEXT = (
+    # Fast search with suggestions: everything is in resources/lib/quicksearch.py.
+    # One guarded line, so an update of the add-on can at worst bring back the
+    # normal search.
+    ('script.skinvariables', (
+        (os.path.join('resources', 'lib', 'multisearch', 'controller.py'),
+         '    **kwargs,\n):\n    MultiSearchController(\n',
+         '    **kwargs,\n):\n'
+         '    try:  # KODIPERSONAL quick search\n'
+         '        import importlib.util\n'
+         '        import xbmcvfs\n'
+         '        spec = importlib.util.spec_from_file_location("kp_quicksearch", xbmcvfs.translatePath(\n'
+         '            "special://home/addons/service.kodipersonal.setup/resources/lib/quicksearch.py"))\n'
+         '        quick = importlib.util.module_from_spec(spec)\n'
+         '        spec.loader.exec_module(quick)\n'
+         '        quick.install()\n'
+         '    except Exception as exc:\n'
+         '        import xbmc\n'
+         '        xbmc.log("[KODI_PERSONAL search] normal search: {!r}".format(exc), xbmc.LOGWARNING)\n'
+         '    MultiSearchController(\n'),
+    )),
     ('plugin.video.jacktook', (
         # Mark the moment a source starts resolving: the service covers the
         # screen until the first frame, so Home never flashes in between.

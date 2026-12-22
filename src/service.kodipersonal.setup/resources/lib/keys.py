@@ -12,12 +12,9 @@ import xbmc
 import xbmcgui
 
 SEARCH_WINDOW = 'ActivateWindow(1105)'   # Arctic Fuse 3 search (Custom_1105_Search.xml)
-# Y in a tab searches only that tab (design: search); other screens get the
-# global search above.
-_TMDBH_SEARCH = 'ActivateWindow(videos,plugin://plugin.video.themoviedb.helper/?info=search&tmdb_type={},return)'
+# Y in YouTube and Live TV searches there; everywhere else the search above
+# (films, series and people while typing, resources/lib/quicksearch.py).
 SCOPED_SEARCH = {
-    11102: _TMDBH_SEARCH.format('movie'),
-    11103: _TMDBH_SEARCH.format('tv'),
     11104: 'youtube_search',   # our search with filters (resources/lib/youtube_search.py)
     11106: 'ActivateWindow(tvsearch)',
 }

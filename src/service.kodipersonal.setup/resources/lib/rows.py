@@ -151,8 +151,10 @@ def _number(value, kind=int):
         return kind(0)
 
 
-def listitem(f, scores=None, home=None):
-    li = xbmcgui.ListItem(f.get('label') or f.get('title') or '', offscreen=True)
+def listitem(f, scores=None, home=None, li=None):
+    """(path, card, is folder). li: fill this card instead of a new one."""
+    if li is None:
+        li = xbmcgui.ListItem(f.get('label') or f.get('title') or '', offscreen=True)
     props = {str(k): str(v) for k, v in (f.get('customproperties') or {}).items()}
     folder_item = f.get('filetype') == 'directory'
     if not folder_item:
