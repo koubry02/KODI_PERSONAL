@@ -13,14 +13,16 @@
       "file": "1080i/Includes_Home.xml",
       "marker": "KODIPERSONAL home back v2",
       "find": "            <onback condition=\"![$PARAM[multisearch]] + !Window.IsActive(home)\">ActivateWindow(home)</onback>\n            <onback condition=\"![$PARAM[multisearch]] + Window.IsActive(home)\">SetFocus(300)</onback>\n",
-      "replace": "            <!-- KODIPERSONAL home back v2: Kodi treats Back as unhandled unless focus moves, and then went straight back -->\n\n            <onback condition=\"![$PARAM[multisearch]] + !Window.IsActive(home) + String.IsEmpty(Window(Home).Property(KP.Top))\">SetProperty(KP.GoHome,1,Home)</onback>\n            <onback condition=\"![$PARAM[multisearch]]\">596</onback>\n"
+      "replace": "            <!-- KODIPERSONAL home back v2: Kodi treats Back as unhandled unless focus moves, and then went straight back -->\n\n            <onback condition=\"![$PARAM[multisearch]] + !Window.IsActive(home) + String.IsEmpty(Window(Home).Property(KP.Top))\">SetProperty(KP.GoHome,1,Home)</onback>\n            <onback condition=\"![$PARAM[multisearch]]\">596</onback>\n",
+      "group": "back on a tab"
     },
     {
       "name": "hidden step for B on a tab",
       "file": "1080i/Includes_Home.xml",
       "marker": "KODIPERSONAL home back button v1",
       "find": "            <include>Home_ControlList</include>\n            <control type=\"button\" id=\"300\">\n",
-      "replace": "            <include>Home_ControlList</include>\n            <!-- KODIPERSONAL home back button v1 -->\n            <include content=\"Object_Hidden_Button\">\n                <param name=\"id\">596</param>\n                <onfocus>SetFocus(300)</onfocus>\n                <onfocus condition=\"!String.IsEmpty(Window(Home).Property(KP.GoHome))\">ClearProperty(KP.GoHome,Home)</onfocus>\n                <onfocus condition=\"!String.IsEmpty(Window(Home).Property(KP.GoHome))\">ActivateWindow(home)</onfocus>\n            </include>\n            <control type=\"button\" id=\"300\">\n"
+      "replace": "            <include>Home_ControlList</include>\n            <!-- KODIPERSONAL home back button v1 -->\n            <include content=\"Object_Hidden_Button\">\n                <param name=\"id\">596</param>\n                <onfocus>SetFocus(300)</onfocus>\n                <onfocus condition=\"!String.IsEmpty(Window(Home).Property(KP.GoHome))\">ClearProperty(KP.GoHome,Home)</onfocus>\n                <onfocus condition=\"!String.IsEmpty(Window(Home).Property(KP.GoHome))\">ActivateWindow(home)</onfocus>\n            </include>\n            <control type=\"button\" id=\"300\">\n",
+      "group": "back on a tab"
     },
     {
       "name": "up from the tabs reaches the icons",

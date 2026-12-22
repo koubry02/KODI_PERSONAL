@@ -89,12 +89,32 @@ def load(folder):
     for name in sorted(os.listdir(folder)):
         if name.endswith('.json'):
             with open(os.path.join(folder, name), 'r', encoding='utf-8') as fh:
-                edits.extend(json.load(fh).get('edits', []))
+                data = json.load(fh)
+            for edit in data.get('edits', []):
+                if data.get('group'):
+                    edit.setdefault('group', data['group'])
+                edits.append(edit)
     return edits
 
 
 def plan(skin_path, edits, log):
-    """Return {path: new_text} for files that need changes."""
+    """Return {path: new_text} for files that need changes.
+
+    Edits with the same "group" belong together (a page with its navigation):
+    when one of them no longer fits a newer skin, none of them is applied, so an
+    update can take a feature away but never leave it half done."""
+    left_out = set()
+    while True:
+        broken = set()
+        out = _plan(skin_path, [e for e in edits if e.get('group') not in left_out], log, broken)
+        if not broken:
+            return out
+        for group in sorted(broken):
+            log('Skin patch: "{}" is left out as a whole (skin changed).'.format(group))
+        left_out |= broken
+
+
+def _plan(skin_path, edits, log, broken):
     by_file, missed = {}, []
     for e in edits:
         by_file.setdefault(e['file'], []).append(e)
@@ -106,6 +126,7 @@ def plan(skin_path, edits, log):
                 text = slow(fh.read())
         except Exception:
             log('Skin patch: {} not found; skipped.'.format(relpath))
+            broken.update(e['group'] for e in file_edits if e.get('group'))
             continue
         new = text
         for e in file_edits:
@@ -125,12 +146,15 @@ def plan(skin_path, edits, log):
             if e['marker'] not in new and e.get('partner', e['marker']) not in new:
                 log('Skin patch: "{}" does not match {} (skin changed); skipped.'.format(
                     e['name'], relpath))
+                if e.get('group'):
+                    broken.add(e['group'])
         if new == text:
             continue
         try:
             ET.fromstring(new.encode('utf-8'))
         except ET.ParseError as exc:
             log('Skin patch: {} would not be valid XML ({}); left untouched.'.format(relpath, exc))
+            broken.update(e['group'] for e in file_edits if e.get('group'))
             continue
         out[path] = quick(new)
     return out
