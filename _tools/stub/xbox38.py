@@ -11,9 +11,9 @@ mode=sys.argv[1]
 if mode=='upgrade':      # what is on his Xbox now: 1.0.45's version of the edit
     old=open('/tmp/x38/plugin.video.jacktook/lib/search.py').read()
     import subprocess
-    src=subprocess.check_output(['git','show','270d8c2:src/service.kodipersonal.setup/service.py'],cwd='/home/claude/kodi_personal').decode()
+    src=subprocess.check_output(['git','show',sys.argv[2] if len(sys.argv)>2 else '270d8c2:src/service.kodipersonal.setup/service.py'],cwd='/home/claude/kodi_personal').decode()
     ns=dict(S.__dict__); exec(compile(src,'old','exec'),ns); ns['_addon_path']=S._addon_path; ns['apply_branding']()
-    assert 'cancel_futures=True)\n        return False' in open('/tmp/x38/plugin.video.jacktook/lib/search.py').read(),'old state'
+    assert len(sys.argv)>2 or 'cancel_futures=True)\n        return False' in open('/tmp/x38/plugin.video.jacktook/lib/search.py').read(),'old state'
 S.apply_branding(); n=S.apply_branding(); print(mode,'second pass changes',n)
 J='/tmp/x38/plugin.video.jacktook/'; H='/tmp/x38/plugin.video.themoviedb.helper/resources/'
 os.name='nt'; real=builtins.__import__

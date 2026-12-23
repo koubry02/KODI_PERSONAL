@@ -15,6 +15,8 @@ from urllib.request import Request, urlopen
 
 import xbmcaddon
 
+from resources.lib import files as disk
+
 ADDON_ID = 'service.kodipersonal.setup'
 TMDBH = 'plugin.video.themoviedb.helper'
 WEEK, DAY = 7 * 86400, 86400
@@ -129,7 +131,7 @@ class Store(object):
         self.path = os.path.join(folder, 'ratings.json')
         try:
             with open(self.path, 'r', encoding='utf-8') as fh:
-                self.data = json.load(fh)
+                self.data = {str(k): v for k, v in json.load(fh).items() if isinstance(v, dict)}
         except Exception:
             self.data = {}
 
@@ -150,10 +152,7 @@ class Store(object):
         if len(self.data) > KEEP:
             self.data = dict(sorted(self.data.items(), key=lambda kv: kv[1].get('t', 0))[-KEEP:])
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        tmp = self.path + '.tmp'
-        with open(tmp, 'w', encoding='utf-8') as fh:
-            json.dump(self.data, fh)
-        os.replace(tmp, self.path)
+        disk.write(self.path, json.dumps(self.data))
 
 
 def _number(value):

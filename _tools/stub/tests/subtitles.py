@@ -38,7 +38,7 @@ play('a',['eng','fre']); eq(S(),('original',0,False,0),'no choice yet: untouched
 W['cur']=1;W['on']=True; go(2); eq(S()[0],'French','turned on French')
 play('b',['eng','fre/forced','fre/SDH','fre']); eq(S(),('French',3,True,0),'next film: full French on')
 play('c',['eng'],on=True); eq((W['on'],len(W['ran'])),(False,1),'no French: search, never English')
-W['tr']=tr('eng','eng'); W['cur']=1; W['on']=True; go(3); eq(S()[0],'French','search result in English is not a choice')
+eq(('subtitle_search.py' in W['ran'][0] and W['ran'][0].rstrip(')').endswith('French')),True,'the search is ours, no window'); W['tr']=tr('eng','fre'); W['cur']=1; W['on']=True; go(3); eq((S()[0],len(W['ran'])),('French',1),'found: rule stays, one search')
 W['on']=False; go(2); eq(S()[0],'none','turned off')
 play('d',['eng','fre'],on=True); eq(S(),('none',0,False,0),'next film: off')
 W['file']=None; go(); play('e',['ara','eng'],on=False); eq(S()[2],False,'still off'); W['on']=True; go(2); eq(S()[0],'Arabic','on again in Arabic')

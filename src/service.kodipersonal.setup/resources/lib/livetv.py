@@ -18,6 +18,8 @@ import xbmc
 import xbmcaddon
 import xbmcvfs
 
+from resources.lib import files as disk
+
 IPTV = 'pvr.iptvsimple'
 SOURCE_SETTING = 'livetv_source'
 LAST_SETTING = 'livetv_refreshed'
@@ -110,7 +112,7 @@ def build(url, progress=None, timeout=60):
             progress(kept, dropped)
     with open(tmp, 'w', encoding='utf-8') as fh:
         fh.write('\n'.join(out) + '\n')
-    os.replace(tmp, local_path())
+    disk.swap(tmp, local_path())
     return kept, dropped
 
 
