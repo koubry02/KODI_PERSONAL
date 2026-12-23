@@ -11,6 +11,8 @@ import time
 import xbmc
 import xbmcgui
 
+from resources.lib import kstate
+
 SEARCH_WINDOW = 'ActivateWindow(1105)'   # Arctic Fuse 3 search (Custom_1105_Search.xml)
 # Y in YouTube and Live TV searches there; everywhere else the search above
 # (films, series and people while typing, resources/lib/quicksearch.py).
@@ -24,13 +26,13 @@ STOP_SECONDS = 3.0      # B twice within this time stops playback
 
 
 def _in_fullscreen():
-    return (xbmc.getCondVisibility('Window.IsActive(fullscreenvideo)')
-            or xbmc.getCondVisibility('Window.IsActive(fullscreenlivetv)'))
+    return (kstate.fullscreen_video()
+            or (kstate.window() == kstate.FULLSCREEN_LIVETV))
 
 
 def background_playing():
     """Something plays while the user browses (the mini player is showing)."""
-    return bool(xbmc.getCondVisibility('Player.HasMedia')) and not _in_fullscreen()
+    return kstate.has_media() and not _in_fullscreen()
 
 
 def _stop_with_notice(log):
@@ -112,11 +114,11 @@ def handle(name, addon_id, log):
         # View: stop what plays behind the menus, otherwise start Aerial.
         if playing_behind:
             _stop_with_notice(log)
-        elif not xbmc.getCondVisibility('Player.HasMedia'):
+        elif not kstate.has_media():
             xbmc.executebuiltin('ActivateScreensaver')
     elif name == 'play':
         # Play/Pause: pause or resume what is playing, otherwise play the selected title.
-        if xbmc.getCondVisibility('Player.HasMedia'):
+        if kstate.has_media():
             xbmc.executebuiltin('PlayerControl(Play)')
         else:
             xbmc.executebuiltin('Action(Play)')
@@ -125,7 +127,7 @@ def handle(name, addon_id, log):
         _switch_tab(-1 if name == 'tabprev' else 1, log)
     elif name == 'playerback':
         # B while watching: ask first, a second press within three seconds stops.
-        if not xbmc.getCondVisibility('Player.HasMedia'):
+        if not kstate.has_media():
             return True
         home = xbmcgui.Window(10000)
         try:

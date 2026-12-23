@@ -12,6 +12,7 @@ class Player:
     def __init__(s): pass
     def getPlayingFile(s): return 'http://x'
     def isPlaying(s): return ST['play']
+    def isPlayingVideo(s): return ST['play']
 x.LOGINFO=x.LOGERROR=x.LOGWARNING=1; x.Player=Player; g.Window=Win; g.WindowXMLDialog=object; g.WindowXML=object; x.Monitor=object
 x.executebuiltin=RAN.append
 x.getCondVisibility=lambda c: ST['play'] if c=='Player.HasVideo' else ST['card'] if 'playing_next' in c else False

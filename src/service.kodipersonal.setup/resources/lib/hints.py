@@ -39,9 +39,9 @@ PASSIVE_DIALOGS = frozenset([0, 9999, 10138, 10160, 10104, 10107, 10120])
 def blocking_dialog():
     """Id of a dialog that really covers the screen (keyboard, select, OK,
     context menu, add-on windows), else 0."""
-    if xbmc.getCondVisibility('Window.IsVisible(virtualkeyboard)'):
-        return 10103
     top = xbmcgui.getCurrentWindowDialogId()
+    if top in (10138, 10160) and xbmc.getCondVisibility('Window.IsVisible(virtualkeyboard)'):
+        return 10103            # the keyboard behind a spinner
     if top in PASSIVE_DIALOGS or 11100 <= top <= 11199 or 1100 <= top <= 1199:
         return 0
     return top
@@ -70,15 +70,15 @@ def _a_label(window_id, focus):
         return 'Watch'
     if window_id == 11104:
         return 'Play'
-    if xbmc.getCondVisibility('ListItem.IsFolder'):
+    kind = xbmc.getInfoLabel('ListItem.DBType')
+    if kind in ('tvshow', 'season', 'set'):
         return 'Open'
     # Same rule as the skin patch "A on a new film opens its page".
-    kind = xbmc.getInfoLabel('ListItem.DBType')
     if kind in ('movie', 'episode'):
-        if xbmc.getCondVisibility('ListItem.IsResumable'):
+        if xbmc.getInfoLabel('ListItem.PercentPlayed') not in ('', '0'):
             return 'Resume'
         return 'Play' if kind == 'episode' else 'Open'
-    if xbmc.getCondVisibility('ListItem.IsPlayable'):
+    if xbmc.getInfoLabel('ListItem.Property(IsPlayable)').lower() == 'true':
         return 'Play'
     return 'Select'
 

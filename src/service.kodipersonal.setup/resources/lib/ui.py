@@ -17,6 +17,8 @@
 import xbmcaddon
 import xbmcgui
 
+from resources.lib import kstate
+
 ADDON_PATH = xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 
 COLOURS = {'ready': 'FF66BB6A', 'todo': 'B3FFFFFF', 'attention': 'FFE8AA28', '': 'B3FFFFFF'}
@@ -43,7 +45,7 @@ def run_modal(window):
     def watch():
         monitor, seen, gone = xbmc.Monitor(), False, 0
         while not done.wait(0.25) and not monitor.abortRequested():
-            if xbmc.getCondVisibility('System.HasActiveModalDialog'):
+            if kstate.dialog_open():
                 seen, gone = True, 0
             elif seen:
                 gone += 1

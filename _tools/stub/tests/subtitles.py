@@ -12,6 +12,8 @@ x.getCondVisibility=lambda c: bool(W['file']) if 'HasVideo' in c else False
 x.executebuiltin=lambda c: W['ran'].append(c)
 class P:
     def getPlayingFile(s): return W['file']
+    def isPlayingVideo(s): return bool(W['file'])
+    def isPlaying(s): return bool(W['file'])
 g.WindowXMLDialog=g.WindowXML=object; x.Player=P; x.Monitor=object; g.Window=object
 def rpc(m,p):
     if m=='Settings.GetSettingValue': return {'result':{'value':W['set'][p['setting']]}}
@@ -22,6 +24,7 @@ def rpc(m,p):
         else: W['cur']=p['subtitle']; W['on']=True
 class A:
     def getSetting(s,k): return 'true'
+x.getInfoLabel=lambda k:''
 from resources.lib import tickers
 T=[1000.0]; tickers.time=types.SimpleNamespace(time=lambda:T[0])
 s=tickers.SubtitlesAuto(A(),lambda *a:None,rpc)

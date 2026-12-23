@@ -21,6 +21,8 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import kstate
+
 CHECK_REVISION = 'xbox-check-3'
 KEYTEST_FILE = 'kodipersonal_keytest.xml'
 
@@ -140,9 +142,9 @@ class XboxCheck(object):
                          xbmc.LOGERROR)
 
     def _ready_for_dialog(self):
-        return (xbmc.getCondVisibility('Window.IsActive(home)')
-                and not xbmc.getCondVisibility('Player.HasMedia')
-                and not xbmc.getCondVisibility('System.HasActiveModalDialog'))
+        return (kstate.on_home()
+                and not kstate.has_media()
+                and not kstate.dialog_open())
 
     def run(self):
         text, _ = build_report(self.service_version, self.log)
