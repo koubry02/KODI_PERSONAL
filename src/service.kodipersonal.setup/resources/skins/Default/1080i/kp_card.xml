@@ -76,14 +76,14 @@
                 <visible>!String.IsEmpty(Window.Property(hint1.pressed))</visible>
                 <animation effect="fade" start="0" end="100" time="80">Visible</animation>
                 <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
-            <control type="image"><width>40</width><height>40</height>
-                <texture>kp/btn_$INFO[Window.Property(hint1.key)].png</texture>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint1.key)].png</texture>
                 <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint1.pressed))">Conditional</animation></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint1.label)]</label>
                 <visible>String.IsEmpty(Window.Property(hint1.pressed))</visible></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint1.label)]</label>
                 <visible>!String.IsEmpty(Window.Property(hint1.pressed))</visible></control>
@@ -96,14 +96,14 @@
                 <visible>!String.IsEmpty(Window.Property(hint2.pressed))</visible>
                 <animation effect="fade" start="0" end="100" time="80">Visible</animation>
                 <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
-            <control type="image"><width>40</width><height>40</height>
-                <texture>kp/btn_$INFO[Window.Property(hint2.key)].png</texture>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint2.key)].png</texture>
                 <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint2.pressed))">Conditional</animation></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint2.label)]</label>
                 <visible>String.IsEmpty(Window.Property(hint2.pressed))</visible></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint2.label)]</label>
                 <visible>!String.IsEmpty(Window.Property(hint2.pressed))</visible></control>
@@ -116,14 +116,14 @@
                 <visible>!String.IsEmpty(Window.Property(hint3.pressed))</visible>
                 <animation effect="fade" start="0" end="100" time="80">Visible</animation>
                 <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
-            <control type="image"><width>40</width><height>40</height>
-                <texture>kp/btn_$INFO[Window.Property(hint3.key)].png</texture>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint3.key)].png</texture>
                 <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint3.pressed))">Conditional</animation></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint3.label)]</label>
                 <visible>String.IsEmpty(Window.Property(hint3.pressed))</visible></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint3.label)]</label>
                 <visible>!String.IsEmpty(Window.Property(hint3.pressed))</visible></control>
@@ -136,14 +136,14 @@
                 <visible>!String.IsEmpty(Window.Property(hint4.pressed))</visible>
                 <animation effect="fade" start="0" end="100" time="80">Visible</animation>
                 <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
-            <control type="image"><width>40</width><height>40</height>
-                <texture>kp/btn_$INFO[Window.Property(hint4.key)].png</texture>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint4.key)].png</texture>
                 <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint4.pressed))">Conditional</animation></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint4.label)]</label>
                 <visible>String.IsEmpty(Window.Property(hint4.pressed))</visible></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint4.label)]</label>
                 <visible>!String.IsEmpty(Window.Property(hint4.pressed))</visible></control>
