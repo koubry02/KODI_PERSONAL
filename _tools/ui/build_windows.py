@@ -40,14 +40,14 @@ def hints_group(top=990):
                 <visible>!String.IsEmpty(Window.Property(hint{i}.pressed))</visible>
                 <animation effect="fade" start="0" end="100" time="80">Visible</animation>
                 <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
-            <control type="image"><width>40</width><height>40</height>
-                <texture>kp/btn_$INFO[Window.Property(hint{i}.key)].png</texture>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint{i}.key)].png</texture>
                 <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint{i}.pressed))">Conditional</animation></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>{font_small}</font><textcolor>{text2}</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint{i}.label)]</label>
                 <visible>String.IsEmpty(Window.Property(hint{i}.pressed))</visible></control>
-            <control type="label"><left>52</left><width>200</width><height>40</height>
+            <control type="label"><left>50</left><width>200</width><height>35</height>
                 <font>{font_small}</font><textcolor>{text}</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint{i}.label)]</label>
                 <visible>!String.IsEmpty(Window.Property(hint{i}.pressed))</visible></control>
