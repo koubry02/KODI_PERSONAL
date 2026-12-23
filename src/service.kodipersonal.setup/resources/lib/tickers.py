@@ -311,9 +311,9 @@ class EmptyTab(object):
     draws the Home properties KP.Empty.title and KP.Empty.text."""
 
     WAIT = 5            # rows and the channel list need a moment
-    TEXT = {11104: ('Nothing from YouTube yet', 'Sign in under Menu, Setup, YouTube'),
-            11106: ('No channels yet', 'Add your playlist under Menu, Setup, Live TV')}
-    OTHER = ('Nothing to show yet', 'Check the connection, and your accounts under Menu, Setup')
+    TEXT = {11104: ('Nothing from YouTube yet', 'Sign in under Menu, Accounts, YouTube'),
+            11106: ('No channels yet', 'Add your playlist under Menu, Accounts, Live TV')}
+    OTHER = ('Nothing to show yet', 'Check the connection, and your accounts under Menu, Accounts')
 
     def __init__(self, addon, log, jsonrpc):
         self.log, self.home, self.window, self.since = log, xbmcgui.Window(10000), None, 0
@@ -337,6 +337,10 @@ class EmptyTab(object):
             self._show('', '')
         if window != 10000 and not 11101 <= window <= 11104 and window != 11106:
             return
+        if xbmc.getCondVisibility('System.HasActiveModalDialog | Window.IsVisible(movieinformation)'):
+            self._show('', '')        # a film's page or a menu is on top
+            self.since = time.time()
+            return
         if self._filled(window):
             self._show('', '')
             self.since = time.time()
@@ -344,25 +348,41 @@ class EmptyTab(object):
             self._show(*self.TEXT.get(window, self.OTHER))
 
 
-_LANG_CODES = {
-    'french': ('fre', 'fra', 'fr', 'french', 'francais', 'français'),
-    'english': ('eng', 'en', 'english'),
-    'arabic': ('ara', 'ar', 'arabic'),
-}
+def _same_text(track):
+    """0 for normal subtitles, more for the ones to use only when nothing else
+    is there: with sound descriptions, commentary. Forced ones (only the
+    foreign parts) are never what somebody who turned subtitles on wants."""
+    name = str(track.get('name') or '').lower()
+    return (2 if 'comment' in name else 0) + \
+        (1 if track.get('isimpaired') or 'sdh' in name else 0)
+
+
+def pick_subtitle(tracks, want):
+    """Index of the track in language WANT (two letters), or None."""
+    fits = [t for t in tracks if _two_letters(t.get('language')) == want
+            and not t.get('isforced') and 'forced' not in str(t.get('name') or '').lower()]
+    return min(fits, key=_same_text).get('index') if fits else None
 
 
 class SubtitlesAuto(object):
-    """Subtitles without asking (owner, 2026-12-01). Kodi already turns on a
-    track in the subtitle language when the file has one. When it has none,
-    start the subtitle search; with "first match" on, Kodi downloads the
-    first result by itself. Movies and episodes only (not YouTube, not TV)."""
+    """Subtitles stay the way you left them (owner, 2026-12-23): turned on in
+    one video, on everywhere in that language; turned off, off everywhere.
 
-    DELAY = 4.0
+    The choice lives in Kodi's own setting (locale.subtitlelanguage: a language
+    name, or 'none'), so Options, Playback shows the same thing and the online
+    search asks for the same language. Every way of choosing counts: our list,
+    Kodi's own page, a remote's subtitle key, an online search. A video without
+    the language starts the online search when that switch is on."""
+
+    SETTING = 'locale.subtitlelanguage'
+    NO_CHOICE = ('', 'original', 'default', 'forced_only')
+    SETTLE = 4.0        # seconds: the file and Kodi's own choice are in place
 
     def __init__(self, addon, log, jsonrpc):
         self.log, self.jsonrpc = log, jsonrpc
         self.player = xbmc.Player()
-        self.file, self.started_at, self.done = None, 0.0, True
+        self.file, self.started_at, self.done, self.last = None, 0.0, True, None
+        self.searching = False
         # Once: turn on "download the first match" (the Options switch can
         # still turn it off afterwards).
         try:
@@ -379,43 +399,89 @@ class SubtitlesAuto(object):
         except Exception:
             return None
 
+    def _look(self):
+        """(tracks, state): state is 'off' or the language on screen, two
+        letters ('' when the track does not say). None when nothing is known."""
+        now = (self.jsonrpc('Player.GetProperties', {'playerid': 1, 'properties': [
+            'subtitles', 'currentsubtitle', 'subtitleenabled']}) or {}).get('result')
+        if not now:
+            return None, None
+        tracks = now.get('subtitles') or []
+        if not tracks:
+            return tracks, None
+        if not now.get('subtitleenabled'):
+            return tracks, 'off'
+        return tracks, _two_letters((now.get('currentsubtitle') or {}).get('language'))
+
+    def _set(self, **what):
+        self.jsonrpc('Player.SetSubtitle', dict({'playerid': 1}, **what))
+
+    def _remember(self, state):
+        """The user changed the subtitles: that is the rule from now on."""
+        if state == 'off':
+            value = 'none'
+        elif state:
+            value = (xbmc.convertLanguage(state, xbmc.ENGLISH_NAME) or '').split(';')[0].strip()
+        else:
+            return            # a track that does not name its language
+        if value and value != self._setting(self.SETTING):
+            self.jsonrpc('Settings.SetSettingValue', {'setting': self.SETTING, 'value': value})
+            self.log('Subtitles: "{}" for every video from now on.'.format(value))
+
+    def _start(self, youtube):
+        """Once per video: bring back the choice."""
+        choice = str(self._setting(self.SETTING) or '')
+        tracks, state = self._look()
+        tracks = tracks or []
+        if choice.lower() in self.NO_CHOICE:
+            return
+        if choice.lower() == 'none':
+            if state not in (None, 'off'):
+                self._set(subtitle='off')
+                self.log('Subtitles: off, as chosen before.')
+            return
+        index = pick_subtitle(tracks, _two_letters(choice))
+        if index is not None:
+            self._set(subtitle=index, enable=True)
+            self.log('Subtitles: {}, as chosen before (track {}).'.format(choice, index))
+            return
+        if state not in (None, 'off'):
+            self._set(subtitle='off')     # never another language by itself
+        if youtube or not self._setting('subtitles.downloadfirst'):
+            self.log('Subtitles: none in {} here.'.format(choice))
+            return
+        self.log('Subtitles: none in {} inside the file; searching.'.format(choice))
+        self.searching = True
+        xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
+
     def tick(self):
         if not xbmc.getCondVisibility('Player.HasVideo'):
-            self.file, self.done = None, True
+            self.file, self.done, self.last = None, True, None
             return
         try:
             current = self.player.getPlayingFile()
         except Exception:
             return
         if current != self.file:
-            self.file, self.started_at, self.done = current, time.time(), False
+            self.file, self.started_at, self.done, self.last = current, time.time(), False, None
+            self.searching = False
             return
-        if self.done or time.time() - self.started_at < self.DELAY:
+        if xbmc.getCondVisibility('PVR.IsPlayingTV') or xbmc.getCondVisibility('VideoPlayer.Content(livetv)'):
             return
-        self.done = True
-        if xbmc.getCondVisibility('PVR.IsPlayingTV') or 'plugin.video.youtube' in current \
-                or xbmc.getCondVisibility('VideoPlayer.Content(livetv)'):
+        if not self.done:
+            if time.time() - self.started_at >= self.SETTLE:
+                self.done = True
+                self._start('youtube' in current or 'googlevideo' in current)
             return
-        if not self._setting('subtitles.downloadfirst'):
+        state = self._look()[1]
+        if state is None or state == self.last:
             return
-        want = str(self._setting('locale.subtitlelanguage') or '').lower()
-        if want in ('', 'none', 'original', 'default', 'forced_only'):
-            return
-        codes = _LANG_CODES.get(want, (want,))
-        try:
-            streams = [str(x).lower() for x in self.player.getAvailableSubtitleStreams()]
-        except Exception:
-            streams = []
-        index = next((i for i, lang in enumerate(streams)
-                      if any(lang.startswith(c) for c in codes)), None)
-        if index is not None:
-            # The file has its own track in that language: use it.
-            self.player.setSubtitleStream(index)
-            self.player.showSubtitles(True)
-            self.log('Subtitles: using the file\'s own {} track.'.format(want))
-            return
-        self.log('Subtitles: none in {} inside the file; searching.'.format(want))
-        xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
+        before, self.last = self.last, state
+        if self.searching and time.time() - self.started_at < 60:
+            # Our own search is running: what it puts on is not a choice.
+            self.searching = state == 'off'
+        elif before is not None:
+            self._remember(state)
 
 
 _NOT_THE_FILM = ('comment', 'descri', 'narrat', 'impaired', 'karaoke', 'isolated')

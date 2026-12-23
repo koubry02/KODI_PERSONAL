@@ -60,9 +60,13 @@ def tab_windows():
             slots = json.load(fh).get('active_slots', [])
     except Exception:
         return [10000]
+    from resources.lib import tabs
+    away = tabs.hidden()
     ids = []
     for entry in slots:
         slot = str(entry.get('slot', ''))
+        if slot in away:
+            continue
         if slot == 'home':
             ids.append(10000)
         elif slot.isdigit():
@@ -140,9 +144,8 @@ def handle(name, addon_id, log):
         # Audio, Stop after this episode, Sleep timer), run by the idle loop.
         return 'player_menu'
     elif name == 'menu':
-        # Menu: the Options menu, same as the gear icon in the top bar (Setup,
-        # Aerial, Settings, Exit).
-        xbmc.executebuiltin('ActivateWindow(1170)')
+        # Menu: the Options menu, same as the sliders icon in the top bar.
+        return 'options.menu'
     else:
         return False
     return True

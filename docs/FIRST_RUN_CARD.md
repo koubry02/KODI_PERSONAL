@@ -13,8 +13,8 @@ Full guide: [FIRST_RUN.md](FIRST_RUN.md). Source address:
    Arctic Fuse 3, TMDbHelper, Jacktook, a4kSubtitles, then Setup.
 5. Settings > Interface > Skin > Arctic Fuse 3 (if not already).
 6. Quit and open Kodi twice.
-7. Setup page: Stremio, debrid, Trakt, ratings, Live TV. Then Test everything.
+7. Accounts page: Stremio, debrid, Trakt, ratings, Live TV. Then Test everything.
 
 Arctic Fuse 3 stays at 77% while it unpacks: give it 20 minutes, inside Kodi.
 Anything else stuck for more than 5 minutes: quit Kodi, open it again, continue with the next
-missing one. The Menu button opens Options and Setup at any time.
+missing one. The Menu button opens Options and Accounts at any time.

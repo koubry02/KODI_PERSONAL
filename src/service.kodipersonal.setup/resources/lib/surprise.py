@@ -48,7 +48,11 @@ class Surprise(object):
 
     def open(self):
         kinds = [('movie', 'A movie'), ('tv', 'A series')]
-        pick = xbmcgui.Dialog().select('Surprise me', [k[1] for k in kinds])
+        from resources.lib import ui
+        pick = ui.select('Surprise me', [
+            {'label': 'A movie', 'line': 'Well rated, not seen yet', 'icon': 'special://skin/extras/icons/film.png'},
+            {'label': 'A series', 'line': 'Well rated, not started yet', 'icon': 'special://skin/extras/icons/tv.png'},
+        ], layout='side')
         if pick < 0:
             return
         tmdb_type = kinds[pick][0]

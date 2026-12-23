@@ -4,8 +4,8 @@
 # One short list, only what makes sense for what is playing:
 #   Change source           movies and episodes from the sources add-on: the
 #                           source list for this title, best first (source rules)
-#   Subtitles               Kodi's subtitle panel
-#   Audio                   Kodi's audio panel
+#   Subtitles               Off, each language in the video, search online, timing
+#   Audio                   each language in the video, timing
 #   Stop after this episode episodes: no next-episode countdown, playback ends
 #                           with this one (press again to undo)
 #   Sleep timer             15, 30, 60 or 90 minutes, or Off when one is set
@@ -25,6 +25,11 @@ STOP_AFTER_PROPERTY = 'kodipersonal.stop_after'
 SLEEP_PROPERTY = 'kodipersonal.sleep_until'
 # The sources add-on's next-episode card (its window file name).
 NEXT_CARD = 'playing_next.xml'
+_IC = 'special://skin/extras/icons/{}.png'
+ICONS = {'source': _IC.format('bars-staggered'), 'subtitles': _IC.format('closed-captioning'),
+         'audio': _IC.format('volume'), 'stopafter': _IC.format('circle-stop'),
+         'sleep': _IC.format('moon'), 'listen': _IC.format('headphones'),
+         'screenoff': _IC.format('eye-slash'), 'picture': _IC.format('display')}
 
 
 def _info(label):
@@ -90,8 +95,9 @@ class PlayerMenu(object):
         if now['has_source']:
             entries.append(('source', 'Change source', 'Pick another copy of this {}'.format(
                 'episode' if now['episode'] else 'movie')))
-        entries.append(('subtitles', 'Subtitles', 'Language, size, timing'))
-        entries.append(('audio', 'Audio', 'Track and language'))
+        tracks = self._tracks()
+        entries.append(('subtitles', 'Subtitles', self._current(tracks, 'subtitle')))
+        entries.append(('audio', 'Audio', self._current(tracks, 'audio')))
         if now['episode']:
             on = self.home.getProperty(STOP_AFTER_PROPERTY) == self._episode_key(now)
             entries.append(('stopafter', 'Stop after this episode',
@@ -102,8 +108,10 @@ class PlayerMenu(object):
             entries.append(('listen', 'Listen only', 'On: next videos play as audio' if self._listen_on()
                             else 'Off: video and sound'))
         entries.append(('screenoff', 'Screen off', 'Keeps playing; any button wakes the screen'))
+        entries.append(('picture', 'Picture', 'Zoom, brightness, 3D'))
         from resources.lib import ui
-        rows = [{'label': label, 'line': label2} for _key, label, label2 in entries]
+        rows = [{'label': label, 'line': label2, 'icon': ICONS.get(key, '')}
+                for key, label, label2 in entries]
         choice = ui.select('Playback', rows, subtitle=now['show'] or now['title'], layout='side',
                            hints=[('a', 'Select'), ('b', 'Back')])
         if choice < 0:
@@ -113,18 +121,114 @@ class PlayerMenu(object):
         if key == 'source':
             self._change_source(now)
         elif key == 'subtitles':
-            xbmc.executebuiltin('ActivateWindow(osdsubtitlesettings)')
+            self.tracks('subtitle')
         elif key == 'audio':
-            xbmc.executebuiltin('ActivateWindow(osdaudiosettings)')
+            self.tracks('audio')
         elif key == 'stopafter':
             self._toggle_stop_after(now)
         elif key == 'sleep':
             self._sleep_timer()
         elif key == 'listen':
             self._toggle_listen()
+        elif key == 'picture':
+            xbmc.executebuiltin('ActivateWindow(osdvideosettings)')
         elif key == 'screenoff':
             from resources.lib import ui
             ui.screen_off(now['show'] or now['title'])
+
+    # ---- subtitles and audio: one short list each ---------------------------
+
+    @staticmethod
+    def _rpc(method, **params):
+        try:
+            return json.loads(xbmc.executeJSONRPC(json.dumps(
+                {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}))).get('result')
+        except ValueError:
+            return None
+
+    def _tracks(self):
+        return self._rpc('Player.GetProperties', playerid=1, properties=[
+            'subtitles', 'currentsubtitle', 'subtitleenabled',
+            'audiostreams', 'currentaudiostream']) or {}
+
+    @staticmethod
+    def _language(track):
+        code = (track.get('language') or '').strip()
+        name = xbmc.convertLanguage(code, xbmc.ENGLISH_NAME) if code and code != 'und' else ''
+        return (name or '').split(';')[0].strip() or 'Unknown language'
+
+    def _current(self, tracks, kind):
+        if kind == 'subtitle' and not tracks.get('subtitleenabled'):
+            return 'Off'
+        track = tracks.get('currentsubtitle' if kind == 'subtitle' else 'currentaudiostream') or {}
+        return self._language(track) if track else 'Off' if kind == 'subtitle' else 'Track and language'
+
+    @staticmethod
+    def _sound(track):
+        codec = (track.get('codec') or '').lower()
+        names = (('truehd_atmos', 'Dolby Atmos'), ('eac3_ddp_atmos', 'Dolby Atmos'), ('truehd', 'Dolby TrueHD'),
+                 ('eac3', 'Dolby Digital Plus'), ('ac3', 'Dolby Digital'), ('dtshd_ma', 'DTS-HD'),
+                 ('dts', 'DTS'), ('aac', 'AAC'), ('opus', 'Opus'), ('flac', 'FLAC'))
+        name = next((n for key, n in names if codec.startswith(key)), codec.upper())
+        layout = {1: 'Mono', 2: 'Stereo', 6: '5.1', 8: '7.1'}.get(track.get('channels'), '')
+        return ' '.join(x for x in (name, layout) if x)
+
+    def _track_line(self, track, kind):
+        words = [self._sound(track)] if kind == 'audio' else []
+        if track.get('isforced'):
+            words.append('Only foreign parts')
+        if track.get('isimpaired'):
+            words.append('With sound descriptions')
+        name = (track.get('name') or '').lower()
+        if 'commentary' in name:
+            words.append('Commentary')
+        elif kind == 'subtitle' and 'sdh' in name and not track.get('isimpaired'):
+            words.append('With sound descriptions')
+        return ', '.join(w for w in words if w)
+
+    def tracks(self, kind):
+        """The languages of this video. A picks and closes, B closes."""
+        if not xbmc.getCondVisibility('Player.HasVideo'):
+            return
+        from resources.lib import ui
+        have = self._tracks()
+        subs = kind == 'subtitle'
+        streams = have.get('subtitles' if subs else 'audiostreams') or []
+        on = bool(have.get('subtitleenabled')) if subs else True
+        current = (have.get('currentsubtitle' if subs else 'currentaudiostream') or {}).get('index')
+        rows, todo = [], []
+        if subs:
+            rows.append({'label': 'Off', 'status': '' if on and streams else 'ready'})
+            todo.append(('off', None))
+        for track in streams:
+            rows.append({'label': self._language(track), 'line': self._track_line(track, kind),
+                         'status': 'ready' if on and track.get('index') == current else ''})
+            todo.append(('track', track.get('index')))
+        preselect = next((i for i, row in enumerate(rows) if row.get('status')), 0)
+        if subs:
+            rows.append({'label': 'Search online', 'line': 'When your language is missing',
+                         'icon': _IC.format('magnifying-glass')})
+            todo.append(('search', None))
+        rows.append({'label': 'Timing and size' if subs else 'Timing and volume',
+                     'line': 'When it is early or late', 'icon': _IC.format('sliders')})
+        todo.append(('more', None))
+        pick = ui.select('Subtitles' if subs else 'Audio', rows, layout='side', preselect=preselect,
+                         subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
+        if pick < 0:
+            return
+        what, index = todo[pick]
+        self.log('Playback menu: {} {}'.format(kind, what))
+        if what == 'off':
+            self._rpc('Player.SetSubtitle', playerid=1, subtitle='off')
+        elif what == 'track' and subs:
+            self._rpc('Player.SetSubtitle', playerid=1, subtitle=index, enable=True)
+        elif what == 'track':
+            self._rpc('Player.SetAudioStream', playerid=1, stream=index)
+        elif what == 'search':
+            xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
+        else:
+            xbmc.executebuiltin('ActivateWindow({})'.format(
+                'osdsubtitlesettings' if subs else 'osdaudiosettings'))
 
     # ---- actions ------------------------------------------------------------
 
@@ -186,7 +290,8 @@ class PlayerMenu(object):
         labels = ['{} minutes'.format(m) for m in minutes]
         if self.home.getProperty(SLEEP_PROPERTY):
             labels.append('Off')
-        choice = xbmcgui.Dialog().select('Sleep timer', labels)
+        from resources.lib import ui
+        choice = ui.select('Sleep timer', [{'label': x} for x in labels], layout='side')
         if choice < 0:
             return
         xbmc.executebuiltin('CancelAlarm({},true)'.format(SLEEP_ALARM))

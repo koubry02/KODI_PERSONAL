@@ -258,7 +258,8 @@ def run_button_test(media_dir, log):
             'Xbox controller' if pick == 0 else 'media remote'), steps, media_dir)
         _current = window
         window.timer.start()
-        window.doModal()
+        from resources.lib import ui
+        ui.run_modal(window)
         window.closing = True
         results = list(window.results)
         del window

@@ -52,7 +52,6 @@ SLOTS = 5
 SEARCH_LABEL = {11104: 'Search YouTube', 11106: 'Search channels'}
 TAB_BAR = 300        # AF3: focus on the tabs
 ROW_NAMES = 601      # AF3 cinema layout: the row names (chips)
-INFO_TYPES = ('movie', 'tvshow', 'season', 'episode', 'set')
 
 
 def _focus_id():
@@ -71,10 +70,14 @@ def _a_label(window_id, focus):
         return 'Watch'
     if window_id == 11104:
         return 'Play'
-    if xbmc.getInfoLabel('ListItem.DBType') in INFO_TYPES:
-        return 'Details'           # AF3 opens the details page from a row
     if xbmc.getCondVisibility('ListItem.IsFolder'):
         return 'Open'
+    # Same rule as the skin patch "A on a new film opens its page".
+    kind = xbmc.getInfoLabel('ListItem.DBType')
+    if kind in ('movie', 'episode'):
+        if xbmc.getCondVisibility('ListItem.IsResumable'):
+            return 'Resume'
+        return 'Play' if kind == 'episode' else 'Open'
     if xbmc.getCondVisibility('ListItem.IsPlayable'):
         return 'Play'
     return 'Select'

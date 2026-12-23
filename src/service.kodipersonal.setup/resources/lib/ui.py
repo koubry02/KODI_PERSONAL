@@ -24,7 +24,35 @@ COLOURS = {'ready': 'FF66BB6A', 'todo': 'B3FFFFFF', 'attention': 'FFE8AA28', '':
 ACTION_BACK = (9, 10, 92)  # parent dir, previous menu, back
 # Which hint glows for an action (every press gets a visible reaction).
 ACTION_KEY = {7: 'a', 100: 'a', 9: 'b', 10: 'b', 92: 'b', 117: 'x', 11: 'y'}
-PRESS_MS = 200  # how long the glow shows before a press closes the window
+PRESS_MS = 70  # how long the glow shows before a press closes the window
+
+
+def run_modal(window):
+    """doModal() that also ends when Kodi closes the window itself (Home button,
+    Dialog.Close). Plain doModal() keeps waiting then, and with it the whole
+    service: no menu, no next episode, no start picture until a restart."""
+    import threading
+    import xbmc
+    done = threading.Event()
+
+    def watch():
+        monitor, seen, gone = xbmc.Monitor(), False, 0
+        while not done.wait(0.25) and not monitor.abortRequested():
+            if xbmc.getCondVisibility('System.HasActiveModalDialog'):
+                seen, gone = True, 0
+            elif seen:
+                gone += 1
+                if gone >= 2:
+                    window.close()
+                    return
+
+    watcher = threading.Thread(target=watch)
+    watcher.daemon = True
+    watcher.start()
+    try:
+        window.doModal()
+    finally:
+        done.set()
 
 
 def _flash(window, action_id):
@@ -106,7 +134,7 @@ def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glo
     window = _ListWindow('kp_list.xml', ADDON_PATH, 'Default', '1080i', spec={
         'title': title, 'subtitle': subtitle, 'rows': rows, 'preselect': preselect,
         'layout': layout, 'hints': hints, 'glow': glow})
-    window.doModal()
+    run_modal(window)
     choice = window.choice
     del window
     return choice
@@ -144,7 +172,7 @@ def card(title, buttons, kicker='', meta='', text='', poster='', fanart='', glow
     window = _CardWindow('kp_card.xml', ADDON_PATH, 'Default', '1080i', spec={
         'title': title, 'buttons': buttons, 'kicker': kicker, 'meta': meta, 'text': text,
         'poster': poster, 'fanart': fanart, 'glow': glow, 'hints': hints})
-    window.doModal()
+    run_modal(window)
     choice = window.choice
     del window
     return choice
@@ -168,5 +196,5 @@ class _ScreenOff(xbmcgui.WindowXMLDialog):
 def screen_off(title=''):
     """Black screen with a faint drifting clock; playback keeps going."""
     window = _ScreenOff('kp_screenoff.xml', ADDON_PATH, 'Default', '1080i', title=title)
-    window.doModal()
+    run_modal(window)
     del window

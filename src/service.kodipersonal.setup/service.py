@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.48'
+SERVICE_VERSION = '1.0.49'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -823,6 +823,8 @@ def deploy_menu():
         log('Could not list menu source folder {}: {}'.format(MENU_DIR, exc), xbmc.LOGWARNING)
         return
 
+    from resources.lib import tabs
+    away = tabs.hidden()
     deployed_names = set()
     changed = False
     for name in names:
@@ -832,6 +834,8 @@ def deploy_menu():
         if src_data is None:
             log('Could not read menu file {}; skipping.'.format(src), xbmc.LOGWARNING)
             continue
+        if name == 'skinvariables-shortcut-hubs.json' and away:
+            src_data = tabs.hubs(src_data, away)
         deployed_names.add(name)
         if _read_bytes(dest) == src_data:
             log('Menu file {} already current.'.format(name))
@@ -864,6 +868,12 @@ def deploy_menu():
         return
 
     active_slots, known_slots = _read_slots_manifest()
+    # Room in the bar for every tab, also one that is hidden for now.
+    hub_count = sum(1 for entry in active_slots
+                    if entry.get('slot') and entry.get('slot') != 'home')
+    active_slots = [entry for entry in active_slots if entry.get('slot') not in away]
+    if away:
+        log('Tabs: hidden until set up: {}.'.format(', '.join(sorted(away))))
     active_ids = {entry.get('slot') for entry in active_slots if entry.get('slot')}
 
     # Clear any known slot that is NOT in the active set (migrates away from old
@@ -922,8 +932,6 @@ def deploy_menu():
     # AF3 3.5+ shows only 4 hubs as text tabs; widen the tab list to every active
     # hub. The generator hash ignores this data file, so a change here must also
     # force the rebuild below.
-    hub_count = sum(1 for entry in active_slots
-                    if entry.get('slot') and entry.get('slot') != 'home')
     try:
         if patch_af3_hub_tabs(hub_count):
             changed = True
@@ -943,6 +951,29 @@ def deploy_menu():
     else:
         log('No menu changes; SkinVariables rebuild not needed.')
     return changed
+
+
+def tabs_outdated():
+    """True when the top bar in the skin does not match what is set up now."""
+    from resources.lib import tabs
+    name = 'skinvariables-shortcut-hubs.json'
+    src = _read_bytes(os.path.join(MENU_DIR, name))
+    have = _read_bytes(os.path.join(xbmcvfs.translatePath(SKINVARS_NODES), name))
+    if not src or not have:
+        return False
+    away = tabs.hidden()
+    return have != (tabs.hubs(src, away) if away else src)
+
+
+def refresh_tabs(monitor):
+    """After signing in or out: show or hide the YouTube and Live TV tabs."""
+    try:
+        from resources.lib import tabs
+        tabs.sync_addons(ADDON, log)    # before the tab shows, after it is gone
+        if tabs_outdated() and deploy_menu() and not monitor.waitForAbort(SKIN_RELOAD_SETTLE_SECONDS):
+            apply_skin_settings()
+    except Exception as exc:
+        log('Tabs: could not refresh: {}'.format(exc), xbmc.LOGERROR)
 
 
 def apply_skin_settings():
@@ -2170,6 +2201,35 @@ BRANDING_TEXT = (
          "        return True\n"),
     )),
     ('plugin.video.jacktook', (
+        # Plain words and calm colours in the source list.
+        (os.path.join('lib', 'gui', 'source_select.py'), '[COLOR yellow]4k[/COLOR]', '4k'),
+        (os.path.join('lib', 'gui', 'source_select.py'), '[COLOR blue]1080p[/COLOR]', '1080p'),
+        (os.path.join('lib', 'gui', 'source_select.py'), '[COLOR orange]720p[/COLOR]', '720p'),
+        (os.path.join('lib', 'gui', 'source_select.py'), '[COLOR yellow]N/A[/COLOR]', 'N/A'),
+        (os.path.join('lib', 'utils', 'general', 'processors.py'), '[COLOR yellow]4k[/COLOR]', '4k'),
+        (os.path.join('lib', 'utils', 'general', 'processors.py'), '[COLOR blue]1080p[/COLOR]', '1080p'),
+        (os.path.join('lib', 'utils', 'general', 'processors.py'), '[COLOR orange]720p[/COLOR]', '720p'),
+        (os.path.join('lib', 'utils', 'general', 'processors.py'), '[COLOR orange]480p[/COLOR]', '480p'),
+        (os.path.join('lib', 'utils', 'general', 'processors.py'), '[COLOR yellow]N/A[/COLOR]', 'N/A'),
+        (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR yellow]4k[/COLOR]', '4k'),
+        (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR blue]1080p[/COLOR]', '1080p'),
+        (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR orange]720p[/COLOR]', '720p'),
+        (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR orange]480p[/COLOR]', '480p'),
+        (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR yellow]N/A[/COLOR]', 'N/A'),
+        (os.path.join('lib', 'utils', 'debrid', 'debrid_utils.py'), '"[B]Cached[/B]"', '"[B]Ready[/B]"'),
+        (os.path.join('lib', 'utils', 'debrid', 'debrid_utils.py'), '"[B]Download[/B]"', '"Not ready yet"'),
+        (os.path.join('lib', 'utils', 'general', 'utils.py'),
+         'return f"[B][COLOR {color_format}]{provider_name}[/COLOR][/B]"', 'return provider_name'),
+        (os.path.join('lib', 'utils', 'general', 'utils.py'),
+         'return " ".join(get_random_color(lang) for lang in languages)',
+         'return ", ".join(get_random_color(lang) for lang in languages)'),
+        (os.path.join('lib', 'gui', 'resume_window.py'),
+         'setLabel(translation(90538) % self.resume_percent)',
+         'setLabel("Resume at {:.0f}%".format(self.resume_percent))'),
+        (os.path.join('lib', 'gui', 'resume_window.py'),
+         'setLabel(translation(90539))', 'setLabel("Start again")'),
+        (os.path.join('lib', 'gui', 'play_next_window.py'),
+         'f"Continuing in {remaining} seconds"', 'f"Starts in {remaining} seconds"'),
         # Kodi 21 on the Xbox (owner's log, 2026-12-23): Python 3.8, and Windows
         # calls that apps on the console do not get.
         # Play stopped with an error: 1.0.42 to 1.0.46 put this line there.
@@ -2661,6 +2721,11 @@ BRANDING_IMAGES = (
      'jacktook_resolver.xml'),
     ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', '1080i', 'search_status.xml'),
      'jacktook_search_status.xml'),
+) + tuple(
+    # The windows a viewer meets: source list, resume, next episode, skip intro.
+    ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', '1080i', name), 'jacktook_' + name)
+    for name in ('source_select.xml', 'source_select_direct.xml', 'source_pack_select.xml', 'resume_dialog.xml',
+                 'playing_next.xml', 'skip_intro.xml', 'filter_type.xml', 'filter_items.xml')
 )
 BRANDING_DIR = os.path.join(ADDON_PATH, 'resources', 'branding')
 
@@ -3483,11 +3548,13 @@ def main():
         log('Start: full pass (first start, an update, or the weekly check).')
         if not full_pass(monitor, profile):
             return
+        refresh_tabs(monitor)
         record_full_pass()
     else:
         log('Start: nothing was updated since the last full pass; fast start.')
         # AF3's own startup can flip a few of these, so they are always checked.
         apply_skin_settings()
+        refresh_tabs(monitor)
         check_jacktook_trakt(force_notice=True)
 
     # After the settings pass (so the max_threads cap is live), rebuild TMDb
@@ -3603,6 +3670,9 @@ def main():
             try:
                 if monitor.take('player_menu'):
                     player_menu.open()
+                for kind in ('subtitle', 'audio'):
+                    if monitor.take('player_subtitles' if kind == 'subtitle' else 'player_audio'):
+                        player_menu.tracks(kind)
                 player_menu.tick()
             except Exception as exc:
                 log('Playback menu: failed: {}'.format(exc), xbmc.LOGERROR)
@@ -3610,7 +3680,8 @@ def main():
             if monitor.take('open_setup'):
                 setup.request()
             try:
-                setup.tick()
+                if setup.tick():
+                    refresh_tabs(monitor)
             except Exception as exc:
                 log('Setup page: tick failed: {}'.format(exc), xbmc.LOGERROR)
         if xbox_check is not None and not (setup is not None and setup.pending):
