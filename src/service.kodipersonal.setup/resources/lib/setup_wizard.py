@@ -58,6 +58,18 @@ def _addon(addon_id):
         return None
 
 
+def _installed(addon_id):
+    return bool((_rpc('Addons.GetAddonDetails', addonid=addon_id) or {}).get('addon'))
+
+
+def _rpc(method, **params):
+    try:
+        return json.loads(xbmc.executeJSONRPC(json.dumps(
+            {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}))).get('result')
+    except ValueError:
+        return None
+
+
 def _get(addon_id, setting):
     addon = _addon(addon_id)
     if addon is None:
@@ -244,7 +256,8 @@ class DebridStep(Step):
             xbmcgui.Dialog().ok('Debrid', 'Still installing. Restart Kodi once and try again.')
             return
         names = ['{}{}'.format(d[0], '  (linked)' if _get(JACKTOOK, d[2]) else '') for d in DEBRID]
-        pick = xbmcgui.Dialog().select('Which debrid service?', names)
+        from resources.lib import ui
+        pick = ui.select('Which debrid service?', [{'label': n} for n in names], layout='side')
         if pick < 0:
             return
         name, enable, _token, action = DEBRID[pick]
@@ -324,7 +337,16 @@ class YouTubeStep(Step):
     key, label = 'youtube', 'YouTube'
 
     def _keys_set(self):
-        return all(_get(YOUTUBE, s) for s in ('youtube.api.key', 'youtube.api.id', 'youtube.api.secret'))
+        names = ('youtube.api.key', 'youtube.api.id', 'youtube.api.secret')
+        if _addon(YOUTUBE) is not None:
+            return all(_get(YOUTUBE, s) for s in names)
+        try:      # switched off until it is set up: read its file
+            root = ET.parse(xbmcvfs.translatePath(
+                'special://profile/addon_data/{}/settings.xml'.format(YOUTUBE))).getroot()
+            have = {s.get('id'): s.text for s in root.findall('setting')}
+            return all(have.get(s) for s in names)
+        except Exception:
+            return False
 
     def _signed_in(self):
         path = xbmcvfs.translatePath('special://profile/addon_data/{}/access_manager.json'.format(YOUTUBE))
@@ -338,16 +360,17 @@ class YouTubeStep(Step):
             return False
 
     def status(self):
-        if _addon(YOUTUBE) is None:
+        if not _installed(YOUTUBE):
             return ATTENTION, 'Still installing. Restart Kodi once.'
-        if not self._keys_set():
-            return TODO, 'Your own free Google API keys, then sign in'
+        if not self._signed_in() and not self._keys_set():
+            return TODO, 'Sign in to get the YouTube tab (free Google keys first)'
         if not self._signed_in():
-            return TODO, 'Keys set, sign in next'
+            return TODO, 'Keys set. Sign in to get the YouTube tab'
         return READY, 'Signed in'
 
     def run(self):
-        if _addon(YOUTUBE) is None:
+        from resources.lib import tabs
+        if not tabs.switch_on(tabs.YOUTUBE_SLOT) or _addon(YOUTUBE) is None:
             return
         if not self._keys_set():
             ip = xbmc.getInfoLabel('Network.IPAddress')
@@ -406,11 +429,11 @@ class LiveTVStep(Step):
             xbmc.sleep(1500)
 
     def status(self):
-        if _addon(IPTV) is None:
+        if not _installed(IPTV):
             return ATTENTION, 'Still installing. Restart Kodi once.'
         values = self._read()
         if not values.get('m3uUrl') and not values.get('m3uPath'):
-            return TODO, 'Your playlist (M3U) link and guide (XMLTV) link'
+            return TODO, 'Add your playlist (M3U) link to get the Live TV tab'
         return READY, 'Playlist set' + (', guide set' if values.get('epgUrl') else ', no guide')
 
     def test(self):
@@ -441,7 +464,8 @@ class LiveTVStep(Step):
             channels, '+' if len(body) >= 4 * 1024 * 1024 else '', guide)
 
     def run(self):
-        if _addon(IPTV) is None:
+        from resources.lib import tabs
+        if not tabs.switch_on(tabs.LIVETV_SLOT):
             return
         values = self._read()
         from resources.lib import livetv as _lt
@@ -543,7 +567,7 @@ class SetupPage(object):
         # Results show on the page itself (each line's status); one short summary here.
         counts = [sum(1 for r in self.results.values() if r[0] == st) for st in (READY, TODO, ATTENTION)]
         summary = '{} ready, {} to do, {} to check'.format(*counts)
-        xbmcgui.Dialog().notification('Setup', summary, xbmcgui.NOTIFICATION_INFO, 5000)
+        xbmcgui.Dialog().notification('Accounts', summary, xbmcgui.NOTIFICATION_INFO, 5000)
         self.log('Setup test summary: ' + summary)
 
     def show(self):
@@ -559,9 +583,9 @@ class SetupPage(object):
             rows.append({'label': 'Test everything', 'line': 'Check every link and account now',
                          'icon': 'kp/status_ready.png',
                          'detail': 'Runs every check above and updates each line.'})
-            rows.append({'label': 'Done', 'line': 'Open it again any time: gear icon or Menu, then Setup',
+            rows.append({'label': 'Done', 'line': 'Open it again any time: Menu, then Accounts',
                          'detail': 'You can come back to any line later.'})
-            pick = ui.select('Setup', rows, subtitle='Link your accounts once. Each line shows where it stands.',
+            pick = ui.select('Accounts', rows, subtitle='Link your accounts once. Each line shows where it stands.',
                              preselect=focus)
             focus = max(pick, 0)
             if pick < 0 or pick == len(self.steps) + 1:
@@ -624,3 +648,5 @@ class SetupWizard(object):
             self.pending = False
             self.requested = False
             SetupPage(self.addon, self.log, self.media).show()
+            return True   # accounts may have changed: the tabs follow
+        return False

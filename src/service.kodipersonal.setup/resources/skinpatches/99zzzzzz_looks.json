@@ -1,0 +1,96 @@
+{
+ "_comment": "Pass 1, looks (owner, 2026-12-23): every page and pop-up in one dark style.",
+ "edits": [
+  {
+   "name": "no tabs over the details page",
+   "file": "1080i/Custom_1182_Dialog_Topmenu_Overlay.xml",
+   "marker": "KODIPERSONAL clear details v1",
+   "find": "            <include>Animation_Group_Bumper</include>\n",
+   "replace": "            <!-- KODIPERSONAL clear details v1 -->\n            <visible>!Window.IsVisible(movieinformation) + !Window.IsVisible(1190)</visible>\n            <include>Animation_Group_Bumper</include>\n"
+  },
+  {
+   "name": "Choose source on the details page",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL choose source v1",
+   "find": "    <include name=\"DialogInfo_VideoButtons_Wikipedia\">\n        <item>\n            <label>Wikipedia</label>\n            <icon>special://skin/extras/icons/globe.png</icon>\n            <onclick>Dialog.Close(1172,true)</onclick>\n            <onclick>runscript(script.wikipedia,wikipedia=$VAR[Path_Wikipedia_Title],tmdb_type=$VAR[Path_Wikipedia_Type])</onclick>\n        </item>\n    </include>\n",
+   "replace": "    <include name=\"DialogInfo_VideoButtons_Wikipedia\">\n        <!-- KODIPERSONAL choose source v1 -->\n        <item>\n            <label>Choose source</label>\n            <icon>special://skin/extras/icons/bars-staggered.png</icon>\n            <onclick>Dialog.Close(1172,true)</onclick>\n            <onclick>RunScript(special://home/addons/service.kodipersonal.setup/context_source.py)</onclick>\n            <visible>String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)</visible>\n        </item>\n    </include>\n"
+  },
+  {
+   "name": "My lists on the details page",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL my lists v1",
+   "find": "            <label>$LOCALIZE[31995]</label>\n            <icon>special://skin/extras/icons/cloud-arrow-up.png</icon>\n",
+   "replace": "            <!-- KODIPERSONAL my lists v1 -->\n            <label>My lists</label>\n            <icon>special://skin/extras/icons/bookmark.png</icon>\n"
+  },
+  {
+   "name": "pop-ups in the dark look",
+   "file": "1080i/Dialog_Parts.xml",
+   "marker": "KODIPERSONAL dark pop-ups v1",
+   "find": "                <include content=\"Part_Background\">\n                    <param name=\"include_glass\">true</param>\n                    <param name=\"dialog_size\">$PARAM[dialog_size]</param>\n                    <param name=\"transparency\">$PARAM[transparency]</param>\n                    <param name=\"shadow\">$PARAM[shadow]</param>\n                </include>\n",
+   "replace": "                <!-- KODIPERSONAL dark pop-ups v1 -->\n                <control type=\"image\"><texture border=\"24\" colordiffuse=\"FF17171B\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture></control>\n                <control type=\"image\"><texture border=\"24\" colordiffuse=\"1FFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round_line.png</texture></control>\n"
+  },
+  {
+   "name": "dark settings pages",
+   "file": "1080i/Includes_Background.xml",
+   "marker": "KODIPERSONAL dark settings v1",
+   "find": "            <include content=\"Background_Artwork\">\n                <param name=\"fadetime\">0</param>\n            </include>\n",
+   "replace": "            <include content=\"Background_Artwork\">\n                <param name=\"fadetime\">0</param>\n            </include>\n            <control type=\"image\">\n                <!-- KODIPERSONAL dark settings v1 -->\n                <texture colordiffuse=\"E60B0B0D\">common/white.png</texture>\n                <visible>$EXP[Exp_Video_IsNotPlaying]</visible>\n            </control>\n"
+  },
+  {
+   "name": "messages you can read",
+   "file": "1080i/DialogNotification.xml",
+   "marker": "KODIPERSONAL messages v1",
+   "find": "        <control type=\"group\">\n\n            <include content=\"Furniture_Busy_Main\">\n                <param name=\"minilabel\">$INFO[Control.GetLabel(402)]</param>\n                <param name=\"mainlabel\">$INFO[Control.GetLabel(401)]</param>\n                <param name=\"visible_condition\">!$EXP[Exp_FurnitureBusy_AnimationCond_DialogNotification]</param>\n                <param name=\"windowopen_condition\">!$EXP[Exp_FurnitureBusy_AnimationCond_DialogNotification]</param>\n            </include>\n\n            <include content=\"Furniture_Busy_Base\">\n                <param name=\"hasicon\">false</param>\n            </include>\n\n            <!-- Left -->\n            <include content=\"Furniture_ItemIcon\">\n                <param name=\"icon\">special://skin/extras/icons/comment-dots.png</param>\n                <param name=\"flipped\">true</param>\n                <param name=\"right\">15</param>\n                <param name=\"visible\">String.StartsWith(Control.GetLabel(400),Default)</param>\n                <param name=\"size\">50</param>\n            </include>\n            <include content=\"Furniture_ItemIcon\">\n                <param name=\"icon\">$INFO[Control.GetLabel(400)]</param>\n                <param name=\"background\">true</param>\n                <param name=\"icon_colordiffuse\">white</param>\n                <param name=\"bordersize\">2</param>\n                <param name=\"flipped\">true</param>\n                <param name=\"right\">15</param>\n                <param name=\"visible\">!String.StartsWith(Control.GetLabel(400),Default)</param>\n                <param name=\"size\">50</param>\n            </include>\n        </control>\n\n",
+   "replace": "        <!-- KODIPERSONAL messages v1 -->\n        <control type=\"group\">\n            <right>60</right><top>40</top><width>720</width><height>116</height>\n            <animation type=\"WindowOpen\"><effect type=\"fade\" start=\"0\" end=\"100\" time=\"180\" /><effect type=\"slide\" start=\"40,0\" end=\"0,0\" time=\"220\" tween=\"cubic\" easing=\"out\" /></animation>\n            <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"180\">WindowClose</animation>\n            <control type=\"image\"><texture border=\"24\" colordiffuse=\"FF1C1C21\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture></control>\n            <control type=\"image\"><texture border=\"24\" colordiffuse=\"1FFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round_line.png</texture></control>\n            <control type=\"image\"><left>30</left><top>34</top><width>48</width><height>48</height><aspectratio>keep</aspectratio>\n                <texture colordiffuse=\"CCFFFFFF\">special://skin/extras/icons/circle-info.png</texture>\n                <visible>String.StartsWith(Control.GetLabel(400),Default) | String.IsEmpty(Control.GetLabel(400))</visible></control>\n            <control type=\"image\"><left>26</left><top>30</top><width>56</width><height>56</height><aspectratio>keep</aspectratio>\n                <texture background=\"true\">$INFO[Control.GetLabel(400)]</texture>\n                <visible>!String.StartsWith(Control.GetLabel(400),Default)</visible></control>\n            <control type=\"label\"><left>108</left><top>14</top><width>586</width><height>44</height><aligny>center</aligny>\n                <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[Control.GetLabel(401)]</label></control>\n            <control type=\"label\"><left>108</left><top>58</top><width>586</width><height>40</height><aligny>center</aligny>\n                <font>font_mini</font><textcolor>B3FFFFFF</textcolor><scroll>true</scroll><label>$INFO[Control.GetLabel(402)]</label></control>\n        </control>\n\n"
+  },
+  {
+   "name": "our Options menu",
+   "file": "1080i/Custom_1170_Dialog_Options.xml",
+   "marker": "KODIPERSONAL options v1",
+   "find": "<window type=\"dialog\" id=\"1170\">\n",
+   "replace": "<window type=\"dialog\" id=\"1170\">\n    <!-- KODIPERSONAL options v1 -->\n    <visible>false</visible>\n    <onload>NotifyAll(service.kodipersonal.setup,options.menu)</onload>\n    <onload>AlarmClock(kpoptions,Dialog.Close(1170,true),00:00,silent)</onload>\n"
+  },
+  {
+   "name": "readable player text on bright scenes",
+   "file": "1080i/Includes_OSD.xml",
+   "marker": "KODIPERSONAL player veil v1",
+   "find": "    <include name=\"OSD_BackgroundFade_Seekbar\">\n",
+   "replace": "    <include name=\"OSD_BackgroundFade_Seekbar\">\n        <!-- KODIPERSONAL player veil v1 -->\n        <control type=\"image\">\n            <include>Animation_OSD_Fullscreen_Change</include>\n            <visible>Window.IsVisible(videoosd) | Window.IsVisible(1152) | Window.IsVisible(1153)</visible>\n            <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"200\">Visible</animation>\n            <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"200\">Hidden</animation>\n            <texture colordiffuse=\"8C000000\">common/white.png</texture>\n        </control>\n"
+  },
+  {
+   "name": "player button: sound",
+   "file": "1080i/Custom_1146_OSD_AudioStreams.xml",
+   "marker": "KODIPERSONAL own sound list v1",
+   "find": "<window type=\"dialog\" id=\"1146\">\n",
+   "replace": "<window type=\"dialog\" id=\"1146\">\n    <!-- KODIPERSONAL own sound list v1 -->\n    <visible>false</visible>\n    <onload>NotifyAll(service.kodipersonal.setup,player_audio)</onload>\n    <onload>AlarmClock(kptracks,Dialog.Close(1146,true),00:00,silent)</onload>\n"
+  },
+  {
+   "name": "player button: subtitles",
+   "file": "1080i/Custom_1147_OSD_SubtitleStreams.xml",
+   "marker": "KODIPERSONAL own subtitles list v1",
+   "find": "<window type=\"dialog\" id=\"1147\">\n",
+   "replace": "<window type=\"dialog\" id=\"1147\">\n    <!-- KODIPERSONAL own subtitles list v1 -->\n    <visible>false</visible>\n    <onload>NotifyAll(service.kodipersonal.setup,player_subtitles)</onload>\n    <onload>AlarmClock(kptracks,Dialog.Close(1147,true),00:00,silent)</onload>\n"
+  },
+  {
+   "name": "player button: playback menu",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL playback button v1",
+   "find": "                            <onclick>ActivateWindow(osdvideosettings)</onclick>\n                            <onup>ActivateWindow(1148)</onup>\n",
+   "replace": "                            <!-- KODIPERSONAL playback button v1 -->\n                            <onclick>NotifyAll(service.kodipersonal.setup,player_menu)</onclick>\n                            <onup>8200</onup>\n"
+  },
+  {
+   "name": "player button icon: playback menu",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "icons/sliders.png",
+   "find": "special://skin/extras/icons/video.png",
+   "replace": "special://skin/extras/icons/sliders.png"
+  },
+  {
+   "name": "A on a new film opens its page",
+   "file": "1080i/Includes_Widgets.xml",
+   "marker": "KODIPERSONAL film page v1",
+   "find": "    <include name=\"Widget_Action_OnClick\">\n        <definition>\n",
+   "replace": "    <include name=\"Widget_Action_OnClick\">\n        <definition>\n            <!-- KODIPERSONAL film page v1: episodes and half-watched films play at once -->\n            <onclick condition=\"String.IsEqual(ListItem.DBType,movie) + !ListItem.IsFolder + !ListItem.IsResumable + String.IsEmpty(Skin.String(HomeSwitcher.home.PlayAction))\">Action(Info)</onclick>\n"
+  }
+ ]
+}

@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.48"
+       version="1.0.49"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -53,7 +53,14 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.48
+    <news>v1.0.49
+- Looks: every page, menu, pop-up and message in one dark style. New source list, resume question, next episode card, skip button, filters and Options menu.
+- Subtitles stay as you left them: on in one video is on in every video, in the same language; off stays off.
+- Player: Subtitles and Audio open a short list of languages. Text is readable on bright scenes. The last button opens the Playback menu.
+- A on a new film opens its page with Play ready; episodes and half-watched films play at once.
+- YouTube and Live TV: the tab is hidden and the add-on is off until it is set up under Accounts.
+- Fixed: closing a menu in another way than B could stop the build's own functions until a restart.
+v1.0.48
 - Before a video starts: its own picture, dimmed for a dark room, with its logo breathing in the middle. One screen from Play to the first frame.
 - New start screen: three bars sweeping forward on black, instead of the default logo.
 v1.0.47

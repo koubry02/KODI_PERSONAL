@@ -96,6 +96,8 @@ def _try_install(addon_id):
 
 
 def _process(label, entries):
+    from resources.lib import tabs
+    parked = tabs.parked()      # off on purpose until their tab is set up
     healed = []
     failed = []
     for entry in entries:
@@ -106,6 +108,10 @@ def _process(label, entries):
 
         if installed and enabled:
             log("OK {} '{}' ({})".format(label, name, addon_id))
+            continue
+
+        if installed and not enabled and addon_id in parked:
+            log("OFF {} '{}' ({}): not set up yet.".format(label, name, addon_id))
             continue
 
         if installed and not enabled:

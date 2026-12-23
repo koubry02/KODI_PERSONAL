@@ -1,6 +1,61 @@
 {
   "_comment": "Options pages (resources/lib/options.py). Opened from the Options menu with NotifyAll(service.kodipersonal.setup,options.<page>). Plain words only, no add-on names.",
   "pages": {
+    "menu": {
+      "title": "Options",
+      "layout": "side",
+      "rows": [
+        {
+          "label": "Surprise me",
+          "text": "A good film or series you have not seen",
+          "type": "action",
+          "icon": "special://skin/extras/icons/wand-magic-sparkles.png",
+          "builtin": "NotifyAll(service.kodipersonal.setup,surprise)"
+        },
+        {
+          "label": "Playback",
+          "text": "Subtitles, next episode, skip intro",
+          "type": "action",
+          "icon": "special://skin/extras/icons/circle-play.png",
+          "page": "playback"
+        },
+        {
+          "label": "Accounts",
+          "text": "Stremio, debrid, Trakt, ratings, Live TV",
+          "type": "action",
+          "icon": "special://skin/extras/icons/circle-user.png",
+          "builtin": "NotifyAll(service.kodipersonal.setup,open_setup)"
+        },
+        {
+          "label": "Phone remote",
+          "text": "Your phone as remote and keyboard",
+          "type": "action",
+          "icon": "special://skin/extras/icons/mobile-screen.png",
+          "page": "remote"
+        },
+        {
+          "label": "Settings",
+          "text": "All of Kodi's own settings",
+          "type": "action",
+          "icon": "special://skin/extras/icons/gear.png",
+          "builtin": "ActivateWindow(settings)"
+        },
+        {
+          "label": "Send log",
+          "text": "When something does not work",
+          "type": "action",
+          "icon": "special://skin/extras/icons/paper-plane.png",
+          "builtin": "NotifyAll(service.kodipersonal.setup,send_log)"
+        },
+        {
+          "label": "Exit",
+          "text": "Close Kodi",
+          "type": "action",
+          "icon": "special://skin/extras/icons/power.png",
+          "builtin": "Quit()"
+        }
+      ]
+    },
     "playback": {
       "title": "Playback",
       "rows": [
@@ -22,6 +77,10 @@
               "value": "English"
             },
             {
+              "label": "Arabic",
+              "value": "Arabic"
+            },
+            {
               "label": "Original language",
               "value": "original"
             },
@@ -30,7 +89,7 @@
               "value": "none"
             }
           ],
-          "help": "Which subtitle language shows when a video has it."
+          "help": "Used for every video. It also follows what you pick while watching."
         },
         {
           "label": "Find subtitles automatically when missing",

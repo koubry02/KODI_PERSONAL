@@ -112,7 +112,10 @@ class Options(object):
             self.log('Options: {} {}'.format(row['label'], 'off' if on else 'on'))
         elif kind == 'choice':
             labels = [v['label'] for v in row['values']]
-            pick = xbmcgui.Dialog().select(row['label'], labels)
+            from resources.lib import ui
+            now = self._state(row)[1]
+            pick = ui.select(row['label'], [{'label': x, 'status': 'ready' if x == now else ''} for x in labels],
+                             layout='side', preselect=labels.index(now) if now in labels else 0)
             if pick >= 0:
                 for b in row['bind']:
                     self._set(b, row['values'][pick]['value'])
@@ -145,17 +148,22 @@ class Options(object):
             items = []
             for row in rows:
                 _, value = self._state(row)
-                if row.get('type') == 'info':
+                if row.get('type') == 'action':
+                    items.append({'label': row['label'], 'line': value, 'icon': row.get('icon', '')})
+                elif row.get('type') == 'info':
                     items.append({'label': row['label'], 'line': value, 'detail': value})
                 else:
                     items.append({'label': row['label'], 'value': value,
                                   'line': row.get('help', ''), 'detail': row.get('help', '')})
             pick = ui.select(page['title'], items, subtitle=page.get('subtitle', ''),
-                             preselect=focus, hints=[('a', 'Change'), ('b', 'Back')])
+                             preselect=focus, layout=page.get('layout', 'page'),
+                             hints=[('a', 'Open' if page.get('layout') else 'Change'), ('b', 'Back')])
             if pick < 0:
                 return
             focus = pick
-            if not self._change(rows[pick]):
+            if rows[pick].get('page'):          # B there comes back here
+                self.open(rows[pick]['page'])
+            elif not self._change(rows[pick]):
                 return
 
 

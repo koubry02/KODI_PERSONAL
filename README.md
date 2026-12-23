@@ -12,7 +12,7 @@ driven with a controller or a media remote.
 |---|---|
 | ![Discover](docs/images/discover.jpg) **Discover** | ![Movies](docs/images/movies.jpg) **Movies** |
 | ![Search](docs/images/search.jpg) **Search**, results with every letter | ![Player](docs/images/player.jpg) **Player** |
-| ![Playback options](docs/images/options.jpg) **Playback options** | ![Setup](docs/images/setup.jpg) **Setup**, every account on one page |
+| ![Playback options](docs/images/options.jpg) **Playback options** | ![Accounts](docs/images/setup.jpg) **Accounts**, every account on one page |
 
 Forked from [AANOTHERWORLD/KODI_PERSONAL](https://github.com/AANOTHERWORLD/KODI_PERSONAL).
 It is a thin layer on top of Arctic Fuse 3, TMDb Helper and Jacktook. It hosts no

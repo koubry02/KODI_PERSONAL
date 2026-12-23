@@ -85,7 +85,13 @@
     "HomeSwitcher.OnUp": "none",
     "customrating.movies.item03": "Metacritic",
     "customrating.tvshows.item03": "Trakt",
-    "Skin.FlixArt.Visibility": "Off"
+    "Skin.FlixArt.Visibility": "Off",
+    "DialogInfo.movies.item01": "Trailer",
+    "DialogInfo.movies.item02": "Trakt",
+    "DialogInfo.movies.item03": "Wikipedia",
+    "DialogInfo.others.item01": "Trailer",
+    "DialogInfo.others.item02": "Trakt",
+    "DialogInfo.others.item03": "Wikipedia"
   },
   "_reset_comment": "Skin settings to actively clear on every start (Skin.Reset). The Discover spotlight is a large always-on hero image plus its own widget on the home screen, a big memory cost on a 2 GB stick, so we remove it for the lite profile.",
   "reset": [
