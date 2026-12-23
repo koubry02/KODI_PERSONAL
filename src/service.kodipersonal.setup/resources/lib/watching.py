@@ -106,8 +106,8 @@ def _client():
         return fh.read().split('CLIENT_ID', 1)[1].split("'")[1]
 
 
-def _ask(path, method='GET'):
-    request = Request('https://api.trakt.tv/' + path, method=method, headers={
+def _ask(path, method='GET', body=None):
+    request = Request('https://api.trakt.tv/' + path, method=method, data=body and json.dumps(body).encode('utf-8'), headers={
         'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': _client(),
         'User-Agent': 'Kodi', 'Authorization': 'Bearer ' + _token()})
     answer = urlopen(request, timeout=10)
@@ -116,6 +116,10 @@ def _ask(path, method='GET'):
         return json.loads(body.decode('utf-8')) if body else None
     finally:
         answer.close()
+
+
+def tell(path, body):
+    return _ask(path, 'POST', body)
 
 
 def progress():
@@ -286,7 +290,8 @@ def describe(now):
             art.update({k: v for k, v in (known.get('art') or {}).items()
                         if k.startswith('tvshow.') or k in ('poster', 'fanart', 'landscape', 'clearlogo')})
         f = {'type': 'episode' if now['episode'] else 'movie', 'title': now['title'], 'label': now['title'],
-             'plot': label('VideoPlayer.Plot'), 'art': art,
+             'plot': (xbmcgui.Window(10000).getProperty('kodipersonal.plot') or label('VideoPlayer.Plot')).replace('No overview', ''),
+             'art': art,
              'year': int(label('VideoPlayer.Year') or 0) if label('VideoPlayer.Year').isdigit() else 0,
              'genre': [g.strip() for g in label('VideoPlayer.Genre').split('/') if g.strip()],
              'uniqueid': {'tmdb': tmdb}, 'customproperties': {'tmdb_id': tmdb, 'tmdb_type': 'movie'}}

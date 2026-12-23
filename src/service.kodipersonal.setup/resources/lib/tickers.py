@@ -591,17 +591,41 @@ def clean_title(raw):
     return title if title and title != raw else ''
 
 
+PLAYER_WIDTH = 1100     # the story in the player's controls
+
+
 class NoFileNames(object):
     """The player never shows a file name (owner, 2026-12-22). Jacktook is
     edited to pass the real title; this catches everything else that plays."""
 
     def __init__(self, addon, log, jsonrpc):
         self.log, self.player, self.seen = log, xbmc.Player(), None
+        self.told = None
+
+    def _story(self):
+        """The player has room for two lines of the story: cut at a word, with an
+        ellipsis, not in the middle of one."""
+        plot = xbmc.getInfoLabel('VideoPlayer.Plot')
+        if not plot or plot == self.told or kstate.live_tv():
+            return
+        from resources.lib import plottext
+        short = plottext.shorten(plot, 2, PLAYER_WIDTH)
+        self.told = short
+        if short == ' '.join(plot.split()):
+            return
+        xbmcgui.Window(10000).setProperty('kodipersonal.plot', plot)
+        item = self.player.getPlayingItem()
+        item.getVideoInfoTag().setPlot(short)
+        self.player.updateInfoTag(item)
 
     def tick(self):
         if not kstate.has_video():
             self.seen = None
+            if self.told is not None:
+                self.told = None
+                xbmcgui.Window(10000).clearProperty('kodipersonal.plot')
             return
+        self._story()
         shown = xbmc.getInfoLabel('VideoPlayer.Title') or xbmc.getInfoLabel('Player.Title')
         if not shown or shown == self.seen:
             return
@@ -623,7 +647,10 @@ class _CoverWindow(xbmcgui.WindowXMLDialog):
 
     def onAction(self, action):
         if action.getId() in (9, 10, 92):     # parent folder, previous menu, back
-            xbmcgui.Window(10000).clearProperty('kodipersonal.starting')
+            home = xbmcgui.Window(10000)
+            home.clearProperty('kodipersonal.starting')
+            if not home.getProperty('kodipersonal.cover_clear') and kstate.has_video():
+                xbmc.Player().stop()          # still opening: never mind
 
 
 class PlayStartCover(object):
@@ -639,18 +666,26 @@ class PlayStartCover(object):
       kodipersonal.starting_scope   set while Jacktook's search entry runs; it
                                     clears both itself when it gives up
       kodipersonal.cover_ready      this thread is running
-      kodipersonal.cover_up         the cover is on screen"""
+      kodipersonal.cover_up         the cover is on screen
+      kodipersonal.switching        another source of what plays is being chosen
+      kodipersonal.cover_clear      the picture shows through (until one is picked)
+      KP.Mini                       what plays may show in the corner of the menus:
+                                    not before the player itself was open"""
 
     LIMIT = 20.0            # a source resolved outside a search
     SCOPE_LIMIT = 90.0      # a whole search, counted while nothing is on top
-    FULLSCREEN_WAIT = 3.0   # video runs but full screen never opened
+    FULLSCREEN_WAIT = 6.0   # the picture runs but full screen never opened
+    OPEN_LIMIT = 60.0       # a stream that never gets to its first picture
 
     def __init__(self, addon, log, jsonrpc):
         import threading
         self.log = log
         self.home = xbmcgui.Window(10000)
         self.win, self.own_dialog, self.video_since, self.quiet_since = None, None, None, None
+        self.shown_since = None
         self.art, self.looked = ('', '', ''), 0
+        self.spot = None
+        self.old, self.first_stamp, self.mini, self.mini_since = '', 0, '', None
         self.monitor = xbmc.Monitor()
         threading.Thread(target=self._loop, name='kodipersonal-playcover', daemon=True).start()
 
@@ -689,6 +724,7 @@ class PlayStartCover(object):
             try:
                 if self.home.getProperty('kodipersonal.cover_ready') != '1':
                     self.home.setProperty('kodipersonal.cover_ready', '1')
+                self._corner()
                 self._step()
             except Exception as exc:
                 self.log('Play cover: {}'.format(exc), xbmc.LOGWARNING)
@@ -697,6 +733,42 @@ class PlayStartCover(object):
                 break
         self._end()
         self.home.clearProperty('kodipersonal.cover_ready')
+
+    def _corner(self):
+        """The small picture on Home belongs to a film that was left, not to one
+        that is about to open (owner, 2026-12-23: "it opens it first on the
+        homescreen with pip then goes to player")."""
+        now = time.time()
+        if not kstate.has_video():
+            shown, self.mini_since, self.spot = '', None, None
+        elif kstate.fullscreen_video() or kstate.window() == kstate.FULLSCREEN_LIVETV:
+            shown = '1'
+        else:
+            self.mini_since = self.mini_since or now
+            # Something that started in the background and stays there.
+            late = self.win is None and not self.home.getProperty('kodipersonal.starting') and now - self.mini_since > 8 and self._running()
+            shown = '1' if late else self.mini
+        if shown != self.mini or (shown and not self.home.getProperty('KP.Mini')):
+            self.mini = shown
+            self.home.setProperty('KP.Mini', shown)
+
+    def _running(self):
+        """The picture moves. The length is known long before that, and the time
+        stands at the place to go on from while a big file fills up."""
+        try:
+            now = xbmc.Player().getTime()
+        except RuntimeError:
+            return False
+        if self.spot is None or now < self.spot:
+            self.spot = now
+        return now > self.spot + 0.1
+
+    @staticmethod
+    def _file():
+        try:
+            return xbmc.Player().getPlayingFile()
+        except RuntimeError:
+            return ''
 
     def _step(self):
         now = time.time()
@@ -710,17 +782,41 @@ class PlayStartCover(object):
             else:
                 self._look()
             return
-        if kstate.has_video():
-            if self.win is None:
+        scoped = self.home.getProperty('kodipersonal.starting_scope') == '1'
+        switching = self.home.getProperty('kodipersonal.switching') == '1'
+        video = kstate.has_video()
+        if not video:
+            self.old = ''
+        elif self.win is None:
+            if not scoped and not switching:
                 self._end()          # a background pre-fetch during playback
                 return
+            self.old = self._file()  # another source or title while one plays
+        if video and not (self.old and self._file() == self.old):
+            self.old = ''
+            self.home.clearProperty('kodipersonal.cover_clear')
             self.video_since = self.video_since or now
-            if kstate.fullscreen_video() or \
-                    now - self.video_since > self.FULLSCREEN_WAIT:
+            running = self._running()
+            if running and kstate.fullscreen_video():
+                self._end()
+                self.home.clearProperty('kodipersonal.switching')
+            elif running:
+                self.shown_since = self.shown_since or now
+                if now - self.shown_since > self.FULLSCREEN_WAIT:
+                    self._end()
+                    xbmc.executebuiltin('Dialog.Close(all,true)')       # they would refuse it
+                    xbmc.executebuiltin('ActivateWindow(fullscreenvideo)')
+            elif now - self.video_since > self.OPEN_LIMIT:
                 self._end()
             return
-        self.video_since = None
+        if self.old and self.win is not None and stamp != self.first_stamp:
+            self.home.clearProperty('kodipersonal.cover_clear')     # one was picked
+        self.video_since = self.shown_since = self.spot = None
         if self.win is None:
+            self.first_stamp = stamp
+            # Without a search running, a source was already picked: dark at once.
+            self.home.setProperty('kodipersonal.cover_clear',
+                                  '1' if self.old and switching and scoped else '')
             self._open()
             self.quiet_since = now
             return
@@ -729,7 +825,6 @@ class PlayStartCover(object):
             self.own_dialog = top
         if top not in (self.own_dialog, 0, 9999):
             self.quiet_since = now   # a list or a question is waiting for the user
-        scoped = self.home.getProperty('kodipersonal.starting_scope') == '1'
         if now - max(stamp, self.quiet_since) > (self.SCOPE_LIMIT if scoped else self.LIMIT):
             self.log('Play cover: nothing started in time; closed.')
             self._end()
@@ -747,9 +842,9 @@ class PlayStartCover(object):
         return xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 
     def _end(self):
-        for key in ('starting', 'cover_up'):
+        for key in ('starting', 'starting_scope', 'cover_up', 'cover_clear'):
             self.home.clearProperty('kodipersonal.' + key)
-        self.video_since = self.own_dialog = None
+        self.video_since = self.shown_since = self.own_dialog = None
         if self.win is not None:
             try:
                 self.win.close()

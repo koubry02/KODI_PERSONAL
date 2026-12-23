@@ -9,6 +9,7 @@
 import json
 import re
 import sys
+import time
 
 import xbmc
 import xbmcaddon
@@ -79,6 +80,42 @@ def ready(tabs):
     return bool(tabs._state(YOUTUBE)), True
 
 
+def curtain(up, title=''):
+    """The dark start screen (tickers.PlayStartCover) over what happens behind:
+    from the page to the trailer and back, never Home in between (owner,
+    2026-12-23). Returns whether it is up."""
+    home = xbmcgui.Window(10000)
+    if not up:
+        for key in ('starting', 'starting_scope', 'starting_title'):
+            home.clearProperty('kodipersonal.' + key)
+        return False
+    if home.getProperty('kodipersonal.cover_ready') != '1':
+        return False
+    home.clearProperty('kodipersonal.switching')
+    if title:
+        home.setProperty('kodipersonal.starting_title', title)
+    home.setProperty('kodipersonal.starting_scope', '1')
+    home.setProperty('kodipersonal.starting', str(time.time()))
+    for _ in range(20):
+        if home.getProperty('kodipersonal.cover_up') == '1':
+            xbmc.sleep(220)                 # its fade
+            return True
+        xbmc.sleep(50)
+    return False
+
+
+def reopen(window, monitor):
+    """The film's page again. The start screen is in front, so the window behind
+    is told directly; the start screen goes when the page is there."""
+    xbmc.executebuiltin('Action(Info,{})'.format(window))
+    for _ in range(60):
+        if xbmc.getCondVisibility('Window.IsVisible(movieinformation)'):
+            monitor.waitForAbort(0.5)
+            return
+        if monitor.waitForAbort(0.1):
+            return
+
+
 def main():
     home = xbmcgui.Window(10000)
     if home.getProperty('kodipersonal.trailer'):
@@ -86,6 +123,7 @@ def main():
     info = xbmc.getInfoLabel
     from_page = xbmc.getCondVisibility('Window.IsVisible(movieinformation)')
     window, monitor, player = xbmcgui.getCurrentWindowId(), xbmc.Monitor(), xbmc.Player()
+    title = info('ListItem.TVShowTitle') or info('ListItem.Title')
     # 'chosen': one picked from a list of videos; otherwise the film's own trailer.
     chosen = home.getProperty('PlayTrailer') if 'chosen' in sys.argv[1:] else ''
     vid = video_id(chosen) if chosen else video_id(
@@ -95,43 +133,75 @@ def main():
         return
     from resources.lib import tabs
     home.setProperty('kodipersonal.trailer', '1')
-    switched = False
+    switched, left_page = False, False
     try:
-        xbmc.executebuiltin('ActivateWindow(busydialognocancel)')
+        covered = curtain(True, title)
+        if not covered:
+            xbmc.executebuiltin('ActivateWindow(busydialognocancel)')
         try:
             usable, switched = ready(tabs)
         finally:
-            xbmc.executebuiltin('Dialog.Close(busydialognocancel,true)')
+            if not covered:
+                xbmc.executebuiltin('Dialog.Close(busydialognocancel,true)')
         if not usable:
             say('YouTube is still installing. Try again in a minute')
             return
         if from_page:
-            xbmc.executebuiltin('Dialog.Close(all,true)')
+            left_page = True
+            xbmc.executebuiltin('Dialog.Close({},true)'.format('movieinformation' if covered else 'all'))
             xbmc.sleep(200)
+        if covered and not home.getProperty('kodipersonal.starting'):
+            return                                      # B while waiting
         log('playing {}{}.'.format(vid, ' (YouTube on for this one)' if switched else ''))
         xbmc.executebuiltin('PlayMedia(plugin://{}/play/?video_id={},noresume)'.format(YOUTUBE, vid))
+        stopped = False
         for _ in range(100):                            # up to 25 s to begin
             if player.isPlayingVideo() or monitor.waitForAbort(0.25):
                 break
-        if player.isPlayingVideo() and not monitor.waitForAbort(1) and player.isPlayingVideo() \
+            if covered and not home.getProperty('kodipersonal.starting'):
+                stopped = True
+                break
+        if not covered and player.isPlayingVideo() and not monitor.waitForAbort(1) and player.isPlayingVideo() \
                 and xbmcgui.getCurrentWindowId() != 12005:
             xbmc.executebuiltin('ActivateWindow(fullscreenvideo)')
         if not player.isPlayingVideo():
-            log('it did not start.', xbmc.LOGWARNING)
-            say('It did not start')
+            if not stopped:
+                log('it did not start.', xbmc.LOGWARNING)
+                say('It did not start')
             return
+        shut = False
         while player.isPlayingVideo():
-            if monitor.waitForAbort(0.5):
+            if monitor.waitForAbort(0.1):
                 return
-        # Back to the page it was started from.
-        if from_page and not monitor.waitForAbort(0.6) and not player.isPlayingVideo() \
-                and xbmcgui.getCurrentWindowId() == window \
-                and not xbmc.getCondVisibility('System.HasActiveModalDialog'):
-            xbmc.executebuiltin('Action(Info)')
+            asked = home.getProperty('kodipersonal.trailer') == 'stop'      # B (keys.py)
+            if shut and not asked:
+                continue
+            try:
+                ending = player.getTotalTime() > 5 and player.getTotalTime() - player.getTime() < 0.9
+            except RuntimeError:
+                break
+            if (asked or ending) and not shut:
+                shut = True
+                if from_page:
+                    curtain(True, title)
+            if asked:
+                player.stop()
+                home.setProperty('kodipersonal.trailer', '1')
     finally:
-        home.clearProperty('kodipersonal.trailer')
-        if switched:
-            tabs.sync_addons(xbmcaddon.Addon(OWN), log)
+        try:
+            if left_page and not monitor.abortRequested() and not player.isPlayingVideo():
+                # Back to the page it was started from.
+                for _ in range(20):
+                    if xbmcgui.getCurrentWindowId() == window:
+                        break
+                    monitor.waitForAbort(0.1)
+                if xbmcgui.getCurrentWindowId() == window:
+                    reopen(window, monitor)
+        finally:
+            curtain(False)
+            home.clearProperty('kodipersonal.trailer')
+            if switched:
+                tabs.sync_addons(xbmcaddon.Addon(OWN), log)
 
 
 if __name__ == '__main__':

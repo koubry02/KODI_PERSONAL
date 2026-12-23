@@ -39,3 +39,4 @@ def pill(name,line,la,fill=(24,24,28,242)):
 pill('pill.png',2,34); pill('pill_focus.png',3,245,(38,38,44,242))
 im=Image.new('L',(16*8,32),0); ImageDraw.Draw(im).rounded_rectangle((0,0,127,31),16,fill=255); a=im.resize((16,4),Image.LANCZOS); o=Image.new('RGBA',(16,4),(255,255,255,0)); o.putalpha(a); o.save(M+'tabline.png')
 yy=np.linspace(0,1,320)[:,None].repeat(64,1); save(np.clip(248*s(yy/0.55)+rng.uniform(-.6,.6,yy.shape),0,255),'shade_osd.png')
+yy=np.linspace(0,1,90)[:,None].repeat(64,1); a=np.clip(255*s(yy/0.8),0,255); o=Image.fromarray(a.astype('uint8')).convert('L'); im=Image.new('RGBA',o.size,(255,255,255,0)); im.putalpha(o); im.save(M+'edge.png')   # a list that goes on

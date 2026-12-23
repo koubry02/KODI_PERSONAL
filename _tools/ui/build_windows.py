@@ -28,10 +28,10 @@ TOKENS = {
 }
 
 
-def hints_group(top=990):
+def hints_group(top=990, left=None):
     # Button hints from window properties hint1..hint4 ("a|Select"): glyph + label.
     parts = []
-    x = TOKENS['margin']
+    x = TOKENS['margin'] if left is None else left
     for i in range(1, 5):
         parts.append('''
         <control type="group">
@@ -58,44 +58,46 @@ def hints_group(top=990):
     return ''.join(parts)
 
 
-def row_layout(width, focused):
+def row_layout(width, focused, high):
     t = TOKENS
     box = ''
     if focused:
         box = '''
-                <control type="image"><width>{w}</width><height>96</height>
+                <control type="image"><width>{w}</width><height>{high}</height>
                     <texture border="24" colordiffuse="{focus_fill}">kp/round.png</texture></control>
-                <control type="image"><width>{w}</width><height>96</height>
-                    <texture border="24" colordiffuse="{focus_line}">kp/round_line.png</texture></control>'''.format(w=width, **t)
+                <control type="image"><width>{w}</width><height>{high}</height>
+                    <texture border="24" colordiffuse="{focus_line}">kp/round_line.png</texture></control>'''.format(w=width, high=high, **t)
     return '''{box}
-                <control type="image"><left>28</left><top>26</top><width>44</width><height>44</height>
+                <control type="image"><left>28</left><top>{y1}</top><width>44</width><height>44</height>
                     <texture>$INFO[ListItem.Property(icon)]</texture>
                     <visible>String.StartsWith(ListItem.Property(icon),kp)</visible></control>
-                <control type="image"><left>18</left><top>16</top><width>64</width><height>64</height>
+                <control type="image"><left>{x2}</left><top>{y2}</top><width>{big}</width><height>{big}</height>
                     <texture colordiffuse="E6FFFFFF">$INFO[ListItem.Property(icon)]</texture>
                     <visible>!String.IsEmpty(ListItem.Property(icon)) + !String.StartsWith(ListItem.Property(icon),kp)</visible></control>
 {texts}{values}'''.format(
-        box=box, texts=row_texts(width, focused),
-        values=value_labels('ListItem', 'right', 28, 0, 360, 96), **t)
+        box=box, texts=row_texts(width, focused, high), y1=(high - 44) // 2,
+        big=min(64, high - 28), x2=50 - min(64, high - 28) // 2, y2=(high - min(64, high - 28)) // 2,
+        values=value_labels('ListItem', 'right', 28, 0, 360, high), **t)
 
 
-def row_texts(width, focused):
+def row_texts(width, focused, high):
     # Next to the icon, or from the edge of the row when it has none.
     out = []
     for left, cond in ((96, '!String.IsEmpty(ListItem.Property(icon))'), (32, 'String.IsEmpty(ListItem.Property(icon))')):
         lw = width - left - (300 if width > 900 else 40)
         out.append('''
                 <control type="group"><visible>{cond}</visible>
-                <control type="label"><left>{x}</left><top>12</top><width>{lw}</width><height>40</height>
+                <control type="label"><left>{x}</left><top>{y1}</top><width>{lw}</width><height>40</height>
                     <font>{font_row}</font><textcolor>{text}</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>{x}</left><top>0</top><width>{lw}</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>{x}</left><top>0</top><width>{lw}</width><height>{high}</height><aligny>center</aligny>
                     <font>{font_row}</font><textcolor>{text}</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>{x}</left><top>50</top><width>{lw}</width><height>34</height>
+                <control type="label"><left>{x}</left><top>{y2}</top><width>{lw}</width><height>34</height>
                     <font>{font_small}</font><textcolor>{text2}</textcolor><scroll>{scroll}</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>'''.format(
-            cond=cond, x=left, lw=lw, scroll='true' if focused else 'false', **TOKENS))
+            cond=cond, x=left, lw=lw, scroll='true' if focused else 'false', high=high,
+            y1=high // 2 - 37, y2=high // 2 + 1, **TOKENS))
     return ''.join(out)
 
 
@@ -116,18 +118,44 @@ def value_labels(src, align, x, y, w, h):
     return ''.join(out)
 
 
-def list_control(cid, left, top, width, height):
+def list_edges(cid, left, top, width, height, ground, texture='kp/edge.png'):
+    """What shows that a list goes on: a soft edge in the colour of the GROUND
+    ('' on a page with a glow: the arrow alone, under the row that looks out)."""
+    def shade(flip):
+        return '''            <control type="image"><left>-20</left><width>{}</width><height>90</height>
+                <texture colordiffuse="{}"{}>{}</texture></control>'''.format(width + 40, ground, flip, texture) if ground else ''
+    edge = '''
+        <control type="group"><visible>Container({cid}).Has{way}</visible>
+            <left>{left}</left><top>{y}</top><width>{width}</width><height>90</height>
+            <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+{shade}
+            <control type="image"><left>{mid}</left><top>{ay}</top><width>40</width><height>40</height>
+                <texture colordiffuse="FFFFFFFF">special://skin/extras/icons/chevron-{arrow}.png</texture></control>
+        </control>'''
+    here = dict(cid=cid, left=left, width=width, mid=width // 2 - 20)
+    return (edge.format(way='Next', y=top + height - 82, ay=44 if ground else 82, arrow='down', shade=shade(''), **here)
+            + edge.format(way='Previous', y=top - 24, ay=0 if ground else -12, arrow='up', shade=shade(' flipy="true"'), **here))
+
+
+def list_control(cid, left, top, width, height, high, ground):
+    """A list that says so when it goes on: the next row looks out from under a
+    soft edge, with an arrow (owner, 2026-12-23: "Ah i have to scroll down! I
+    didnt know"). HEIGHT is never a whole number of rows for that reason."""
+    pitch = high + 8
+    assert height % pitch > pitch // 4, 'no row would look out'
     return '''
         <control type="list" id="{cid}">
             <left>{left}</left><top>{top}</top><width>{width}</width><height>{height}</height>
             <onleft>{cid}</onleft><onright>{cid}</onright>
             <scrolltime tween="quadratic">120</scrolltime>
-            <itemlayout height="104" width="{width}">{off}
+            <itemlayout height="{pitch}" width="{width}">{off}
             </itemlayout>
-            <focusedlayout height="104" width="{width}">{on}
+            <focusedlayout height="{pitch}" width="{width}">{on}
             </focusedlayout>
-        </control>'''.format(cid=cid, left=left, top=top, width=width, height=height,
-                             off=row_layout(width, False), on=row_layout(width, True))
+        </control>'''.format(cid=cid, left=left, top=top, width=width, height=height, pitch=pitch,
+                             off=row_layout(width, False, high), on=row_layout(width, True, high)) + \
+        list_edges(cid, left, top, width, height, ground)
 
 
 def list_window():
@@ -185,11 +213,13 @@ def list_window():
                 <font>{font_body}</font><textcolor>{text2}</textcolor>
                 <label>$INFO[Window.Property(subtitle)]</label></control>
             {side_list}
+            {side_hints}
         </control>
     </controls>
 </window>
-'''.format(full_list=list_control(100, m, 230, 1180, 728),
-           side_list=list_control(200, 1240, 230, 600, 728),
+'''.format(full_list=list_control(100, m, 230, 1180, 740, 90, ''),
+           side_list=list_control(200, 1240, 230, 600, 740, 76, t['scrim']),
+           side_hints=hints_group(1000, 1240),
            hints=hints_group(), m=m,
            detail_values=value_labels('Container(100).ListItem', 'left', 40, 180, 460, 40), **t)
 
@@ -305,15 +335,24 @@ def starting_window():
     # Covers the time from Play to the first frame, so Home never flashes in
     # between (owner, 2026-12-01). Opened and closed by tickers.PlayStartCover.
     home = 'Window(Home).Property(kodipersonal.%s)'
+    dark = '<visible>String.IsEmpty(' + home % 'cover_clear' + ')</visible>'
     return '''<?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated by _tools/ui/build_windows.py: do not edit by hand. -->
 <window>
     <animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
     <animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
     <controls>
+        <!-- choosing another source: the film stays in sight -->
+        <control type="group"><visible>!String.IsEmpty(''' + home % 'cover_clear' + ''') + !Window.IsVisible(source_select.xml)</visible>
+            <centerleft>50%</centerleft><top>900</top><width>520</width><height>88</height>
+            <control type="image"><width>520</width><height>88</height><texture border="24" colordiffuse="E617171B">kp/round.png</texture></control>
+            <control type="label"><width>520</width><height>88</height><align>center</align><aligny>center</aligny>
+                <animation effect="fade" start="100" end="45" time="1100" tween="sine" easing="inout" pulse="true" condition="true">Conditional</animation>
+                <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>Looking for sources</label></control>
+        </control>
         ''' + waiting_body(home % 'starting_fanart', home % 'starting_logo',
-                         '$INFO[' + home % 'starting_title' + ']', 'kp/white.png') + '''
-        <control type="label"><left>0</left><top>960</top><width>1920</width><height>40</height><align>center</align><aligny>center</aligny>
+                         '$INFO[' + home % 'starting_title' + ']', 'kp/white.png', dark) + '''
+        <control type="label">''' + dark + '''<left>0</left><top>960</top><width>1920</width><height>40</height><align>center</align><aligny>center</aligny>
             <font>font_mini</font><textcolor>80FFFFFF</textcolor>
             <animation effect="fade" start="0" end="100" delay="9000" time="600">WindowOpen</animation>
             <label>Still looking. B to stop</label></control>
@@ -467,7 +506,10 @@ def source_row(title, focused):
 
 def source_window(kind):
     """kind: 'select' (the source list), 'direct', 'pack' (files in one source)."""
-    show = '<visible>!String.IsEqual(Window().Property(instant_close),true)</visible>'
+    # One was picked: our own start screen below shows until it plays.
+    show = ('<visible>!String.IsEqual(Window().Property(instant_close),true)</visible>'
+            '<animation effect="fade" start="100" end="0" time="150" condition="String.IsEqual(Window().Property(resolving),true)'
+            ' + String.IsEqual(Window(Home).Property(kodipersonal.cover_up),1)">Conditional</animation>')
     title = 'display_title' if kind == 'select' else 'title'
     chips = ''
     if kind != 'pack':
@@ -501,15 +543,16 @@ def source_window(kind):
                 <font>font_mini</font><textcolor>99FFFFFF</textcolor><label>$INFO[Window().Property(info.overview)]</label></control>
             """ + hint + """
         </control>""" + chips + """
-        <control type="scrollbar" id="1111"><left>1284</left><top>170</top><width>4</width><height>816</height><onleft>1000</onleft><showonepage>false</showonepage>
+        <control type="scrollbar" id="1111"><left>1284</left><top>170</top><width>4</width><height>776</height><onleft>1000</onleft><showonepage>false</showonepage>
             <texturesliderbackground colordiffuse="14FFFFFF">white.png</texturesliderbackground>
             <texturesliderbar colordiffuse="99FFFFFF">white.png</texturesliderbar>
             <texturesliderbarfocus colordiffuse="FFFFFFFF">white.png</texturesliderbarfocus>""" + show + """</control>
-        <control type="list" id="1000"><left>80</left><top>170</top><width>1180</width><height>820</height>
+        <control type="list" id="1000"><left>80</left><top>170</top><width>1180</width><height>780</height>
             <pagecontrol>1111</pagecontrol><onup>""" + ('1000' if kind == 'pack' else '1300') + """</onup><scrolltime tween="quadratic">120</scrolltime>""" + show + """
             <itemlayout width="1180" height="164">""" + source_row(title, False) + """</itemlayout>
             <focusedlayout width="1180" height="164">""" + source_row(title, True) + """</focusedlayout>
         </control>
+        <control type="group">""" + show + list_edges(1000, 80, 170, 1180, 780, 'FF000000', KP + 'edge.png') + """</control>
     </controls>
 </window>
 """

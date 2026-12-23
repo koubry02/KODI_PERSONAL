@@ -22,103 +22,119 @@
                 <label>$INFO[Window.Property(subtitle)]</label></control>
             
         <control type="list" id="100">
-            <left>80</left><top>230</top><width>1180</width><height>728</height>
+            <left>80</left><top>230</top><width>1180</width><height>740</height>
             <onleft>100</onleft><onright>100</onright>
             <scrolltime tween="quadratic">120</scrolltime>
-            <itemlayout height="104" width="1180">
-                <control type="image"><left>28</left><top>26</top><width>44</width><height>44</height>
+            <itemlayout height="98" width="1180">
+                <control type="image"><left>28</left><top>23</top><width>44</width><height>44</height>
                     <texture>$INFO[ListItem.Property(icon)]</texture>
                     <visible>String.StartsWith(ListItem.Property(icon),kp)</visible></control>
-                <control type="image"><left>18</left><top>16</top><width>64</width><height>64</height>
+                <control type="image"><left>19</left><top>14</top><width>62</width><height>62</height>
                     <texture colordiffuse="E6FFFFFF">$INFO[ListItem.Property(icon)]</texture>
                     <visible>!String.IsEmpty(ListItem.Property(icon)) + !String.StartsWith(ListItem.Property(icon),kp)</visible></control>
 
                 <control type="group"><visible>!String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>96</left><top>12</top><width>784</width><height>40</height>
+                <control type="label"><left>96</left><top>8</top><width>784</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>0</top><width>784</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>96</left><top>0</top><width>784</width><height>90</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>50</top><width>784</width><height>34</height>
+                <control type="label"><left>96</left><top>46</top><width>784</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>false</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
                 <control type="group"><visible>String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>32</left><top>12</top><width>848</width><height>40</height>
+                <control type="label"><left>32</left><top>8</top><width>848</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>0</top><width>848</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>32</left><top>0</top><width>848</width><height>90</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>50</top><width>848</width><height>34</height>
+                <control type="label"><left>32</left><top>46</top><width>848</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>false</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FF66BB6A</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),ready)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>B3FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),todo)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FFE8AA28</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),attention)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>99FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEmpty(ListItem.Property(status))</visible></control>
             </itemlayout>
-            <focusedlayout height="104" width="1180">
-                <control type="image"><width>1180</width><height>96</height>
+            <focusedlayout height="98" width="1180">
+                <control type="image"><width>1180</width><height>90</height>
                     <texture border="24" colordiffuse="24FFFFFF">kp/round.png</texture></control>
-                <control type="image"><width>1180</width><height>96</height>
+                <control type="image"><width>1180</width><height>90</height>
                     <texture border="24" colordiffuse="EBFFFFFF">kp/round_line.png</texture></control>
-                <control type="image"><left>28</left><top>26</top><width>44</width><height>44</height>
+                <control type="image"><left>28</left><top>23</top><width>44</width><height>44</height>
                     <texture>$INFO[ListItem.Property(icon)]</texture>
                     <visible>String.StartsWith(ListItem.Property(icon),kp)</visible></control>
-                <control type="image"><left>18</left><top>16</top><width>64</width><height>64</height>
+                <control type="image"><left>19</left><top>14</top><width>62</width><height>62</height>
                     <texture colordiffuse="E6FFFFFF">$INFO[ListItem.Property(icon)]</texture>
                     <visible>!String.IsEmpty(ListItem.Property(icon)) + !String.StartsWith(ListItem.Property(icon),kp)</visible></control>
 
                 <control type="group"><visible>!String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>96</left><top>12</top><width>784</width><height>40</height>
+                <control type="label"><left>96</left><top>8</top><width>784</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>0</top><width>784</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>96</left><top>0</top><width>784</width><height>90</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>50</top><width>784</width><height>34</height>
+                <control type="label"><left>96</left><top>46</top><width>784</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>true</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
                 <control type="group"><visible>String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>32</left><top>12</top><width>848</width><height>40</height>
+                <control type="label"><left>32</left><top>8</top><width>848</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>0</top><width>848</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>32</left><top>0</top><width>848</width><height>90</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>50</top><width>848</width><height>34</height>
+                <control type="label"><left>32</left><top>46</top><width>848</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>true</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FF66BB6A</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),ready)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>B3FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),todo)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FFE8AA28</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),attention)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>90</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>99FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEmpty(ListItem.Property(status))</visible></control>
             </focusedlayout>
+        </control>
+        <control type="group"><visible>Container(100).HasNext</visible>
+            <left>80</left><top>888</top><width>1180</width><height>90</height>
+            <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+
+            <control type="image"><left>570</left><top>82</top><width>40</width><height>40</height>
+                <texture colordiffuse="FFFFFFFF">special://skin/extras/icons/chevron-down.png</texture></control>
+        </control>
+        <control type="group"><visible>Container(100).HasPrevious</visible>
+            <left>80</left><top>206</top><width>1180</width><height>90</height>
+            <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+
+            <control type="image"><left>570</left><top>-12</top><width>40</width><height>40</height>
+                <texture colordiffuse="FFFFFFFF">special://skin/extras/icons/chevron-up.png</texture></control>
         </control>
             <control type="group">
                 <left>1290</left><top>230</top>
@@ -246,103 +262,202 @@
                 <label>$INFO[Window.Property(subtitle)]</label></control>
             
         <control type="list" id="200">
-            <left>1240</left><top>230</top><width>600</width><height>728</height>
+            <left>1240</left><top>230</top><width>600</width><height>740</height>
             <onleft>200</onleft><onright>200</onright>
             <scrolltime tween="quadratic">120</scrolltime>
-            <itemlayout height="104" width="600">
-                <control type="image"><left>28</left><top>26</top><width>44</width><height>44</height>
+            <itemlayout height="84" width="600">
+                <control type="image"><left>28</left><top>16</top><width>44</width><height>44</height>
                     <texture>$INFO[ListItem.Property(icon)]</texture>
                     <visible>String.StartsWith(ListItem.Property(icon),kp)</visible></control>
-                <control type="image"><left>18</left><top>16</top><width>64</width><height>64</height>
+                <control type="image"><left>26</left><top>14</top><width>48</width><height>48</height>
                     <texture colordiffuse="E6FFFFFF">$INFO[ListItem.Property(icon)]</texture>
                     <visible>!String.IsEmpty(ListItem.Property(icon)) + !String.StartsWith(ListItem.Property(icon),kp)</visible></control>
 
                 <control type="group"><visible>!String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>96</left><top>12</top><width>464</width><height>40</height>
+                <control type="label"><left>96</left><top>1</top><width>464</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>0</top><width>464</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>96</left><top>0</top><width>464</width><height>76</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>50</top><width>464</width><height>34</height>
+                <control type="label"><left>96</left><top>39</top><width>464</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>false</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
                 <control type="group"><visible>String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>32</left><top>12</top><width>528</width><height>40</height>
+                <control type="label"><left>32</left><top>1</top><width>528</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>0</top><width>528</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>32</left><top>0</top><width>528</width><height>76</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>50</top><width>528</width><height>34</height>
+                <control type="label"><left>32</left><top>39</top><width>528</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>false</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FF66BB6A</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),ready)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>B3FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),todo)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FFE8AA28</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),attention)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>99FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEmpty(ListItem.Property(status))</visible></control>
             </itemlayout>
-            <focusedlayout height="104" width="600">
-                <control type="image"><width>600</width><height>96</height>
+            <focusedlayout height="84" width="600">
+                <control type="image"><width>600</width><height>76</height>
                     <texture border="24" colordiffuse="24FFFFFF">kp/round.png</texture></control>
-                <control type="image"><width>600</width><height>96</height>
+                <control type="image"><width>600</width><height>76</height>
                     <texture border="24" colordiffuse="EBFFFFFF">kp/round_line.png</texture></control>
-                <control type="image"><left>28</left><top>26</top><width>44</width><height>44</height>
+                <control type="image"><left>28</left><top>16</top><width>44</width><height>44</height>
                     <texture>$INFO[ListItem.Property(icon)]</texture>
                     <visible>String.StartsWith(ListItem.Property(icon),kp)</visible></control>
-                <control type="image"><left>18</left><top>16</top><width>64</width><height>64</height>
+                <control type="image"><left>26</left><top>14</top><width>48</width><height>48</height>
                     <texture colordiffuse="E6FFFFFF">$INFO[ListItem.Property(icon)]</texture>
                     <visible>!String.IsEmpty(ListItem.Property(icon)) + !String.StartsWith(ListItem.Property(icon),kp)</visible></control>
 
                 <control type="group"><visible>!String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>96</left><top>12</top><width>464</width><height>40</height>
+                <control type="label"><left>96</left><top>1</top><width>464</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>0</top><width>464</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>96</left><top>0</top><width>464</width><height>76</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>96</left><top>50</top><width>464</width><height>34</height>
+                <control type="label"><left>96</left><top>39</top><width>464</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>true</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
                 <control type="group"><visible>String.IsEmpty(ListItem.Property(icon))</visible>
-                <control type="label"><left>32</left><top>12</top><width>528</width><height>40</height>
+                <control type="label"><left>32</left><top>1</top><width>528</width><height>40</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>!String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>0</top><width>528</width><height>96</height><aligny>center</aligny>
+                <control type="label"><left>32</left><top>0</top><width>528</width><height>76</height><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
                     <visible>String.IsEmpty(ListItem.Label2)</visible></control>
-                <control type="label"><left>32</left><top>50</top><width>528</width><height>34</height>
+                <control type="label"><left>32</left><top>39</top><width>528</width><height>34</height>
                     <font>font_mini</font><textcolor>99FFFFFF</textcolor><scroll>true</scroll>
                     <label>$INFO[ListItem.Label2]</label></control></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FF66BB6A</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),ready)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>B3FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),todo)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>FFE8AA28</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEqual(ListItem.Property(status),attention)</visible></control>
-                <control type="label"><right>28</right><top>0</top><width>360</width><height>96</height>
+                <control type="label"><right>28</right><top>0</top><width>360</width><height>76</height>
                     <align>right</align><aligny>center</aligny><font>font_main</font>
                     <textcolor>99FFFFFF</textcolor><label>$INFO[ListItem.Property(value)]</label>
                     <visible>String.IsEmpty(ListItem.Property(status))</visible></control>
             </focusedlayout>
+        </control>
+        <control type="group"><visible>Container(200).HasNext</visible>
+            <left>1240</left><top>888</top><width>600</width><height>90</height>
+            <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+            <control type="image"><left>-20</left><width>640</width><height>90</height>
+                <texture colordiffuse="FF0F0F12">kp/edge.png</texture></control>
+            <control type="image"><left>280</left><top>44</top><width>40</width><height>40</height>
+                <texture colordiffuse="FFFFFFFF">special://skin/extras/icons/chevron-down.png</texture></control>
+        </control>
+        <control type="group"><visible>Container(200).HasPrevious</visible>
+            <left>1240</left><top>206</top><width>600</width><height>90</height>
+            <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+            <control type="image"><left>-20</left><width>640</width><height>90</height>
+                <texture colordiffuse="FF0F0F12" flipy="true">kp/edge.png</texture></control>
+            <control type="image"><left>280</left><top>0</top><width>40</width><height>40</height>
+                <texture colordiffuse="FFFFFFFF">special://skin/extras/icons/chevron-up.png</texture></control>
+        </control>
+            
+        <control type="group">
+            <visible>!String.IsEmpty(Window.Property(hint1.key))</visible>
+            <left>1240</left><top>1000</top>
+            <control type="image"><left>-40</left><top>-40</top><width>120</width><height>120</height>
+                <texture colordiffuse="DDFFFFFF">kp/hint_glow.png</texture>
+                <visible>!String.IsEmpty(Window.Property(hint1.pressed))</visible>
+                <animation effect="fade" start="0" end="100" time="80">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint1.key)].png</texture>
+                <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint1.pressed))">Conditional</animation></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint1.label)]</label>
+                <visible>String.IsEmpty(Window.Property(hint1.pressed))</visible></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint1.label)]</label>
+                <visible>!String.IsEmpty(Window.Property(hint1.pressed))</visible></control>
+        </control>
+        <control type="group">
+            <visible>!String.IsEmpty(Window.Property(hint2.key))</visible>
+            <left>1470</left><top>1000</top>
+            <control type="image"><left>-40</left><top>-40</top><width>120</width><height>120</height>
+                <texture colordiffuse="DDFFFFFF">kp/hint_glow.png</texture>
+                <visible>!String.IsEmpty(Window.Property(hint2.pressed))</visible>
+                <animation effect="fade" start="0" end="100" time="80">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint2.key)].png</texture>
+                <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint2.pressed))">Conditional</animation></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint2.label)]</label>
+                <visible>String.IsEmpty(Window.Property(hint2.pressed))</visible></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint2.label)]</label>
+                <visible>!String.IsEmpty(Window.Property(hint2.pressed))</visible></control>
+        </control>
+        <control type="group">
+            <visible>!String.IsEmpty(Window.Property(hint3.key))</visible>
+            <left>1700</left><top>1000</top>
+            <control type="image"><left>-40</left><top>-40</top><width>120</width><height>120</height>
+                <texture colordiffuse="DDFFFFFF">kp/hint_glow.png</texture>
+                <visible>!String.IsEmpty(Window.Property(hint3.pressed))</visible>
+                <animation effect="fade" start="0" end="100" time="80">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint3.key)].png</texture>
+                <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint3.pressed))">Conditional</animation></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint3.label)]</label>
+                <visible>String.IsEmpty(Window.Property(hint3.pressed))</visible></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint3.label)]</label>
+                <visible>!String.IsEmpty(Window.Property(hint3.pressed))</visible></control>
+        </control>
+        <control type="group">
+            <visible>!String.IsEmpty(Window.Property(hint4.key))</visible>
+            <left>1930</left><top>1000</top>
+            <control type="image"><left>-40</left><top>-40</top><width>120</width><height>120</height>
+                <texture colordiffuse="DDFFFFFF">kp/hint_glow.png</texture>
+                <visible>!String.IsEmpty(Window.Property(hint4.pressed))</visible>
+                <animation effect="fade" start="0" end="100" time="80">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="300">Hidden</animation></control>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[Window.Property(hint4.key)].png</texture>
+                <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint4.pressed))">Conditional</animation></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>99FFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint4.label)]</label>
+                <visible>String.IsEmpty(Window.Property(hint4.pressed))</visible></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>font_mini</font><textcolor>FFFFFFFF</textcolor><aligny>center</aligny>
+                <label>$INFO[Window.Property(hint4.label)]</label>
+                <visible>!String.IsEmpty(Window.Property(hint4.pressed))</visible></control>
         </control>
         </control>
     </controls>

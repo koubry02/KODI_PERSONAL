@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.54'
+SERVICE_VERSION = '1.0.55'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -580,8 +580,9 @@ def _copy_if_different(src_data, dest_dir, dest, label):
     try:
         if not os.path.isdir(dest_dir):
             os.makedirs(dest_dir, exist_ok=True)
-        with open(dest, 'wb') as fh:
-            fh.write(src_data)
+        # A new file, never written into the old one: Kodi may be reading it, and
+        # fonts changed under it end in a crash. A new typeface gets new names.
+        disk.write(dest, src_data)
         log('{} copied into AF3.'.format(label))
         return True
     except Exception as exc:
@@ -2025,7 +2026,7 @@ def apply_subtitle_settings():
 
 # One look for every subtitle, also those that bring their own (owner,
 # 2026-12-23). Set once; Playback > Subtitle look changes it from there.
-SUBTITLE_FONT = ('CinemaSans-Bold.ttf', 'Cinema Sans Bold')
+SUBTITLE_FONT = ('CinemaSoft-Bold.ttf', 'Cinema Sans Bold')
 SUBTITLE_LOOK = (
     ('subtitles.overridefonts', True), ('subtitles.overridestyles', 2),
     ('subtitles.fontname', SUBTITLE_FONT[1]), ('subtitles.fontsize', 42), ('subtitles.style', 0),
@@ -2045,7 +2046,11 @@ def apply_subtitle_look():
     source = os.path.join(ADDON_PATH, 'resources', 'skinassets', 'fonts', SUBTITLE_FONT[0])
     if not os.path.exists(target) or os.path.getsize(target) != os.path.getsize(source):
         os.makedirs(folder, exist_ok=True)
-        shutil.copyfile(source, target)
+        disk.write(target, _read_bytes(source))
+        try:                    # the typeface before this one, under the same name inside
+            os.remove(os.path.join(folder, 'CinemaSans-Bold.ttf'))
+        except OSError:
+            pass
         log('Subtitle look: typeface copied.')
     if ADDON.getSetting('subtitle_look_v1') == 'true':
         return
@@ -2711,6 +2716,201 @@ BRANDING_TEXT = (
          '            msg = err.get("message") if isinstance(err, dict) else str(err)\n'
          '            raise ValueError(msg or "Stremio did not accept the email or password")\n'
          '        return self.authKey\n'),
+        # Another source while something plays (owner, 2026-12-23). The new stream
+        # was taken for started because the old one still ran: the old one ending
+        # then counted as its end (no Skip intro, no next episode, wrong progress),
+        # and B on the source list stopped the film.
+        (os.path.join('lib', 'search.py'),
+         'def _kp_run_search_entry(params: dict):\n'
+         '    if _handle_super_quick_play(params):\n',
+         'def _kp_run_search_entry(params: dict):\n'
+         '    cancel_playback = _kp_canceller()  # KODIPERSONAL switch\n'
+         '    if _handle_super_quick_play(params):\n'),
+        (os.path.join('lib', 'search.py'),
+         'def _kp_go(params):\n'
+         '    """Not out yet? Say so and ask before looking for links."""\n',
+         'def _kp_canceller():  # KODIPERSONAL switch\n'
+         '    """What plays goes on when the search for another source is given up."""\n'
+         '    if not xbmc.getCondVisibility("Player.HasVideo"):\n'
+         '        return cancel_playback\n'
+         '\n'
+         '    def keep():\n'
+         '        from lib.utils.kodi.utils import close_busy_dialog, finish_action\n'
+         '        close_busy_dialog()\n'
+         '        try:\n'
+         '            finish_action()\n'
+         '        except (RuntimeError, SystemExit):\n'
+         '            pass\n'
+         '    return keep\n'
+         '\n'
+         '\n'
+         'def _kp_go(params):\n'
+         '    """Not out yet? Ask before looking for links."""\n'),
+        (os.path.join('lib', 'search.py'),
+         '    if home.getProperty("kodipersonal.cover_ready") != "1" or \\\n'
+         '            xbmc.getCondVisibility("Player.HasVideo"):\n'
+         '        return\n',
+         '    if home.getProperty("kodipersonal.cover_ready") != "1":  # KODIPERSONAL switch\n'
+         '        return\n'
+         '    params["kp_by"] = str(time.time())\n'
+         '    home.setProperty("kodipersonal.starting_by", params["kp_by"])\n'
+         '    home.setProperty("kodipersonal.switching", "1" if params.get("kp_switch") else "")\n'),
+        (os.path.join('lib', 'search.py'),
+         '        for key in ("starting_scope", "starting", "starting_title"):\n'
+         '            xbmcgui.Window(10000).clearProperty("kodipersonal." + key)\n',
+         '        home = xbmcgui.Window(10000)  # KODIPERSONAL switch\n'
+         '        # This runs on until its film ends: not over the start of the next one.\n'
+         '        if home.getProperty("kodipersonal.starting_by") in ("", str(params.get("kp_by"))):\n'
+         '            for key in ("starting_scope", "starting", "starting_title", "switching", "starting_by"):\n'
+         '                home.clearProperty("kodipersonal." + key)\n'),
+        (os.path.join('lib', 'player.py'),
+         '                if self.data.get("direct_playback_handoff"):\n',
+         '                self._kp_note_old(list_item)  # KODIPERSONAL switch\n'
+         '                if self.data.get("direct_playback_handoff") or get_addon_handle() < 0:\n'),
+        (os.path.join('lib', 'player.py'),
+         '            while not self.isPlayingVideo():\n'
+         '                if not self._owns_playback_session():\n',
+         '            while not self._kp_started():  # KODIPERSONAL switch\n'
+         '                if not self._owns_playback_session():\n'),
+        (os.path.join('lib', 'player.py'),
+         'entering main loop")\n'
+         '            if timing is not None:\n',
+         'entering main loop")\n'
+         '            self._kp_wait_shown()  # KODIPERSONAL switch\n'
+         '            if timing is not None:\n'),
+        (os.path.join('lib', 'player.py'),
+         '            self.handle_playback_stop()\n'
+         '            kodilog("[PLAYER] monitor: main loop exited',
+         '            if not self._owns_playback_session():  # KODIPERSONAL switch\n'
+         '                self._was_superseded = True\n'
+         '                return\n'
+         '            self.handle_playback_stop()  # the end of what this one started\n'
+         '            kodilog("[PLAYER] monitor: main loop exited'),
+        (os.path.join('lib', 'player.py'),
+         '        finally:\n'
+         '            self.pause_overlay.hide()\n'
+         '            if timing is not None:\n',
+         '        finally:\n'
+         '            self.pause_overlay.hide()\n'
+         '            _kp_home().clearProperty("kodipersonal.skip")  # KODIPERSONAL skip again\n'
+         '            if timing is not None:\n'),
+        (os.path.join('lib', 'player.py'),
+         '    def monitor(self):\n'
+         '        timing = getattr(self, "_startup_timing", None)\n',
+         '    def _kp_note_old(self, list_item):  # KODIPERSONAL switch\n'
+         '        """Remember what plays now; another source of it goes on at the same moment."""\n'
+         '        self._kp_old, self._kp_since = "", time.time()\n'
+         '        try:\n'
+         '            if self.isPlayingVideo():\n'
+         '                self._kp_old = self.getPlayingFile()\n'
+         '                if _kp_home().getProperty("kodipersonal.switching") == "1":\n'
+         '                    spot = self.getTime()\n'
+         '                    if spot > 30:\n'
+         '                        list_item.setProperty("StartOffset", str(int(spot) - 3))\n'
+         '        except RuntimeError:\n'
+         '            pass\n'
+         '\n'
+         '    def _kp_started(self):\n'
+         '        """Is it the new stream that plays, not the one before?"""\n'
+         '        if not self.isPlayingVideo():\n'
+         '            self._kp_old = ""\n'
+         '            return False\n'
+         '        if getattr(self, "_kp_old", ""):\n'
+         '            try:\n'
+         '                same = self.getPlayingFile() == self._kp_old\n'
+         '            except RuntimeError:\n'
+         '                same = False\n'
+         '            if same and time.time() - self._kp_since < 30:\n'
+         '                return False\n'
+         '        return True\n'
+         '\n'
+         '    def _kp_wait_shown(self):\n'
+         '        """Until the picture is there. Before that the loading screen was closed\n'
+         '        too early and the place to resume at was missed."""\n'
+         '        for _ in range(600):\n'
+         '            try:\n'
+         '                if get_visibility(video_fullscreen_check) and self.getTime() > 0:\n'
+         '                    return\n'
+         '            except RuntimeError:\n'
+         '                return\n'
+         '            if not self.isPlayingVideo() or not self._owns_playback_session() or \\\n'
+         '                    self.kodi_monitor.abortRequested():\n'
+         '                return\n'
+         '            sleep(100)\n'
+         '\n'
+         '    def _kp_skip_offer(self, kind, inside, end_sec):  # KODIPERSONAL skip again\n'
+         '        """Tell the player controls whether there is something to skip now."""\n'
+         '        home = _kp_home()\n'
+         '        now = home.getProperty("kodipersonal.skip")\n'
+         '        if inside and not self.skip_intro_auto:\n'
+         '            offer = "{}|{:.1f}".format(kind, end_sec)\n'
+         '            if now != offer:\n'
+         '                home.setProperty("kodipersonal.skip_label",\n'
+         '                                 translation(SKIP_SEGMENT_LABEL_IDS.get(kind, 90160)))\n'
+         '                home.setProperty("kodipersonal.skip", offer)\n'
+         '        elif now.startswith(kind + "|"):\n'
+         '            home.clearProperty("kodipersonal.skip")\n'
+         '\n'
+         '    def monitor(self):  # KODIPERSONAL switch\n'
+         '        timing = getattr(self, "_startup_timing", None)\n'),
+        (os.path.join('lib', 'player.py'),
+         '\n\nclass JacktookPLayer(xbmc.Player):\n'
+         '    _nextep_queue: list = []\n',
+         '\n\ndef _kp_home():  # KODIPERSONAL switch\n'
+         '    from xbmcgui import Window\n'
+         '    return Window(10000)\n'
+         '\n\nclass JacktookPLayer(xbmc.Player):  # KODIPERSONAL switch\n'
+         '    _nextep_queue: list = []\n'),
+        # Skip intro shows every time the intro is entered, not once per film.
+        (os.path.join('lib', 'player.py'),
+         '                if self.skip_intro_handled.get(segment_type):\n'
+         '                    continue\n'
+         '\n'
+         '                segment = self.skip_intro_segments.get(segment_type)\n',
+         '                segment = self.skip_intro_segments.get(segment_type)  # KODIPERSONAL skip again\n'),
+        (os.path.join('lib', 'player.py'),
+         '                if start_ms <= current_ms <= end_ms:\n'
+         '                    self.skip_intro_handled[segment_type] = True\n',
+         '                kp_inside = start_ms <= current_ms < end_ms - 2000  # KODIPERSONAL skip again\n'
+         '                self._kp_skip_offer(segment_type, kp_inside, end_sec)\n'
+         '                if not kp_inside and not self.skip_intro_auto:\n'
+         '                    self.skip_intro_handled[segment_type] = False\n'
+         '                if (\n'
+         '                    kp_inside\n'
+         '                    and not self.skip_intro_handled.get(segment_type)\n'
+         '                    and (self.skip_intro_auto or not get_visibility("Window.IsVisible(videoosd)"))\n'
+         '                ):\n'
+         '                    self.skip_intro_handled[segment_type] = True\n'),
+        (os.path.join('lib', 'gui', 'skip_intro_window.py'),
+         '            end_sec = self.segment_data.get("end_sec", 0)\n'
+         '\n'
+         '            while not self.closed and self.player.isPlaying():\n',
+         '            end_sec = self.segment_data.get("end_sec", 0)\n'
+         '            kp_left = 20  # KODIPERSONAL skip again: ten seconds, then it is in the controls\n'
+         '\n'
+         '            while not self.closed and self.player.isPlaying():\n'
+         '                kp_left -= 1\n'
+         '                if kp_left < 0:\n'
+         '                    break\n'),
+        (os.path.join('lib', 'gui', 'skip_intro_window.py'),
+         '            self.action = "dismiss"\n'
+         '            self.close()\n'
+         '\n'
+         '    def _do_skip(self):\n',
+         '            self.action = "dismiss"\n'
+         '            self.close()\n'
+         '        elif action_id in KP_KEYS:  # KODIPERSONAL skip again\n'
+         '            # The arrows do what they do in the player: the button steps aside.\n'
+         '            self.close()\n'
+         '            xbmc.executebuiltin(KP_KEYS[action_id])\n'
+         '\n'
+         '    def _do_skip(self):\n'),
+        (os.path.join('lib', 'gui', 'skip_intro_window.py'),
+         '\n\nclass SkipIntroWindow(xbmcgui.WindowXMLDialog):\n',
+         '\n'
+         'KP_KEYS = {1: "Seek(-10)", 2: "Seek(30)", 3: "ActivateWindow(videoosd)", 4: "ActivateWindow(videoosd)"}'
+         '  # KODIPERSONAL skip again\n'
+         '\n\nclass SkipIntroWindow(xbmcgui.WindowXMLDialog):  # KODIPERSONAL skip again\n'),
     )),
     ('plugin.video.themoviedb.helper', (
         # Episodes not aired yet: dimmed white, not red italic (owner, 2026-12-01).
@@ -3423,6 +3623,14 @@ class ServiceMonitor(xbmc.Monitor):
             except Exception as exc:
                 log('Keys: {} failed: {}'.format(name, exc), xbmc.LOGERROR)
             return
+        if name == 'skip_intro':
+            # The button in the player's controls: Jacktook says what is skipped to.
+            try:
+                xbmc.Player().seekTime(float(xbmcgui.Window(10000).getProperty(
+                    'kodipersonal.skip').split('|')[1]))
+            except (IndexError, ValueError, RuntimeError):
+                pass
+            return
         if name:
             self.requests.add(name)
             self.pressed = True
@@ -3800,6 +4008,12 @@ def main():
                 youtube_search.run(log)
             except Exception as exc:
                 log('YouTube search: failed: {}'.format(exc), xbmc.LOGERROR)
+        if monitor.take('card_menu'):
+            try:
+                from resources.lib import card_menu
+                card_menu.open(log)
+            except Exception as exc:
+                log('Card menu: failed: {}'.format(exc), xbmc.LOGERROR)
         if monitor.take('surprise'):
             try:
                 surprise.open()

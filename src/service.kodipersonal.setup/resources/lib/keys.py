@@ -109,7 +109,7 @@ def handle(name, addon_id, log):
     playing_behind = background_playing()
     try:  # every press we handle gets a visible reaction on the button bar
         from resources.lib import hints
-        hints.flash({'menu': 'menu', 'playermenu': 'menu'}.get(name, name))
+        hints.flash({'menu': 'menu', 'playermenu': 'menu', 'more': 'x'}.get(name, name))
     except Exception:
         pass
     if name == 'y':
@@ -144,7 +144,7 @@ def handle(name, addon_id, log):
             return True
         home = xbmcgui.Window(10000)
         if home.getProperty('kodipersonal.trailer'):
-            xbmc.executebuiltin('PlayerControl(Stop)')      # nothing to lose
+            home.setProperty('kodipersonal.trailer', 'stop')    # trailer.py stops it, behind the start screen
             return True
         try:
             asked = float(home.getProperty('kodipersonal.stop_asked') or 0)
@@ -161,9 +161,15 @@ def handle(name, addon_id, log):
         # Menu while watching: the playback menu (Change source, Subtitles,
         # Audio, Stop after this episode, Sleep timer), run by the idle loop.
         return 'player_menu'
+    elif name == 'more':
+        # X: a short menu for films and episodes, Kodi's own for everything else.
+        if _in_fullscreen() or xbmcgui.getCurrentWindowDialogId() == 12901:
+            return 'player_subtitles'           # the player's controls are open
+        return 'card_menu'
     elif name == 'menu':
-        # Menu: the Options menu, same as the sliders icon in the top bar.
-        return 'options.menu'
+        # Menu: the Options menu, same as the sliders icon in the top bar; over
+        # the player's controls the playback menu.
+        return 'player_menu' if xbmcgui.getCurrentWindowDialogId() == 12901 else 'options.menu'
     else:
         return False
     return True
