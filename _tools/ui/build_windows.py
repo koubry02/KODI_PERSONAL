@@ -43,11 +43,11 @@ def hints_group(top=990):
             <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
                 <texture>kp/glass_$INFO[Window.Property(hint{i}.key)].png</texture>
                 <animation effect="zoom" start="100" end="115" center="20,20" time="80" condition="!String.IsEmpty(Window.Property(hint{i}.pressed))">Conditional</animation></control>
-            <control type="label"><left>50</left><width>200</width><height>35</height>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
                 <font>{font_small}</font><textcolor>{text2}</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint{i}.label)]</label>
                 <visible>String.IsEmpty(Window.Property(hint{i}.pressed))</visible></control>
-            <control type="label"><left>50</left><width>200</width><height>35</height>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
                 <font>{font_small}</font><textcolor>{text}</textcolor><aligny>center</aligny>
                 <label>$INFO[Window.Property(hint{i}.label)]</label>
                 <visible>!String.IsEmpty(Window.Property(hint{i}.pressed))</visible></control>

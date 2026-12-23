@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.45'
+SERVICE_VERSION = '1.0.46'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -468,7 +468,9 @@ def check_jacktook_trakt(force_notice=False):
 # Add-ons the Xbox build switches off if present. OpenWizard (a backup tool the
 # upstream build shipped) raises "OpenWizard error" on every start on Kodi for
 # Xbox. Disabled, not uninstalled, so re-enabling it is one click.
-DISABLE_ADDONS = ('plugin.program.openwizard',)
+# Kodi's own Version Check stopped being updated after Kodi 21 and shows an
+# error on every start of Kodi 22 (owner, 2026-12-23). The Xbox Store updates Kodi.
+DISABLE_ADDONS = ('plugin.program.openwizard', 'service.xbmc.versioncheck')
 
 
 def disable_unwanted_addons():
@@ -2136,6 +2138,26 @@ BRANDING_TEXT = (
          '        import xbmc\n'
          '        xbmc.log("[KODI_PERSONAL search] normal search: {!r}".format(exc), xbmc.LOGWARNING)\n'
          '    MultiSearchController(\n'),
+    )),
+    # "Provider module unavailable" popped up when the Trakt part could not load
+    # once, such as while it moves its settings on the first run (owner photo,
+    # 2026-12-23). The next row loads it. Tell only when it keeps failing for 3
+    # minutes; a load that works clears the mark.
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'script', 'sync', 'provider_errors.py'),
+         "        if get_property(self.notification_property):\n"
+         "            return False\n"
+         "        get_property(self.notification_property, 'True')\n"
+         "        return True\n",
+         "        import time  # KODIPERSONAL patience\n"
+         "        first = get_property(self.notification_property)\n"
+         "        if not first:\n"
+         "            get_property(self.notification_property, str(int(time.time())))\n"
+         "            return False\n"
+         "        if not first.isdigit() or time.time() - int(first) < 180:\n"
+         "            return False\n"
+         "        get_property(self.notification_property, 'True')\n"
+         "        return True\n"),
     )),
     ('plugin.video.jacktook', (
         # Mark the moment a source starts resolving: the service covers the
