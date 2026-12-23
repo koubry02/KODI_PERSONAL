@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.53"
+       version="1.0.54"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -57,7 +57,10 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.53
+    <news>v1.0.54
+- Fixed: the menu opened from the settings icon could not be controlled
+- Fixed: moving to a tab with Right could land in its row instead of on the tab
+v1.0.53
 - Menus over a film are fast: the picture stays at 60 Hz (24 Hz is an option in Playback)
 - HDR films switch the TV once instead of twice, others not at all
 - Continue Watching: films and episodes in one row, there the moment you leave them, and "Remove" on X
