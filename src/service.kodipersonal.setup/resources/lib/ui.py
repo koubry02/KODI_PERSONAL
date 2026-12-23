@@ -23,6 +23,7 @@ ADDON_PATH = xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 
 COLOURS = {'ready': 'FF66BB6A', 'todo': 'B3FFFFFF', 'attention': 'FFE8AA28', '': 'B3FFFFFF'}
 ACTION_BACK = (9, 10, 92)  # parent dir, previous menu, back
+ACTION_MOVE = (1, 2, 3, 4, 7)  # left, right, up, down, select
 # Which hint glows for an action (every press gets a visible reaction).
 ACTION_KEY = {7: 'a', 100: 'a', 9: 'b', 10: 'b', 92: 'b', 117: 'x', 11: 'y'}
 PRESS_MS = 70  # how long the glow shows before a press closes the window
@@ -139,6 +140,13 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
         if action.getId() in ACTION_BACK:
             self.choice = -1
             _close_after_glow(self)
+        elif action.getId() in ACTION_MOVE:
+            # Something took the focus away (owner, 2026-12-23: "we cannot control
+            # it"): the first press takes it back instead of doing nothing.
+            try:
+                self.getFocusId()
+            except RuntimeError:
+                self.setFocus(self.list)
 
 
 def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glow=''):
