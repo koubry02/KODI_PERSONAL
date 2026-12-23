@@ -201,6 +201,8 @@ class ButtonHints(object):
         try:
             window_id = xbmcgui.getCurrentWindowId()
             self._guess_press(window_id)
+            if window_id not in HUB_WINDOWS and self.home.getProperty('KP.Bar.title'):
+                self._set('title', '')
             if not self._enabled() or window_id not in HUB_WINDOWS:
                 self._set('show', '')
                 return
@@ -209,6 +211,10 @@ class ButtonHints(object):
             self._why('dialog {}'.format(dialog_up) if dialog_up else
                       'idle' if idle else 'shown on {}'.format(window_id))
             if not dialog_up and not idle:
+                # The menu on X shows the title; inside a dialog Kodi forgets it.
+                show, name = xbmc.getInfoLabel('ListItem.TVShowTitle'), xbmc.getInfoLabel('ListItem.Title')
+                self._set('title', '  \u00b7  '.join(t for t in (show, name if name != show else '') if t)
+                          or xbmc.getInfoLabel('ListItem.Label'))
                 from resources.lib.keys import background_playing
                 items = wanted_items(background_playing(), window_id)
                 for n in range(SLOTS):

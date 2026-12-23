@@ -591,7 +591,10 @@ def install():
             if self.kp_timer:
                 self.kp_timer.cancel()
             if pool:
-                pool.shutdown(wait=False, cancel_futures=True)
+                try:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                except TypeError:         # Kodi 21 has Python 3.8
+                    pool.shutdown(wait=False)
             super().stop()
 
     class SuggestButton(window.MultiSearchControl):

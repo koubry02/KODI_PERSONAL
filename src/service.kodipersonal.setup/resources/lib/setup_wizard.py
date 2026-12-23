@@ -594,8 +594,16 @@ class SetupWizard(object):
 
     def suppress_af3_wizard(self):
         if xbmc.getCondVisibility('Skin.HasSetting(SetupWizard.Pending)'):
-            xbmc.executebuiltin('Skin.Reset(SetupWizard.Pending)')
-            self.log('Setup: Arctic Fuse 3 setup wizard switched off (the build has its own).')
+            # On the owner's Kodi 21 the reset did not hold, and this wrote the
+            # skin's settings every second. Try the other way, then once a minute.
+            self.tries = getattr(self, 'tries', 0) + 1
+            if self.tries > 3 and time.time() - self.tried_at < 60:
+                return
+            self.tried_at = time.time()
+            xbmc.executebuiltin('Skin.Reset(SetupWizard.Pending)' if self.tries % 2 else
+                                'Skin.SetBool(SetupWizard.Pending,false)')
+            if self.tries <= 3:
+                self.log('Setup: Arctic Fuse 3 setup wizard switched off (the build has its own).')
         if xbmc.getCondVisibility('Window.IsVisible({})'.format(self.AF3_WIZARD)):
             xbmc.executebuiltin('Dialog.Close({},true)'.format(self.AF3_WIZARD))
 

@@ -132,6 +132,7 @@
             "info": "discover",
             "tmdb_type": "movie",
             "with_genres": "28",
+            "with_id": "True",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
             "sort_by": "popularity.desc",
@@ -146,6 +147,7 @@
             "info": "discover",
             "tmdb_type": "movie",
             "with_genres": "878",
+            "with_id": "True",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
             "sort_by": "popularity.desc",
@@ -160,6 +162,7 @@
             "info": "discover",
             "tmdb_type": "movie",
             "with_genres": "35",
+            "with_id": "True",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
             "sort_by": "popularity.desc",
@@ -174,6 +177,7 @@
             "info": "discover",
             "tmdb_type": "movie",
             "with_genres": "18",
+            "with_id": "True",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
             "sort_by": "popularity.desc",
@@ -188,6 +192,7 @@
             "info": "discover",
             "tmdb_type": "movie",
             "with_genres": "53",
+            "with_id": "True",
             "vote_average.gte": "6.5",
             "vote_count.gte": "300",
             "sort_by": "popularity.desc",
@@ -222,6 +227,7 @@
             "info": "discover",
             "tmdb_type": "movie",
             "with_genres": "878",
+            "with_id": "True",
             "sort_by": "popularity.desc",
             "with_release_type": "4|5",
             "release_date.lte": "t"
@@ -271,6 +277,7 @@
             "info": "discover",
             "tmdb_type": "tv",
             "with_genres": "10765",
+            "with_id": "True",
             "sort_by": "popularity.desc"
           }
         },
@@ -445,8 +452,8 @@
     {
       "label": "Send log",
       "icon": "special://skin/extras/icons/paper-plane.png",
-      "path": "RunScript(script.kodi.loguploader)",
-      "_comment": "Uploads kodi.log to paste.kodi.tv and shows a short link to send for support."
+      "path": "NotifyAll(service.kodipersonal.setup,send_log)",
+      "_comment": "resources/lib/sendlog.py: cleans the log, uploads it to paste.kodi.tv and shows a short link."
     },
     {
       "label": "$LOCALIZE[5]",

@@ -105,7 +105,7 @@ def check_text(module, addon_id, path):
                 if old not in text and new not in text:
                     # A later swap may have changed the text, or it is only
                     # there to upgrade what an older build wrote.
-                    if '_kp' in old or 'KODIPERSONAL' in old:
+                    if '_kp' in old or '_error)' in old or 'KODIPERSONAL' in old:
                         continue
                     lines.append('{}: no longer there: {!r}'.format(rel, old.strip().splitlines()[0][:90]))
                 text = text.replace(old, new)
