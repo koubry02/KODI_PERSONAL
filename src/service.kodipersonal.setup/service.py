@@ -29,7 +29,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import kstate
+from resources.lib import files as disk, kstate
 
 ADDON = xbmcaddon.Addon()
 ADDON_ID = ADDON.getAddonInfo('id')
@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.51'
+SERVICE_VERSION = '1.0.52'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -307,7 +307,7 @@ LOGFILE_MAX_BYTES = 524288
 def rotate_logfile():
     try:
         if os.path.isfile(LOGFILE) and os.path.getsize(LOGFILE) > LOGFILE_MAX_BYTES:
-            os.replace(LOGFILE, LOGFILE + '.old')
+            disk.swap(LOGFILE, LOGFILE + '.old')
             log('Rotated kodipersonal.log (previous run kept as kodipersonal.log.old).')
     except Exception as exc:
         xbmc.log('{} log rotation failed: {}'.format(LOG_TAG, exc), xbmc.LOGWARNING)
@@ -784,7 +784,7 @@ def patch_af3_hub_tabs(hub_count):
             fh.write(new_text.encode('utf-8'))
         if os.path.getsize(tmp) < len(new_text.encode('utf-8')) or os.path.getsize(tmp) == 0:
             raise IOError('short write to {}'.format(tmp))
-        os.replace(tmp, path)
+        disk.swap(tmp, path)
     except Exception as exc:
         log('Hub tabs: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
         try:
@@ -1148,6 +1148,7 @@ def apply_playback_settings():
                     key, desired, actual_value, result.get('error', result)), xbmc.LOGWARNING)
                 continue
             log('Playback setting {} changed from {} to {}.'.format(key, actual_value, desired))
+            _UNSAVED.add(key)
             applied += 1
         except Exception as exc:
             failed += 1
@@ -1165,67 +1166,61 @@ def apply_playback_settings():
 
 
 def clear_texture_cache_once():
-    # One-time texture cache clear so the imageres/fanartres caps in
-    # advancedsettings.xml actually take effect on an existing device. Kodi only
-    # applies the caps to art cached AFTER the change, so already-cached art in
-    # Thumbnails and Textures*.db keeps its old size until the cache is cleared
-    # once. Version-gated the same way as the TMDb Helper setup (stored marker
-    # texturecache_cleared), so it runs once per TEXTURE_CLEAR_REVISION (bump it
-    # only when the caps change), never every start and no longer on every
-    # service update. Fully guarded so nothing here can crash the service.
+    # One-time picture cache clear so the imageres/fanartres caps in
+    # advancedsettings.xml take effect for pictures cached before. Once per
+    # TEXTURE_CLEAR_REVISION (bump it only when the caps change).
+    #
+    # Kodi removes them itself, one by one (Textures.RemoveTexture). This used to
+    # delete the picture database while Kodi had it open: the next add-on update
+    # check, which a first start asks for a moment later, then crashed Kodi
+    # (CRepositoryUpdateJob, found 2026-12-23).
     if _revision_done('texturecache_cleared', TEXTURE_CLEAR_REVISION, 'Texture cache clear'):
         return
+    resp = _jsonrpc('Textures.GetTextures', {'properties': ['url']})
+    if 'result' not in resp:
+        log('Texture cache clear: Kodi did not list its pictures; next time.', xbmc.LOGWARNING)
+        return
+    ids = [t['textureid'] for t in resp['result'].get('textures') or [] if 'textureid' in t]
+    ADDON.setSetting('texturecache_cleared', TEXTURE_CLEAR_REVISION)
+    log('Texture cache clear for revision {}: {} picture(s).'.format(TEXTURE_CLEAR_REVISION, len(ids)))
 
-    log('===== Texture cache clear start (revision {}) ====='.format(TEXTURE_CLEAR_REVISION))
-    deleted = 0
-    try:
-        # 1) Thumbnails folder: the hex subfolders 0-f and Video/ hold the cached
-        #    image files. Clearing the contents forces Kodi to re-cache under the
-        #    new caps.
-        thumbs = xbmcvfs.translatePath('special://profile/Thumbnails/')
-        log('Clearing Thumbnails at {}'.format(thumbs))
-        deleted += _delete_dir_contents(thumbs)
-
-        # 2) The texture database(s). Filename varies by Kodi version, so glob
-        #    Textures*.db and log what is found. On the target (Android) the file
-        #    is unlinked now and recreated empty on the next launch.
-        dbdir = xbmcvfs.translatePath('special://database/')
-        found_db = []
-        try:
-            for name in os.listdir(dbdir):
-                low = name.lower()
-                if low.startswith('textures') and low.endswith('.db'):
-                    found_db.append(name)
-        except Exception as exc:
-            log('Could not list database dir {}: {}'.format(dbdir, exc), xbmc.LOGWARNING)
-        log('Texture DB files found: {}'.format(', '.join(found_db) if found_db else 'none'))
-        for name in found_db:
-            full = os.path.join(dbdir, name)
-            try:
-                os.remove(full)
-                deleted += 1
-                log('Deleted texture DB {}'.format(full))
-            except Exception as exc:
-                log('Could not delete {}: {}'.format(full, exc), xbmc.LOGWARNING)
-
-        ADDON.setSetting('texturecache_cleared', TEXTURE_CLEAR_REVISION)
-        log('Texture cache clear done for revision {}; {} item(s) removed. The first '
-            'browse after this will be slower while art re-caches under the new '
-            'caps.'.format(TEXTURE_CLEAR_REVISION, deleted))
-        notify('Artwork refreshed.')
-    except Exception as exc:
-        log('Texture cache clear failed: {}'.format(exc), xbmc.LOGERROR)
-    log('===== Texture cache clear end =====')
+    def work():
+        monitor, started = xbmc.Monitor(), time.time()
+        for count, tid in enumerate(ids):
+            _jsonrpc('Textures.RemoveTexture', {'textureid': tid})
+            if count % 20 == 19 and monitor.waitForAbort(0.05):
+                return
+        log('Texture cache clear done in {:.1f} s.'.format(time.time() - started))
+    if ids:
+        import threading
+        threading.Thread(target=work, name='kodipersonal-pictures', daemon=True).start()
 
 
 def _jsonrpc(method, params):
     # Minimal JSON-RPC helper. Returns the parsed response dict, or {} on error.
     request = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
     try:
-        return json.loads(xbmc.executeJSONRPC(json.dumps(request)))
+        answer = json.loads(xbmc.executeJSONRPC(json.dumps(request)))
     except Exception as exc:
         log('JSON-RPC {} failed: {}'.format(method, exc), xbmc.LOGWARNING)
         return {}
+    if method == 'Settings.SetSettingValue':
+        _UNSAVED.add(params.get('setting'))
+    return answer
+
+
+# Kodi settings changed since they were last written to disk. Kodi itself only
+# writes them on a clean exit, and an Xbox closes apps without one: a choice
+# made in our pages was then gone at the next start, while our own "done" flag
+# was not.
+_UNSAVED = set()
+
+
+def save_kodi_settings():
+    if _UNSAVED:
+        _UNSAVED.clear()
+        # Kodi writes all its settings after any skin setting (SkinBuiltins.cpp).
+        xbmc.executebuiltin('Skin.SetBool(KodiPersonal.Saved)')
 
 
 def _kodi_major():
@@ -1388,17 +1383,30 @@ STARTUP_TIMED_STEPS = (
     'install_tmdbhelper_players', 'apply_subtitle_settings', 'apply_screensaver',
     'apply_splash', 'patch_af3_loading_screen', 'patch_af3_search_back',
     'patch_af3_home_back', 'apply_keymap', 'enforce_addon_update_policy',
-    'apply_cache_settings', 'apply_startup_settings', 'apply_weather',
+    'apply_cache_settings', 'apply_startup_settings', 'apply_weather', 'apply_clock_once',
     'apply_playback_settings', 'check_trakt_auth', 'disable_official_trakt',
     'disable_unwanted_addons', 'check_jacktook_trakt',
 )
+# One step that fails must not take the others with it: without the service there
+# is no Menu button, no next episode and no setup page. Every step here is caught
+# on its own and answers this instead (None when not listed).
+GUARDED_STEPS = STARTUP_TIMED_STEPS + (
+    'mend_settings', 'rotate_logfile', 'full_pass_due', 'record_full_pass', 'record_af3_menu_version',
+    'refresh_tmdbhelper_widgets', 'repair_trakt_sync', 'apply_skin_patches',
+    'patch_jacktook_source_rules', 'apply_branding', 'log_addon_inventory',
+    'needs_apply', 'run_setup', 'home_tab_name', 'prune_texture_cache',
+    'verify_dependencies', 'heal_menu_after_skin_update', 'hourly_maintenance',
+)
+STEP_FALLBACK = {'detect_device_profile': PROFILE_XBOX, 'full_pass_due': True}
+FAILED_STEPS = set()
+FAILED_PASSES = 'failed_passes'
 SERVICE_STARTED_AT = time.time()
 
 
 def _install_startup_timing():
     import functools
     module = globals()
-    for name in STARTUP_TIMED_STEPS:
+    for name in GUARDED_STEPS:
         fn = module.get(name)
         if not callable(fn) or getattr(fn, '_timed', False):
             continue
@@ -1409,11 +1417,23 @@ def _install_startup_timing():
                 started = time.time()
                 try:
                     return fn(*args, **kwargs)
+                except Exception:
+                    import traceback
+                    FAILED_STEPS.add(name)
+                    log('Step {} failed, going on without it: {}'.format(
+                        name, traceback.format_exc()), xbmc.LOGERROR)
+                    return STEP_FALLBACK.get(name)
                 finally:
-                    log('Startup timing: {} {:.2f} s'.format(name, time.time() - started))
+                    if name in STARTUP_TIMED_STEPS:
+                        log('Startup timing: {} {:.2f} s'.format(name, time.time() - started))
             timed._timed = True
             return timed
         module[name] = make(fn, name)
+
+
+def mend_settings():
+    from resources.lib import keepsafe
+    keepsafe.check(log)
 
 
 def log_addon_inventory():
@@ -1462,6 +1482,23 @@ def _assert_kodi_settings(wanted, purpose):
         except Exception as exc:
             log('{} check for {} failed to run: {}'.format(purpose, setting, exc),
                 xbmc.LOGWARNING)
+
+
+def apply_clock_once():
+    # 14:30 everywhere: the clock in the corner had no AM or PM while "Ends at"
+    # did (owner, 2026-12-23). Once; Kodi's own setting can change it back.
+    try:
+        if ADDON.getSetting('clock_24h_v1') == 'true':
+            return
+        result = _jsonrpc('Settings.SetSettingValue',
+                          {'setting': 'locale.use24hourclock', 'value': '24hours'})
+        if result and 'error' not in result:
+            ADDON.setSetting('clock_24h_v1', 'true')
+            log('Clock: 24 hours.')
+        else:
+            log('Clock: could not be set: {}'.format(result), xbmc.LOGWARNING)
+    except Exception as exc:
+        log('Clock: {}'.format(exc), xbmc.LOGWARNING)
 
 
 def apply_weather():
@@ -1721,7 +1758,7 @@ def patch_tmdbhelper_episode_params():
         tmp = target + '.kodipersonal.tmp'
         with open(tmp, 'w', encoding='utf-8') as fh:
             fh.write(patched)
-        os.replace(tmp, target)
+        disk.swap(tmp, target)
 
         # Drop the stale bytecode so the next plugin call compiles the patched file.
         cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
@@ -1825,7 +1862,7 @@ def patch_trakt_identifiers_session():
         tmp = target + '.kodipersonal.tmp'
         with open(tmp, 'w', encoding='utf-8') as fh:
             fh.write(patched)
-        os.replace(tmp, target)
+        disk.swap(tmp, target)
 
         # Drop the stale bytecode so the next plugin call compiles the patched file.
         cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
@@ -1907,7 +1944,7 @@ def patch_trakt_calendar_limit():
         tmp = target + '.kodipersonal.tmp'
         with open(tmp, 'w', encoding='utf-8') as fh:
             fh.write(patched)
-        os.replace(tmp, target)
+        disk.swap(tmp, target)
 
         # Drop the stale bytecode so the next plugin call compiles the patched file.
         cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
@@ -2078,7 +2115,7 @@ def patch_af3_loading_screen():
     try:
         with open(tmp, 'wb') as fh:
             fh.write(new_text.encode('utf-8'))
-        os.replace(tmp, path)
+        disk.swap(tmp, path)
     except Exception as exc:
         log('Loading screen: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
         try:
@@ -2126,7 +2163,7 @@ def patch_af3_search_back():
     try:
         with open(tmp, 'wb') as fh:
             fh.write(new_text.encode('utf-8'))
-        os.replace(tmp, path)
+        disk.swap(tmp, path)
     except Exception as exc:
         log('Search back: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
         try:
@@ -2411,6 +2448,10 @@ BRANDING_TEXT = (
          '\n'
          '        kp_handler = _get_route_handler(action)\n'
          '        kp_handler(action, params)\n'),
+        # S3 E2, as everywhere else (owner, 2026-12-23).
+        (os.path.join('lib', 'search.py'),
+         '"Not aired yet", "{} {}x{:02d} airs on {}.".format(',
+         '"Not aired yet", "{} S{} E{} airs on {}.".format('),
         # Speed (owner, 2026-12-22). Films older than four months and episodes
         # that have aired need no look at the release dates before the search.
         (os.path.join('lib', 'search.py'),
@@ -2745,7 +2786,7 @@ def _write_replaced(target, text):
     tmp = target + '.kodipersonal.tmp'
     with open(tmp, 'w', encoding='utf-8', newline='') as fh:
         fh.write(text)
-    os.replace(tmp, target)
+    disk.swap(tmp, target)
     if target.endswith('.py'):
         cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
         stem = os.path.splitext(os.path.basename(target))[0] + '.'
@@ -2834,7 +2875,7 @@ def apply_branding():
             tmp = target + '.kodipersonal.tmp'
             with open(tmp, 'wb') as fh:
                 fh.write(data)
-            os.replace(tmp, target)
+            disk.swap(tmp, target)
             changed += 1
             log('Branding: replaced {} in {}.'.format(relpath, addon_id))
         except Exception as exc:
@@ -3012,7 +3053,7 @@ def patch_jacktook_source_rules():
                 tmp = target + '.kodipersonal.tmp'
                 with open(tmp, 'w', encoding='utf-8') as fh:
                     fh.write(text)
-                os.replace(tmp, target)
+                disk.swap(tmp, target)
                 cache_dir = os.path.join(os.path.dirname(target), '__pycache__')
                 stem = os.path.splitext(os.path.basename(target))[0] + '.'
                 if os.path.isdir(cache_dir):
@@ -3082,7 +3123,7 @@ def patch_af3_home_back():
     try:
         with open(tmp, 'wb') as fh:
             fh.write(text.replace(AF3_HOME_BACK_OLD, AF3_HOME_BACK_NEW, 1).encode('utf-8'))
-        os.replace(tmp, path)
+        disk.swap(tmp, path)
     except Exception as exc:
         log('Home back: could not write {}: {}'.format(path, exc), xbmc.LOGERROR)
         try:
@@ -3370,6 +3411,8 @@ class ServiceMonitor(xbmc.Monitor):
 # only has work to do after something was updated. When every add-on it touches
 # still has the version it had at the last full pass, start skips it. A full pass
 # still runs at least weekly, and the hourly maintenance re-checks the patches.
+# Do not add <allowempty> to the empty defaults in settings.xml to quiet Kodi's
+# log: values saved so far carry default="true" and would be reset (livetv_source!).
 FULL_PASS_SETTING = 'full_pass_stamp'
 FULL_PASS_MAX_AGE = 7 * 86400  # seconds; 604800 = 7 days
 FULL_PASS_ADDONS = (AF3_ID, 'plugin.video.themoviedb.helper', 'plugin.video.jacktook',
@@ -3418,6 +3461,14 @@ def full_pass_due():
 
 
 def record_full_pass():
+    # A step that failed gets two more starts to come right; then the box goes
+    # back to fast starts and the weekly pass tries again.
+    failed = int(ADDON.getSetting(FAILED_PASSES) or 0) if FAILED_STEPS else 0
+    if FAILED_STEPS and failed < 2:
+        ADDON.setSetting(FAILED_PASSES, str(failed + 1))
+        return
+    if ADDON.getSetting(FAILED_PASSES) not in ('', '0'):
+        ADDON.setSetting(FAILED_PASSES, '0')
     if not needs_apply() and xbmc.getSkinDir() == AF3_ID:
         ADDON.setSetting(FULL_PASS_SETTING, '{}|{}'.format(
             int(time.time()), _full_pass_fingerprint()))
@@ -3481,6 +3532,7 @@ def full_pass(monitor, profile):
     apply_cache_settings()
     apply_startup_settings()
     apply_weather()
+    apply_clock_once()
     apply_playback_settings()
     check_trakt_auth()
     disable_official_trakt()
@@ -3496,10 +3548,41 @@ def full_pass(monitor, profile):
     return True
 
 
+class LaterPass(object):
+    """Kodi installs an update whenever it likes, also in the middle of a film,
+    and starts the new service at once. The full pass rebuilds the menu and loads
+    the skin again, over the picture. So when Kodi was already running, it waits
+    until nothing has played for a while and no button was pressed."""
+    QUIET = 20          # seconds without playback (more than the gap between episodes)
+    IDLE = 20           # seconds without a button
+
+    def __init__(self, due):
+        home = xbmcgui.Window(10000)
+        running = home.getProperty('kodipersonal.session') == '1'
+        home.setProperty('kodipersonal.session', '1')
+        self.waiting = bool(due) and (running or kstate.has_media())
+        self.quiet_since = None
+
+    def now(self):
+        """True once, when it may run."""
+        if not self.waiting:
+            return False
+        if kstate.has_media():
+            self.quiet_since = None
+            return False
+        self.quiet_since = self.quiet_since or time.time()
+        if time.time() - self.quiet_since < self.QUIET or \
+                xbmc.getGlobalIdleTime() < self.IDLE or kstate.dialog_open():
+            return False
+        self.waiting = False
+        return True
+
+
 def main():
     monitor = ServiceMonitor()
-    rotate_logfile()
     _install_startup_timing()
+    mend_settings()     # before anything reads a setting
+    rotate_logfile()
     log('Service started on {} (addon v{}, service v{})'.format(
         xbmc.getInfoLabel('System.BuildVersion'), ADDON_VERSION, SERVICE_VERSION))
 
@@ -3538,6 +3621,10 @@ def main():
     # Give Kodi a moment to finish loading addons before we touch other addons.
     # A normal start only checks settings, so the menus work after a second.
     full = full_pass_due()
+    later = LaterPass(full)
+    if later.waiting:
+        full = False
+        log('Start: updated while Kodi is in use; the full pass waits for a quiet moment.')
     if monitor.waitForAbort(20 if full else 1):
         return
 
@@ -3554,10 +3641,12 @@ def main():
         refresh_tabs(monitor)
         record_full_pass()
     else:
-        log('Start: nothing was updated since the last full pass; fast start.')
+        if not later.waiting:
+            log('Start: nothing was updated since the last full pass; fast start.')
         # AF3's own startup can flip a few of these, so they are always checked.
         apply_skin_settings()
-        refresh_tabs(monitor)
+        if not later.waiting:
+            refresh_tabs(monitor)       # may rebuild the menu
         check_jacktook_trakt(force_notice=True)
 
     # After the settings pass (so the max_threads cap is live), rebuild TMDb
@@ -3622,13 +3711,24 @@ def main():
     while not monitor.abortRequested():
         if monitor.idle(1):
             break
-        update_playing_release(release_player, release_home)
+        try:
+            save_kodi_settings()
+            update_playing_release(release_player, release_home)
+        except Exception as exc:
+            log('Playing now: failed: {}'.format(exc), xbmc.LOGERROR)
         if not home_ready_logged and kstate.on_home() \
                 and not kstate.dialog_open():
             home_ready_logged = True
             log('Startup timing: Home idle {:.1f} s after the service started.'.format(
                 time.time() - SERVICE_STARTED_AT))
-        if not settled and time.time() - loop_started > 8:
+        if later.now():
+            log('Start: full pass after an update, now that it is quiet.')
+            if not full_pass(monitor, profile):
+                break
+            refresh_tabs(monitor)
+            record_full_pass()
+        if not settled and not later.waiting and time.time() - loop_started > 8 \
+                and not kstate.has_media():
             # The skin's own startup may have put some of its defaults back
             # after our first look; by now it is done.
             settled = True

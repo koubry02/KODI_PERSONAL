@@ -15,6 +15,7 @@ import xbmcplugin
 import xbmcvfs
 
 FORMAT = 1
+END = b'#KP'            # a copy cut short by a power cut lacks it; never read such a one
 FOLDER = 'special://profile/addon_data/service.kodipersonal.setup/rows/'
 
 
@@ -35,7 +36,10 @@ def show(handle, row_id, reload_stamp=''):
     """True when the prepared copy was there and is drawn."""
     try:
         with open(xbmcvfs.translatePath(FOLDER) + row_id + '.ready', 'rb') as fh:
-            ready = marshal.loads(fh.read())
+            data = fh.read()
+        if not data.endswith(END):
+            return False
+        ready = marshal.loads(data)
         if ready['format'] != FORMAT:
             return False
         items = [card(r) for r in ready['records']]

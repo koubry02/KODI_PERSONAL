@@ -392,7 +392,6 @@ class SubtitlesAuto(object):
         self.log, self.jsonrpc = log, jsonrpc
         self.player = xbmc.Player()
         self.file, self.started_at, self.done, self.last = None, 0.0, True, None
-        self.searching = False
         # Once: turn on "download the first match" (the Options switch can
         # still turn it off afterwards).
         try:
@@ -461,8 +460,9 @@ class SubtitlesAuto(object):
             self.log('Subtitles: none in {} here.'.format(choice))
             return
         self.log('Subtitles: none in {} inside the file; searching.'.format(choice))
-        self.searching = True
-        xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
+        # Quietly, next to the film: no window and no pause.
+        xbmc.executebuiltin('RunScript(special://home/addons/service.kodipersonal.setup/'
+                            'subtitle_search.py,{})'.format(choice))
 
     def tick(self):
         if not kstate.has_video():
@@ -474,7 +474,6 @@ class SubtitlesAuto(object):
             return
         if current != self.file:
             self.file, self.started_at, self.done, self.last = current, time.time(), False, None
-            self.searching = False
             return
         if kstate.live_tv():
             return
@@ -487,10 +486,9 @@ class SubtitlesAuto(object):
         if state is None or state == self.last:
             return
         before, self.last = self.last, state
-        if self.searching and time.time() - self.started_at < 60:
-            # Our own search is running: what it puts on is not a choice.
-            self.searching = state == 'off'
-        elif before is not None:
+        # What our own search puts on is in the chosen language already, so
+        # remembering it changes nothing.
+        if before is not None:
             self._remember(state)
 
 
@@ -584,7 +582,7 @@ def clean_title(raw):
     cuts = [m.start() for m in (episode, _RELEASE.search(name), _YEAR.search(name)) if m and m.start() > 0]
     title = (name[:min(cuts)] if cuts else name).strip(' -([')
     if episode and title:
-        title += ' {}x{:02d}'.format(int(episode.group(1)), int(episode.group(2)))
+        title += ' S{} E{}'.format(int(episode.group(1)), int(episode.group(2)))
     return title if title and title != raw else ''
 
 

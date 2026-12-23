@@ -21,6 +21,8 @@ import os
 import re
 import xml.etree.ElementTree as ET
 
+from resources.lib import files as disk
+
 # Snappy (owner, 2026-12-22): every animation of the skin at 40 percent of its
 # time. One factor for all, delays too, so effects that hand over to each other
 # still meet. The first value stays in a kp0-time/kp0-delay attribute (Kodi ignores it), so it
@@ -75,7 +77,7 @@ def quicken(skin_path, log):
                 ET.fromstring(new.encode('utf-8'))
                 with open(path + '.kodipersonal.tmp', 'w', encoding='utf-8', newline='') as fh:
                     fh.write(new)
-                os.replace(path + '.kodipersonal.tmp', path)
+                disk.swap(path + '.kodipersonal.tmp', path)
                 changed += 1
             except Exception as exc:
                 log('Snappy: {} left as it was ({}).'.format(name, exc))
@@ -167,7 +169,7 @@ def apply(skin_path, folder, log):
         try:
             with open(tmp, 'w', encoding='utf-8', newline='') as fh:
                 fh.write(text)
-            os.replace(tmp, path)
+            disk.swap(tmp, path)
             changed.append(path)
             log('Skin patch: updated {}.'.format(os.path.relpath(path, skin_path)))
         except Exception as exc:

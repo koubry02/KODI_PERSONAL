@@ -1,0 +1,111 @@
+{
+ "_comment": "Annoyances found by walking the build (owner, 2026-12-23): white card while a picture loads, 3x02 for episodes, two clock styles.",
+ "edits": [
+  {
+   "name": "a card stays dark while its picture loads",
+   "file": "1080i/Includes_Layouts.xml",
+   "marker": "<!-- KODIPERSONAL dark card v1 -->",
+   "find": "<param name=\"variant\">-backing</param>",
+   "replace": "<!-- KODIPERSONAL dark card v1 --><param name=\"variant\">-backing</param><param name=\"colordiffuse\">FF232327</param>",
+   "all": true
+  },
+  {
+   "name": "the card backing takes a colour",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "<!-- KODIPERSONAL card backing v1 -->",
+   "find": "    <include name=\"Texture_Box_Highlight_V\">\n        <param name=\"variant\" />\n        <definition>\n            <include content=\"Texture_Box_Highlight_H\">\n",
+   "replace": "    <include name=\"Texture_Box_Highlight_V\">\n        <!-- KODIPERSONAL card backing v1 -->\n        <param name=\"variant\" />\n        <param name=\"colordiffuse\">$VAR[ColorFocusTexture]</param>\n        <definition>\n            <include content=\"Texture_Box_Highlight_H\">\n                <param name=\"colordiffuse\">$PARAM[colordiffuse]</param>\n"
+  },
+  {
+   "name": "S3 E2 instead of 3x02 (1)",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "<!-- KODIPERSONAL episode style v1.1 -->",
+   "find": "$INFO[$PARAM[container]$PARAM[listitem].Property(group_season),,x]</label>",
+   "replace": "$INFO[$PARAM[container]$PARAM[listitem].Property(group_season),S, ]</label><!-- KODIPERSONAL episode style v1.1 -->"
+  },
+  {
+   "name": "S3 E2 instead of 3x02 (2)",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "<!-- KODIPERSONAL episode style v1.2 -->",
+   "find": "$INFO[$PARAM[container]$PARAM[listitem].Season,,x]</label>",
+   "replace": "$INFO[$PARAM[container]$PARAM[listitem].Season,S, ]</label><!-- KODIPERSONAL episode style v1.2 -->"
+  },
+  {
+   "name": "S3 E2 instead of 3x02 (3)",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "<!-- KODIPERSONAL episode style v1.3 -->",
+   "find": "$INFO[$PARAM[container]$PARAM[listitem].Property(group_episode),0,. ]</label>",
+   "replace": "$INFO[$PARAM[container]$PARAM[listitem].Property(group_episode),E,.  ]</label><!-- KODIPERSONAL episode style v1.3 -->"
+  },
+  {
+   "name": "S3 E2 instead of 3x02 (4)",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "<!-- KODIPERSONAL episode style v1.4 -->",
+   "find": "$INFO[$PARAM[container]$PARAM[listitem].Property(group_episode),,. ]</label>",
+   "replace": "$INFO[$PARAM[container]$PARAM[listitem].Property(group_episode),E,.  ]</label><!-- KODIPERSONAL episode style v1.4 -->"
+  },
+  {
+   "name": "S3 E2 instead of 3x02 (5)",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "<!-- KODIPERSONAL episode style v1.5 -->",
+   "find": "$INFO[$PARAM[container]$PARAM[listitem].Episode,0,. ]</label>",
+   "replace": "$INFO[$PARAM[container]$PARAM[listitem].Episode,E,.  ]</label><!-- KODIPERSONAL episode style v1.5 -->"
+  },
+  {
+   "name": "S3 E2 instead of 3x02 (6)",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "<!-- KODIPERSONAL episode style v1.6 -->",
+   "find": "$INFO[$PARAM[container]$PARAM[listitem].Episode,,. ]</label>",
+   "replace": "$INFO[$PARAM[container]$PARAM[listitem].Episode,E,.  ]</label><!-- KODIPERSONAL episode style v1.6 -->"
+  },
+  {
+   "name": "S3 E2 in the player",
+   "file": "1080i/Includes_OSD.xml",
+   "marker": "<!-- KODIPERSONAL episode style v1 -->",
+   "find": "$INFO[VideoPlayer.Season,,x]$INFO[VideoPlayer.Episode,,. ]$INFO[VideoPlayer.Title]</label>",
+   "replace": "$INFO[VideoPlayer.Season,S, ]$INFO[VideoPlayer.Episode,E,.  ]$INFO[VideoPlayer.Title]</label><!-- KODIPERSONAL episode style v1 -->"
+  },
+  {
+   "name": "S3 E2 in player labels (1)",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "<!-- KODIPERSONAL episode labels v1.1 -->",
+   "find": "$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x,]</value>",
+   "replace": "$INFO[VideoPlayer.Season,S, ]$INFO[VideoPlayer.Episode,E,]</value><!-- KODIPERSONAL episode labels v1.1 -->"
+  },
+  {
+   "name": "S3 E2 in player labels (2)",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "<!-- KODIPERSONAL episode labels v1.2 -->",
+   "find": "$INFO[VideoPlayer.Season]$INFO[VideoPlayer.Episode,x0,]</value>",
+   "replace": "$INFO[VideoPlayer.Season,S, ]$INFO[VideoPlayer.Episode,E,]</value><!-- KODIPERSONAL episode labels v1.2 -->"
+  },
+  {
+   "name": "S3 E2 in player labels (3)",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "<!-- KODIPERSONAL episode labels v1.3 -->",
+   "find": "$INFO[Window.Property(season)]$INFO[Window.Property(episode),x,]</value>",
+   "replace": "$INFO[Window.Property(season),S, ]$INFO[Window.Property(episode),E,]</value><!-- KODIPERSONAL episode labels v1.3 -->"
+  },
+  {
+   "name": "S3 E2 in player labels (4)",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "<!-- KODIPERSONAL episode labels v1.4 -->",
+   "find": "$INFO[Window.Property(season)]$INFO[Window.Property(episode),x0,]</value>",
+   "replace": "$INFO[Window.Property(season),S, ]$INFO[Window.Property(episode),E,]</value><!-- KODIPERSONAL episode labels v1.4 -->"
+  },
+  {
+   "name": "one clock style: Includes_Home.xml",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "<!-- KODIPERSONAL clock v2 -->",
+   "find": "$INFO[System.Time(h)]:$INFO[System.Time(mm)]</label>",
+   "replace": "$INFO[System.Time]</label><!-- KODIPERSONAL clock v2 -->"
+  },
+  {
+   "name": "one clock style: Includes_Furniture.xml",
+   "file": "1080i/Includes_Furniture.xml",
+   "marker": "<!-- KODIPERSONAL clock v2 -->",
+   "find": "$INFO[System.Time(h)]:$INFO[System.Time(mm)]</label>",
+   "replace": "$INFO[System.Time]</label><!-- KODIPERSONAL clock v2 -->"
+  }
+ ]
+}

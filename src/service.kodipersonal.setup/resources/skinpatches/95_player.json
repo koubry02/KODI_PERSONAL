@@ -1,69 +1,76 @@
 {
-  "_comment": "Player (owner 2026-12-22): the controls and panels appear at once; moving across the buttons no longer opens a window for each one (A or up opens it); no crew, no chapters and bookmarks page (skin settings OSD.OnDown.*), so the \"Press down\" hint only shows for Live TV and playlists.",
-  "edits": [
-    {
-      "name": "controls appear at once",
-      "file": "1080i/VideoOSD.xml",
-      "marker": "KODIPERSONAL fast controls v1",
-      "find": "    <defaultcontrol always=\"true\">6001</defaultcontrol>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"300\" delay=\"200\" condition=\"Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)\">WindowOpen</animation>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"300\" condition=\"![Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)]\">WindowOpen</animation>\n    <animation effect=\"fade\" end=\"0\" start=\"100\" time=\"300\">WindowClose</animation>\n",
-      "replace": "    <!-- KODIPERSONAL fast controls v1 -->\n    <defaultcontrol always=\"true\">6001</defaultcontrol>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"80\">WindowOpen</animation>\n    <animation effect=\"fade\" end=\"0\" start=\"100\" time=\"80\">WindowClose</animation>\n"
-    },
-    {
-      "name": "no next panel on focus",
-      "file": "1080i/VideoOSD.xml",
-      "marker": "KODIPERSONAL no focus panel 1143",
-      "find": "                            <onfocus condition=\"!VideoPlayer.Content(livetv)\">ActivateWindow(1143)</onfocus>\n",
-      "replace": "                            <!-- KODIPERSONAL no focus panel 1143 -->\n"
-    },
-    {
-      "name": "panel 1145 opens on A, not on focus",
-      "file": "1080i/VideoOSD.xml",
-      "marker": "KODIPERSONAL no focus panel 1145",
-      "find": "                            <onfocus>ActivateWindow(1145)</onfocus>\n                            <onclick>$VAR[Action_OSD_WikiInfo]</onclick>\n",
-      "replace": "                            <!-- KODIPERSONAL no focus panel 1145 -->\n                            <onclick>ActivateWindow(1145)</onclick>\n"
-    },
-    {
-      "name": "panel 1146 opens on A, not on focus",
-      "file": "1080i/VideoOSD.xml",
-      "marker": "KODIPERSONAL no focus panel 1146",
-      "find": "                            <onfocus>ActivateWindow(1146)</onfocus>\n                            <onclick>ActivateWindow(osdaudiosettings)</onclick>\n",
-      "replace": "                            <!-- KODIPERSONAL no focus panel 1146 -->\n                            <onclick>ActivateWindow(1146)</onclick>\n"
-    },
-    {
-      "name": "panel 1147 opens on A, not on focus",
-      "file": "1080i/VideoOSD.xml",
-      "marker": "KODIPERSONAL no focus panel 1147",
-      "find": "                            <onfocus>ActivateWindow(1147)</onfocus>\n                            <onclick>ActivateWindow(osdsubtitlesettings)</onclick>\n",
-      "replace": "                            <!-- KODIPERSONAL no focus panel 1147 -->\n                            <onclick>ActivateWindow(1147)</onclick>\n"
-    },
-    {
-      "name": "panel 1148 opens on up only",
-      "file": "1080i/VideoOSD.xml",
-      "marker": "KODIPERSONAL no focus panel 1148",
-      "find": "                            <onfocus>ActivateWindow(1148)</onfocus>\n",
-      "replace": "                            <!-- KODIPERSONAL no focus panel 1148 -->\n"
-    },
-    {
-      "name": "player panels without delay",
-      "file": "1080i/Includes_Animations.xml",
-      "marker": "KODIPERSONAL fast panels v1",
-      "find": "    <include name=\"Animation_OSD_Dialog_WindowChange\">\n        <animation type=\"WindowOpen\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"200\" delay=\"200\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"WindowClose\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"200\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n    <include name=\"Animation_OSD_Dialog_VisibleChange\">\n        <animation type=\"Visible\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"200\" delay=\"200\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"Hidden\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"200\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n\n",
-      "replace": "    <!-- KODIPERSONAL fast panels v1 -->\n    <include name=\"Animation_OSD_Dialog_WindowChange\">\n        <animation type=\"WindowOpen\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"WindowClose\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n    <include name=\"Animation_OSD_Dialog_VisibleChange\">\n        <animation type=\"Visible\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"Hidden\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n\n"
-    },
-    {
-      "name": "year instead of the director",
-      "file": "1080i/Includes_Labels.xml",
-      "marker": "KODIPERSONAL no crew v1",
-      "find": "        <value condition=\"!String.IsEmpty(VideoPlayer.Director)\">$INFO[VideoPlayer.Director]</value>\n",
-      "replace": "        <!-- KODIPERSONAL no crew v1 -->\n        <value condition=\"!String.IsEmpty(VideoPlayer.Year)\">$INFO[VideoPlayer.Year]</value>\n",
-      "all": true
-    },
-    {
-      "name": "down hint only when down does something",
-      "file": "1080i/DialogSeekBar.xml",
-      "marker": "KODIPERSONAL hint v1",
-      "find": "<param name=\"visible\">[Window.IsActive(videoosd) | Window.IsVisible(1140) | ",
-      "replace": "<!-- KODIPERSONAL hint v1 --><param name=\"centerbottom\">34</param><param name=\"visible\">!Window.IsVisible(videobookmarks) + [VideoPlayer.Content(livetv) | $EXP[Exp_OSD_HasPlaylist]] + [Window.IsActive(videoosd) | Window.IsVisible(1140) | "
-    }
-  ]
+ "_comment": "Player (owner 2026-12-22): the controls and panels appear at once; moving across the buttons no longer opens a window for each one (A or up opens it); no crew, no chapters and bookmarks page (skin settings OSD.OnDown.*), so the \"Press down\" hint only shows for Live TV and playlists.",
+ "edits": [
+  {
+   "name": "controls appear at once",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL fast controls v1",
+   "find": "    <defaultcontrol always=\"true\">6001</defaultcontrol>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"300\" delay=\"200\" condition=\"Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)\">WindowOpen</animation>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"300\" condition=\"![Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)]\">WindowOpen</animation>\n    <animation effect=\"fade\" end=\"0\" start=\"100\" time=\"300\">WindowClose</animation>\n",
+   "replace": "    <!-- KODIPERSONAL fast controls v1 -->\n    <defaultcontrol always=\"true\">6001</defaultcontrol>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"80\">WindowOpen</animation>\n    <animation effect=\"fade\" end=\"0\" start=\"100\" time=\"80\">WindowClose</animation>\n"
+  },
+  {
+   "name": "controls appear at once (skin 3.8.8)",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL fast controls v1",
+   "find": "    <defaultcontrol always=\"true\">6001</defaultcontrol>\n    <!-- The info overlay hides the seekbar, so wait for it to fade back in and slide up before showing the controls -->\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"300\" delay=\"300\" condition=\"Window.IsVisible(1152)\">WindowOpen</animation>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"300\" delay=\"200\" condition=\"Window.IsActive(DialogSeekBar.xml) + !Window.IsVisible(1152)\">WindowOpen</animation>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"300\" condition=\"![Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)]\">WindowOpen</animation>\n    <animation effect=\"fade\" end=\"0\" start=\"100\" time=\"300\">WindowClose</animation>\n",
+   "replace": "    <!-- KODIPERSONAL fast controls v1 -->\n    <defaultcontrol always=\"true\">6001</defaultcontrol>\n    <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"80\">WindowOpen</animation>\n    <animation effect=\"fade\" end=\"0\" start=\"100\" time=\"80\">WindowClose</animation>\n"
+  },
+  {
+   "name": "no next panel on focus",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL no focus panel 1143",
+   "find": "                            <onfocus condition=\"!VideoPlayer.Content(livetv)\">ActivateWindow(1143)</onfocus>\n",
+   "replace": "                            <!-- KODIPERSONAL no focus panel 1143 -->\n"
+  },
+  {
+   "name": "panel 1145 opens on A, not on focus",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL no focus panel 1145",
+   "find": "                            <onfocus>ActivateWindow(1145)</onfocus>\n                            <onclick>$VAR[Action_OSD_WikiInfo]</onclick>\n",
+   "replace": "                            <!-- KODIPERSONAL no focus panel 1145 -->\n                            <onclick>ActivateWindow(1145)</onclick>\n"
+  },
+  {
+   "name": "panel 1146 opens on A, not on focus",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL no focus panel 1146",
+   "find": "                            <onfocus>ActivateWindow(1146)</onfocus>\n                            <onclick>ActivateWindow(osdaudiosettings)</onclick>\n",
+   "replace": "                            <!-- KODIPERSONAL no focus panel 1146 -->\n                            <onclick>ActivateWindow(1146)</onclick>\n"
+  },
+  {
+   "name": "panel 1147 opens on A, not on focus",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL no focus panel 1147",
+   "find": "                            <onfocus>ActivateWindow(1147)</onfocus>\n                            <onclick>ActivateWindow(osdsubtitlesettings)</onclick>\n",
+   "replace": "                            <!-- KODIPERSONAL no focus panel 1147 -->\n                            <onclick>ActivateWindow(1147)</onclick>\n"
+  },
+  {
+   "name": "panel 1148 opens on up only",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL no focus panel 1148",
+   "find": "                            <onfocus>ActivateWindow(1148)</onfocus>\n",
+   "replace": "                            <!-- KODIPERSONAL no focus panel 1148 -->\n"
+  },
+  {
+   "name": "player panels without delay",
+   "file": "1080i/Includes_Animations.xml",
+   "marker": "KODIPERSONAL fast panels v1",
+   "find": "    <include name=\"Animation_OSD_Dialog_WindowChange\">\n        <animation type=\"WindowOpen\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"200\" delay=\"200\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"WindowClose\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"200\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n    <include name=\"Animation_OSD_Dialog_VisibleChange\">\n        <animation type=\"Visible\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"200\" delay=\"200\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"Hidden\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"200\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n\n",
+   "replace": "    <!-- KODIPERSONAL fast panels v1 -->\n    <include name=\"Animation_OSD_Dialog_WindowChange\">\n        <animation type=\"WindowOpen\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"WindowClose\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n    <include name=\"Animation_OSD_Dialog_VisibleChange\">\n        <animation type=\"Visible\" reversible=\"false\">\n            <effect type=\"fade\" start=\"0\" end=\"100\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n        <animation type=\"Hidden\" reversible=\"false\">\n            <effect type=\"fade\" start=\"100\" end=\"0\" time=\"80\" delay=\"0\" tween=\"sine\" easing=\"out\"/>\n        </animation>\n    </include>\n\n"
+  },
+  {
+   "name": "year instead of the director",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "KODIPERSONAL no crew v1",
+   "find": "        <value condition=\"!String.IsEmpty(VideoPlayer.Director)\">$INFO[VideoPlayer.Director]</value>\n",
+   "replace": "        <!-- KODIPERSONAL no crew v1 -->\n        <value condition=\"!String.IsEmpty(VideoPlayer.Year)\">$INFO[VideoPlayer.Year]</value>\n",
+   "all": true
+  },
+  {
+   "name": "down hint only when down does something",
+   "file": "1080i/DialogSeekBar.xml",
+   "marker": "KODIPERSONAL hint v1",
+   "find": "<param name=\"visible\">[Window.IsActive(videoosd) | Window.IsVisible(1140) | ",
+   "replace": "<!-- KODIPERSONAL hint v1 --><param name=\"centerbottom\">34</param><param name=\"visible\">!Window.IsVisible(videobookmarks) + [VideoPlayer.Content(livetv) | $EXP[Exp_OSD_HasPlaylist]] + [Window.IsActive(videoosd) | Window.IsVisible(1140) | "
+  }
+ ]
 }

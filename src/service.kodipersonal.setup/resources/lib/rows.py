@@ -16,13 +16,15 @@ import json
 import marshal
 import os
 import time
+from urllib.error import HTTPError
 from urllib.parse import unquote
+from urllib.request import Request, urlopen
 
 import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import kstate, plottext, ratings, rowdraw
+from resources.lib import files as disk, kstate, plottext, ratings, rowdraw
 
 ADDON_ID = 'service.kodipersonal.setup'
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,11 +73,15 @@ def load(row_id):
 
 def save(row_id, entry):
     os.makedirs(folder(), exist_ok=True)
-    path = os.path.join(folder(), row_id + '.json')
-    tmp = '{}.{}.tmp'.format(path, os.getpid() if hasattr(os, 'getpid') else 0)
-    with open(tmp, 'w', encoding='utf-8') as fh:
-        json.dump(entry, fh)
-    os.replace(tmp, path)
+    disk.write(os.path.join(folder(), row_id + '.json'), json.dumps(entry))
+
+
+def being_fetched(row_id):
+    try:
+        since = float(xbmcgui.Window(10000).getProperty('KP.Fetching.' + row_id))
+    except ValueError:
+        return False
+    return 0 <= time.time() - since < 60
 
 
 def stale(entry, path, reload_stamp=''):
@@ -116,6 +122,17 @@ def _surprise(tmdb_type):
     return found
 
 
+def _trakt_answers():
+    """Trakt itself can be reached right now (any answer but a server error)."""
+    try:
+        urlopen(Request('https://api.trakt.tv/', headers={'User-Agent': 'KODI_PERSONAL'}), timeout=6).close()
+        return True
+    except HTTPError as exc:
+        return exc.code < 500
+    except Exception:
+        return False
+
+
 def refresh(row_id, path):
     """Fetch a row and save it. Returns (entry to show or None, changed)."""
     old = load(row_id)
@@ -128,9 +145,10 @@ def refresh(row_id, path):
         files = [f for f in files if f.get('file') and 'nextpage=' not in f['file'].split('?')[-1]
                  and not str(f.get('label', '')).lower().startswith('next page')]
     if files is None or (not files and old and old['files'] and
-                         not (is_trakt(path) and old.get('empty'))):
+                         not (is_trakt(path) and old.get('empty') and _trakt_answers())):
         # Failed, or suddenly empty: most likely no network. Keep what we have;
-        # a Trakt row may really be empty, so believe it the second time.
+        # a Trakt row may really be empty, so believe it the second time, but
+        # not while Trakt is away: that wiped Continue Watching until long after.
         if files is not None and old:
             old['empty'] = True
             save(row_id, old)
@@ -206,7 +224,10 @@ def prepared(row_id):
     """The copy rowdraw.py draws, or None."""
     try:
         with open(os.path.join(folder(), row_id + '.ready'), 'rb') as fh:
-            ready = marshal.loads(fh.read())
+            data = fh.read()
+        if not data.endswith(rowdraw.END):
+            return None
+        ready = marshal.loads(data)
         return ready if ready['format'] == rowdraw.FORMAT else None
     except Exception:
         return None
@@ -234,10 +255,7 @@ def prepare(row_id, path, entry):
                  kinds.pop(), 'videos') if len(kinds) == 1 else 'videos'}
     try:
         os.makedirs(folder(), exist_ok=True)
-        target = os.path.join(folder(), row_id + '.ready')
-        with open(target + '.tmp', 'wb') as fh:
-            fh.write(marshal.dumps(ready))
-        os.replace(target + '.tmp', target)
+        disk.write(os.path.join(folder(), row_id + '.ready'), marshal.dumps(ready) + rowdraw.END)
     except (OSError, ValueError) as exc:
         xbmc.log('[KODIPERSONAL] Row {}: copy not written ({}).'.format(row_id, exc), xbmc.LOGWARNING)
     return ready
@@ -251,8 +269,13 @@ def show(handle, row_id, reload_stamp=''):
         xbmcplugin.endOfDirectory(handle, succeeded=False)
         return
     entry = load(row_id)
-    if entry is None:
-        entry, _changed = refresh(row_id, path)     # very first time only
+    if entry is None:                               # very first time only
+        home, mark = xbmcgui.Window(10000), 'KP.Fetching.' + row_id
+        home.setProperty(mark, str(int(time.time())))   # the keeper need not do it as well
+        try:
+            entry, _changed = refresh(row_id, path)
+        finally:
+            home.clearProperty(mark)
     elif stale(entry, path, reload_stamp):
         xbmc.executebuiltin('NotifyAll({},row.{})'.format(ADDON_ID, row_id))
     ready = prepare(row_id, path, entry) if entry else {'content': 'videos', 'records': []}
@@ -282,18 +305,26 @@ class Keeper(object):
     def request(self, row_id):
         self.queue.put(row_id)
 
-    def _wait_for_quiet(self):
-        """Never during playback; otherwise prefer a pause in button presses."""
-        for _ in range(20):
+    def _wait_for_quiet(self, urgent):
+        """'go', 'stop' (Kodi closes) or 'asked' (a row on screen comes first).
+        Never during playback. A row somebody waits for gets four seconds of
+        patience at most; one that is only for the next visit waits until nobody
+        presses anything, because fetching slows the menus on the console."""
+        idle, end = (1, 4) if urgent else (3, 180)
+        started = time.time()
+        while 0 <= time.time() - started < end:
             if self.monitor.waitForAbort(0.2):
-                return False
+                return 'stop'
             if kstate.has_video():
                 while kstate.has_video():
                     if self.monitor.waitForAbort(2):
-                        return False
-            if xbmc.getGlobalIdleTime() >= 1:
+                        return 'stop'
+                started = time.time()
+            if not urgent and not self.queue.empty():
+                return 'asked'
+            if xbmc.getGlobalIdleTime() >= idle:
                 break
-        return True
+        return 'go'
 
     def _posters(self, files):
         for f in files[:POSTERS_AHEAD]:
@@ -357,35 +388,60 @@ class Keeper(object):
                 continue
             if prepare(row_id, path, entry)['records'] != (ready or {}).get('records'):
                 xbmcgui.Window(10000).setProperty('KP.Row.' + row_id, str(int(time.time())))
+            if self.monitor.waitForAbort(0.02):     # let the menus through
+                return
+
+    def _sweep(self):
+        """Half-written files of a session that was cut off."""
+        try:
+            for name in os.listdir(folder()):
+                if name.endswith('.tmp'):
+                    os.remove(os.path.join(folder(), name))
+        except OSError:
+            pass
 
     def _loop(self):
         import queue
         if self.monitor.waitForAbort(self.START_DELAY):
             return
+        self._sweep()
         next_check, day = 0, ''
+        asked, pending = [], []     # wanted on screen now; only to keep fresh
         while not self.monitor.abortRequested():
             if day != time.strftime('%Y%m%d'):
                 day = time.strftime('%Y%m%d')
                 self._new_day(day)
-            asked = set()
             while True:
                 try:
-                    asked.add(self.queue.get_nowait())
+                    row_id = self.queue.get_nowait()
                 except queue.Empty:
                     break
+                if row_id not in asked:
+                    asked.append(row_id)
             known = sources()
-            due = [r for r in known if r in asked]
-            if time.time() >= next_check:
-                due += [r for r in known if r not in asked]
+            if not 0 < next_check - time.time() <= self.CHECK_EVERY:    # also after a clock change
                 next_check = time.time() + self.CHECK_EVERY
-            for row_id in due:
-                try:
-                    entry = load(row_id)
-                    if stale(entry, known[row_id], _reload_stamp()):
-                        if not self._wait_for_quiet():
-                            return
-                        self._one(row_id, known[row_id], row_id in asked)
-                except Exception as exc:
-                    self.log('Rows: {} failed: {}'.format(row_id, exc), xbmc.LOGWARNING)
-            if self.monitor.waitForAbort(1):
-                return
+                pending += [r for r in known if r not in pending]
+            wanted = bool(asked)
+            row_id = asked.pop(0) if asked else pending.pop(0) if pending else None
+            if row_id is None:
+                if self.monitor.waitForAbort(0.3):
+                    return
+                continue
+            if row_id not in known:
+                continue
+            if wanted and row_id in pending:
+                pending.remove(row_id)
+            try:
+                entry = load(row_id)
+                if not stale(entry, known[row_id], _reload_stamp()) or being_fetched(row_id):
+                    continue
+                state = self._wait_for_quiet(wanted or entry is None or is_trakt(known[row_id]))
+                if state == 'stop':
+                    return
+                if state == 'asked':
+                    pending.insert(0, row_id)
+                    continue
+                self._one(row_id, known[row_id], wanted)
+            except Exception as exc:
+                self.log('Rows: {} failed: {}'.format(row_id, exc), xbmc.LOGWARNING)
