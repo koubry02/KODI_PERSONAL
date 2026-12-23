@@ -135,6 +135,7 @@ class UpNextAutoplay(object):
         self.latest = []           # newest background copy of Up Next
         self.latest_at = 0.0
         self.awaiting_start = None  # time we fired a play that has not begun
+        self.failed_starts = 0      # plays of ours in a row that never began
         self._same_show_unknown = False
         self.player = _Player(self)
         self.log('Autoplay: monitor ready (enabled={}, countdown={}s, '
@@ -206,16 +207,31 @@ class UpNextAutoplay(object):
         if xbmc.Player().isPlaying():
             return
         self.latest_at = time.time()
-        items = self._read_up_next()
-        if items:
-            self.latest = items
-        self.log('Autoplay: refreshed Up Next in the background ({} shows): {}'.format(
-            len(items), ', '.join(i['showtitle'] for i in items[:12]) or 'empty'))
+
+        def work():
+            # In its own thread: a slow listing held up every button before.
+            items = self._read_up_next()
+            if items:
+                self.latest = items
+            self.log('Autoplay: refreshed Up Next in the background ({} shows): {}'.format(
+                len(items), ', '.join(i['showtitle'] for i in items[:12]) or 'empty'))
+        thread = threading.Thread(target=work, name='kodipersonal-upnext')
+        thread.daemon = True
+        thread.start()
 
     def _check_watchdog(self):
         if time.time() - self.awaiting_start < START_WATCHDOG_SECONDS:
             return
         self.awaiting_start = None
+        self.failed_starts += 1
+        self.chain = 0
+        self.visited = set()
+        if self.failed_starts < 3:
+            # Once can be a slow search, or B on the source list.
+            self.log('Autoplay: the play started {}s ago never began ({} in a row); '
+                     'run stopped.'.format(START_WATCHDOG_SECONDS, self.failed_starts),
+                     xbmc.LOGWARNING)
+            return
         self.log('Autoplay: the play started {}s ago never began. Turning autoplay '
                  'off on this device so it cannot repeat; turn it back on in the '
                  'service settings > Autoplay once fixed.'.format(START_WATCHDOG_SECONDS),
@@ -236,6 +252,7 @@ class UpNextAutoplay(object):
             self.log('Autoplay: the play we started began after {}s.'.format(
                 int(stamp - self.awaiting_start)))
             self.awaiting_start = None
+            self.failed_starts = 0
         if self.pending_end is not None:
             self.log('Autoplay: playback started during the quiet period '
                      '(Jacktook or you picked the next item); standing down.')
@@ -272,6 +289,10 @@ class UpNextAutoplay(object):
             return
         if not self._enabled():
             self.log('Autoplay: episode ended; autoplay is off in settings.')
+            return
+        if xbmcgui.Window(10000).getProperty('kodipersonal.stop_after') == '{}|{}|{}'.format(
+                self.current['showtitle'], self.current['season'], self.current['episode']):
+            self.log('Autoplay: "Stop after this episode" was on; stopping.')
             return
         self.log('Autoplay: {} S{:02d}E{:02d} ended on its own; waiting for Jacktook.'.format(
             self.current['showtitle'], self.current['season'], self.current['episode']))

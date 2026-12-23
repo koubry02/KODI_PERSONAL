@@ -101,7 +101,7 @@ the background.
 | Up / Down | Show the controls and move through them (Up on Audio, Subtitles or Info opens its panel) |
 | Rewind / Fast-forward | 10 s back / 30 s forward |
 | Channel up / down | Next / previous episode |
-| X | Subtitles and more panel |
+| X | The list of subtitle languages |
 | Y | The on-screen prompt if one is showing (Skip intro, Play next), otherwise what is playing (4K, HDR10, Atmos) |
 | View | Mini player (keeps playing while you browse) |
 | Menu | Playback menu: Change source, Subtitles, Audio, Stop after this episode, Sleep timer |

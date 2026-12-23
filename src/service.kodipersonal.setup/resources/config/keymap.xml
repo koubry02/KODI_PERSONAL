@@ -81,7 +81,7 @@
       <up>OSD</up>
       <down>OSD</down>
       <menu>NotifyAll(service.kodipersonal.setup,key.playermenu)</menu>
-      <contentsmenu>ActivateWindow(osdsubtitlesettings)</contentsmenu>
+      <contentsmenu>NotifyAll(service.kodipersonal.setup,player_subtitles)</contentsmenu>
       <info>Info</info>
       <play>PlayPause</play>
       <pause>PlayPause</pause>
@@ -97,7 +97,7 @@
       <b>NotifyAll(service.kodipersonal.setup,key.playerback)</b>
       <back>FullScreen</back>
       <start>NotifyAll(service.kodipersonal.setup,key.playermenu)</start>
-      <x>ActivateWindow(osdsubtitlesettings)</x>
+      <x>NotifyAll(service.kodipersonal.setup,player_subtitles)</x>
       <y>Info</y>
       <leftbumper>SkipPrevious</leftbumper>
       <rightbumper>SkipNext</rightbumper>

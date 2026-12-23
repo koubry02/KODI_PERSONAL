@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.49'
+SERVICE_VERSION = '1.0.50'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -3379,10 +3379,11 @@ FULL_PASS_ADDONS = (AF3_ID, 'plugin.video.themoviedb.helper', 'plugin.video.jack
 def _full_pass_fingerprint():
     parts = [ADDON_VERSION, xbmc.getInfoLabel('System.BuildVersion'), xbmc.getSkinDir()]
     for addon_id in FULL_PASS_ADDONS:
-        try:
-            parts.append(xbmcaddon.Addon(addon_id).getAddonInfo('version'))
-        except Exception:
-            parts.append('missing')
+        # Asked this way it also answers for an add-on that is switched off, so
+        # switching YouTube on does not look like an update (a slow full pass).
+        found = (_jsonrpc('Addons.GetAddonDetails', {'addonid': addon_id, 'properties': ['version']})
+                 .get('result') or {}).get('addon') or {}
+        parts.append(found.get('version') or 'missing')
     return ','.join(parts)
 
 
@@ -3694,7 +3695,8 @@ def main():
         if time.time() - last_maintenance >= 3600 and _maintenance_may_run():
             hourly_maintenance(monitor)
             last_maintenance = time.time()
-        if not livetv_started and time.time() - loop_started > 90:
+        if not livetv_started and time.time() - loop_started > 90 \
+                and not xbmc.getCondVisibility('Player.HasMedia'):   # it restarts Live TV
             # First live-only playlist without waiting for the hourly pass.
             livetv_started = True
             try:
