@@ -22,6 +22,9 @@
     "videoinfo.widgets.disablecomments": false,
     "videoinfo.widgets.disablecollection": true,
     "VideoInfo.Widgets.DisableOnlineGallery": true,
+    "VideoInfo.Widgets.DisableYear": true,
+    "VideoInfo.Widgets.DisableStudio": true,
+    "VideoInfo.Widgets.DisableVideos": true,
     "defaultconfig.initdone": true,
     "home.firstrun": true,
     "ratings.enablecolor": false,
@@ -58,6 +61,8 @@
     "InfoLine.tvshow.EnableYear": true
   },
   "strings": {
+    "Plotline.movie": "Genre",
+    "Plotline.tvshow": "Genre",
     "background.dialogimage": "Chalk",
     "TMDbHelper.Corner.Radius": "20",
     "navigation.onback": "Parent",

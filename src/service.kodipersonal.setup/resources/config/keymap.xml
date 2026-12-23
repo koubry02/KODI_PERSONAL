@@ -76,7 +76,7 @@
   <FullscreenVideo>
     <remote>
       <back>NotifyAll(service.kodipersonal.setup,key.playerback)</back>
-      <display>FullScreen</display>
+      <display>NotifyAll(service.kodipersonal.setup,key.view)</display>
       <select>OSD</select>
       <up>OSD</up>
       <down>OSD</down>
@@ -95,7 +95,7 @@
       <up>OSD</up>
       <down>OSD</down>
       <b>NotifyAll(service.kodipersonal.setup,key.playerback)</b>
-      <back>FullScreen</back>
+      <back>NotifyAll(service.kodipersonal.setup,key.view)</back>
       <start>NotifyAll(service.kodipersonal.setup,key.playermenu)</start>
       <x>NotifyAll(service.kodipersonal.setup,player_subtitles)</x>
       <y>Info</y>
@@ -109,7 +109,7 @@
   <FullscreenLiveTV>
     <remote>
       <back>Stop</back>
-      <display>FullScreen</display>
+      <display>NotifyAll(service.kodipersonal.setup,key.view)</display>
       <select>ActivateWindow(pvrosdchannels)</select>
       <left>ActivateWindow(pvrosdchannels)</left>
       <right>ActivateWindow(pvrchannelguide)</right>
@@ -126,7 +126,7 @@
     <joystick profile="game.controller.default">
       <a>ActivateWindow(pvrosdchannels)</a>
       <b>Stop</b>
-      <back>FullScreen</back>
+      <back>NotifyAll(service.kodipersonal.setup,key.view)</back>
       <start>OSD</start>
       <x>OSD</x>
       <y>Number0</y>

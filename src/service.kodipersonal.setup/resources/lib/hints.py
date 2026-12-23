@@ -8,7 +8,7 @@
 #
 # It changes with context:
 #   default             A Select, B Back, X Options, Y Search
-#   background playing  A Select, B Back, X Options, Y Now playing, View Stop
+#   background playing  A Select, B Back, X Options, Y Now playing, View Stop (on Home)
 # (keys.py gives Y and View those meanings; see resources/config/keymap.xml).
 #
 # The bar is part of the skin (resources/skinpatches/97_button_bar.json, in the
@@ -100,7 +100,9 @@ def wanted_items(playing_behind, window_id=None):
         items.append(('x', 'More'))                # context menu of the title
     items.append(('y', 'Now playing' if playing_behind else
                   SEARCH_LABEL.get(window_id, 'Search')))
-    if playing_behind:
+    if window_id != HOME_WINDOW:
+        items.append(('view', 'Home'))
+    elif playing_behind:
         items.append(('view', 'Stop'))
     return tuple(items)
 

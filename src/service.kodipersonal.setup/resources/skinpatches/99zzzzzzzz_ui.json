@@ -1,0 +1,630 @@
+{
+ "_comment": "One look for the whole system (owner, 2026-12-23: \"sexy and coherent\"): one focus, one corner, one page margin.",
+ "edits": [
+  {
+   "name": "white text on the focus",
+   "file": "1080i/Includes_Colors.xml",
+   "marker": "KODIPERSONAL focus text v1",
+   "find": "    <variable name=\"ColorSelected\">\n        <value condition=\"!$EXP[Exp_RevertSelectedText]\">ff272727</value>",
+   "replace": "    <variable name=\"ColorSelected\">\n        <!-- KODIPERSONAL focus text v1 -->\n        <value condition=\"!$EXP[Exp_RevertSelectedText]\">ffffffff</value>"
+  },
+  {
+   "name": "white text on the focus (soft)",
+   "file": "1080i/Includes_Colors.xml",
+   "marker": "KODIPERSONAL focus soft v1",
+   "find": "        <value condition=\"!$EXP[Exp_RevertSelectedText]\">4d272727</value>",
+   "replace": "        <!-- KODIPERSONAL focus soft v1 --><value condition=\"!$EXP[Exp_RevertSelectedText]\">4dffffff</value>"
+  },
+  {
+   "name": "rows",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus rows v1",
+   "find": "    <include name=\"Texture_Menu_Highlight_H\">\n        <param name=\"border\">40</param>\n        <definition>\n            <include content=\"Texture_FocusStyle\">\n",
+   "replace": "    <include name=\"Texture_Menu_Highlight_H\">\n        <!-- KODIPERSONAL focus rows v1 -->\n        <param name=\"border\">24</param>\n        <definition>\n            <include content=\"Texture_FocusStyle\">\n                <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param>\n                <param name=\"texture\">focus</param>\n"
+  },
+  {
+   "name": "button that looks selected",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus fake v1",
+   "find": "    <include name=\"Texture_Highlight_Button_FakeFocus_H\">\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureFocus</param>\n        </include>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureNoFocus</param>\n",
+   "replace": "    <include name=\"Texture_Highlight_Button_FakeFocus_H\">\n        <!-- KODIPERSONAL focus fake v1 -->\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureFocus</param>\n            <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n        </include>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureNoFocus</param>\n            <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n"
+  },
+  {
+   "name": "settings categories",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus toggle v1",
+   "find": "            <include content=\"Texture_FocusStyle\">\n                <param name=\"include\">Object_TextureFocus</param>\n            </include>\n            <include content=\"Texture_FocusStyle\">\n                <param name=\"include\">Object_AltTextureFocus</param>\n            </include>\n            <include content=\"Texture_FocusStyle\">\n                <param name=\"include\">Object_AltTextureNoFocus</param>\n",
+   "replace": "            <!-- KODIPERSONAL focus toggle v1 -->\n            <include content=\"Texture_FocusStyle\">\n                <param name=\"include\">Object_TextureFocus</param>\n                <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n            </include>\n            <include content=\"Texture_FocusStyle\">\n                <param name=\"include\">Object_AltTextureFocus</param>\n                <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n            </include>\n            <include content=\"Texture_FocusStyle\">\n                <param name=\"include\">Object_AltTextureNoFocus</param>\n                <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n"
+  },
+  {
+   "name": "settings pages list",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus settings v1",
+   "find": "        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureFocus</param>\n            <param name=\"colordiffuse\">$VAR[ColorSettingsToggleButtonHighlight]</param>\n        </include>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_AltTextureFocus</param>\n            <param name=\"colordiffuse\">$VAR[ColorSettingsToggleButtonHighlight]</param>\n",
+   "replace": "        <!-- KODIPERSONAL focus settings v1 -->\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureFocus</param>\n            <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n            <param name=\"colordiffuse\">$VAR[ColorSettingsToggleButtonHighlight]</param>\n        </include>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_AltTextureFocus</param>\n            <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n            <param name=\"colordiffuse\">$VAR[ColorSettingsToggleButtonHighlight]</param>\n"
+  },
+  {
+   "name": "buttons",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus button v1",
+   "find": "        <texturenofocus colordiffuse=\"dialog_fg_06\" border=\"40\">common/menu.png</texturenofocus>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureFocus</param>\n",
+   "replace": "        <!-- KODIPERSONAL focus button v1 -->\n        <texturenofocus colordiffuse=\"14FFFFFF\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_TextureFocus</param>\n            <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n"
+  },
+  {
+   "name": "switch buttons",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus switch v1",
+   "find": "        <alttexturenofocus colordiffuse=\"main_bg_12\" border=\"40\">common/menu.png</alttexturenofocus>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_AltTextureFocus</param>\n",
+   "replace": "        <!-- KODIPERSONAL focus switch v1 -->\n        <alttexturenofocus colordiffuse=\"14FFFFFF\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</alttexturenofocus>\n        <include content=\"Texture_FocusStyle\">\n            <param name=\"include\">Object_AltTextureFocus</param>\n            <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param><param name=\"texture\">focus</param><param name=\"border\">24</param>\n"
+  },
+  {
+   "name": "round buttons",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus circle v1",
+   "find": "                <param name=\"include\">$PARAM[include]</param>\n                <param name=\"texture\">circle</param>\n",
+   "replace": "                <!-- KODIPERSONAL focus circle v1 -->\n                <param name=\"include\">$PARAM[include]</param>\n                <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param>\n                <param name=\"texture\">focus_circle</param>\n"
+  },
+  {
+   "name": "round buttons on the page",
+   "file": "1080i/Includes_Textures.xml",
+   "marker": "KODIPERSONAL focus circlebutton v1",
+   "find": "            <param name=\"include\">Object_TextureFocus</param>\n            <param name=\"texture\">circlebutton</param>\n",
+   "replace": "            <!-- KODIPERSONAL focus circlebutton v1 -->\n            <param name=\"include\">Object_TextureFocus</param>\n            <param name=\"directory\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp</param>\n            <param name=\"texture\">focus_circlebutton</param>\n"
+  },
+  {
+   "name": "corners: Custom_1117_Dialog_IconSelector.xml",
+   "file": "1080i/Custom_1117_Dialog_IconSelector.xml",
+   "marker": "KODIPERSONAL corners v1",
+   "find": "colordiffuse=\"dialog_fg_06\" border=\"40\">common/menu.png</texturenofocus>",
+   "replace": "colordiffuse=\"dialog_fg_06\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus><!-- KODIPERSONAL corners v1 -->"
+  },
+  {
+   "name": "corners: Dialog_DialogConfirm.xml",
+   "file": "1080i/Dialog_DialogConfirm.xml",
+   "marker": "KODIPERSONAL corners v1",
+   "find": "colordiffuse=\"dialog_fg_06\" border=\"40\">common/menu.png</texture>",
+   "replace": "colordiffuse=\"dialog_fg_06\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture><!-- KODIPERSONAL corners v1 -->"
+  },
+  {
+   "name": "corners: Dialog_DialogKeyboard.xml",
+   "file": "1080i/Dialog_DialogKeyboard.xml",
+   "marker": "KODIPERSONAL corners v1",
+   "find": "colordiffuse=\"dialog_fg_06\" border=\"40\">common/menu.png</texture>",
+   "replace": "colordiffuse=\"dialog_fg_06\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture><!-- KODIPERSONAL corners v1 -->"
+  },
+  {
+   "name": "corners: Dialog_DialogNumeric.xml",
+   "file": "1080i/Dialog_DialogNumeric.xml",
+   "marker": "KODIPERSONAL corners v1",
+   "find": "colordiffuse=\"dialog_fg_06\" border=\"40\">common/menu.png</texture>",
+   "replace": "colordiffuse=\"dialog_fg_06\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture><!-- KODIPERSONAL corners v1 -->"
+  },
+  {
+   "name": "corners: Includes_Defaults.xml",
+   "file": "1080i/Includes_Defaults.xml",
+   "marker": "KODIPERSONAL corners v1",
+   "find": "colordiffuse=\"$PARAM[fill]\" border=\"40\">common/menu.png</texturenofocus>",
+   "replace": "colordiffuse=\"$PARAM[fill]\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus><!-- KODIPERSONAL corners v1 -->"
+  },
+  {
+   "name": "corners: Includes_Layouts.xml",
+   "file": "1080i/Includes_Layouts.xml",
+   "marker": "KODIPERSONAL corners v1",
+   "find": "border=\"40\" colordiffuse=\"dialog_fg_06\">common/menu.png</texture>",
+   "replace": "border=\"24\" colordiffuse=\"dialog_fg_06\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture><!-- KODIPERSONAL corners v1 -->"
+  },
+  {
+   "name": "corners: Includes_Settings.xml",
+   "file": "1080i/Includes_Settings.xml",
+   "marker": "KODIPERSONAL corners v1",
+   "find": "colordiffuse=\"main_fg_06\" border=\"40\">common/menu.png</texturenofocus>",
+   "replace": "colordiffuse=\"main_fg_06\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus><!-- KODIPERSONAL corners v1 -->"
+  },
+  {
+   "name": "facts line for films and series",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL facts line v1",
+   "find": "            <!-- Genre Plotline -->\n            <include content=\"Info_Plot_Main_Plotline_Content\" condition=\"Skin.String(Plotline.$PARAM[dbtype],Genre)\">\n                <param name=\"label\">$INFO[$PARAM[container]$PARAM[listitem].Genre]</param>\n                <param name=\"visible\">!String.IsEmpty($PARAM[container]$PARAM[listitem].Genre)</param>",
+   "replace": "            <!-- KODIPERSONAL facts line v1 -->\n            <include content=\"Info_Plot_Main_Plotline_Content\" condition=\"Skin.String(Plotline.$PARAM[dbtype],Genre)\">\n                <param name=\"label\">$INFO[$PARAM[container]$PARAM[listitem].Year]$INFO[$PARAM[container]$PARAM[listitem].Duration(mins),  ·  , min]$INFO[$PARAM[container]$PARAM[listitem].Genre,  ·  ]</param>\n                <param name=\"visible\">!String.IsEmpty($PARAM[container]$PARAM[listitem].Year) + !Window.IsVisible(videoosd) + !Window.IsVisible(1152) + !Window.IsVisible(1153) + !Window.IsVisible(DialogSeekBar.xml)</param>"
+  },
+  {
+   "name": "two lines of plot under it",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL two line plot v1",
+   "find": "    <include name=\"Info_Plot_Main_Plotline_Content\">\n        <param name=\"body_height\">80</param>",
+   "replace": "    <include name=\"Info_Plot_Main_Plotline_Content\">\n        <!-- KODIPERSONAL two line plot v1 -->\n        <param name=\"body_height\">120</param>"
+  },
+  {
+   "name": "plot closer to the facts line",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL plot offset v1",
+   "find": "                    <param name=\"height\">$PARAM[body_height]</param>\n                    <param name=\"width\">$PARAM[width]</param>\n                    <param name=\"top\">40</param>",
+   "replace": "                    <param name=\"height\">$PARAM[body_height]</param>\n                    <param name=\"width\">$PARAM[width]</param>\n                    <param name=\"top\">28</param><!-- KODIPERSONAL plot offset v1 -->"
+  },
+  {
+   "name": "two lines of plot for episodes",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL two line plot episode v1",
+   "find": "                    <param name=\"height\">80</param>\n                    <param name=\"width\">$PARAM[width]</param>\n                    <param name=\"top\">40</param>",
+   "replace": "                    <param name=\"height\">120</param>\n                    <param name=\"width\">$PARAM[width]</param>\n                    <param name=\"top\">28</param><!-- KODIPERSONAL two line plot episode v1 -->"
+  },
+  {
+   "name": "room for it",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL plot height v1",
+   "find": "    <include name=\"Info_Plot\">\n        <param name=\"visible\">true</param>\n        <param name=\"listitem\">ListItem</param>\n        <param name=\"height\">120</param>",
+   "replace": "    <include name=\"Info_Plot\">\n        <!-- KODIPERSONAL plot height v1 -->\n        <param name=\"visible\">true</param>\n        <param name=\"listitem\">ListItem</param>\n        <param name=\"height\">148</param>"
+  },
+  {
+   "name": "picture and sound in words",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL quality line v1",
+   "find": "        <param name=\"preview_pvr\">false</param>\n        <definition>\n            <include content=\"InfoLine_Content\">",
+   "replace": "        <param name=\"preview_pvr\">false</param>\n        <definition>\n            <!-- KODIPERSONAL quality line v1 -->\n            <include content=\"KP_InfoLine\">"
+  },
+  {
+   "name": "picture and sound in words: text",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL quality text v1",
+   "find": "    <include name=\"InfoLine_Content\">\n",
+   "replace": "    <!-- KODIPERSONAL quality text v1 -->\n    <variable name=\"KP_Quality_Picture\">\n        <value condition=\"String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,2160)\">4K</value>\n        <value condition=\"String.IsEqual(VideoPlayer.VideoResolution,8K)\">8K</value>\n        <value condition=\"!String.IsEmpty(VideoPlayer.VideoResolution)\">$INFO[VideoPlayer.VideoResolution,,p]</value>\n    </variable>\n    <variable name=\"KP_Quality_HDR\">\n        <value condition=\"String.IsEqual(VideoPlayer.HdrType,hdr10) | String.IsEqual(VideoPlayer.HdrType,dolbyvision)\">HDR10</value>\n        <value condition=\"String.IsEqual(VideoPlayer.HdrType,hlg)\">HLG</value>\n    </variable>\n    <variable name=\"KP_Quality_Sound\">\n        <value condition=\"String.Contains(VideoPlayer.AudioCodec,atmos)\">Atmos</value>\n        <value condition=\"String.Contains(VideoPlayer.AudioCodec,truehd)\">TrueHD</value>\n        <value condition=\"String.IsEqual(VideoPlayer.AudioCodec,eac3)\">Dolby Digital Plus</value>\n        <value condition=\"String.IsEqual(VideoPlayer.AudioCodec,ac3)\">Dolby Digital</value>\n        <value condition=\"String.Contains(VideoPlayer.AudioCodec,_x)\">DTS:X</value>\n        <value condition=\"String.Contains(VideoPlayer.AudioCodec,dtshd)\">DTS-HD</value>\n        <value condition=\"String.Contains(VideoPlayer.AudioCodec,dca) | String.Contains(VideoPlayer.AudioCodec,dts)\">DTS</value>\n        <value condition=\"String.Contains(VideoPlayer.AudioCodec,aac)\">AAC</value>\n        <value condition=\"String.Contains(VideoPlayer.AudioCodec,opus)\">Opus</value>\n    </variable>\n    <variable name=\"KP_Quality_Channels\">\n        <value condition=\"Integer.IsEqual(VideoPlayer.AudioChannels,8)\">7.1</value>\n        <value condition=\"Integer.IsEqual(VideoPlayer.AudioChannels,7)\">6.1</value>\n        <value condition=\"Integer.IsEqual(VideoPlayer.AudioChannels,6)\">5.1</value>\n        <value condition=\"Integer.IsEqual(VideoPlayer.AudioChannels,2)\">Stereo</value>\n    </variable>\n    <include name=\"KP_InfoLine\">\n        <definition>\n            <control type=\"group\">\n                <visible>$PARAM[visible]</visible>\n                <visible>$PARAM[player] + !String.IsEmpty(VideoPlayer.VideoResolution)</visible>\n                <left>$PARAM[left]</left>\n                <height>52</height>\n                <control type=\"label\">\n                    <height>40</height>\n                    <width>1200</width>\n                    <font>font_main_bold</font>\n                    <textcolor>B3FFFFFF</textcolor>\n                    <label>$INFO[VideoPlayer.Year,,  ·  ]$VAR[KP_Quality_Picture]$VAR[KP_Quality_HDR,  ·  ]$VAR[KP_Quality_Sound,  ·  ]$VAR[KP_Quality_Channels, ]</label>\n                </control>\n            </control>\n        </definition>\n    </include>\n\n    <include name=\"InfoLine_Content\">\n"
+  },
+  {
+   "name": "film page plot height",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL film page plot v1",
+   "find": "                    <param name=\"plotheight\">120</param>",
+   "replace": "                    <param name=\"plotheight\">148</param><!-- KODIPERSONAL film page plot v1 -->"
+  },
+  {
+   "name": "film page button",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page button v1",
+   "find": "    <include name=\"DialogInfo_VideoDetails\">\n",
+   "replace": "    <!-- KODIPERSONAL page button v1 -->\n    <include name=\"KP_Page_Button\">\n        <definition>\n            <control type=\"$PARAM[control]\" id=\"$PARAM[id]\">\n                <nested />\n                <width min=\"150\" max=\"420\">auto</width>\n                <height>68</height>\n                <align>center</align>\n                <aligny>center</aligny>\n                <textoffsetx>34</textoffsetx>\n                <font>font_main_bold</font>\n                <textcolor>CCFFFFFF</textcolor>\n                <focusedcolor>FFFFFFFF</focusedcolor>\n                <texturenofocus colordiffuse=\"1FFFFFFF\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus>\n                <texturefocus border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/focus.png</texturefocus>\n            </control>\n        </definition>\n    </include>\n\n    <include name=\"DialogInfo_VideoDetails\">\n"
+  },
+  {
+   "name": "film page buttons row",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page buttons v1",
+   "find": "        <param name=\"left_group_width\">480</param>\n        <param name=\"right\">80</param>\n        <definition>\n            <control type=\"group\">\n                <top>20</top>\n                <left>20</left>\n                <height>80</height>\n                <include content=\"View_Line\">\n                    <param name=\"top\">20</param>\n                    <param name=\"use_spinner\">false</param>\n                    <param name=\"left\">20</param>\n                    <param name=\"label\" />\n                </include>\n                <control type=\"grouplist\" id=\"9000\">\n                    <orientation>horizontal</orientation>\n                    <top>-2</top>\n                    <left>20</left>\n                    <height>57</height>\n                    <itemgap>40</itemgap>\n                    <ondown>90001</ondown>",
+   "replace": "        <param name=\"left_group_width\">900</param>\n        <param name=\"right\">80</param>\n        <definition>\n            <!-- KODIPERSONAL page buttons v1 -->\n            <control type=\"group\">\n                <top>20</top>\n                <left>20</left>\n                <height>120</height>\n                <control type=\"grouplist\" id=\"9000\">\n                    <orientation>horizontal</orientation>\n                    <top>0</top>\n                    <left>20</left>\n                    <height>68</height>\n                    <itemgap>16</itemgap>\n                    <ondown>90001</ondown>"
+  },
+  {
+   "name": "film page buttons look",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page buttons look v1",
+   "find": "<include content=\"Button_Underline_Switcher\">\n",
+   "replace": "<include content=\"KP_Page_Button\"><!-- KODIPERSONAL page buttons look v1 -->\n",
+   "all": true
+  },
+  {
+   "name": "film page: no trivia column",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL no trivia v1",
+   "find": "                <control type=\"grouplist\" id=\"9200\">\n                    <orientation>vertical</orientation>\n                    <itemgap>0</itemgap>\n                    <height>320</height>\n                    <left>$PARAM[left_group_width]</left>\n",
+   "replace": "                <control type=\"grouplist\" id=\"9200\">\n                    <!-- KODIPERSONAL no trivia v1 -->\n                    <visible>false</visible>\n                    <orientation>vertical</orientation>\n                    <itemgap>0</itemgap>\n                    <height>320</height>\n                    <left>$PARAM[left_group_width]</left>\n"
+  },
+  {
+   "name": "film page: no studio",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL no studio v1",
+   "find": "                        <param name=\"alt1\">true</param>\n                        <visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Studio)) | !String.IsEmpty(ListItem.Studio)</visible>\n                    </include>\n\n                    <!-- Codecs -->",
+   "replace": "                        <param name=\"alt1\">true</param>\n                        <visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Studio)) | !String.IsEmpty(ListItem.Studio)</visible>\n                        <visible>false</visible><!-- KODIPERSONAL no studio v1 -->\n                    </include>\n\n                    <!-- Codecs -->"
+  },
+  {
+   "name": "film page: no providers",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL no providers v1",
+   "find": "                        <visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Provider.1.Icon))</visible>\n                        <visible>String.IsEmpty(ListItem.VideoCodec)</visible>\n",
+   "replace": "                        <visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Provider.1.Icon))</visible>\n                        <visible>false</visible><!-- KODIPERSONAL no providers v1 -->\n                        <visible>String.IsEmpty(ListItem.VideoCodec)</visible>\n"
+  },
+  {
+   "name": "all rows at the height of the first",
+   "file": "1080i/Includes_Hubs.xml",
+   "marker": "KODIPERSONAL rows level v1",
+   "find": "<control type=\"group\" id=\"598\"><height>34</height></control><!-- KODIPERSONAL row gap v3 -->",
+   "replace": "<control type=\"group\" id=\"598\"><height>1</height></control><!-- KODIPERSONAL row gap v3 -->\n                <animation effect=\"slide\" start=\"0,34\" end=\"0,34\" time=\"0\" condition=\"true\">Conditional</animation><!-- KODIPERSONAL rows level v1 -->"
+  },
+  {
+   "name": "progress bar on cards",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL card progress v1",
+   "find": "            <!-- KODIPERSONAL release tag v1 -->\n",
+   "replace": "            <!-- KODIPERSONAL card progress v1 -->\n            <control type=\"group\">\n                <left>14</left>\n                <right>14</right>\n                <bottom>14</bottom>\n                <height>8</height>\n                <visible>$EXP[Exp_HasWatchedProgress]</visible>\n                <control type=\"image\"><texture border=\"4\" colordiffuse=\"B3000000\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/bar.png</texture></control>\n                <control type=\"progress\">\n                    <info>ListItem.PercentPlayed</info>\n                    <texturebg border=\"4\" colordiffuse=\"59FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/bar.png</texturebg>\n                    <lefttexture />\n                    <midtexture border=\"4\" colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/bar.png</midtexture>\n                    <righttexture />\n                    <overlaytexture />\n                    <visible>!Integer.IsEqual(ListItem.PercentPlayed,0)</visible>\n                </control>\n            </control>\n            <!-- KODIPERSONAL release tag v1 -->\n"
+  },
+  {
+   "name": "no clock badge",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL no clock badge v1",
+   "find": "<visible>[$PARAM[playing]] | [$PARAM[episodes]] | [$PARAM[timers]] | [$PARAM[progress]] | [$PARAM[watched]] | [$PARAM[library]] | [$PARAM[collection]]</visible>",
+   "replace": "<!-- KODIPERSONAL no clock badge v1 --><visible>[$PARAM[playing]] | [$PARAM[episodes]] | [$PARAM[timers]] | [[$PARAM[watched]] + ![$PARAM[progress]]] | [$PARAM[library]] | [$PARAM[collection]]</visible>"
+  },
+  {
+   "name": "mini player not dimmed",
+   "file": "1080i/Includes_Background.xml",
+   "marker": "KODIPERSONAL clear mini player v1",
+   "find": "            <texture colordiffuse=\"$VAR[ColorBackground]\" border=\"0,0,1912,0\">special://skin/extras/backgrounds/overlay/combined_flixart.png</texture>\n",
+   "replace": "            <!-- KODIPERSONAL clear mini player v1 -->\n            <visible>$EXP[Exp_Video_IsNotPlaying]</visible>\n            <texture colordiffuse=\"$VAR[ColorBackground]\" border=\"0,0,1912,0\">special://skin/extras/backgrounds/overlay/combined_flixart.png</texture>\n"
+  },
+  {
+   "name": "mini player on the page margin",
+   "file": "1080i/Includes_Background.xml",
+   "marker": "KODIPERSONAL mini player margin v1",
+   "find": "                <right>110</right>\n                <top>150</top>\n                <width>640</width>",
+   "replace": "                <right>80</right><!-- KODIPERSONAL mini player margin v1 -->\n                <top>150</top>\n                <width>640</width>"
+  },
+  {
+   "name": "mini player on black",
+   "file": "1080i/Includes_Background.xml",
+   "marker": "KODIPERSONAL mini player black v1",
+   "find": "                <texture colordiffuse=\"FF0C0C0E\">common/white.png</texture>",
+   "replace": "                <texture colordiffuse=\"FF000000\">common/white.png</texture><!-- KODIPERSONAL mini player black v1 -->"
+  },
+  {
+   "name": "settings on black",
+   "file": "1080i/Includes_Background.xml",
+   "marker": "KODIPERSONAL settings black v1",
+   "find": "                <texture colordiffuse=\"E60B0B0D\">common/white.png</texture>",
+   "replace": "                <texture colordiffuse=\"E6000000\">common/white.png</texture><!-- KODIPERSONAL settings black v1 -->"
+  },
+  {
+   "name": "messages on the page margin",
+   "file": "1080i/DialogNotification.xml",
+   "marker": "KODIPERSONAL message margin v1",
+   "find": "            <right>60</right><top>40</top><width>720</width>",
+   "replace": "            <right>80</right><top>40</top><width>720</width><!-- KODIPERSONAL message margin v1 -->"
+  },
+  {
+   "name": "settings panel tone",
+   "file": "1080i/Includes_Settings.xml",
+   "marker": "KODIPERSONAL panel tone v1",
+   "find": "            <texture border=\"20\" colordiffuse=\"main_fg_12\">common/dialog.png</texture>",
+   "replace": "            <texture border=\"24\" colordiffuse=\"14FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture><!-- KODIPERSONAL panel tone v1 -->"
+  },
+  {
+   "name": "no item count in settings",
+   "file": "1080i/Includes_Settings.xml",
+   "marker": "KODIPERSONAL no count v1",
+   "find": "                            <param name=\"label\">$PARAM[subheader]</param>",
+   "replace": "                            <param name=\"label\"></param><!-- KODIPERSONAL no count v1 -->"
+  },
+  {
+   "name": "card menu focus",
+   "file": "1080i/DialogContextMenu.xml",
+   "marker": "KODIPERSONAL card menu focus v1",
+   "find": "<focusedcolor>FF101010</focusedcolor>\n            <texturefocus border=\"24\" colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturefocus>",
+   "replace": "<focusedcolor>FFFFFFFF</focusedcolor><!-- KODIPERSONAL card menu focus v1 -->\n            <texturefocus border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/focus.png</texturefocus>"
+  },
+  {
+   "name": "questions and messages",
+   "file": "1080i/Dialog_DialogConfirm.xml",
+   "marker": "KODIPERSONAL question v1",
+   "find": "    <include name=\"DialogConfirm\">\n",
+   "replace": "    <!-- KODIPERSONAL question v1 -->\n    <include name=\"DialogConfirm\">\n        <control type=\"image\">\n            <texture colordiffuse=\"A6000000\">common/white.png</texture>\n            <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"120\">WindowOpen</animation>\n            <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"100\">WindowClose</animation>\n        </control>\n        <control type=\"group\">\n            <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"120\">WindowOpen</animation>\n            <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"100\">WindowClose</animation>\n            <centerleft>50%</centerleft><centertop>50%</centertop><width>960</width><height>440</height>\n            <control type=\"image\"><texture border=\"24\" colordiffuse=\"FF17171B\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture></control>\n            <control type=\"image\"><texture border=\"24\" colordiffuse=\"1FFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round_line.png</texture></control>\n            <control type=\"label\" id=\"1\">\n                <left>56</left><top>40</top><width>848</width><height>60</height><aligny>center</aligny>\n                <font>font_midi_bold</font><textcolor>FFFFFFFF</textcolor>\n            </control>\n            <control type=\"textbox\" id=\"9\">\n                <left>56</left><top>116</top><width>848</width><height>170</height>\n                <font>font_main_plot</font><textcolor>B3FFFFFF</textcolor>\n            </control>\n            <control type=\"group\">\n                <left>56</left><top>290</top><width>848</width><height>8</height>\n                <visible>Control.IsVisible(20)</visible>\n                <control type=\"progress\" id=\"20\">\n                    <info>System.Progressbar</info>\n                    <texturebg border=\"4\" colordiffuse=\"33FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/bar.png</texturebg>\n                    <lefttexture />\n                    <midtexture border=\"4\" colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/bar.png</midtexture>\n                    <righttexture />\n                    <overlaytexture />\n                </control>\n            </control>\n            <control type=\"grouplist\" id=\"9000\">\n                <left>56</left><top>324</top><width>848</width><height>72</height>\n                <orientation>horizontal</orientation><itemgap>16</itemgap>\n                <control type=\"button\" id=\"11\">\n                    <width min=\"200\" max=\"420\">auto</width><height>72</height>\n                    <align>center</align><aligny>center</aligny><textoffsetx>36</textoffsetx>\n                    <font>font_main_bold</font><textcolor>CCFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>\n                    <texturenofocus colordiffuse=\"1FFFFFFF\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus>\n                    <texturefocus border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/focus.png</texturefocus>\n                    <pulseonselect>no</pulseonselect>\n                </control>\n                <control type=\"button\" id=\"10\">\n                    <width min=\"200\" max=\"420\">auto</width><height>72</height>\n                    <align>center</align><aligny>center</aligny><textoffsetx>36</textoffsetx>\n                    <font>font_main_bold</font><textcolor>CCFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>\n                    <texturenofocus colordiffuse=\"1FFFFFFF\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus>\n                    <texturefocus border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/focus.png</texturefocus>\n                    <pulseonselect>no</pulseonselect>\n                </control>\n                <control type=\"button\" id=\"12\">\n                    <width min=\"200\" max=\"420\">auto</width><height>72</height>\n                    <align>center</align><aligny>center</aligny><textoffsetx>36</textoffsetx>\n                    <font>font_main_bold</font><textcolor>CCFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>\n                    <texturenofocus colordiffuse=\"1FFFFFFF\" border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texturenofocus>\n                    <texturefocus border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/focus.png</texturefocus>\n                    <pulseonselect>no</pulseonselect>\n                </control>\n            </control>\n        </control>\n    </include>\n\n    <include name=\"DialogConfirm_Before\">\n"
+  },
+  {
+   "name": "player info in plain words",
+   "file": "1080i/Custom_1145_OSD_InfoPanel.xml",
+   "marker": "KODIPERSONAL own info list v1",
+   "find": "<window type=\"dialog\" id=\"1145\">\n",
+   "replace": "<window type=\"dialog\" id=\"1145\">\n    <!-- KODIPERSONAL own info list v1 -->\n    <visible>false</visible>\n    <onload>NotifyAll(service.kodipersonal.setup,player_info)</onload>\n    <onload>AlarmClock(kptracks,Dialog.Close(1145,true),00:00,silent)</onload>\n"
+  },
+  {
+   "name": "no chapter marks on the bar",
+   "file": "1080i/Includes_OSD.xml",
+   "marker": "KODIPERSONAL no chapter marks v1",
+   "find": "        <include content=\"OSD_Progress_Markers\">\n            <param name=\"info\">Player.Chapters</param>",
+   "replace": "        <!-- KODIPERSONAL no chapter marks v1 -->\n        <include content=\"OSD_Progress_Markers\" condition=\"false\">\n            <param name=\"info\">Player.Chapters</param>"
+  },
+  {
+   "name": "mini player not dimmed by the page shade",
+   "file": "1080i/Includes_Background.xml",
+   "marker": "KODIPERSONAL clear mini player shade v1",
+   "find": "            <visible>$EXP[Exp_BackgroundArtwork_IsOverlay]</visible>\n",
+   "replace": "            <visible>$EXP[Exp_BackgroundArtwork_IsOverlay] + $EXP[Exp_Video_IsNotPlaying]</visible><!-- KODIPERSONAL clear mini player shade v1 -->\n"
+  },
+  {
+   "name": "calmer glow around the mini player",
+   "file": "1080i/Includes_Background.xml",
+   "marker": "KODIPERSONAL calm glow v1",
+   "find": "                <visible>!String.IsEmpty(Window(Home).Property(kodipersonal.glow))</visible>\n",
+   "replace": "                <visible>!String.IsEmpty(Window(Home).Property(kodipersonal.glow))</visible><!-- KODIPERSONAL calm glow v1 -->\n                <animation effect=\"fade\" start=\"100\" end=\"45\" time=\"0\" condition=\"!$EXP[Exp_Video_IsNotPlaying]\">Conditional</animation>\n"
+  },
+  {
+   "name": "film page",
+   "file": "1080i/DialogVideoInfo.xml",
+   "marker": "KODIPERSONAL film page v1",
+   "find": "        <include condition=\"!String.IsEqual(ListItem.Property(tmdb_type),person)\">DialogInfo_VideoButtons</include>\n",
+   "replace": "        <include condition=\"!String.IsEqual(ListItem.Property(tmdb_type),person)\">DialogInfo_VideoButtons</include>\n        <!-- KODIPERSONAL film page v1 -->\n        <include condition=\"!String.IsEqual(ListItem.Property(tmdb_type),person)\">KP_FilmPage_Back</include>\n"
+  },
+  {
+   "name": "film page: ours in front",
+   "file": "1080i/DialogVideoInfo.xml",
+   "marker": "KODIPERSONAL film page front v1",
+   "find": "        <control type=\"group\">\n            <include>DialogInfo_Main_Group</include>\n            <control type=\"group\">\n                <include>DialogInfo_Animation_ArtworkSlide</include>",
+   "replace": "        <!-- KODIPERSONAL film page front v1 -->\n        <include condition=\"!String.IsEqual(ListItem.Property(tmdb_type),person)\">KP_FilmPage</include>\n        <control type=\"group\">\n            <visible>String.IsEqual(ListItem.Property(tmdb_type),person)</visible>\n            <include>DialogInfo_Main_Group</include>\n            <control type=\"group\">\n                <include>DialogInfo_Animation_ArtworkSlide</include>"
+  },
+  {
+   "name": "film page: old parts away",
+   "file": "1080i/DialogVideoInfo.xml",
+   "marker": "KODIPERSONAL film page parts v1",
+   "find": "<param name=\"extended_include\">DialogInfo_VideoDetails</param>",
+   "replace": "<param name=\"extended_include\">Object_Null</param><!-- KODIPERSONAL film page parts v1 -->"
+  },
+  {
+   "name": "film page: no second poster",
+   "file": "1080i/DialogVideoInfo.xml",
+   "marker": "KODIPERSONAL film page poster v1",
+   "find": "            <top>view_pad</top>\n            <include>Dimension_Info</include>\n            <include>DialogInfo_Main_Group</include>",
+   "replace": "            <visible>String.IsEqual(ListItem.Property(tmdb_type),person)</visible><!-- KODIPERSONAL film page poster v1 -->\n            <top>view_pad</top>\n            <include>Dimension_Info</include>\n            <include>DialogInfo_Main_Group</include>"
+  },
+  {
+   "name": "film page: up from the lower rows",
+   "file": "1080i/DialogVideoInfo.xml",
+   "marker": "KODIPERSONAL film page up v1",
+   "find": "                <onup>8000</onup>\n                <onback>8000</onback>\n                <ondown>330</ondown>",
+   "replace": "                <onup condition=\"String.IsEqual(ListItem.Property(tmdb_type),person)\">8000</onup><!-- KODIPERSONAL film page up v1 -->\n                <onup condition=\"!String.IsEqual(ListItem.Property(tmdb_type),person) + !Integer.IsGreater(Container(7700).NumItems,0)\">8000</onup>\n                <onup condition=\"!String.IsEqual(ListItem.Property(tmdb_type),person) + Integer.IsGreater(Container(7700).NumItems,0)\">7700</onup>\n                <onback>8000</onback>\n                <ondown>330</ondown>"
+  },
+  {
+   "name": "film page: the cast is on the page",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL film page rows v1",
+   "find": "        <!-- Cast / Crew -->\n        <include>DialogInfo_CrewWidget</include>\n\n        <!-- Starring -->\n        <include content=\"Widget_Info_Row\" condition=\"!Skin",
+   "replace": "        <!-- KODIPERSONAL film page rows v1: the cast has its place on the page -->\n        <include condition=\"false\">DialogInfo_CrewWidget</include>\n\n        <!-- Starring -->\n        <include content=\"Widget_Info_Row\" condition=\"false + !Skin"
+  },
+  {
+   "name": "film page: lower rows out of sight",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL film page below v1",
+   "find": "        <top>880</top>\n        <bottom>-880</bottom>",
+   "replace": "        <top>1080</top><!-- KODIPERSONAL film page below v1 -->\n        <bottom>-1080</bottom>"
+  },
+  {
+   "name": "film page: lower rows come up",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL film page below v2",
+   "find": "start=\"0\" end=\"0,-880\">Conditional</animation>",
+   "replace": "start=\"0\" end=\"0,-1080\">Conditional</animation><!-- KODIPERSONAL film page below v2 -->"
+  },
+  {
+   "name": "film page: lower rows go down",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL film page below v3",
+   "find": "end=\"0\" start=\"0,-880\">Conditional</animation>",
+   "replace": "end=\"0\" start=\"0,-1080\">Conditional</animation><!-- KODIPERSONAL film page below v3 -->"
+  },
+  {
+   "name": "lower rows load on the way down",
+   "file": "1080i/Includes_Expressions.xml",
+   "marker": "KODIPERSONAL rows ahead v1",
+   "find": "<expression name=\"Exp_InfoDialogs_WidgetsGroup_HasFocus\">[ControlGroup(5000).HasFocus()]</expression>",
+   "replace": "<expression name=\"Exp_InfoDialogs_WidgetsGroup_HasFocus\">[ControlGroup(5000).HasFocus() | Control.HasFocus(7700)]</expression><!-- KODIPERSONAL rows ahead v1 -->"
+  },
+  {
+   "name": "film page: its parts",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL film page parts v1",
+   "find": "    <include name=\"DialogInfo_VideoWidgets\">\n",
+   "replace": "    <!-- KODIPERSONAL film page parts v1 -->\n    <variable name=\"KP_Page_Logo\">\n        <value condition=\"$EXP[Exp_TMDbHelper_IsCrop] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Current.CropImage))\">$INFO[Window(Home).Property(TMDbHelper.ListItem.Current.CropImage)]</value>\n        <value condition=\"!String.IsEmpty(ListItem.Art(clearlogo))\">$INFO[ListItem.Art(clearlogo)]</value>\n        <value condition=\"!String.IsEmpty(ListItem.Art(tvshow.clearlogo))\">$INFO[ListItem.Art(tvshow.clearlogo)]</value>\n    </variable>\n    <variable name=\"KP_Page_Title\">\n        <value condition=\"!String.IsEmpty(ListItem.TVShowTitle)\">$INFO[ListItem.TVShowTitle]</value>\n        <value condition=\"!String.IsEmpty(ListItem.Title)\">$INFO[ListItem.Title]</value>\n        <value>$INFO[ListItem.Label]</value>\n    </variable>\n    <variable name=\"KP_Page_Facts\">\n        <value condition=\"String.IsEqual(ListItem.DBType,episode)\">$INFO[ListItem.Season,S, ]$INFO[ListItem.Episode,E,  ·  ]$INFO[ListItem.Title]</value>\n        <value>$INFO[ListItem.Year]$INFO[ListItem.MPAA,  ·  ]$INFO[ListItem.Duration(mins),  ·  , min]$INFO[ListItem.Genre,  ·  ]</value>\n    </variable>\n    <variable name=\"KP_Page_Cast\">\n        <value condition=\"String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Property(tmdb_id))\">plugin://plugin.video.themoviedb.helper/?info=cast&amp;aggregate=true&amp;nextpage=false&amp;cacheonly=true&amp;tmdb_type=movie&amp;tmdb_id=$INFO[ListItem.Property(tmdb_id)]</value>\n        <value condition=\"String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.UniqueID(tmdb))\">plugin://plugin.video.themoviedb.helper/?info=cast&amp;aggregate=true&amp;nextpage=false&amp;cacheonly=true&amp;tmdb_type=movie&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>\n        <value>$VAR[Path_VideoInfo_OnlineCast]</value>\n    </variable>\n    <variable name=\"KP_Page_Face\">\n        <value condition=\"!String.IsEmpty(ListItem.Art(thumb))\">$INFO[ListItem.Art(thumb)]</value>\n        <value>$INFO[ListItem.Art(poster)]</value>\n    </variable>\n\n    <variable name=\"KP_Page_Play\">\n        <value condition=\"$EXP[Exp_IsFolder]\">Episodes</value>\n        <value condition=\"ListItem.IsResumable\">Resume</value>\n        <value>Play</value>\n    </variable>\n\n    <include name=\"KP_FilmPage_Back\">\n        <control type=\"group\">\n            <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"180\">WindowOpen</animation>\n            <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"120\">WindowClose</animation>\n            <control type=\"image\"><texture colordiffuse=\"FF000000\">common/white.png</texture></control>\n            <control type=\"group\">\n                <control type=\"image\">\n                    <animation effect=\"fade\" start=\"100\" end=\"25\" time=\"200\" condition=\"ControlGroup(5000).HasFocus()\">Conditional</animation>\n                    <left>240</left><top>0</top><width>1680</width><height>945</height>\n                    <aspectratio aligny=\"top\">scale</aspectratio>\n                    <fadetime>250</fadetime>\n                    <texture background=\"true\" colordiffuse=\"D9FFFFFF\">$VAR[Image_Fanart]</texture>\n                </control>\n                <control type=\"image\"><left>240</left><top>0</top><width>1680</width><height>945</height><texture>special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/shade_left.png</texture></control>\n                <control type=\"image\"><left>0</left><top>0</top><width>1920</width><height>950</height><texture>special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/shade_bottom.png</texture></control>\n                <control type=\"image\"><left>0</left><top>940</top><width>1920</width><height>140</height><texture colordiffuse=\"FF000000\">common/white.png</texture></control>\n            </control>\n        </control>\n    </include>\n\n    <include name=\"KP_FilmPage\">\n        <control type=\"group\">\n            <visible>!ControlGroup(5000).HasFocus()</visible>\n            <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"180\">Visible</animation>\n            <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"120\">Hidden</animation>\n            <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"180\">WindowOpen</animation>\n            <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"120\">WindowClose</animation>\n            <control type=\"image\">\n                <left>80</left><top>76</top><width>680</width><height>200</height>\n                <aspectratio align=\"left\" aligny=\"bottom\">keep</aspectratio>\n                <texture background=\"true\">$VAR[KP_Page_Logo]</texture>\n            </control>\n            <control type=\"label\">\n                <left>80</left><top>176</top><width>1100</width><height>100</height><aligny>bottom</aligny>\n                <font>font_title_midi</font><textcolor>FFFFFFFF</textcolor>\n                <label>$VAR[KP_Page_Title]</label>\n                <visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible>\n            </control>\n            <control type=\"grouplist\">\n                <left>80</left><top>304</top><width>1000</width><height>476</height>\n                <orientation>vertical</orientation><itemgap>0</itemgap>\n                <hitrect x=\"0\" y=\"0\" w=\"0\" h=\"0\" />\n                <control type=\"label\">\n                    <width>1000</width><height>48</height><aligny>center</aligny>\n                    <font>font_main_bold</font><textcolor>E6FFFFFF</textcolor>\n                    <label>$VAR[KP_Page_Facts]</label>\n                </control>\n                <include content=\"Info_Meta\">\n                    <param name=\"colordiffuse\">main_fg</param>\n                    <param name=\"container\"></param>\n                    <param name=\"left\">0</param>\n                </include>\n                <control type=\"group\"><height>8</height></control>\n                <control type=\"textbox\">\n                    <width>960</width><height max=\"239\">auto</height>\n                    <font>font_main_plot</font><textcolor>CCFFFFFF</textcolor>\n                    <label>$INFO[ListItem.Plot]</label>\n                    <autoscroll delay=\"5000\" time=\"2600\" repeat=\"8000\">true</autoscroll>\n                </control>\n                <control type=\"group\"><height>24</height></control>\n                <control type=\"group\">\n                    <height>68</height><width>1000</width>\n                    <control type=\"grouplist\" id=\"9000\">\n                        <width>1400</width><height>68</height>\n                        <orientation>horizontal</orientation><itemgap>16</itemgap>\n                        <onup>noop</onup>\n                        <onleft>noop</onleft><onright>noop</onright>\n                        <ondown condition=\"Integer.IsGreater(Container(7700).NumItems,0)\">7700</ondown>\n                        <ondown condition=\"!Integer.IsGreater(Container(7700).NumItems,0)\">5000</ondown>\n                        <include content=\"KP_Page_Button\">\n                            <param name=\"id\">4001</param>\n                            <param name=\"control\">button</param>\n                            <label>$VAR[KP_Page_Play]</label>\n                            <onfocus>ClearProperty(DialogInfo.ArtworkView)</onfocus>\n                            <onclick>$VAR[Action_DialogInfo_PlayMedia]</onclick>\n                        </include>\n                        <include content=\"KP_Page_Button\">\n                            <param name=\"id\">4002</param>\n                            <param name=\"control\">button</param>\n                            <label>Trailer</label>\n                            <include>Action_SelectTrailerSource_OnClick</include>\n                        </include>\n                        <include content=\"KP_Page_Button\">\n                            <param name=\"id\">4006</param>\n                            <param name=\"control\">button</param>\n                            <label>$INFO[Container(4900).ListItemAbsolute(0).Label]</label>\n                            <onclick>SetFocus(4900,0,absolute)</onclick>\n                            <onclick>Action(select)</onclick>\n                            <onclick>SetFocus(4006)</onclick>\n                            <visible>!String.IsEmpty(Container(4900).ListItemAbsolute(0).Label) + !String.IsEqual(Container(4900).ListItemAbsolute(0).Label,$LOCALIZE[31393])</visible>\n                        </include>\n                        <include content=\"KP_Page_Button\">\n                            <param name=\"id\">4007</param>\n                            <param name=\"control\">button</param>\n                            <label>$INFO[Container(4900).ListItemAbsolute(1).Label]</label>\n                            <onclick>SetFocus(4900,1,absolute)</onclick>\n                            <onclick>Action(select)</onclick>\n                            <onclick>SetFocus(4007)</onclick>\n                            <visible>!String.IsEmpty(Container(4900).ListItemAbsolute(1).Label) + !String.IsEqual(Container(4900).ListItemAbsolute(1).Label,$LOCALIZE[31393])</visible>\n                        </include>\n                        <include content=\"KP_Page_Button\">\n                            <param name=\"id\">4008</param>\n                            <param name=\"control\">button</param>\n                            <label>$INFO[Container(4900).ListItemAbsolute(2).Label]</label>\n                            <onclick>SetFocus(4900,2,absolute)</onclick>\n                            <onclick>Action(select)</onclick>\n                            <onclick>SetFocus(4008)</onclick>\n                            <visible>!String.IsEmpty(Container(4900).ListItemAbsolute(2).Label) + !String.IsEqual(Container(4900).ListItemAbsolute(2).Label,$LOCALIZE[31393])</visible>\n                        </include>\n                        <include content=\"KP_Page_Button\">\n                            <param name=\"id\">4005</param>\n                            <param name=\"control\">button</param>\n                            <label>More</label>\n                            <onclick>SetProperty(Dialog.1172.DBTYPE,$INFO[ListITem.DBTYpe],Home)</onclick>\n                            <onclick>ActivateWindow(1172)</onclick>\n                        </include>\n                    </control>\n                </control>\n            </control>\n            <control type=\"group\">\n                <visible>Integer.IsGreater(Container(7700).NumItems,0) | Container(7700).IsUpdating</visible>\n                <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"200\">Visible</animation>\n                <control type=\"label\">\n                    <left>80</left><top>786</top><width>600</width><height>40</height><aligny>center</aligny>\n                    <font>font_main_bold</font><textcolor>E6FFFFFF</textcolor><label>Cast</label>\n                </control>\n                <control type=\"list\" id=\"7700\">\n                    <left>62</left><top>836</top><width>1858</width><height>236</height>\n                    <orientation>horizontal</orientation>\n                    <onup>9000</onup><onback>9000</onback>\n                    <ondown condition=\"Integer.IsGreater(Container(5011).NumItems,0)\">5011</ondown>\n                    <ondown condition=\"!Integer.IsGreater(Container(5011).NumItems,0) + Integer.IsGreater(Container(5018).NumItems,0)\">5018</ondown>\n                    <ondown condition=\"!Integer.IsGreater(Container(5011).NumItems,0) + !Integer.IsGreater(Container(5018).NumItems,0) + Integer.IsGreater(Container(5019).NumItems,0)\">5019</ondown>\n                    <ondown condition=\"!Integer.IsGreater(Container(5011).NumItems,0) + !Integer.IsGreater(Container(5018).NumItems,0) + !Integer.IsGreater(Container(5019).NumItems,0) + Integer.IsGreater(Container(5013).NumItems,0)\">5013</ondown>\n                    <ondown condition=\"!Integer.IsGreater(Container(5011).NumItems,0) + !Integer.IsGreater(Container(5018).NumItems,0) + !Integer.IsGreater(Container(5019).NumItems,0) + !Integer.IsGreater(Container(5013).NumItems,0)\">noop</ondown>\n                    <scrolltime tween=\"quadratic\">160</scrolltime>\n                    <include>DialogInfo_Widgets_Action</include>\n                    <itemlayout width=\"184\" height=\"236\">\n                        <control type=\"image\"><left>18</left><top>8</top><width>132</width><height>132</height><texture colordiffuse=\"FF232327\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/circle.png</texture></control>\n                        <control type=\"image\"><left>62</left><top>52</top><width>44</width><height>44</height><aspectratio>keep</aspectratio><texture colordiffuse=\"66FFFFFF\">special://skin/extras/icons/user.png</texture></control>\n                        <control type=\"image\"><left>18</left><top>8</top><width>132</width><height>132</height><aspectratio aligny=\"top\" scalediffuse=\"false\">scale</aspectratio><texture background=\"true\" diffuse=\"special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/circle.png\">$VAR[KP_Page_Face]</texture></control>\n                        <control type=\"label\"><left>0</left><top>152</top><width>168</width><height>32</height><align>center</align><aligny>center</aligny><font>font_mini_bold</font><textcolor>CCFFFFFF</textcolor><scroll>false</scroll><label>$INFO[ListItem.Label]</label></control>\n                        <control type=\"label\"><left>0</left><top>184</top><width>168</width><height>30</height><align>center</align><aligny>center</aligny><font>font_tiny</font><textcolor>99FFFFFF</textcolor><scroll>false</scroll><label>$INFO[ListItem.Label2]</label></control>\n                    </itemlayout>\n                    <focusedlayout width=\"184\" height=\"236\">\n                        <control type=\"image\"><left>18</left><top>8</top><width>132</width><height>132</height><texture colordiffuse=\"FF232327\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/circle.png</texture></control>\n                        <control type=\"image\"><left>62</left><top>52</top><width>44</width><height>44</height><aspectratio>keep</aspectratio><texture colordiffuse=\"66FFFFFF\">special://skin/extras/icons/user.png</texture></control>\n                        <control type=\"image\"><left>18</left><top>8</top><width>132</width><height>132</height><aspectratio aligny=\"top\" scalediffuse=\"false\">scale</aspectratio><texture background=\"true\" diffuse=\"special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/circle.png\">$VAR[KP_Page_Face]</texture></control>\n                        <control type=\"image\"><left>12</left><top>2</top><width>144</width><height>144</height><texture>special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/ring.png</texture><visible>Control.HasFocus(7700)</visible></control>\n                        <control type=\"label\"><left>0</left><top>152</top><width>168</width><height>32</height><align>center</align><aligny>center</aligny><font>font_mini_bold</font><textcolor>FFFFFFFF</textcolor><scroll>false</scroll><label>$INFO[ListItem.Label]</label></control>\n                        <control type=\"label\"><left>0</left><top>184</top><width>168</width><height>30</height><align>center</align><aligny>center</aligny><font>font_tiny</font><textcolor>99FFFFFF</textcolor><scroll>false</scroll><label>$INFO[ListItem.Label2]</label></control>\n                    </focusedlayout>\n                    <content target=\"videos\">$VAR[KP_Page_Cast]</content>\n                </control>\n            </control>\n        </control>\n    </include>\n\n    <include name=\"DialogInfo_VideoWidgets\">\n"
+  },
+  {
+   "name": "trailers start by our own way",
+   "file": "1080i/Includes_Actions.xml",
+   "marker": "KODIPERSONAL trailer v1",
+   "find": "        <onclick>SetProperty(PlayTrailerItems,$VAR[Path_VideoInfo_Trailers],Home)</onclick>\n        <onclick>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-playtrailer.json,use_rules)</onclick>",
+   "replace": "        <!-- KODIPERSONAL trailer v1 -->\n        <onclick>Dialog.Close(1172,true)</onclick>\n        <onclick>RunScript(special://home/addons/service.kodipersonal.setup/trailer.py)</onclick>"
+  },
+  {
+   "name": "typeface bold",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface bold v1",
+   "find": "<param name=\"font_bold\">PlusJakartaSans-Bold.ttf</param>",
+   "replace": "<param name=\"font_bold\">CinemaSans-Bold.ttf</param><!-- KODIPERSONAL typeface bold v1, was <param name=\"font_bold\">PlusJakartaSans-Bold.ttf</param> -->",
+   "requires": [
+    "fonts/CinemaSans-Bold.ttf",
+    "fonts/CinemaSans-Regular.ttf",
+    "fonts/CinemaSans-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface regular",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface regular v1",
+   "find": "<param name=\"font_regular\">PlusJakartaSans-Medium.ttf</param>",
+   "replace": "<param name=\"font_regular\">CinemaSans-Regular.ttf</param><!-- KODIPERSONAL typeface regular v1, was <param name=\"font_regular\">PlusJakartaSans-Medium.ttf</param> -->",
+   "requires": [
+    "fonts/CinemaSans-Bold.ttf",
+    "fonts/CinemaSans-Regular.ttf",
+    "fonts/CinemaSans-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface light",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface light v1",
+   "find": "<param name=\"font_light\">PlusJakartaSans-Regular.ttf</param>",
+   "replace": "<param name=\"font_light\">CinemaSans-Light.ttf</param><!-- KODIPERSONAL typeface light v1, was <param name=\"font_light\">PlusJakartaSans-Regular.ttf</param> -->",
+   "requires": [
+    "fonts/CinemaSans-Bold.ttf",
+    "fonts/CinemaSans-Regular.ttf",
+    "fonts/CinemaSans-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface: sizes of our own",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface sizes v1",
+   "find": "            <font>\n                <name>font_huge_bold</name>",
+   "replace": "            <!-- KODIPERSONAL typeface sizes v1 -->\n            <font>\n                <name>kp_tab</name>\n                <filename>$PARAM[font_regular]</filename>\n                <size>30</size>\n            </font>\n            <font>\n                <name>kp_clock</name>\n                <filename>$PARAM[font_light]</filename>\n                <size>38</size>\n            </font>\n            <font>\n                <name>font_huge_bold</name>"
+  },
+  {
+   "name": "header: tabs",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header tabs v1",
+   "find": "                        <font>font_main_bold</font>\n                        <textcolor>A6FFFFFF</textcolor>",
+   "replace": "                        <!-- KODIPERSONAL header tabs v1 --><font>kp_tab</font>\n                        <textcolor>8CFFFFFF</textcolor>"
+  },
+  {
+   "name": "header: open tab",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header open tab v1",
+   "find": "                        <!-- KODIPERSONAL tab underline v1 --><texture border=\"10\" colordiffuse=\"FFFFFFFF\">common/underline.png</texture>\n                    </control>\n                    <control type=\"label\">\n                        <font>font_main_bold</font>",
+   "replace": "                        <!-- KODIPERSONAL tab underline v1 --><!-- KODIPERSONAL header open tab v1 -->\n                        <left>30</left><right>34</right><bottom>8</bottom><height>4</height>\n                        <texture border=\"4,0,4,0\" colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/tabline.png</texture>\n                    </control>\n                    <control type=\"label\">\n                        <font>kp_tab</font>"
+  },
+  {
+   "name": "header: no discs",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header no discs v1",
+   "find": "<texture colordiffuse=\"1FFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/disc.png</texture>",
+   "replace": "<texture colordiffuse=\"00FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/disc.png</texture><!-- KODIPERSONAL header no discs v1 -->",
+   "all": true
+  },
+  {
+   "name": "header: ring on the chosen icon",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header ring v1",
+   "find": "<texture colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/disc.png</texture>",
+   "replace": "<texture colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/ring.png</texture><!-- KODIPERSONAL header ring v1 -->",
+   "all": true
+  },
+  {
+   "name": "header: ring on the chosen icon (search page)",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header ring v2",
+   "find": "<texture colordiffuse=\"66FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/disc.png</texture>",
+   "replace": "<texture colordiffuse=\"66FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/ring.png</texture><!-- KODIPERSONAL header ring v2 -->",
+   "all": true
+  },
+  {
+   "name": "header: chosen icon stays white",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header icon on v1",
+   "find": "<width>48</width><height>48</height><aspectratio>keep</aspectratio><texture colordiffuse=\"FF101014\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/",
+   "replace": "<width>42</width><height>42</height><aspectratio>keep</aspectratio><!-- KODIPERSONAL header icon on v1 --><texture colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/",
+   "all": true
+  },
+  {
+   "name": "header: icons finer",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header icon v1",
+   "find": "<width>48</width><height>48</height><aspectratio>keep</aspectratio><texture colordiffuse=\"F2FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/",
+   "replace": "<width>42</width><height>42</height><aspectratio>keep</aspectratio><!-- KODIPERSONAL header icon v1 --><texture colordiffuse=\"CCFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/top/",
+   "all": true
+  },
+  {
+   "name": "tabs: left and right spelled out",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL tab steps v1",
+   "find": "$INFO[Container(399).ListItem(-1).Property(action)]</onleft><onleft condition=\"String.IsEqual(Window(Home).Property(KP.Top),search)\">",
+   "replace": "$VAR[KP_Tab_Left_$PARAM[window]]</onleft><!-- KODIPERSONAL tab steps v1 --><onleft condition=\"String.IsEqual(Window(Home).Property(KP.Top),search)\">"
+  },
+  {
+   "name": "tabs: right spelled out",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL tab steps v2",
+   "find": "String.IsEmpty(Window(Home).Property(KP.Top))\">$INFO[Container(399).ListItem(1).Property(action)]</onright>",
+   "replace": "String.IsEmpty(Window(Home).Property(KP.Top))\">$VAR[KP_Tab_Right_$PARAM[window]]</onright><!-- KODIPERSONAL tab steps v2, was + String.IsEmpty(Window(Home).Property(KP.Top))\">$INFO[Container(399).ListItem(1) -->"
+  },
+  {
+   "name": "tabs: up stays on the tabs",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL tab up v1",
+   "find": "<onup condition=\"String.IsEmpty(Window(Home).Property(KP.Top)) + !$EXP[Exp_Hubs_Window_IsMultiSearch]\">SetProperty(KP.Top,search,Home)</onup>",
+   "replace": "<!-- KODIPERSONAL tab up v1: one Up too many used to land on Search -->"
+  },
+  {
+   "name": "tabs: the steps",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL tab steps v3",
+   "find": "    <include name=\"Home_ControlList_Item\">\n",
+   "replace": "    <!-- KODIPERSONAL tab steps v3: the next and previous tab that is there -->\n    <variable name=\"KP_Tab_Right_Home\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101]\">ReplaceWindow(1101)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102]\">ReplaceWindow(1102)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103]\">ReplaceWindow(1103)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104]\">ReplaceWindow(1104)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">ReplaceWindow(1106)</value>\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_Home\">\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_home\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101]\">ReplaceWindow(1101)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102]\">ReplaceWindow(1102)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103]\">ReplaceWindow(1103)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104]\">ReplaceWindow(1104)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">ReplaceWindow(1106)</value>\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_home\">\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1101\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102]\">ReplaceWindow(1102)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103]\">ReplaceWindow(1103)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104]\">ReplaceWindow(1104)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">ReplaceWindow(1106)</value>\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1101\">\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1102\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103]\">ReplaceWindow(1103)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104]\">ReplaceWindow(1104)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">ReplaceWindow(1106)</value>\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1102\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101]\">ReplaceWindow(1101)</value>\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1103\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104]\">ReplaceWindow(1104)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">ReplaceWindow(1106)</value>\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1103\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102]\">ReplaceWindow(1102)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101]\">ReplaceWindow(1101)</value>\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1104\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">ReplaceWindow(1106)</value>\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1104\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103]\">ReplaceWindow(1103)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102]\">ReplaceWindow(1102)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101]\">ReplaceWindow(1101)</value>\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1106\">\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1106\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104]\">ReplaceWindow(1104)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103]\">ReplaceWindow(1103)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102]\">ReplaceWindow(1102)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101]\">ReplaceWindow(1101)</value>\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_MultiSearch\">\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_MultiSearch\">\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1107\">\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1107\">\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1108\">\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1108\">\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Right_1109\">\n        <value>SetProperty(KP.Top,search,Home)</value>\n    </variable>\n    <variable name=\"KP_Tab_Left_1109\">\n        <value>ReplaceWindow(Home)</value>\n    </variable>\n\n    <include name=\"Home_ControlList_Item\">\n"
+  },
+  {
+   "name": "messages: one slim pill",
+   "file": "1080i/DialogNotification.xml",
+   "marker": "KODIPERSONAL messages v2",
+   "find": "            <right>80</right><top>40</top><width>720</width><!-- KODIPERSONAL message margin v1 --><height>116</height>",
+   "replace": "            <!-- KODIPERSONAL message margin v1 --><!-- KODIPERSONAL messages v2 -->\n            <visible>false</visible>"
+  },
+  {
+   "name": "messages: the pill",
+   "file": "1080i/DialogNotification.xml",
+   "marker": "KODIPERSONAL messages v3",
+   "find": "        <control type=\"image\" id=\"400\">\n",
+   "replace": "        <!-- KODIPERSONAL messages v3 -->\n        <control type=\"grouplist\">\n            <left>0</left><top>20</top><width>1920</width><height>120</height>\n            <orientation>horizontal</orientation><align>center</align>\n            <animation type=\"WindowOpen\"><effect type=\"fade\" start=\"0\" end=\"100\" time=\"160\" kp0-time=\"0\" /><effect type=\"slide\" start=\"0,-24\" end=\"0,0\" time=\"220\" kp0-time=\"0\" tween=\"cubic\" easing=\"out\" /></animation>\n            <animation type=\"WindowClose\"><effect type=\"fade\" start=\"100\" end=\"0\" time=\"160\" kp0-time=\"0\" /><effect type=\"slide\" start=\"0,0\" end=\"0,-16\" time=\"160\" kp0-time=\"0\" /></animation>\n            <control type=\"button\" id=\"4401\">\n                <width min=\"260\" max=\"1700\">auto</width><height>120</height>\n                <align>center</align><aligny>center</aligny><textoffsetx>62</textoffsetx>\n                <font>font_main</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>\n                <texturenofocus border=\"60\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/pill.png</texturenofocus><texturefocus border=\"60\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/pill.png</texturefocus>\n                <label>[B]$INFO[Control.GetLabel(401)][/B]$INFO[Control.GetLabel(402),[COLOR A6FFFFFF]   ,[/COLOR]]</label>\n            </control>\n        </control>\n        <control type=\"image\" id=\"400\">\n"
+  },
+  {
+   "name": "trailers from a list",
+   "file": "1080i/Includes_Actions.xml",
+   "marker": "KODIPERSONAL trailer v2",
+   "find": "            <onclick condition=\"[$PARAM[condition]] + Skin.HasSetting(Trailer.Fullscreen)\">PlayMedia($ESCINFO[Window(Home).Property(PlayTrailer)],noresume)</onclick>\n            <onclick condition=\"[$PARAM[condition]] + !Skin.HasSetting(Trailer.Fullscreen)\">ActivateWindow(1123)</onclick>",
+   "replace": "            <!-- KODIPERSONAL trailer v2 -->\n            <onclick condition=\"[$PARAM[condition]]\">RunScript(special://home/addons/service.kodipersonal.setup/trailer.py,chosen)</onclick>"
+  },
+  {
+   "name": "header: temperature lighter",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header temperature v1",
+   "find": "<font>font_huge</font><textcolor>CCFFFFFF</textcolor><label>$INFO[Window(weather).Property(Current.Temperature)",
+   "replace": "<!-- KODIPERSONAL header temperature v1 --><font>kp_clock</font><textcolor>B3FFFFFF</textcolor><label>$INFO[Window(weather).Property(Current.Temperature)"
+  },
+  {
+   "name": "header: clock lighter",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL header clock v1",
+   "find": "<font>font_huge_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[System.Time]</label>",
+   "replace": "<!-- KODIPERSONAL header clock v1 --><font>kp_clock</font><textcolor>FFFFFFFF</textcolor><label>$INFO[System.Time]</label>"
+  },
+  {
+   "name": "settings over a film: our side panel",
+   "file": "1080i/Dialog_DialogSettings.xml",
+   "marker": "KODIPERSONAL side settings v1",
+   "find": "                <include>Dimension_DialogHugeMenu</include>\n                <include>Animation_BounceIn_Dialog</include>\n                <include content=\"Part_Background_Panel\">\n                    <param name=\"dialog_size\">Dimension_DialogHugeMenu</param>\n                </include>\n                <control type=\"group\">\n                    <!-- Content -->\n                    <control type=\"group\" id=\"8000\">\n                        <include>Size_Dialog_Pad</include>\n                        <!-- Left -->\n                        <control type=\"group\">\n                            <include>Size_LeftGroup_Main</include>\n                            <control type=\"group\">\n                                <include>Size_Group_Head</include>\n                                <include content=\"Part_HeadText\">\n                                    <param name=\"id\">$PARAM[header_id]</param>\n                                </include>\n                                <include condition=\"![$PARAM[has_itemline]]\">Part_Line</include>\n                                <include content=\"Part_ItemLine\" condition=\"$PARAM[has_itemline]\">\n                                    <param name=\"label\">$PARAM[itemline_label]</param>\n                                </include>\n                            </control>\n                            <control type=\"group\">\n                                <include>Size_Group_Body</include>\n                                <control type=\"grouplist\" id=\"$PARAM[grouplist_id]\">\n                                    <onright>61</onright>\n                                    <pagecontrol>61</pagecontrol>\n                                    <include>Size_Grouplist_Pad</include>\n                                </control>\n                                <include content=\"Part_Scrollbar_Max\">\n                                    <param name=\"id\">61</param>\n                                    <param name=\"inset\">false</param>\n                                    <onleft>$PARAM[grouplist_id]</onleft>\n                                    <onright>9000</onright>\n                                </include>\n                            </control>\n                        </control>\n                        <!-- Right -->\n                        <include content=\"Part_Button_Grouplist\">\n                            <param name=\"onleft\">61</param>\n                            <param name=\"items\">$PARAM[items]</param>\n                        </include>\n",
+   "replace": "                <!-- KODIPERSONAL side settings v1 -->\n                <animation type=\"Visible\"><effect type=\"fade\" start=\"0\" end=\"100\" time=\"120\" kp0-time=\"0\" /><effect type=\"slide\" start=\"40,0\" end=\"0,0\" time=\"200\" kp0-time=\"0\" tween=\"cubic\" easing=\"out\" /></animation>\n                <control type=\"image\"><left>1100</left><width>820</width><height>1080</height><texture colordiffuse=\"FF0F0F12\">common/white.png</texture></control>\n                <control type=\"label\" id=\"$PARAM[header_id]\">\n                    <left>1160</left><top>80</top><width>700</width><height>80</height><aligny>center</aligny>\n                    <font>font_title_midi</font><textcolor>FFFFFFFF</textcolor>\n                </control>\n                <include content=\"Object_Hidden_Button\"><param name=\"id\">61</param></include>\n                <control type=\"group\">\n                    <control type=\"group\" id=\"8000\">\n                        <control type=\"grouplist\" id=\"$PARAM[grouplist_id]\">\n                            <left>1130</left><top>200</top><width>750</width><height>720</height>\n                            <itemgap>8</itemgap>\n                            <onleft>noop</onleft><onright>noop</onright>\n                            <onup>noop</onup><ondown>9000</ondown>\n                        </control>\n                        <control type=\"grouplist\" id=\"9000\">\n                            <left>1160</left><top>950</top><width>700</width><height>68</height>\n                            <orientation>horizontal</orientation><itemgap>16</itemgap>\n                            <onup>$PARAM[grouplist_id]</onup>\n                            <include content=\"KP_Page_Button\">\n                                <param name=\"id\">9001</param>\n                                <param name=\"control\">button</param>\n                                <label>$INFO[Control.GetLabel(28)]</label>\n                                <onclick>SendClick(28)</onclick>\n                                <visible>Control.IsEnabled(28) + Control.IsVisible(28)</visible>\n                            </include>\n                            <include content=\"KP_Page_Button\">\n                                <param name=\"id\">9002</param>\n                                <param name=\"control\">button</param>\n                                <label>$LOCALIZE[15067]</label>\n                                <onclick>SendClick(29)</onclick>\n                                <visible>Control.IsEnabled(29) + Control.IsVisible(29)</visible>\n                            </include>\n                            <include content=\"KP_Page_Button\">\n                                <param name=\"id\">9003</param>\n                                <param name=\"control\">button</param>\n                                <label>$INFO[Control.GetLabel(30)]</label>\n                                <onclick>SendClick(30)</onclick>\n                                <visible>Control.IsEnabled(30) + Control.IsVisible(30)</visible>\n                            </include>\n                        </control>\n"
+  },
+  {
+   "name": "settings over a film: no veil",
+   "file": "1080i/Dialog_DialogSettings.xml",
+   "marker": "KODIPERSONAL side settings v2",
+   "find": "        <include content=\"Part_Dim_Overlay\">\n            <param name=\"visible\">!Window.IsVisible(DialogSlider.xml)",
+   "replace": "        <!-- KODIPERSONAL side settings v2 -->\n        <include content=\"Part_Dim_Overlay\">\n            <param name=\"visible\">false + !Window.IsVisible(DialogSlider.xml)"
+  },
+  {
+   "name": "player: buffering in plain words",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "KODIPERSONAL buffering v1",
+   "find": "<value condition=\"Player.Caching\">$LOCALIZE[439] $INFO[Player.CacheLevel,,%]</value>",
+   "replace": "<!-- KODIPERSONAL buffering v1 --><value condition=\"Player.Caching\">Loading</value>"
+  },
+  {
+   "name": "player: clock as in the header",
+   "file": "1080i/Includes_Furniture.xml",
+   "marker": "KODIPERSONAL player clock v1",
+   "find": "                <font>font_huge_bold</font>\n                <height>80</height>\n            </control>\n        </control>\n    </include>\n\n    <include name=\"Furniture_Header\">",
+   "replace": "                <font>kp_clock</font><!-- KODIPERSONAL player clock v1 -->\n                <height>80</height>\n            </control>\n        </control>\n    </include>\n\n    <include name=\"Furniture_Header\">"
+  },
+  {
+   "name": "player: subtitles do not run through the bar",
+   "file": "1080i/Includes_OSD.xml",
+   "marker": "KODIPERSONAL osd shade v1",
+   "find": "            <visible>Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)</visible>\n            <top>50%</top>\n            <bottom>0</bottom>",
+   "replace": "            <visible>Window.IsActive(DialogSeekBar.xml) | Window.IsVisible(1152)</visible>\n            <top>50%</top>\n            <bottom>0</bottom>\n            <!-- KODIPERSONAL osd shade v1 -->\n            <control type=\"image\"><bottom>0</bottom><height>320</height><texture>special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/shade_osd.png</texture></control>"
+  },
+  {
+   "name": "search: chosen letter outlined",
+   "file": "1080i/Includes_Search.xml",
+   "marker": "KODIPERSONAL search key v1",
+   "find": "<texture colordiffuse=\"FFFFFFFF\" border=\"26\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/key.png</texture>",
+   "replace": "<!-- KODIPERSONAL search key v1 --><texture border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/focus.png</texture>",
+   "all": true
+  },
+  {
+   "name": "search: chosen letter white",
+   "file": "1080i/Includes_Search.xml",
+   "marker": "KODIPERSONAL search key v2",
+   "find": "<textcolor>FF101014</textcolor>",
+   "replace": "<textcolor>FFFFFFFF</textcolor><!-- KODIPERSONAL search key v2 -->",
+   "all": true
+  }
+ ]
+}

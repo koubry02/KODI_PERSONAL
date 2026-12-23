@@ -151,10 +151,10 @@ class Options(object):
                 if row.get('type') == 'action':
                     items.append({'label': row['label'], 'line': value, 'icon': row.get('icon', '')})
                 elif row.get('type') == 'info':
-                    items.append({'label': row['label'], 'line': value, 'detail': value})
+                    items.append({'label': row['label'], 'line': value, 'detail': value, 'icon': row.get('icon', '')})
                 else:
-                    items.append({'label': row['label'], 'value': value,
-                                  'line': row.get('help', ''), 'detail': row.get('help', '')})
+                    items.append({'label': row['label'], 'value': value, 'icon': row.get('icon', ''),
+                                  'detail': row.get('help', '')})
             pick = ui.select(page['title'], items, subtitle=page.get('subtitle', ''),
                              preselect=focus, layout=page.get('layout', 'page'),
                              hints=[('a', 'Open' if page.get('layout') else 'Change'), ('b', 'Back')])

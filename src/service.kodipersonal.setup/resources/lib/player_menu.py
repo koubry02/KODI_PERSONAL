@@ -98,24 +98,22 @@ class PlayerMenu(object):
             return
         entries = []
         if now['has_source']:
-            entries.append(('source', 'Change source', 'Pick another copy of this {}'.format(
-                'episode' if now['episode'] else 'movie')))
+            entries.append(('source', 'Change source', ''))
         tracks = self._tracks()
         entries.append(('subtitles', 'Subtitles', self._current(tracks, 'subtitle')))
         entries.append(('audio', 'Audio', self._current(tracks, 'audio')))
         if now['episode']:
             on = self.home.getProperty(STOP_AFTER_PROPERTY) == self._episode_key(now)
             entries.append(('stopafter', 'Stop after this episode',
-                            'On: no next episode' if on else 'Off'))
+                            'On' if on else 'Off'))
         sleep = self.home.getProperty(SLEEP_PROPERTY)
         entries.append(('sleep', 'Sleep timer', 'Stops at {}'.format(sleep) if sleep else 'Off'))
         if now['youtube']:
-            entries.append(('listen', 'Listen only', 'On: next videos play as audio' if self._listen_on()
-                            else 'Off: video and sound'))
-        entries.append(('screenoff', 'Screen off', 'Keeps playing; any button wakes the screen'))
-        entries.append(('picture', 'Picture', 'Zoom, brightness, 3D'))
+            entries.append(('listen', 'Listen only', 'On' if self._listen_on() else 'Off'))
+        entries.append(('screenoff', 'Screen off', ''))
+        entries.append(('picture', 'Picture', ''))
         from resources.lib import ui
-        rows = [{'label': label, 'line': label2, 'icon': ICONS.get(key, '')}
+        rows = [{'label': label, 'value': label2, 'icon': ICONS.get(key, '')}
                 for key, label, label2 in entries]
         choice = ui.select('Playback', rows, subtitle=now['show'] or now['title'], layout='side',
                            hints=[('a', 'Select'), ('b', 'Back')])
@@ -166,7 +164,7 @@ class PlayerMenu(object):
         if kind == 'subtitle' and not tracks.get('subtitleenabled'):
             return 'Off'
         track = tracks.get('currentsubtitle' if kind == 'subtitle' else 'currentaudiostream') or {}
-        return self._language(track) if track else 'Off' if kind == 'subtitle' else 'Track and language'
+        return self._language(track) if track else 'Off' if kind == 'subtitle' else ''
 
     @staticmethod
     def _sound(track):
@@ -211,12 +209,17 @@ class PlayerMenu(object):
             todo.append(('track', track.get('index')))
         preselect = next((i for i, row in enumerate(rows) if row.get('status')), 0)
         if subs:
-            rows.append({'label': 'Search online', 'line': 'When your language is missing',
-                         'icon': _IC.format('magnifying-glass')})
+            rows.append({'label': 'Search online', 'icon': _IC.format('magnifying-glass')})
             todo.append(('search', None))
-        rows.append({'label': 'Timing and size' if subs else 'Timing and volume',
-                     'line': 'When it is early or late', 'icon': _IC.format('sliders')})
-        todo.append(('more', None))
+            rows.append({'label': 'Look', 'icon': _IC.format('font')})
+            todo.append(('look', None))
+        delay = _info('Player.SubtitleDelay' if subs else 'Player.AudioDelay')
+        rows.append({'label': 'Timing', 'icon': _IC.format('clock'),
+                     'value': '' if delay.strip('+-0. s') == '' else delay})
+        todo.append(('timing', None))
+        if not subs:
+            rows.append({'label': 'All audio settings', 'icon': _IC.format('sliders')})
+            todo.append(('more', None))
         pick = ui.select('Subtitles' if subs else 'Audio', rows, layout='side', preselect=preselect,
                          subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
         if pick < 0:
@@ -231,9 +234,47 @@ class PlayerMenu(object):
             self._rpc('Player.SetAudioStream', playerid=1, stream=index)
         elif what == 'search':
             xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
+        elif what == 'look':
+            xbmc.executebuiltin('NotifyAll(service.kodipersonal.setup,options.subtitle_look)')
+        elif what == 'timing':
+            xbmc.executebuiltin('Action({})'.format('SubtitleDelay' if subs else 'AudioDelay'))
         else:
-            xbmc.executebuiltin('ActivateWindow({})'.format(
-                'osdsubtitlesettings' if subs else 'osdaudiosettings'))
+            xbmc.executebuiltin('ActivateWindow(osdaudiosettings)')
+
+    # ---- what is playing, in plain words ------------------------------------
+
+    def info(self):
+        """The "i" button (owner photo, 2026-12-23: the skin's panel spoke of
+        ff-hevc-d3d11va and RAW, RAW, RAW)."""
+        if not kstate.has_video():
+            return
+        from resources.lib import ui
+        have = self._tracks()
+        picture = {'4K': '4K', '2160': '4K', '8K': '8K'}.get(_info('VideoPlayer.VideoResolution')) or (
+            _info('VideoPlayer.VideoResolution') and _info('VideoPlayer.VideoResolution') + 'p')
+        # The console shows the HDR10 layer of a Dolby Vision film.
+        hdr = {'hdr10': 'HDR10', 'dolbyvision': 'HDR10', 'hlg': 'HLG'}.get(_info('VideoPlayer.HdrType').lower(), '')
+        rows = [{'label': 'Picture', 'icon': _IC.format('film'), 'line': '  \u00b7  '.join(
+            x for x in (picture, hdr) if x) or 'Standard'}]
+        track = have.get('currentaudiostream') or {}
+        # A Dolby or DTS sound that goes out untouched is unpacked by the soundbar.
+        straight = _info('Player.Process(audiodecoder)').startswith('pt-')
+        rows.append({'label': 'Audio', 'icon': _IC.format('volume'), 'line': '  \u00b7  '.join(
+            x for x in (self._sound(track), self._language(track) if track else '') if x) or 'None'})
+        if track:
+            rows.append({'label': 'Audio output', 'icon': _IC.format('headphones'),
+                         'line': 'Original sound, straight to your TV or soundbar' if straight
+                         else 'Unpacked by the console'})
+        rows.append({'label': 'Subtitles', 'icon': _IC.format('closed-captioning'),
+                     'line': self._current(have, 'subtitle')})
+        end, left = _info('Player.FinishTime'), _info('Player.TimeRemaining')
+        if end:
+            rows.append({'label': 'Ends at {}'.format(end), 'icon': _IC.format('clock'),
+                         'line': '{} left'.format(left) if left else ''})
+        pick = ui.select('Playing', rows, layout='side',
+                         subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
+        if pick >= 0 and rows[pick]['label'] in ('Audio', 'Subtitles'):
+            self.tracks('audio' if rows[pick]['label'] == 'Audio' else 'subtitle')
 
     # ---- actions ------------------------------------------------------------
 

@@ -7,49 +7,42 @@
       "rows": [
         {
           "label": "Surprise me",
-          "text": "A good film or series you have not seen",
           "type": "action",
           "icon": "special://skin/extras/icons/wand-magic-sparkles.png",
           "builtin": "NotifyAll(service.kodipersonal.setup,surprise)"
         },
         {
           "label": "Playback",
-          "text": "Subtitles, next episode, skip intro",
           "type": "action",
           "icon": "special://skin/extras/icons/circle-play.png",
           "page": "playback"
         },
         {
           "label": "Accounts",
-          "text": "Stremio, debrid, Trakt, ratings, Live TV",
           "type": "action",
           "icon": "special://skin/extras/icons/circle-user.png",
           "builtin": "NotifyAll(service.kodipersonal.setup,open_setup)"
         },
         {
           "label": "Phone remote",
-          "text": "Your phone as remote and keyboard",
           "type": "action",
           "icon": "special://skin/extras/icons/mobile-screen.png",
           "page": "remote"
         },
         {
           "label": "Settings",
-          "text": "All of Kodi's own settings",
           "type": "action",
           "icon": "special://skin/extras/icons/gear.png",
           "builtin": "ActivateWindow(settings)"
         },
         {
           "label": "Send log",
-          "text": "When something does not work",
           "type": "action",
           "icon": "special://skin/extras/icons/paper-plane.png",
           "builtin": "NotifyAll(service.kodipersonal.setup,send_log)"
         },
         {
           "label": "Exit",
-          "text": "Close Kodi",
           "type": "action",
           "icon": "special://skin/extras/icons/power.png",
           "builtin": "Quit()"
@@ -89,10 +82,16 @@
               "value": "none"
             }
           ],
-          "help": "Used for every video. It also follows what you pick while watching."
+          "icon": "special://skin/extras/icons/closed-captioning.png"
         },
         {
-          "label": "Find subtitles automatically when missing",
+          "label": "Subtitle look",
+          "type": "action",
+          "page": "subtitle_look",
+          "icon": "special://skin/extras/icons/font.png"
+        },
+        {
+          "label": "Download missing subtitles",
           "type": "switch",
           "bind": [
             {
@@ -101,7 +100,7 @@
               "off": false
             }
           ],
-          "help": "If the video has none in your language, the first match is downloaded."
+          "icon": "special://skin/extras/icons/magnifying-glass.png"
         },
         {
           "label": "Auto next episode",
@@ -114,7 +113,7 @@
               "off": "false"
             }
           ],
-          "help": "When the credits start, the next episode counts down and plays."
+          "icon": "special://skin/extras/icons/forward-step.png"
         },
         {
           "label": "Countdown",
@@ -143,10 +142,10 @@
               "value": "20"
             }
           ],
-          "help": "How long the next-episode card waits before playing."
+          "icon": "special://skin/extras/icons/clock.png"
         },
         {
-          "label": "Ask \"Still watching?\"",
+          "label": "Still watching?",
           "type": "choice",
           "bind": [
             {
@@ -172,10 +171,10 @@
               "value": "0"
             }
           ],
-          "help": "After this many episodes in a row, playback asks before going on."
+          "icon": "special://skin/extras/icons/circle-question.png"
         },
         {
-          "label": "Get the next episode ready early",
+          "label": "Prepare the next episode early",
           "type": "switch",
           "bind": [
             {
@@ -185,17 +184,17 @@
               "off": "false"
             }
           ],
-          "help": "Its source is found while you watch, so it starts at once."
+          "icon": "special://skin/extras/icons/bolt.png"
         },
         {
-          "label": "When a show is caught up, play the next show",
+          "label": "Play the next show after the last episode",
           "type": "switch",
           "bind": [
             {
               "own": "autoplay_enabled"
             }
           ],
-          "help": "At the end of the newest episode, the next show in Up Next plays."
+          "icon": "special://skin/extras/icons/repeat.png"
         },
         {
           "label": "Skip intro button",
@@ -208,10 +207,10 @@
               "off": "false"
             }
           ],
-          "help": "A Skip intro button shows during intros."
+          "icon": "special://skin/extras/icons/forward.png"
         },
         {
-          "label": "Skip intros by themselves",
+          "label": "Skip intros automatically",
           "type": "switch",
           "bind": [
             {
@@ -221,7 +220,7 @@
               "off": "false"
             }
           ],
-          "help": "Intros are skipped without pressing anything."
+          "icon": "special://skin/extras/icons/forward-fast.png"
         },
         {
           "label": "YouTube autoplay",
@@ -231,30 +230,46 @@
               "own": "youtube_autoplay"
             }
           ],
-          "help": "When a video ends, the next one in its row plays after a short countdown."
+          "icon": "special://skin/extras/icons/youtube.png"
         },
         {
-          "label": "Pause movies and series when minimised",
+          "label": "Film motion at 24 Hz",
+          "type": "switch",
+          "bind": [
+            {
+              "own": "film_24hz"
+            },
+            {
+              "kodi": "videoplayer.adjustrefreshrate",
+              "on": 2,
+              "off": 0
+            }
+          ],
+          "icon": "special://skin/extras/icons/film.png",
+          "help": "Smoother slow camera moves. One more black flash when a film starts, slower menus over it."
+        },
+        {
+          "label": "Pause when minimised",
           "type": "switch",
           "bind": [
             {
               "own": "pause_when_minimised"
             }
           ],
-          "help": "Leaving full screen pauses movies and series. YouTube and Live TV keep playing."
+          "icon": "special://skin/extras/icons/pause.png",
+          "help": "Films and series only. YouTube and Live TV keep playing."
         },
         {
-          "label": "New episodes notice when Kodi starts",
+          "label": "New episodes at start",
           "type": "switch",
           "bind": [
             {
               "own": "new_episode_notice"
             }
           ],
-          "help": "Once a day, a short notice lists new episodes of the shows you follow."
+          "icon": "special://skin/extras/icons/bell.png"
         }
-      ],
-      "subtitle": "How watching behaves. Changes apply at once."
+      ]
     },
     "remote": {
       "title": "Phone remote",
@@ -274,25 +289,206 @@
               "on": true
             }
           ],
-          "help": "Control Kodi from your phone on the same Wi-Fi."
+          "icon": "special://skin/extras/icons/mobile-screen.png"
         },
         {
           "label": "Address",
           "type": "info",
-          "source": "web_address"
+          "source": "web_address",
+          "icon": "special://skin/extras/icons/wifi.png"
         },
         {
           "label": "Login",
           "type": "info",
-          "source": "web_login"
+          "source": "web_login",
+          "icon": "special://skin/extras/icons/key.png"
         },
         {
           "label": "On your phone",
           "type": "info",
-          "text": "Install Kore (Android) or Official Kodi Remote (iPhone), add a media center with this address and login"
+          "text": "Install Kore (Android) or Official Kodi Remote (iPhone), add a media center with this address and login",
+          "icon": "special://skin/extras/icons/download.png"
         }
-      ],
-      "subtitle": "Use your phone as a remote and keyboard."
+      ]
+    },
+    "subtitle_look": {
+      "title": "Subtitle look",
+      "layout": "side",
+      "rows": [
+        {
+          "label": "Size",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "subtitles.fontsize"
+            }
+          ],
+          "values": [
+            {
+              "label": "Small",
+              "value": 36
+            },
+            {
+              "label": "Medium",
+              "value": 42
+            },
+            {
+              "label": "Large",
+              "value": 48
+            },
+            {
+              "label": "Extra large",
+              "value": 56
+            }
+          ],
+          "icon": "special://skin/extras/icons/text-height.png"
+        },
+        {
+          "label": "Colour",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "subtitles.colorpick"
+            }
+          ],
+          "values": [
+            {
+              "label": "White",
+              "value": "FFFFFFFF"
+            },
+            {
+              "label": "Soft white",
+              "value": "FFDCDCDC"
+            },
+            {
+              "label": "Yellow",
+              "value": "FFFFE45C"
+            },
+            {
+              "label": "Light blue",
+              "value": "FFB8E1FF"
+            }
+          ],
+          "icon": "special://skin/extras/icons/palette.png"
+        },
+        {
+          "label": "Edge",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "subtitles.bordersize"
+            }
+          ],
+          "values": [
+            {
+              "label": "None",
+              "value": 0
+            },
+            {
+              "label": "Thin",
+              "value": 12
+            },
+            {
+              "label": "Medium",
+              "value": 25
+            },
+            {
+              "label": "Thick",
+              "value": 45
+            }
+          ],
+          "icon": "special://skin/extras/icons/circle-half-stroke.png"
+        },
+        {
+          "label": "Background",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "subtitles.backgroundtype"
+            }
+          ],
+          "values": [
+            {
+              "label": "None",
+              "value": 0
+            },
+            {
+              "label": "Soft shadow",
+              "value": 1
+            },
+            {
+              "label": "Dark box",
+              "value": 3
+            }
+          ],
+          "icon": "special://skin/extras/icons/square.png"
+        },
+        {
+          "label": "Height",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "subtitles.marginvertical"
+            }
+          ],
+          "values": [
+            {
+              "label": "Low",
+              "value": 2.5
+            },
+            {
+              "label": "Normal",
+              "value": 4.95
+            },
+            {
+              "label": "High",
+              "value": 9.0
+            },
+            {
+              "label": "Higher",
+              "value": 14.0
+            }
+          ],
+          "icon": "special://skin/extras/icons/arrows-up-down.png"
+        },
+        {
+          "label": "Letters",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "subtitles.fontname"
+            }
+          ],
+          "values": [
+            {
+              "label": "Clean",
+              "value": "Cinema Sans Bold"
+            },
+            {
+              "label": "Classic",
+              "value": "DEFAULT"
+            }
+          ],
+          "icon": "special://skin/extras/icons/font.png"
+        },
+        {
+          "label": "Always use this look",
+          "type": "switch",
+          "bind": [
+            {
+              "kodi": "subtitles.overridefonts",
+              "on": true,
+              "off": false
+            },
+            {
+              "kodi": "subtitles.overridestyles",
+              "on": 2,
+              "off": 0
+            }
+          ],
+          "icon": "special://skin/extras/icons/wand-magic-sparkles.png"
+        }
+      ]
     }
   }
 }

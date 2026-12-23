@@ -93,8 +93,7 @@ def status_icon(state):
 
 
 def _hints(window, hints):
-    for i in range(1, 5):
-        key, label = hints[i - 1] if i <= len(hints) else ('', '')
+    for i, (key, label) in enumerate(hints[:4], 1):
         window.setProperty('hint{}.key'.format(i), key)
         window.setProperty('hint{}.label'.format(i), label)
 
@@ -107,21 +106,26 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
 
     def onInit(self):
         spec = self.spec
+        # Every call on the window waits for Kodi's next picture (24 of them a
+        # second over a film), so only what is there is set, and the rows are
+        # built off screen and handed over in one go.
         for key in ('title', 'subtitle', 'glow', 'layout'):
-            self.setProperty(key, spec.get(key) or '')
+            if spec.get(key):
+                self.setProperty(key, spec[key])
         _hints(self, spec.get('hints') or [('a', 'Select'), ('b', 'Back')])
         cid = 200 if spec.get('layout') == 'side' else 100
         self.list = self.getControl(cid)
-        self.list.reset()
+        items = []
         for row in spec['rows']:
-            item = xbmcgui.ListItem(row.get('label', ''), row.get('line', ''))
+            item = xbmcgui.ListItem(row.get('label', ''), row.get('line', ''), offscreen=True)
             state = row.get('status', '')
-            item.setProperty('icon', row.get('icon') or status_icon(state))
-            item.setProperty('value', row.get('value', ''))
-            item.setProperty('status', state)
-            item.setProperty('detail', row.get('detail') or row.get('line', ''))
-            self.list.addItem(item)
-        if spec['rows']:
+            item.setProperties({'icon': row.get('icon') or status_icon(state),
+                                'value': row.get('value', ''), 'status': state,
+                                'detail': row.get('detail', '')})
+            items.append(item)
+        self.list.reset()
+        self.list.addItems(items)
+        if spec.get('preselect'):
             self.list.selectItem(max(0, min(spec.get('preselect', 0), len(spec['rows']) - 1)))
         self.setFocus(self.list)
 
