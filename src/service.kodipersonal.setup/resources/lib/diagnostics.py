@@ -33,7 +33,6 @@ ADDONS = (
     ('plugin.video.jacktook', 'Jacktook'),
     ('plugin.video.youtube', 'YouTube'),
     ('pvr.iptvsimple', 'PVR IPTV Simple'),
-    ('screensaver.atv4', 'Aerial'),
     ('service.subtitles.a4ksubtitles', 'a4kSubtitles'),
     ('script.module.pil', 'PIL module (script.module.pil)'),
 )
@@ -101,7 +100,7 @@ def build_report(service_version, log):
     add('it arrives (setup service settings, Run the Xbox check again).')
     add('')
     add('[B]One more, by hand[/B]')
-    add('Start Aerial (Settings, Interface, Screensaver, Preview) and leave it for 30')
+    add('Start the screensaver (picture icon at the top of Home) and leave it for 30')
     add('minutes. Note whether the TV or the Xbox dims or turns off.')
     add('')
     add('Send a photo of this screen and of the test results.')

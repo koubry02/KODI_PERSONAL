@@ -14,7 +14,7 @@
         "guid": "guid-c0777640"
     },
     {
-        "label": "Aerial",
+        "label": "Screensaver",
         "icon": "special://skin/extras/icons/mountain-sun.png",
         "path": "ActivateScreensaver",
         "target": "",

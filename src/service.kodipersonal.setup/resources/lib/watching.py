@@ -118,6 +118,14 @@ def _ask(path, method='GET', body=None):
         answer.close()
 
 
+def nothing_on_watchlist():
+    """Trakt says the watchlist is empty. False when it could not say."""
+    try:
+        return linked() and _ask('sync/watchlist?limit=1') == []
+    except Exception:
+        return False
+
+
 def tell(path, body):
     return _ask(path, 'POST', body)
 

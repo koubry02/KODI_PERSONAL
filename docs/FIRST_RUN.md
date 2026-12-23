@@ -110,7 +110,7 @@ The sliders icon in the top bar, or the Menu button:
 
 - **Surprise me:** a well-rated movie or series you have not watched.
 - **Setup:** link and test your accounts again.
-- **Aerial:** start the screensaver.
+- **Picture icon:** start the screensaver.
 - **Playback:** subtitle language, find missing subtitles, next episode and its
   countdown, "Still watching?", next show when caught up, skip intro, YouTube
   autoplay, pause when minimised, new episodes notice.
