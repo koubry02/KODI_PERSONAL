@@ -107,6 +107,9 @@ class _Player(xbmc.Player):
         self.owner = owner
 
     def onAVStarted(self):
+        # Also when the same address starts again: the start screen and Jacktook
+        # tell a new start from the film before by this (owner's log, 2026-12-23).
+        xbmcgui.Window(10000).setProperty('kodipersonal.played', str(time.time()))
         self.owner.events.append(('started', time.time()))
 
     def onPlayBackEnded(self):

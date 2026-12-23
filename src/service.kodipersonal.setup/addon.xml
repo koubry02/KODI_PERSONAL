@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.55"
+       version="1.0.56"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -33,13 +33,14 @@
     <!-- Weather provider for the header temperature. Kodi's official repo, no
          API key; the service selects it and it locates itself by IP. -->
     <import addon="weather.openmeteo" version="0.0.1" />
-    <!-- Screensaver: Aerial (Apple TV aerial videos), Kodi's official repo. -->
-    <import addon="screensaver.atv4" version="0.0.1" />
   </requires>
   <extension point="xbmc.service" library="service.py" />
   <extension point="xbmc.python.pluginsource" library="plugin.py">
     <provides>executable</provides>
   </extension>
+  <!-- The pictures of your titles, dark and slow (Apple no longer hands out the
+       videos of the Aerial add-on). apply_screensaver() in service.py picks it. -->
+  <extension point="xbmc.ui.screensaver" library="screensaver.py" />
   <extension point="kodi.context.item">
     <menu id="kodi.core.main">
       <item library="context_source.py">
@@ -57,7 +58,16 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.55
+    <news>v1.0.56
+- Picking the source that is already playing no longer leaves the start screen in front of the film.
+- The start screen is there the moment you press Play, also right after Kodi started. B on it cancels.
+- A trailer whose download hangs: B works at once, it was up to 20 seconds. A server that does not answer is left after 3 seconds.
+- New screensaver: dark, slow pictures of your titles with a clock. Apple closed the door the aerial videos came through, so it only showed black.
+- A watchlist that is empty is shown empty, and is no longer asked again all the time.
+- Saved answers of the source search are read again, they were often fetched twice.
+- Right on the tab bar lands on the next tab's name on boxes that were updated step by step.
+
+v1.0.55
 - New typeface.
 - Starting a film goes straight to the player. No small picture on Home first, however long the file takes.
 - Changing the source while watching: goes on at the same moment, B on the list keeps the film, and it never drops to Home.

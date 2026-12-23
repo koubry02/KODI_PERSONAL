@@ -648,8 +648,15 @@ class _CoverWindow(xbmcgui.WindowXMLDialog):
     def onAction(self, action):
         if action.getId() in (9, 10, 92):     # parent folder, previous menu, back
             home = xbmcgui.Window(10000)
+            video = kstate.has_video()
+            if not video and home.getProperty('kodipersonal.starting_by') == 'early' and \
+                    home.getProperty('kodipersonal.starting_scope') != '1':
+                # The search has not begun yet: it must not begin any more.
+                home.setProperty('kodipersonal.cancelled', str(time.time()))
+            if home.getProperty('kodipersonal.trailer'):
+                home.setProperty('kodipersonal.trailer', 'stop')    # its download lets go
             home.clearProperty('kodipersonal.starting')
-            if not home.getProperty('kodipersonal.cover_clear') and kstate.has_video():
+            if not home.getProperty('kodipersonal.cover_clear') and video:
                 xbmc.Player().stop()          # still opening: never mind
 
 
@@ -665,6 +672,8 @@ class PlayStartCover(object):
       kodipersonal.starting         time of the last sign of progress
       kodipersonal.starting_scope   set while Jacktook's search entry runs; it
                                     clears both itself when it gives up
+      kodipersonal.cancelled        when B was pressed before Jacktook had begun
+      kodipersonal.played           when the last film began (autoplay.py)
       kodipersonal.cover_ready      this thread is running
       kodipersonal.cover_up         the cover is on screen
       kodipersonal.switching        another source of what plays is being chosen
@@ -686,6 +695,7 @@ class PlayStartCover(object):
         self.art, self.looked = ('', '', ''), 0
         self.spot = None
         self.old, self.first_stamp, self.mini, self.mini_since = '', 0, '', None
+        self.old_played = ''
         self.monitor = xbmc.Monitor()
         threading.Thread(target=self._loop, name='kodipersonal-playcover', daemon=True).start()
 
@@ -792,7 +802,10 @@ class PlayStartCover(object):
                 self._end()          # a background pre-fetch during playback
                 return
             self.old = self._file()  # another source or title while one plays
-        if video and not (self.old and self._file() == self.old):
+            self.old_played = self.home.getProperty('kodipersonal.played')
+        # The same source picked again has the same address but a start of its own.
+        if video and not (self.old and self._file() == self.old and
+                          self.home.getProperty('kodipersonal.played') == self.old_played):
             self.old = ''
             self.home.clearProperty('kodipersonal.cover_clear')
             self.video_since = self.video_since or now

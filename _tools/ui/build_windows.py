@@ -307,6 +307,45 @@ def screen_off_window():
 '''.format(**t)
 
 
+def screensaver_window():
+    """Two pictures that take turns (screensaver.py), a name and a clock that
+    change sides, so nothing stays in one place on the TV."""
+    def layer(key):
+        return """
+        <control type="image"><width>1920</width><height>1080</height><aspectratio>scale</aspectratio>
+            <texture background="true" colordiffuse="66FFFFFF">$INFO[Window.Property(%s)]</texture>
+            <animation effect="zoom" start="100" end="107" center="960,540" time="26000" reversible="false" condition="!String.IsEmpty(Window.Property(%s.move))">Conditional</animation>
+            <animation effect="fade" start="100" end="0" time="2400" tween="sine" easing="inout" condition="!String.IsEqual(Window.Property(on),%s)">Conditional</animation></control>""" % (key, key, key)
+
+    def side(number, name_x, name_align, clock_x, clock_align):
+        return """
+        <control type="group">
+            <visible>String.IsEqual(Window.Property(side),%s)</visible>
+            <animation effect="fade" time="1600" tween="sine" easing="inout">VisibleChange</animation>
+            <control type="image"><left>%d</left><top>850</top><width>520</width><height>130</height>
+                <aspectratio align="%s" aligny="bottom">keep</aspectratio><fadetime>600</fadetime>
+                <texture background="true" colordiffuse="99FFFFFF">$INFO[Window.Property(logo%s)]</texture></control>
+            <control type="label"><left>%d</left><top>900</top><width>1100</width><height>80</height>
+                <align>%s</align><aligny>center</aligny><font>font_title_midi</font><textcolor>99FFFFFF</textcolor>
+                <label>$INFO[Window.Property(title%s)]</label></control>
+            <control type="label"><left>%d</left><top>900</top><width>400</width><height>80</height>
+                <align>%s</align><aligny>center</aligny><font>font_title_midi</font><textcolor>59FFFFFF</textcolor>
+                <label>$INFO[System.Time]</label></control>
+        </control>""" % (number, name_x if name_align == 'left' else 1320, name_align, number,
+                         name_x if name_align == 'left' else 740, name_align, number, clock_x, clock_align)
+    return HEAD + """
+<window>
+    <animation effect="fade" start="0" end="100" time="900">WindowOpen</animation>
+    <animation effect="fade" start="100" end="0" time="250">WindowClose</animation>
+    <controls>
+        <control type="image"><width>1920</width><height>1080</height>
+            <texture colordiffuse="FF000000">kp/white.png</texture></control>""" + layer('a') + layer('b') + \
+        side('0', 80, 'left', 1440, 'right') + side('1', 0, 'right', 80, 'left') + """
+    </controls>
+</window>
+"""
+
+
 def waiting_body(fanart, logo, title, texture, extra=''):
     """The film's own picture, dimmed for a dark room, and its logo breathing
     in the middle (owner, 2026-12-23: like Stremio, never bright)."""
@@ -592,6 +631,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for name, build in (('kp_list.xml', list_window), ('kp_card.xml', card_window),
                         ('kp_screenoff.xml', screen_off_window),
+                        ('kp_screensaver.xml', screensaver_window),
                         ('kp_starting.xml', starting_window)):
         with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
             fh.write(build())

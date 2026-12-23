@@ -72,14 +72,14 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 | B / Back | Back. From a row: up to the tab bar. On the tab bar: For You (on For You it does nothing; it never opens the side menu) |
 | X | Film or episode: a short menu (play, choose source, all episodes, watched, details, remove from Continue Watching). Series: its details |
 | Y | Search everything (on YouTube and Live TV: search there). While something plays in the background: open it |
-| View | Home: For You, on the tabs, from anywhere (owner, 2026-12-23). On Home while something plays in the corner: stop it. Aerial starts from its icon and as the screensaver |
+| View | Home: For You, on the tabs, from anywhere (owner, 2026-12-23). On Home while something plays in the corner: stop it. The screensaver starts from its icon or after 5 minutes |
 | Menu | The Options menu, same as the sliders icon in the top bar: Surprise me, Playback, Accounts, Phone remote, Settings, Send log, Exit |
 | Play/Pause | Play the selected title directly (skips details). While something plays in the background: pause or resume it |
 | Rewind / Fast-forward | Page left / right along the current row |
 | Channel up / down | Previous / next row in the tab (one row per press, like scrolling). In long lists and grids: page up / down |
 
 Changing tabs: LB / RB, or press up to reach the top bar, then left or right.
-Right past the last tab goes to the icons: Search, Aerial and Settings. Up on
+Right past the last tab goes to the icons: Search, Screensaver and Settings. Up on
 the tab bar does nothing: one Up too many used to land on Search.
 
 Search: opens on the letters, ready to type. B from the results goes back to

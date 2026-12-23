@@ -22,8 +22,8 @@ controller.
 - Stack: Arctic Fuse 3 (AF3) skin, TMDb Helper (metadata, lists, players),
   Trakt (one shared account, also linked to Stremio), Jacktook (source layer,
   runs Stremio add-ons such as Torrentio with debrid), a4kSubtitles, YouTube
-  add-on (anxdpanic), SponsorBlock, PVR IPTV Simple, Aerial screensaver
-  (screensaver.atv4), Open-Meteo weather.
+  add-on (anxdpanic), SponsorBlock, PVR IPTV Simple, Open-Meteo weather. The
+  screensaver is the build's own (`screensaver.py`): Apple closed Aerial's source.
 - How it works: `repository.aanotherworld` aggregates upstream repos plus this
   repo's own zips. `service.kodipersonal.setup` is a self-healing service that
   runs on every Kodi start and hourly. It asserts settings, deploys the menu,
@@ -39,7 +39,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.55**, repository add-on **2.0.2**,
+- Service `service.kodipersonal.setup` **1.0.56**, repository add-on **2.0.2**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -65,7 +65,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.55 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.56 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.
@@ -210,7 +210,7 @@ numbers refer to `docs/design/kodi_xbox_screens.pdf`.
 - [x] YouTube search filters: add-on 7.4 passes `publishedAfter` and
       `videoDuration` (short under 4 min, medium 4 to 20 min, long over 20 min)
       through search URLs. Chips: Any time, This week, 4 to 20 min, Over 20 min.
-- [?] Aerial running for a long time keeps the Xbox and TV awake.
+- [?] The screensaver running for a long time keeps the Xbox and TV awake.
 - [x] LB/RB: impossible. Kodi for Xbox maps the controller to remote buttons
       and drops bumpers, triggers and stick clicks (RemoteControlXbox.cpp).
       Channel up/down on the remote scroll rows instead; tabs are reached by

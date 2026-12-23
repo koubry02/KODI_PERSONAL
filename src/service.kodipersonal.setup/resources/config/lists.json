@@ -424,7 +424,7 @@
       "path": "NotifyAll(service.kodipersonal.setup,open_setup)"
     },
     {
-      "label": "Aerial",
+      "label": "Screensaver",
       "icon": "special://skin/extras/icons/mountain-sun.png",
       "path": "ActivateScreensaver"
     },

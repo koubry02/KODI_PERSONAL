@@ -104,6 +104,7 @@ Edit once, push once, and every device follows.
    python3 _tools/generate_menu.py
    python3 _tools/generate_repo.py
    python3 _tools/check_updates.py
+   python3 _tools/check_published_edits.py
    ```
 4. Commit and push to `main`.
 

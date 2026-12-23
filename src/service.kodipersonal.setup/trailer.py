@@ -74,6 +74,10 @@ def ready(tabs):
         addon = xbmcaddon.Addon(YOUTUBE)
         addon.setSetting('kodion.setup_wizard', 'false')
         addon.setSetting('kodion.setup_wizard.forced_runs', '2000000000')
+        # A server that does not answer: on to the next one after 3 seconds, not
+        # 9, and 10 for one that falls silent, not 27.
+        addon.setSetting('requests.timeout.connect', '3')
+        addon.setSetting('requests.timeout.read', '10')
     except Exception as exc:
         log('its first-run questions could not be skipped: {}'.format(exc), xbmc.LOGWARNING)
     xbmc.sleep(1500)        # its own helper service has to be up

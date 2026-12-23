@@ -16,6 +16,7 @@ T = 'plugin://x/?info=trakt_ondeck'; B = 'plugin://x/?info=trending'
 film = {'file': 'plugin://x/?a=1', 'label': 'A', 'title': 'A', 'type': 'movie', 'filetype': 'file'}
 def eq(name, a, b): print('ok' if a == b else 'FAIL', name, a if a != b else ''); assert a == b
 up = [True]; rows._trakt_answers = lambda: up[0]
+from resources.lib import watching; watching.linked = lambda: True
 n = lambda r: len(rows.load(r)['files'])
 A['rows'] = [film]; rows.refresh('t', T); rows.refresh('b', B); eq('saved', (n('t'), n('b')), (1, 1))
 up[0] = False; A['rows'] = []

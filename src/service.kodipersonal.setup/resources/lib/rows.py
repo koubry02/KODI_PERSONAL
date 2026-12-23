@@ -36,6 +36,7 @@ PROPS = ['title', 'originaltitle', 'year', 'plot', 'tagline', 'rating', 'votes',
 BROWSE_TTL = 6 * 3600
 TRAKT_TTL = 30 * 60
 SURPRISE_TTL = 24 * 3600
+RETRY = 10 * 60          # after a row could not be fetched
 LIMIT = 40
 POSTERS_AHEAD = 8       # cards visible in a row, roughly
 
@@ -133,6 +134,17 @@ def _trakt_answers():
         return False
 
 
+def _really_empty(path, old):
+    """TMDb Helper answers an empty list, a Trakt that is away and a lost sign-in
+    all alike: with an error. Only Trakt can tell (owner's log, 2026-12-23: a
+    watchlist that had become empty kept its last title and was asked again all
+    the time)."""
+    from resources.lib import watching
+    if 'info=trakt_watchlist' in path:
+        return watching.nothing_on_watchlist()
+    return bool(old.get('empty')) and watching.linked() and _trakt_answers()
+
+
 def refresh(row_id, path):
     """Fetch a row and save it. Returns (entry to show or None, changed)."""
     old = load(row_id)
@@ -146,13 +158,16 @@ def refresh(row_id, path):
     if files is not None:
         files = [f for f in files if f.get('file') and 'nextpage=' not in f['file'].split('?')[-1]
                  and not str(f.get('label', '')).lower().startswith('next page')]
-    if files is None or (not files and old and old['files'] and
-                         not (is_trakt(path) and old.get('empty') and _trakt_answers())):
+    if is_trakt(path) and not files:
+        files = [] if _really_empty(path, old or {}) else None
+    if files is None or (not files and old and old['files'] and not is_trakt(path)):
         # Failed, or suddenly empty: most likely no network. Keep what we have;
         # a Trakt row may really be empty, so believe it the second time, but
         # not while Trakt is away: that wiped Continue Watching until long after.
-        if files is not None and old:
-            old['empty'] = True
+        if old:
+            # Not again for ten minutes, unless the history changes.
+            old.update(empty=True, reload=stamp or old.get('reload', ''),
+                       time=max(old.get('time', 0), int(time.time()) - ttl(path) + RETRY))
             save(row_id, old)
         return old, False
     entry = {'time': int(time.time()), 'reload': stamp, 'files': files}

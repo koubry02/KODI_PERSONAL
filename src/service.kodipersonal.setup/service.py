@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.55'
+SERVICE_VERSION = '1.0.56'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2064,28 +2064,13 @@ def apply_subtitle_look():
 
 
 def apply_screensaver():
-    # Aerial as Kodi's screensaver (screensaver_settings.json), only once it is
-    # installed, since Kodi rejects a screensaver add-on that is not there.
+    # The build's own screensaver (screensaver.py, screensaver_settings.json).
     cfg = load_config('screensaver_settings.json')
     if not cfg:
-        return
-    try:
-        xbmcaddon.Addon(cfg.get('addon', 'screensaver.atv4'))
-    except Exception:
-        log('Aerial screensaver is not installed yet; screensaver not set this pass.',
-            xbmc.LOGWARNING)
         return
     wanted = [(key, value, 'Screensaver setting ' + key, str(value))
               for key, value in cfg.get('settings', {}).items()]
     _assert_kodi_settings(wanted, 'Screensaver setting')
-    try:
-        aerial = xbmcaddon.Addon(cfg.get('addon', 'screensaver.atv4'))
-        for key, value in cfg.get('addon_settings', {}).items():
-            if aerial.getSetting(key) != value:
-                aerial.setSetting(key, value)
-                log('Aerial setting {} set to {}.'.format(key, value))
-    except Exception as exc:
-        log('Aerial settings not applied: {}'.format(exc), xbmc.LOGWARNING)
 
 
 # Arctic Fuse 3's loading screen ("Arctic Fuse, Loading Widgets...") is the
@@ -2911,6 +2896,143 @@ BRANDING_TEXT = (
          'KP_KEYS = {1: "Seek(-10)", 2: "Seek(30)", 3: "ActivateWindow(videoosd)", 4: "ActivateWindow(videoosd)"}'
          '  # KODIPERSONAL skip again\n'
          '\n\nclass SkipIntroWindow(xbmcgui.WindowXMLDialog):  # KODIPERSONAL skip again\n'),
+        # The same source picked again: same address, still a new start.
+        (os.path.join('lib', 'player.py'),
+         '        self._kp_old, self._kp_since = "", time.time()\n',
+         '        self._kp_old, self._kp_since = "", time.time()  # KODIPERSONAL same source\n'
+         '        self._kp_played = _kp_home().getProperty("kodipersonal.played")\n'),
+        (os.path.join('lib', 'player.py'),
+         '            if same and time.time() - self._kp_since < 30:\n',
+         '            if same and time.time() - self._kp_since < 30 and \\\n'
+         '                    _kp_home().getProperty("kodipersonal.played") == self._kp_played:\n'),
+        # B on the start screen before this had begun: do not begin.
+        (os.path.join('lib', 'search.py'),
+         'def run_search_entry(params: dict):\n'
+         '    try:\n'
+         '        go = _kp_go(params)\n',
+         'def _kp_gone():  # KODIPERSONAL early cover\n'
+         '    import time\n'
+         '    import xbmcgui\n'
+         '    home = xbmcgui.Window(10000)\n'
+         '    try:\n'
+         '        gone = 0 <= time.time() - float(home.getProperty("kodipersonal.cancelled")) < 15\n'
+         '    except ValueError:\n'
+         '        gone = False\n'
+         '    home.clearProperty("kodipersonal.cancelled")\n'
+         '    return gone\n'
+         '\n\n'
+         'def run_search_entry(params: dict):\n'
+         '    if _kp_gone():\n'
+         '        _kp_canceller()()\n'
+         '        return\n'
+         '    try:\n'
+         '        go = _kp_go(params)\n'),
+        (os.path.join('lib', 'search.py'),
+         '    if not go:\n'
+         '        cancel_playback()\n'
+         '        return\n',
+         '    if not go:\n'
+         '        import xbmcgui  # KODIPERSONAL early cover\n'
+         '        xbmcgui.Window(10000).clearProperty("kodipersonal.starting")\n'
+         '        cancel_playback()\n'
+         '        return\n'),
+        # Its store of answers read dates with a helper that every add-on in Kodi
+        # shares, also after the add-on that brought it had ended: "name 'map' is
+        # not defined", and what was stored was asked again (owner's log,
+        # 2026-12-23). Read and write them as plain text.
+        (os.path.join('lib', 'db', 'cached.py'),
+         '                    "SELECT data, expires FROM `cached` WHERE key = ?", (key,)\n',
+         '                    "SELECT data, CAST(expires AS TEXT) FROM `cached` WHERE key = ?", (key,)  # KODIPERSONAL dates\n'),
+        (os.path.join('lib', 'db', 'cached.py'),
+         '                data, expires = result\n',
+         '                data, expires = result[0], datetime.fromisoformat(result[1])  # KODIPERSONAL dates\n'),
+        (os.path.join('lib', 'db', 'cached.py'),
+         '                        utc_now() + expires,\n                    ),\n',
+         '                        (utc_now() + expires).isoformat(" "),  # KODIPERSONAL dates\n                    ),\n'),
+    )),
+    # A trailer whose download hangs (owner's log, 2026-12-23: 18 seconds before
+    # B did anything). Kodi waits for this helper, the helper for YouTube: let go
+    # of Kodi at once, and try the next server when one does not answer.
+    ('plugin.video.youtube', (
+        (os.path.join('resources', 'lib', 'youtube_plugin', 'kodion', 'network', 'http_server.py'),
+         '    def finish_request(self, request, client_address):\n'
+         '        handler = self.RequestHandlerClass(request, client_address, self)\n'
+         '        HTTPServer._handlers.append(handler)\n'
+         '\n'
+         '        try:\n'
+         '            handler.handle()\n'
+         '        finally:\n',
+         '    def finish_request(self, request, client_address):\n'
+         '        kp_done = _kp_let_go(request)  # KODIPERSONAL let go\n'
+         '        handler = self.RequestHandlerClass(request, client_address, self)\n'
+         '        HTTPServer._handlers.append(handler)\n'
+         '\n'
+         '        try:\n'
+         '            handler.handle()\n'
+         '        finally:\n'
+         '            if kp_done:\n'
+         '                kp_done.set()\n'),
+        (os.path.join('resources', 'lib', 'youtube_plugin', 'kodion', 'network', 'http_server.py'),
+         '\n\nclass HTTPServer(ThreadingMixIn, TCPServer):\n',
+         '\n\ndef _kp_let_go(request):  # KODIPERSONAL let go\n'
+         '    """While a trailer plays: hang up on Kodi the moment it is stopped."""\n'
+         '    from threading import Event, Thread\n'
+         '    from xbmcgui import Window\n'
+         '    home = Window(10000)\n'
+         '    if not home.getProperty("kodipersonal.trailer"):\n'
+         '        return None\n'
+         '    done = Event()\n'
+         '\n'
+         '    def watch():\n'
+         '        while not done.wait(0.1):\n'
+         '            if home.getProperty("kodipersonal.trailer") == "stop":\n'
+         '                try:\n'
+         '                    request.shutdown(socket.SHUT_RDWR)\n'
+         '                except (OSError, socket.error):\n'
+         '                    pass\n'
+         '                return\n'
+         '    thread = Thread(target=watch)\n'
+         '    thread.daemon = True\n'
+         '    thread.start()\n'
+         '    return done\n'
+         '\n\nclass HTTPServer(ThreadingMixIn, TCPServer):  # KODIPERSONAL let go\n'),
+        (os.path.join('resources', 'lib', 'youtube_plugin', 'kodion', 'network', 'http_server.py'),
+         '                        byte_range=byte_range,\n'
+         '                        timestamp=timestamp,\n'
+         '                    )\n'
+         '                    break\n'
+         '                with response:\n',
+         '                        byte_range=byte_range,\n'
+         '                        timestamp=timestamp,\n'
+         '                    )\n'
+         '                    if server in priority_list:  # KODIPERSONAL let go\n'
+         '                        priority_list.remove(server)\n'
+         '                    continue\n'
+         '                with response:\n'),
+    )),
+    # The start screen from the moment Play is pressed: this add-on and then
+    # Jacktook take seconds to begin right after the start of Kodi (owner's log,
+    # 2026-12-23: four seconds of nothing).
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'plugin.py'),
+         "    import sys\n"
+         "    from tmdbhelper.lib.items.router import Router\n",
+         "    import sys\n"
+         "    if 'info=play' in sys.argv[2][1:].split('&'):  # KODIPERSONAL early cover\n"
+         "        try:\n"
+         "            import time\n"
+         "            from xbmc import getCondVisibility\n"
+         "            from xbmcgui import Window\n"
+         "            home = Window(10000)\n"
+         "            home.clearProperty('kodipersonal.cancelled')\n"
+         "            if home.getProperty('kodipersonal.cover_ready') == '1' and not getCondVisibility('Player.HasVideo'):\n"
+         "                for key in ('starting_title', 'starting_scope', 'switching'):\n"
+         "                    home.clearProperty('kodipersonal.' + key)\n"
+         "                home.setProperty('kodipersonal.starting_by', 'early')\n"
+         "                home.setProperty('kodipersonal.starting', str(time.time()))\n"
+         "        except Exception:\n"
+         "            pass\n"
+         "    from tmdbhelper.lib.items.router import Router\n"),
     )),
     ('plugin.video.themoviedb.helper', (
         # Episodes not aired yet: dimmed white, not red italic (owner, 2026-12-01).
@@ -3014,8 +3136,9 @@ BRANDING_DIR = os.path.join(ADDON_PATH, 'resources', 'branding')
 def _addon_path(addon_id):
     try:
         return xbmcvfs.translatePath(xbmcaddon.Addon(addon_id).getAddonInfo('path'))
-    except Exception:
-        return None
+    except Exception:       # not there, or switched off (YouTube until it is set up)
+        path = xbmcvfs.translatePath('special://home/addons/{}/'.format(addon_id))
+        return path if os.path.isfile(os.path.join(path, 'addon.xml')) else None
 
 
 def _write_replaced(target, text):
@@ -3571,8 +3694,7 @@ def hourly_maintenance(monitor):
     if trakt_ids_changed or calendar_changed:
         refresh_tmdbhelper_widgets()
     heal_menu_after_skin_update(monitor)
-    # Picks up a new splash/logo.png from the repo without a version bump, and
-    # sets the screensaver once Aerial has been installed.
+    # Picks up a new splash/logo.png from the repo without a version bump.
     apply_screensaver()
     apply_splash()
     patch_af3_loading_screen()
@@ -3664,7 +3786,7 @@ FULL_PASS_MAX_AGE = 7 * 86400  # seconds; 604800 = 7 days
 FULL_PASS_ADDONS = (AF3_ID, 'plugin.video.themoviedb.helper', 'plugin.video.jacktook',
                     'script.skinvariables', 'script.module.tmdbhelper.sync.trakt',
                     'plugin.video.youtube', 'service.subtitles.a4ksubtitles',
-                    'screensaver.atv4', 'weather.openmeteo')
+                    'weather.openmeteo')
 
 
 def _full_pass_fingerprint():
