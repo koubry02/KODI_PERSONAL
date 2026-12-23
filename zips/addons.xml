@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.45" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.46" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -103,7 +103,10 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.45
+    <news>v1.0.46
+- Words are now centred in every button, tag and row: the font placed them a few pixels too low. The tag on a card is a little smaller, with clean round ends.
+- No more Version Check error at start, and no Trakt message when Trakt only needed a moment.
+v1.0.45
 - Button bar: smaller see-through glass buttons, with the words level with the letters. The Setup and Options pages use the same buttons.
 v1.0.44
 - The button bar in Movies and Series says Search, because Y searches everything there.
