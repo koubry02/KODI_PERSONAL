@@ -124,6 +124,8 @@ def saved_row(path, tab, label, saved):
     # are: their context menus only exist on the add-on's own items.
     if path.startswith("plugin://service.kodipersonal.setup/?row=surprise"):
         source = "surprise:" + ("tv" if "type=tv" in path else "movie")
+    elif path == "plugin://service.kodipersonal.setup/?row=watching":
+        source = "watching:info=trakt_ondeck"       # resources/lib/watching.py
     elif path.startswith("plugin://plugin.video.themoviedb.helper/"):
         source = path.replace("&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]", "")
     else:

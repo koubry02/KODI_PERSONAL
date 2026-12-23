@@ -13,11 +13,8 @@
       "widgets": [
         {
           "label": "Continue Watching",
-          "_comment": "Trakt playback progress for episodes: started but not finished, most recently paused first. Highest intent, so first. TMDb Helper's current trakt_ondeck maps tmdb_type binarily (episode for tv, movie otherwise), so 'both' silently collapsed to movies only; movies get their own row below.",
-          "params": {
-            "info": "trakt_ondeck",
-            "tmdb_type": "tv"
-          }
+          "_comment": "Films and episodes you started, last watched first. Made by the build itself (resources/lib/watching.py): what plays here is in the row the moment you leave it, what Trakt knows from elsewhere is mixed in. Highest intent, so first.",
+          "path": "plugin://service.kodipersonal.setup/?row=watching"
         },
         {
           "label": "This Week",
@@ -35,14 +32,6 @@
           "params": {
             "info": "trakt_nextepisodes",
             "tmdb_type": "tv"
-          }
-        },
-        {
-          "label": "Continue Movies",
-          "_comment": "Trakt playback progress for movies: started but not finished, most recently paused first.",
-          "params": {
-            "info": "trakt_ondeck",
-            "tmdb_type": "movie"
           }
         },
         {

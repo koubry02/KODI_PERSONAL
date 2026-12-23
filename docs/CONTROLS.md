@@ -72,15 +72,15 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 | B / Back | Back. From a row: up to the tab bar. On the tab bar: For You (on For You it does nothing; it never opens the side menu) |
 | X | Options for the selected item (watchlist, watched, trailer, choose source) |
 | Y | Search everything (on YouTube and Live TV: search there). While something plays in the background: open it |
-| View | Start Aerial. While something plays in the background: Stop it |
+| View | Home: For You, on the tabs, from anywhere (owner, 2026-12-23). On Home while something plays in the corner: stop it. Aerial starts from its icon and as the screensaver |
 | Menu | The Options menu, same as the sliders icon in the top bar: Surprise me, Playback, Accounts, Phone remote, Settings, Send log, Exit |
 | Play/Pause | Play the selected title directly (skips details). While something plays in the background: pause or resume it |
 | Rewind / Fast-forward | Page left / right along the current row |
 | Channel up / down | Previous / next row in the tab (one row per press, like scrolling). In long lists and grids: page up / down |
 
 Changing tabs: LB / RB, or press up to reach the top bar, then left or right.
-Up once more, on the tab bar, goes to the icons on the right: Search, Aerial and
-Settings. Down goes back.
+Right past the last tab goes to the icons: Search, Aerial and Settings. Up on
+the tab bar does nothing: one Up too many used to land on Search.
 
 Search: opens on the letters, ready to type. B from the results goes back to
 the letters, B on the letters closes Search. Up from the letters: the text
@@ -88,9 +88,8 @@ field, for the Xbox keyboard.
 
 ## Watching a movie or episode
 
-In full-screen playback B stops and View shrinks to the mini player (owner's
-choice, 2026-11-29). While browsing, B stays Back and View stops what plays in
-the background.
+In full-screen playback B stops and View goes Home, with the film in the
+corner. While browsing, B stays Back.
 
 
 | Button | Action |
@@ -103,7 +102,7 @@ the background.
 | Channel up / down | Next / previous episode |
 | X | The list of subtitle languages |
 | Y | The on-screen prompt if one is showing (Skip intro, Play next), otherwise what is playing (4K, HDR10, Atmos) |
-| View | Mini player (keeps playing while you browse) |
+| View | Home; it keeps playing in the corner |
 | Menu | Playback menu: Change source, Subtitles, Audio, Stop after this episode, Sleep timer |
 | B / Back | Closes the controls; with nothing open, the first press asks and a second within three seconds stops (your place is saved) |
 
@@ -119,7 +118,7 @@ the background.
 | X | Reminder, favourite, record (record only with a backend) |
 | Play/Pause | Pause / resume (timeshift) |
 | B / Back | Stop |
-| View | Mini player |
+| View | Home; it keeps playing in the corner |
 | In the guide: Channel up / down | Page up / down |
 | In the guide: Y | Jump to now |
 
@@ -135,7 +134,7 @@ the background.
 
 The bar at the bottom shows only what matters right now (see TODO Phase 2):
 default A Select, B Back, X Options, Y Search; background play adds Y Now
-playing and View Stop; Live TV shows Y Last channel; the guide shows X Remind
+playing and, on Home, View Stop (View Home on the other tabs); Live TV shows Y Last channel; the guide shows X Remind
 me and Y Now; Surprise me shows Y Another one. The player shows no bar.
 
 ## Keyboard (search, sign-in codes)

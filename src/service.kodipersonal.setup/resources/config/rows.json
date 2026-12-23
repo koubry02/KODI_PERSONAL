@@ -1,8 +1,7 @@
 {
-    "for-you-continue-watching": "plugin://plugin.video.themoviedb.helper/?info=trakt_ondeck&tmdb_type=tv&widget=true&labelformatting=false",
+    "for-you-continue-watching": "watching:info=trakt_ondeck",
     "for-you-this-week": "plugin://plugin.video.themoviedb.helper/?startdate=0&days=7&info=trakt_calendar&tmdb_type=tv&length=8&widget=true&labelformatting=false",
     "for-you-up-next": "plugin://plugin.video.themoviedb.helper/?info=trakt_nextepisodes&tmdb_type=tv&widget=true&labelformatting=false",
-    "for-you-continue-movies": "plugin://plugin.video.themoviedb.helper/?info=trakt_ondeck&tmdb_type=movie&widget=true&labelformatting=false",
     "for-you-watchlist": "plugin://plugin.video.themoviedb.helper/?info=trakt_watchlist&tmdb_type=both&widget=true&labelformatting=false",
     "for-you-popular-right-now": "plugin://plugin.video.themoviedb.helper/?info=discover&tmdb_type=movie&sort_by=popularity.desc&vote_count.gte=50&with_release_type=4|5&release_date.lte=t&widget=true&labelformatting=false",
     "discover-surprise-me": "surprise:movie",

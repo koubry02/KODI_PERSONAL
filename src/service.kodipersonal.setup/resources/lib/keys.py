@@ -47,6 +47,17 @@ def _stop_with_notice(log):
     xbmcgui.Dialog().notification('Stopped', message + '.', xbmcgui.NOTIFICATION_INFO, 4000)
 
 
+def _go_home():
+    home = xbmcgui.Window(10000)
+    if home.getProperty('KP.Top'):
+        home.clearProperty('KP.Top')
+    if kstate.dialog_open():
+        xbmc.executebuiltin('Dialog.Close(all,true)')
+    if not kstate.on_home():
+        xbmc.executebuiltin('ActivateWindow(home)', True)
+    xbmc.executebuiltin('SetFocus(300)')
+
+
 def tab_windows():
     """Kodi window ids of the main tabs in menu order (resources/menu/slots.json).
     'home' is Home (10000); skin custom windows add 10000 to their id."""
@@ -111,11 +122,13 @@ def handle(name, addon_id, log):
         else:
             xbmc.executebuiltin(target)
     elif name == 'view':
-        # View: stop what plays behind the menus, otherwise start Aerial.
-        if playing_behind:
+        # View (two squares) is the Home button (owner, 2026-12-23): For You, on
+        # the tabs, from anywhere; a film goes on in the corner. Pressed on Home
+        # while something plays there: stop it.
+        if playing_behind and kstate.on_home() and not kstate.dialog_open():
             _stop_with_notice(log)
-        elif not kstate.has_media():
-            xbmc.executebuiltin('ActivateScreensaver')
+        else:
+            _go_home()
     elif name == 'play':
         # Play/Pause: pause or resume what is playing, otherwise play the selected title.
         if kstate.has_media():
@@ -130,6 +143,9 @@ def handle(name, addon_id, log):
         if not kstate.has_media():
             return True
         home = xbmcgui.Window(10000)
+        if home.getProperty('kodipersonal.trailer'):
+            xbmc.executebuiltin('PlayerControl(Stop)')      # nothing to lose
+            return True
         try:
             asked = float(home.getProperty('kodipersonal.stop_asked') or 0)
         except ValueError:

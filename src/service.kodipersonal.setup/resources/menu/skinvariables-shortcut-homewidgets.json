@@ -21,13 +21,6 @@
         "guid": "guid-d07d9a3b"
     },
     {
-        "label": "Continue Movies",
-        "icon": "",
-        "path": "plugin://service.kodipersonal.setup/?row=saved&id=for-you-continue-movies&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&v=$INFO[Window(Home).Property(KP.Row.for-you-continue-movies)]",
-        "target": "videos",
-        "guid": "guid-7a9126d2"
-    },
-    {
         "label": "Watchlist",
         "icon": "",
         "path": "plugin://service.kodipersonal.setup/?row=saved&id=for-you-watchlist&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&v=$INFO[Window(Home).Property(KP.Row.for-you-watchlist)]",

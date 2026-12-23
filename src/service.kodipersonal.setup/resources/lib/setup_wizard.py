@@ -582,13 +582,9 @@ class SetupPage(object):
                 state, text = self._status(step)
                 rows.append({'label': step.label, 'line': text, 'value': STATE_WORD[state],
                              'status': state, 'detail': text})
-            rows.append({'label': 'Test everything', 'line': 'Check every link and account now',
-                         'icon': 'kp/status_ready.png',
-                         'detail': 'Runs every check above and updates each line.'})
-            rows.append({'label': 'Done', 'line': 'Open it again any time: Menu, then Accounts',
-                         'detail': 'You can come back to any line later.'})
-            pick = ui.select('Accounts', rows, subtitle='Link your accounts once. Each line shows where it stands.',
-                             preselect=focus)
+            rows.append({'label': 'Test everything', 'icon': 'kp/status_ready.png'})
+            rows.append({'label': 'Done'})
+            pick = ui.select('Accounts', rows, preselect=focus)
             focus = max(pick, 0)
             if pick < 0 or pick == len(self.steps) + 1:
                 break

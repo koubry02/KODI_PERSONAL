@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.52'
+SERVICE_VERSION = '1.0.53'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -1114,7 +1114,9 @@ def apply_playback_settings():
     cfg = load_config('playback_settings.json')
     if not cfg:
         return
-    settings = (cfg.get('profiles') or {}).get(profile, {})
+    settings = dict((cfg.get('profiles') or {}).get(profile, {}))
+    if 'videoplayer.adjustrefreshrate' in settings and ADDON.getSetting('film_24hz') == 'true':
+        settings['videoplayer.adjustrefreshrate'] = 2       # Playback > Film motion at 24 Hz
     if not settings:
         log('No playback settings for the {} profile; leaving audio and video as is.'.format(profile))
         return
@@ -1380,7 +1382,7 @@ STARTUP_TIMED_STEPS = (
     'patch_trakt_calendar_limit', 'purge_addon_package_cache', 'detect_device_profile',
     'apply_colour_theme', 'apply_background', 'apply_skin_settings', 'apply_viewtypes',
     'apply_advancedsettings', 'clear_texture_cache_once', 'deploy_menu',
-    'install_tmdbhelper_players', 'apply_subtitle_settings', 'apply_screensaver',
+    'install_tmdbhelper_players', 'apply_subtitle_settings', 'apply_subtitle_look', 'apply_screensaver',
     'apply_splash', 'patch_af3_loading_screen', 'patch_af3_search_back',
     'patch_af3_home_back', 'apply_keymap', 'enforce_addon_update_policy',
     'apply_cache_settings', 'apply_startup_settings', 'apply_weather', 'apply_clock_once',
@@ -2021,6 +2023,41 @@ def apply_subtitle_settings():
     _assert_kodi_settings(wanted, 'Subtitle setting')
 
 
+# One look for every subtitle, also those that bring their own (owner,
+# 2026-12-23). Set once; Playback > Subtitle look changes it from there.
+SUBTITLE_FONT = ('CinemaSans-Bold.ttf', 'Cinema Sans Bold')
+SUBTITLE_LOOK = (
+    ('subtitles.overridefonts', True), ('subtitles.overridestyles', 2),
+    ('subtitles.fontname', SUBTITLE_FONT[1]), ('subtitles.fontsize', 42), ('subtitles.style', 0),
+    ('subtitles.colorpick', 'FFFFFFFF'), ('subtitles.opacity', 100),
+    ('subtitles.bordersize', 12), ('subtitles.bordercolorpick', 'FF000000'), ('subtitles.blur', 0),
+    ('subtitles.backgroundtype', 1), ('subtitles.shadowcolor', 'FF000000'),
+    ('subtitles.shadowopacity', 70), ('subtitles.shadowsize', 12),
+    ('subtitles.bgcolorpick', 'FF000000'), ('subtitles.bgopacity', 60),
+    ('subtitles.marginvertical', 4.95), ('subtitles.align', 2),
+)
+
+
+def apply_subtitle_look():
+    # Kodi's subtitles only know fonts from its own fonts folder.
+    folder = xbmcvfs.translatePath('special://home/media/Fonts')
+    target = os.path.join(folder, SUBTITLE_FONT[0])
+    source = os.path.join(ADDON_PATH, 'resources', 'skinassets', 'fonts', SUBTITLE_FONT[0])
+    if not os.path.exists(target) or os.path.getsize(target) != os.path.getsize(source):
+        os.makedirs(folder, exist_ok=True)
+        shutil.copyfile(source, target)
+        log('Subtitle look: typeface copied.')
+    if ADDON.getSetting('subtitle_look_v1') == 'true':
+        return
+    refused = []
+    for key, value in SUBTITLE_LOOK:
+        result = _jsonrpc('Settings.SetSettingValue', {'setting': key, 'value': value})
+        if not result or 'error' in result:
+            refused.append(key)
+    ADDON.setSetting('subtitle_look_v1', 'true')
+    log('Subtitle look set{}.'.format(', not taken: ' + ', '.join(refused) if refused else ''))
+
+
 def apply_screensaver():
     # Aerial as Kodi's screensaver (screensaver_settings.json), only once it is
     # installed, since Kodi rejects a screensaver add-on that is not there.
@@ -2255,6 +2292,7 @@ BRANDING_TEXT = (
         (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR orange]720p[/COLOR]', '720p'),
         (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR orange]480p[/COLOR]', '480p'),
         (os.path.join('lib', 'utils', 'player', 'utils.py'), '[COLOR yellow]N/A[/COLOR]', 'N/A'),
+        (os.path.join('lib', 'gui', 'play_next_window.py'), 'f"S{season:02d}E{episode:02d}"', 'f"S{season} E{episode}"'),
         (os.path.join('lib', 'utils', 'debrid', 'debrid_utils.py'), '"[B]Cached[/B]"', '"[B]Ready[/B]"'),
         (os.path.join('lib', 'utils', 'debrid', 'debrid_utils.py'), '"[B]Download[/B]"', '"Not ready yet"'),
         (os.path.join('lib', 'utils', 'general', 'utils.py'),
@@ -3517,6 +3555,7 @@ def full_pass(monitor, profile):
     # different.
     install_tmdbhelper_players()
     apply_subtitle_settings()
+    apply_subtitle_look()
     apply_screensaver()
     apply_splash()
     patch_af3_loading_screen()
@@ -3746,6 +3785,15 @@ def main():
             except Exception as exc:
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
         tickers.tick_all(watchers, log)
+        if monitor.take('watching_remove'):
+            try:
+                from resources.lib import watching
+                home = xbmcgui.Window(10000)
+                key = home.getProperty('KP.Remove')
+                home.clearProperty('KP.Remove')
+                watching.remove(key, log)
+            except Exception as exc:
+                log('Continue Watching: could not remove: {}'.format(exc), xbmc.LOGERROR)
         if monitor.take('youtube_search'):
             try:
                 from resources.lib import youtube_search
@@ -3773,6 +3821,8 @@ def main():
             try:
                 if monitor.take('player_menu'):
                     player_menu.open()
+                if monitor.take('player_info'):
+                    player_menu.info()
                 for kind in ('subtitle', 'audio'):
                     if monitor.take('player_subtitles' if kind == 'subtitle' else 'player_audio'):
                         player_menu.tracks(kind)

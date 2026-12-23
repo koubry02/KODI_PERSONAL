@@ -21,7 +21,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import kstate
+from resources.lib import kstate, watching
 
 
 def _blocking():
@@ -168,6 +168,8 @@ class YouTubeAutoplay(object):
 
     def tick(self):
         events, self.player.events = self.player.events, []
+        if xbmcgui.Window(10000).getProperty('kodipersonal.trailer'):
+            return                  # a film's trailer: back to the film, no next video
         if not _on(self.addon, 'youtube_autoplay', True):
             self.queue, self.active = [], False
             return
@@ -346,6 +348,9 @@ class EmptyTab(object):
             self.window, self.since = window, time.time()
             self._show('', '')
         if window != 10000 and not 11101 <= window <= 11104 and window != 11106:
+            return
+        if xbmcgui.getCurrentWindowDialogId() in (10138, 10160):
+            self.since = time.time()  # a busy circle is in front: the rows cannot be counted
             return
         if kstate.dialog_open() and _blocking():
             self._show('', '')        # a film's page or a menu is on top
@@ -754,7 +759,7 @@ class PlayStartCover(object):
 
 
 WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,
-            AudioAuto, NoFileNames, SubtitlesAuto, PlayStartCover)
+            AudioAuto, NoFileNames, SubtitlesAuto, PlayStartCover, watching.Watcher)
 
 
 def build(addon, log, jsonrpc):

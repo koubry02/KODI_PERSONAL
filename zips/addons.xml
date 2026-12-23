@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.52" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Setup" version="1.0.53" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -96,6 +96,10 @@
         <label>Choose source</label>
         <visible>String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)</visible>
       </item>
+      <item library="context_remove.py">
+        <label>Remove from Continue Watching</label>
+        <visible>String.IsEqual(ListItem.Property(kp.watching),1)</visible>
+      </item>
     </menu>
   </extension>
   <extension point="xbmc.addon.metadata">
@@ -103,7 +107,16 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.52
+    <news>v1.0.53
+- Menus over a film are fast: the picture stays at 60 Hz (24 Hz is an option in Playback)
+- HDR films switch the TV once instead of twice, others not at all
+- Continue Watching: films and episodes in one row, there the moment you leave them, and "Remove" on X
+- New page for films and series: full picture, whole description, cast, trailer that plays
+- One subtitle look for everything, with size, colour, edge, background and height to choose
+- New letters, lighter top bar, slim messages, new Skip intro button, one style in every window
+- The two-squares button goes Home from anywhere; Up on the tabs no longer lands on Search
+- No bitrate text on a paused film; the info button speaks plain words
+v1.0.52
 - Subtitles missing in your language are looked up quietly: the film goes on, no window opens over it, and a short message says when there are none.
 - Cards stay dark while their picture loads. Episodes read "S3 E2" everywhere. One clock style (24 hours; Kodi's settings can change it).
 - Fixed: Kodi could crash on a first start, when the picture cache was emptied during the check for updates.

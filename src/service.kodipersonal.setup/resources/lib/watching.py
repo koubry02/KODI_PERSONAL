@@ -1,0 +1,413 @@
+# -*- coding: utf-8 -*-
+# KODI_PERSONAL build: Continue Watching, kept by the build itself (owner,
+# 2026-12-23: "I started a movie, came back, it doesn't show in continue
+# watching. Also add option to remove stuff").
+#
+# The row used to be Trakt's list of episodes, so a film was never in it (films
+# had a row further down) and an episode came minutes later. Now it is one row
+# for both. What plays here is noted while it plays (which title, how far) and
+# is in the row the moment you leave it; what Trakt knows from elsewhere is
+# mixed in, last watched first.
+#
+#   <profile>/watching.json  {"items":  {key: {"t", "position", "total", "f", "seen"}},
+#                             "hidden": {key: time}}
+#   key    'movie:603' or 'show:1399' (one card per show), as in ratings.py
+#   hidden removed by hand or watched to the end: Trakt's copy stays out until it
+#          is played again after that time
+import calendar
+import json
+import os
+import threading
+import time
+from urllib.request import Request, urlopen
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+import xbmcvfs
+
+from resources.lib import files as disk, kstate, ratings
+
+ADDON_ID = 'service.kodipersonal.setup'
+SOURCE = 'watching:info=trakt_ondeck'       # rows.json: a Trakt row, made here
+ROW = 'for-you-continue-watching'
+TMDBH = 'plugin://plugin.video.themoviedb.helper/'
+TRAKT_ADDON = 'script.module.tmdbhelper.sync.trakt'
+LISTS = tuple(TMDBH + '?info=trakt_ondeck&tmdb_type={}&widget=true&labelformatting=false'.format(t)
+              for t in ('movie', 'tv'))
+FIRST_NOTE, EVERY = 60, 60  # seconds of playing before a title counts; between notes
+FINISHED = 0.90             # the rest is credits
+KEEP = 45 * 86400
+ELSEWHERE = 86400           # gone from Trakt after this long: finished on another device
+LOCK = threading.RLock()
+
+
+# ---- the notes -------------------------------------------------------------
+
+def _file():
+    return xbmcvfs.translatePath('special://profile/addon_data/{}/watching.json'.format(ADDON_ID))
+
+
+def load():
+    try:
+        with open(_file(), 'r', encoding='utf-8') as fh:
+            data = json.load(fh)
+        return {'items': dict(data['items']), 'hidden': dict(data['hidden'])}
+    except Exception:
+        return {'items': {}, 'hidden': {}}
+
+
+def save(data):
+    old = time.time() - KEEP
+    data['items'] = {k: v for k, v in data['items'].items() if v.get('t', 0) > old}
+    data['hidden'] = {k: t for k, t in data['hidden'].items() if t > old}
+    os.makedirs(os.path.dirname(_file()), exist_ok=True)
+    disk.write(_file(), json.dumps(data))
+
+
+def note(key, f, position, total):
+    """Where a title stands. Watched to the end takes it out of the row."""
+    with LOCK:
+        data = load()
+        if total and position / float(total) >= FINISHED:
+            data['items'].pop(key, None)
+            data['hidden'][key] = time.time()
+        else:
+            data['items'][key] = {'t': time.time(), 'position': position, 'total': total, 'f': f}
+            data['hidden'].pop(key, None)
+        save(data)
+
+
+def hide(key):
+    with LOCK:
+        data = load()
+        data['items'].pop(key, None)
+        data['hidden'][key] = time.time()
+        save(data)
+
+
+# ---- Trakt -------------------------------------------------------------------
+
+def _token():
+    try:
+        return json.loads(xbmcaddon.Addon(TRAKT_ADDON).getSetting('token') or '{}').get('access_token') or ''
+    except Exception:
+        return ''
+
+
+def linked():
+    return bool(_token())
+
+
+def _client():
+    path = os.path.join(xbmcaddon.Addon(TRAKT_ADDON).getAddonInfo('path'),
+                        'resources', 'lib', 'tmdbhelper_sync_trakt', 'api', 'keys.py')
+    with open(path, 'r', encoding='utf-8') as fh:
+        return fh.read().split('CLIENT_ID', 1)[1].split("'")[1]
+
+
+def _ask(path, method='GET'):
+    request = Request('https://api.trakt.tv/' + path, method=method, headers={
+        'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': _client(),
+        'User-Agent': 'Kodi', 'Authorization': 'Bearer ' + _token()})
+    answer = urlopen(request, timeout=10)
+    try:
+        body = answer.read()
+        return json.loads(body.decode('utf-8')) if body else None
+    finally:
+        answer.close()
+
+
+def progress():
+    """{key: {'t': when it was last played, 'ids': [Trakt's numbers]}}, or None
+    when Trakt could not say."""
+    if not linked():
+        return None
+    try:
+        found = {}
+        for item in _ask('sync/playback?limit=200') or []:
+            movie = item.get('type') == 'movie'
+            tmdb = ((item.get('movie' if movie else 'show') or {}).get('ids') or {}).get('tmdb')
+            if not tmdb:
+                continue
+            when = calendar.timegm(time.strptime(item['paused_at'][:19], '%Y-%m-%dT%H:%M:%S'))
+            entry = found.setdefault('{}:{}'.format('movie' if movie else 'show', tmdb), {'t': 0, 'ids': []})
+            entry['t'] = max(entry['t'], when)
+            entry['ids'].append(item['id'])
+        return found
+    except Exception as exc:
+        xbmc.log('[KODIPERSONAL] Continue Watching: Trakt did not say ({}).'.format(type(exc).__name__),
+                 xbmc.LOGINFO)
+        return None
+
+
+def forget_on_trakt(key):
+    """Take the title out of Trakt's own list too, so it does not come back on
+    another device. Quiet when that fails: it stays hidden here."""
+    done = 0
+    for number in ((progress() or {}).get(key) or {}).get('ids', []):
+        try:
+            _ask('sync/playback/{}'.format(int(number)), 'DELETE')
+            done += 1
+        except Exception as exc:
+            xbmc.log('[KODIPERSONAL] Continue Watching: Trakt kept one ({}).'.format(type(exc).__name__),
+                     xbmc.LOGINFO)
+    return done
+
+
+# ---- the row -----------------------------------------------------------------
+
+def _same_episode(a, b):
+    return (a.get('type') == 'movie') or (a.get('season'), a.get('episode')) == (b.get('season'), b.get('episode'))
+
+
+def merge(files, trakt, data=None, now=None):
+    """The row: Trakt's items and what was played here, last watched first."""
+    now = now or time.time()
+    data = data if data is not None else load()
+    row = {}
+    for i, f in enumerate(files):
+        key = ratings.title_key(f)
+        if not key:
+            continue
+        when = ((trakt or {}).get(key) or {}).get('t') or 0
+        if key in data['hidden'] and when <= data['hidden'][key]:
+            continue
+        if key not in row:                  # one card per show, the latest episode
+            row[key] = (when or -i, f)
+    for key, item in data['items'].items():
+        if trakt is not None and item.get('seen') and key not in trakt and now - item['t'] > ELSEWHERE:
+            continue
+        there = row.get(key)
+        if there and there[0] > item['t'] + 120:
+            continue                        # played further on another device
+        f = dict(there[1] if there and _same_episode(there[1], item['f']) else item['f'])
+        f['resume'] = {'position': item['position'], 'total': item['total']}
+        row[key] = (item['t'], f)
+    out = []
+    for _when, f in sorted(row.values(), key=lambda pair: -pair[0]):
+        f = dict(f)
+        f['customproperties'] = dict(f.get('customproperties') or {}, **{'kp.watching': '1'})
+        out.append(f)
+    return out
+
+
+def mark_seen(trakt):
+    """Remember which of ours Trakt knows, to notice later that one is gone."""
+    with LOCK:
+        data, changed = load(), False
+        for key, item in data['items'].items():
+            if key in trakt and not item.get('seen'):
+                item['seen'] = changed = True
+        if changed:
+            save(data)
+
+
+def fetch(directory):
+    """(Trakt's items or None, progress or None), for rows.refresh."""
+    if not linked():
+        return [], None
+    files = []
+    for path in LISTS:
+        part = directory(path)
+        if part is None:
+            return None, None
+        files += part
+    trakt = progress()
+    if trakt:
+        mark_seen(trakt)
+    return files, trakt
+
+
+def redraw(log=None):
+    """Mix again with what is on disk, at once, and show it."""
+    from resources.lib import rows
+    with LOCK:
+        entry = rows.load(ROW) or {'time': 0, 'reload': '', 'source': [], 'trakt': None, 'files': []}
+        files = merge(entry.get('source', entry['files']), entry.get('trakt'))
+        if files == entry['files']:
+            return False
+        entry['files'] = files
+        rows.save(ROW, entry)
+        rows.prepare(ROW, SOURCE, entry)
+    xbmcgui.Window(10000).setProperty('KP.Row.' + ROW, str(int(time.time() * 10)))
+    if log:
+        log('Continue Watching: {} titles.'.format(len(files)))
+    return True
+
+
+# ---- what plays now ------------------------------------------------------------
+
+def _known(key, season=None, episode=None):
+    """The same title in any row we have on disk: it has the texts and pictures."""
+    from resources.lib import rows
+    spare = None
+    for row_id in rows.sources():
+        for f in (rows.load(row_id) or {}).get('files', []):
+            if ratings.title_key(f) != key:
+                continue
+            if season is None:
+                if f.get('type') == 'movie':
+                    return f
+            elif (f.get('season'), f.get('episode')) == (season, episode):
+                return f
+            spare = spare or f
+    return spare
+
+
+def _playing_url(key, season=None, episode=None):
+    kind, _, tmdb = key.partition(':')
+    if kind == 'movie':
+        return TMDBH + '?info=play&tmdb_type=movie&tmdb_id=' + tmdb
+    return TMDBH + '?info=play&tmdb_type=tv&tmdb_id={}&season={}&episode={}'.format(tmdb, season, episode)
+
+
+def describe(now):
+    """(key, row item) of what plays, from player_menu's description of it."""
+    tmdb = str(now['ids'].get('tmdb_id') or '')
+    if not tmdb.isdigit():
+        return '', None
+    label = xbmc.getInfoLabel
+    if now['episode']:
+        key, season, episode = 'show:' + tmdb, now['season'], now['number']
+    else:
+        key, season, episode = 'movie:' + tmdb, None, None
+    known = _known(key, season, episode)
+    same = known and (season is None or (known.get('season'), known.get('episode')) == (season, episode))
+    if same:
+        f = dict(known)
+    else:
+        art = {}
+        for name in ('poster', 'fanart', 'landscape', 'clearlogo', 'thumb'):
+            value = label('Player.Art({})'.format(name)) or label('Player.Art(tvshow.{})'.format(name))
+            if value and not value.startswith('Default'):
+                art[('tvshow.' + name) if now['episode'] and name != 'thumb' else name] = value
+        if known:                                   # another episode of the show: its show pictures
+            art.update({k: v for k, v in (known.get('art') or {}).items()
+                        if k.startswith('tvshow.') or k in ('poster', 'fanart', 'landscape', 'clearlogo')})
+        f = {'type': 'episode' if now['episode'] else 'movie', 'title': now['title'], 'label': now['title'],
+             'plot': label('VideoPlayer.Plot'), 'art': art,
+             'year': int(label('VideoPlayer.Year') or 0) if label('VideoPlayer.Year').isdigit() else 0,
+             'genre': [g.strip() for g in label('VideoPlayer.Genre').split('/') if g.strip()],
+             'uniqueid': {'tmdb': tmdb}, 'customproperties': {'tmdb_id': tmdb, 'tmdb_type': 'movie'}}
+        if now['ids'].get('imdb_id'):
+            f['uniqueid']['imdb'] = now['ids']['imdb_id']
+        if now['episode']:
+            f.update({'showtitle': now['show'], 'season': season, 'episode': episode,
+                      'uniqueid': {'tvshow.tmdb': tmdb},
+                      'customproperties': {'tvshow.tmdb_id': tmdb, 'tmdb_id': tmdb, 'tmdb_type': 'tv'}})
+    f['file'], f['filetype'] = _playing_url(key, season, episode), 'file'
+    f.pop('playcount', None)
+    f['_same'] = bool(same)
+    return key, f
+
+
+class Watcher(object):
+    """Notes what plays, every minute and when it stops (tickers.WATCHERS)."""
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log = log
+        self.player = xbmc.Player()
+        self.now = None         # (file, key, row item)
+        self.position = self.total = 0
+        self.noted = 0
+        self.tried = ''
+        self.rewind = False     # the row has a new first card; show it from there
+        self.described_at = 0
+
+    def _describe(self, path):
+        from resources.lib.player_menu import PlayerMenu
+        now = PlayerMenu(self.log)._now()
+        if now is None or not now['has_source']:
+            return None
+        key, f = describe(now)
+        return (path, key, f) if key else None
+
+    def tick(self):
+        if self.rewind and kstate.on_home() and not kstate.dialog_open():
+            self._to_the_start()
+        if not kstate.has_video():
+            if self.now:
+                self._stopped()
+            self.tried, self.described_at = '', 0
+            return
+        try:
+            path = self.player.getPlayingFile()
+            position, total = self.player.getTime(), self.player.getTotalTime()
+        except RuntimeError:
+            return                              # it stopped just now; next time
+        if self.now and self.now[0] != path:
+            self._stopped()                     # the next episode came straight after
+        if self.now is None:
+            if self.tried != path:
+                self.tried, self.described_at = path, time.time()
+            waited = time.time() - self.described_at
+            # Titles and numbers arrive a moment after the picture: ask again for a while.
+            if total < 300 or position <= 0 or waited > 120 or int(waited) % 5:
+                return
+            if xbmcgui.Window(10000).getProperty('kodipersonal.trailer'):
+                return
+            self.now = self._describe(path)
+            self.noted = 0
+            if self.now is None:
+                return
+        self.position, self.total = position, total
+        if position >= FIRST_NOTE and not 0 <= time.time() - self.noted < EVERY:
+            first = not self.noted
+            self.noted = time.time()
+            note(self.now[1], self.now[2], int(position), int(total))
+            if first:
+                self.rewind = redraw(self.log) or self.rewind
+
+    def _to_the_start(self):
+        """Back on Home after watching: what you just left is the first card, so
+        the row starts there. Kodi would stay on the same place in the row, which
+        is another title now."""
+        self.rewind = False
+        try:
+            at = int(xbmc.getInfoLabel('Container(501).CurrentItem') or 1)
+        except ValueError:
+            return
+        if at > 1:
+            xbmc.executebuiltin('Control.Move(501,{})'.format(1 - at))
+
+    def _stopped(self):
+        (_path, key, f), self.now = self.now, None
+        if self.position < FIRST_NOTE:          # hardly begun, or wound back: what was noted stands
+            return
+        note(key, f, int(self.position), int(self.total))
+        self.rewind = redraw(self.log) or self.rewind
+        if not f.get('_same'):                  # a card made from the player's texts: get the real one
+            threading.Thread(target=self._complete, args=(key, f), name='kodipersonal-watching',
+                             daemon=True).start()
+
+    def _complete(self, key, f):
+        from resources.lib import rows
+        try:
+            found = rows._directory(f['file'].replace('?info=play', '?info=details') + '&widget=true') or []
+            better = next((x for x in found[:1] if x.get('art') and x.get('title')), None)
+            if not better:
+                return
+            better.update({k: f[k] for k in ('file', 'filetype', 'type', 'title', 'label', 'uniqueid', 'showtitle',
+                                               'season', 'episode') if f.get(k) not in (None, '')})
+            better['customproperties'] = dict(better.get('customproperties') or {}, **f['customproperties'])
+            better['_same'] = True
+            with LOCK:
+                data = load()
+                if key not in data['items']:
+                    return
+                data['items'][key]['f'] = better
+                save(data)
+            redraw(self.log)
+        except Exception as exc:
+            self.log('Continue Watching: no details for {} ({}).'.format(key, exc), xbmc.LOGWARNING)
+
+
+def remove(key, log):
+    """The menu's "Remove from Continue Watching"."""
+    if not key:
+        return
+    hide(key)
+    redraw(log)
+    threading.Thread(target=forget_on_trakt, args=(key,), name='kodipersonal-forget', daemon=True).start()
+    log('Continue Watching: {} removed.'.format(key))

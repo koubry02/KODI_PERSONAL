@@ -85,7 +85,7 @@ def being_fetched(row_id):
 
 
 def stale(entry, path, reload_stamp=''):
-    if entry is None:
+    if entry is None or (path.startswith('watching:') and 'source' not in entry):
         return True
     if not 0 <= time.time() - entry.get('time', 0) < ttl(path):
         return True
@@ -139,6 +139,8 @@ def refresh(row_id, path):
     stamp = _reload_stamp()
     if path.startswith('surprise:'):
         files = _surprise(path.split(':', 1)[1])
+    elif path.startswith('watching:'):
+        return _watching(row_id, old, stamp)
     else:
         files = _directory(path)
     if files is not None:
@@ -156,6 +158,30 @@ def refresh(row_id, path):
     entry = {'time': int(time.time()), 'reload': stamp, 'files': files}
     save(row_id, entry)
     return entry, old is None or old['files'] != files
+
+
+def _watching(row_id, old, stamp):
+    """Continue Watching: Trakt's part is kept apart, so what was played here can
+    be mixed in again at any moment without asking (watching.py)."""
+    from resources.lib import watching
+    files, trakt = watching.fetch(_directory)
+    with watching.LOCK:
+        old = load(row_id) or old           # it may have been mixed again meanwhile
+        before = old['files'] if old else None
+        source = (old or {}).get('source') or []
+        # Empty all of a sudden: believe it when Trakt itself says "nothing", or
+        # the second time (as in refresh).
+        odd = not files and source and watching.linked() and trakt != {} and \
+            not (old.get('empty') and _trakt_answers())
+        if files is None or odd:
+            entry = dict(old or {'files': []}, time=int(time.time()) if files is not None else (old or {}).get('time', 0),
+                         empty=files is not None)
+        else:
+            entry = {'time': int(time.time()), 'reload': stamp, 'source': files,
+                     'trakt': trakt if trakt is not None else (old or {}).get('trakt')}
+        entry['files'] = watching.merge(entry.get('source') or [], entry.get('trakt'))
+        save(row_id, entry)
+    return entry, before is None or before != entry['files']
 
 
 def _plain(url):
@@ -395,7 +421,7 @@ class Keeper(object):
         """Half-written files of a session that was cut off."""
         try:
             for name in os.listdir(folder()):
-                if name.endswith('.tmp'):
+                if name.endswith('.tmp') or name.startswith('for-you-continue-movies.'):
                     os.remove(os.path.join(folder(), name))
         except OSError:
             pass
