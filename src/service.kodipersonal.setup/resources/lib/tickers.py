@@ -571,8 +571,36 @@ class PlayStartCover(object):
         self.log = log
         self.home = xbmcgui.Window(10000)
         self.win, self.own_dialog, self.video_since, self.quiet_since = None, None, None, None
+        self.art, self.looked = ('', '', ''), 0
         self.monitor = xbmc.Monitor()
         threading.Thread(target=self._loop, name='kodipersonal-playcover', daemon=True).start()
+
+    def _look(self):
+        """Remember the picture and logo of what is selected: once Play is
+        pressed, dialogs are in front and Kodi no longer tells."""
+        if time.time() - self.looked < 0.4:
+            return
+        self.looked = time.time()
+        from resources.lib import hints
+        if hints.blocking_dialog() not in (0, 12003):       # 12003: the details page
+            return
+
+        def first(*names):
+            return next((v for v in (xbmc.getInfoLabel('ListItem.' + n) for n in names) if v), '')
+        name = first('TVShowTitle', 'Title', 'Label')
+        if name:
+            self.art = (name, first('Art(fanart)', 'Art(tvshow.fanart)', 'Art(landscape)'),
+                        first('Art(clearlogo)', 'Art(tvshow.clearlogo)'))
+
+    def _dress(self):
+        def plain(text):
+            return re.sub(r'[^a-z0-9]+', '', str(text).lower())
+        name, fanart, logo = self.art
+        wanted, name = plain(self.home.getProperty('kodipersonal.starting_title')), plain(name)
+        if wanted and not (name and (name in wanted or wanted in name)):
+            fanart = logo = ''              # something else than what was selected
+        self.home.setProperty('kodipersonal.starting_fanart', fanart)
+        self.home.setProperty('kodipersonal.starting_logo', logo)
 
     def tick(self):
         pass
@@ -600,6 +628,8 @@ class PlayStartCover(object):
         if not stamp:
             if self.win is not None:
                 self._end()
+            else:
+                self._look()
             return
         if xbmc.getCondVisibility('Player.HasVideo'):
             if self.win is None:
@@ -626,6 +656,7 @@ class PlayStartCover(object):
             self._end()
 
     def _open(self):
+        self._dress()
         self.win = _CoverWindow('kp_starting.xml', self._path(), 'Default', '1080i')
         self.win.show()
         xbmc.sleep(50)

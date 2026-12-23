@@ -1,4 +1,5 @@
 # Startup logo (no longer used)
 
-Since 2026-12-22 the build keeps Kodi's own logo, still, with a small turning
-circle at the bottom right. A `logo.png` in this folder is ignored.
+Since 2026-12-23 the build has its own start screen: three bars sweeping forward
+on black (`resources/branding/splash.png` and `bar.png` in the setup service). A
+`logo.png` in this folder is ignored.
