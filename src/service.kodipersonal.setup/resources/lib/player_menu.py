@@ -14,6 +14,7 @@
 # from a monitor callback, so the dialog cannot block Kodi's notifications.
 
 import json
+import time
 from urllib.parse import urlencode
 
 import xbmc
@@ -23,6 +24,8 @@ JACKTOOK = 'plugin://plugin.video.jacktook/'
 SLEEP_ALARM = 'kodipersonal_sleep'
 STOP_AFTER_PROPERTY = 'kodipersonal.stop_after'
 SLEEP_PROPERTY = 'kodipersonal.sleep_until'
+AFTER_EPISODE = 30          # seconds; the end of the episode is dealt with by then
+BETWEEN_EPISODES = 300      # seconds without a video before the timer is dropped
 # The sources add-on's next-episode card (its window file name).
 NEXT_CARD = 'playing_next.xml'
 _IC = 'special://skin/extras/icons/{}.png'
@@ -47,6 +50,7 @@ class PlayerMenu(object):
     def __init__(self, log):
         self.log = log
         self.home = xbmcgui.Window(10000)
+        self.quiet_since = None     # nothing plays since then
 
     # ---- what is playing ----------------------------------------------------
 
@@ -301,7 +305,6 @@ class PlayerMenu(object):
             return
         mins = minutes[choice]
         xbmc.executebuiltin('AlarmClock({},PlayerControl(Stop),{},true)'.format(SLEEP_ALARM, mins))
-        import time
         until = time.strftime('%H:%M', time.localtime(time.time() + mins * 60))
         self.home.setProperty(SLEEP_PROPERTY, until)
         xbmcgui.Dialog().notification('Sleep timer', 'Stops at {}'.format(until),
@@ -311,17 +314,29 @@ class PlayerMenu(object):
 
     def tick(self):
         """Stop after this episode: close the next-episode card as it opens
-        (same as B on it), and forget the choice once nothing plays. The sleep
-        label clears itself when playback stops."""
+        (same as B on it), and forget the choice with the next episode. The
+        sleep timer runs on from one episode to the next: it ends when nothing
+        has played for a while."""
         stop_after = self.home.getProperty(STOP_AFTER_PROPERTY)
-        playing = xbmc.getCondVisibility('Player.HasVideo')
-        if self.home.getProperty(SLEEP_PROPERTY) and not playing:
-            xbmc.executebuiltin('CancelAlarm({},true)'.format(SLEEP_ALARM))
-            self.home.clearProperty(SLEEP_PROPERTY)
+        sleep = self.home.getProperty(SLEEP_PROPERTY)
+        if not stop_after and not sleep:
+            self.quiet_since = None
+            return
+        if not xbmc.getCondVisibility('Player.HasVideo'):
+            self.quiet_since = self.quiet_since or time.time()
+            quiet = time.time() - self.quiet_since
+            if stop_after and quiet > AFTER_EPISODE:
+                self.home.clearProperty(STOP_AFTER_PROPERTY)
+            if sleep and quiet > BETWEEN_EPISODES:
+                xbmc.executebuiltin('CancelAlarm({},true)'.format(SLEEP_ALARM))
+                self.home.clearProperty(SLEEP_PROPERTY)
+            return
+        self.quiet_since = None
         if not stop_after:
             return
-        if not playing:
-            self.home.clearProperty(STOP_AFTER_PROPERTY)
+        now = self._now()
+        if now and now['episode'] and self._episode_key(now) != stop_after:
+            self.home.clearProperty(STOP_AFTER_PROPERTY)     # another episode: a new choice
             return
         if xbmc.getCondVisibility('Window.IsActive({})'.format(NEXT_CARD)):
             self.log('Playback menu: stop after this episode; closing the next-episode card.')

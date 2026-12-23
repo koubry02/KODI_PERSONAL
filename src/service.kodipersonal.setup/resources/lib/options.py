@@ -165,6 +165,8 @@ class Options(object):
                 self.open(rows[pick]['page'])
             elif not self._change(rows[pick]):
                 return
+            if ui.CLOSED_OUTSIDE:               # Home was pressed: leave every page
+                return
 
 
 # ---- named value sources for info rows -----------------------------------------

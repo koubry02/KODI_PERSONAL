@@ -108,6 +108,11 @@ class NewEpisodesNotice(object):
             return
         self.done = True
         self.addon.setSetting('new_episode_day', today)
+        import threading
+        threading.Thread(target=self._ask, args=(today,), name='kodipersonal-newepisodes',
+                         daemon=True).start()      # the list takes seconds; buttons must not wait
+
+    def _ask(self, today):
         resp = self.jsonrpc('Files.GetDirectory', {
             'directory': CALENDAR, 'media': 'video',
             'properties': ['showtitle', 'season', 'episode', 'firstaired']}) or {}

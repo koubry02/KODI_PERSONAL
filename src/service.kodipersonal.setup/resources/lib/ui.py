@@ -13,7 +13,6 @@
 # select() returns the chosen row index or -1 (B); card() returns the button
 # index or -1 (B).
 
-import os
 
 import xbmcaddon
 import xbmcgui
@@ -27,12 +26,18 @@ ACTION_KEY = {7: 'a', 100: 'a', 9: 'b', 10: 'b', 92: 'b', 117: 'x', 11: 'y'}
 PRESS_MS = 70  # how long the glow shows before a press closes the window
 
 
+CLOSED_OUTSIDE = False     # the last window was closed by Kodi (Home button), not by B
+
+
 def run_modal(window):
     """doModal() that also ends when Kodi closes the window itself (Home button,
     Dialog.Close). Plain doModal() keeps waiting then, and with it the whole
     service: no menu, no next episode, no start picture until a restart."""
     import threading
     import xbmc
+    global CLOSED_OUTSIDE
+    CLOSED_OUTSIDE = False
+    outside = []
     done = threading.Event()
 
     def watch():
@@ -43,6 +48,7 @@ def run_modal(window):
             elif seen:
                 gone += 1
                 if gone >= 2:
+                    outside.append(True)
                     window.close()
                     return
 
@@ -53,6 +59,7 @@ def run_modal(window):
         window.doModal()
     finally:
         done.set()
+        CLOSED_OUTSIDE = bool(outside)
 
 
 def _flash(window, action_id):

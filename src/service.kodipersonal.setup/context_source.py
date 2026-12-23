@@ -31,6 +31,10 @@ def main():
         params['tv_data'] = json.dumps({'name': _info('Title'), 'episode': _info('Episode'),
                                         'season': _info('Season')})
     url = 'plugin://plugin.video.jacktook/?' + urllib.parse.urlencode(params)
+    # From a film's page: the page would stay in front of the video.
+    if xbmc.getCondVisibility('Window.IsVisible(movieinformation)'):
+        xbmc.executebuiltin('Dialog.Close(all,true)')
+        xbmc.sleep(200)
     xbmc.executebuiltin('PlayMedia({})'.format(url))
 
 
