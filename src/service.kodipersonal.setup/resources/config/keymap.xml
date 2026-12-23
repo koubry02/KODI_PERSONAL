@@ -15,7 +15,7 @@
 <keymap>
   <global>
     <remote>
-      <contentsmenu>ContextMenu</contentsmenu>
+      <contentsmenu>NotifyAll(service.kodipersonal.setup,key.more)</contentsmenu>
       <info>NotifyAll(service.kodipersonal.setup,key.y)</info>
       <display>NotifyAll(service.kodipersonal.setup,key.view)</display>
       <menu>NotifyAll(service.kodipersonal.setup,key.menu)</menu>
@@ -29,7 +29,7 @@
     <joystick profile="game.controller.default">
       <a>Select</a>
       <b>Back</b>
-      <x>ContextMenu</x>
+      <x>NotifyAll(service.kodipersonal.setup,key.more)</x>
       <y>NotifyAll(service.kodipersonal.setup,key.y)</y>
       <back>NotifyAll(service.kodipersonal.setup,key.view)</back>
       <start>NotifyAll(service.kodipersonal.setup,key.menu)</start>

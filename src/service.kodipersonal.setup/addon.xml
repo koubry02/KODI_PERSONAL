@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Setup"
-       version="1.0.54"
+       version="1.0.55"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -57,7 +57,19 @@
     <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <license>MIT</license>
-    <news>v1.0.54
+    <news>v1.0.55
+- New typeface.
+- Starting a film goes straight to the player. No small picture on Home first, however long the file takes.
+- Changing the source while watching: goes on at the same moment, B on the list keeps the film, and it never drops to Home.
+- Series page: all seasons in view, clear episode names, nothing overlaps.
+- X on a film or episode: a short menu without scrolling. Marked as watched also reaches Trakt.
+- Skip intro comes back when you return to the intro, and is in the player's controls.
+- The info button in the player shows what you are watching. Picture and sound have their own place in the playback menu.
+- Trailers go straight in and straight back to the page.
+- Titles use the width there is. Menus that go on show an arrow and half of the next line. Subtitle look is the first entry of the subtitles menu.
+- Buttons are shown on series pages, search, side menus and in the player.
+
+v1.0.54
 - Fixed: the menu opened from the settings icon could not be controlled
 - Fixed: moving to a tab with Right could land in its row instead of on the tab
 v1.0.53

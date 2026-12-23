@@ -34,7 +34,8 @@ _IC = 'special://skin/extras/icons/{}.png'
 ICONS = {'source': _IC.format('bars-staggered'), 'subtitles': _IC.format('closed-captioning'),
          'audio': _IC.format('volume'), 'stopafter': _IC.format('circle-stop'),
          'sleep': _IC.format('moon'), 'listen': _IC.format('headphones'),
-         'screenoff': _IC.format('eye-slash'), 'picture': _IC.format('display')}
+         'screenoff': _IC.format('eye-slash'), 'picture': _IC.format('display'),
+         'stream': _IC.format('film')}
 
 
 def _info(label):
@@ -111,7 +112,8 @@ class PlayerMenu(object):
         if now['youtube']:
             entries.append(('listen', 'Listen only', 'On' if self._listen_on() else 'Off'))
         entries.append(('screenoff', 'Screen off', ''))
-        entries.append(('picture', 'Picture', ''))
+        entries.append(('stream', 'Picture and sound', ''))
+        entries.append(('picture', 'Picture settings', ''))
         from resources.lib import ui
         rows = [{'label': label, 'value': label2, 'icon': ICONS.get(key, '')}
                 for key, label, label2 in entries]
@@ -133,6 +135,8 @@ class PlayerMenu(object):
             self._sleep_timer()
         elif key == 'listen':
             self._toggle_listen()
+        elif key == 'stream':
+            self.info()
         elif key == 'picture':
             xbmc.executebuiltin('ActivateWindow(osdvideosettings)')
         elif key == 'screenoff':
@@ -199,7 +203,22 @@ class PlayerMenu(object):
         streams = have.get('subtitles' if subs else 'audiostreams') or []
         on = bool(have.get('subtitleenabled')) if subs else True
         current = (have.get('currentsubtitle' if subs else 'currentaudiostream') or {}).get('index')
+        # What can be done comes first, then the languages: at the end of a long
+        # list nobody found it (owner, 2026-12-23).
         rows, todo = [], []
+        delay = _info('Player.SubtitleDelay' if subs else 'Player.AudioDelay')
+        if subs:
+            rows.append({'label': 'Look', 'icon': _IC.format('font')})
+            todo.append(('look', None))
+            rows.append({'label': 'Search online', 'icon': _IC.format('magnifying-glass')})
+            todo.append(('search', None))
+        else:
+            rows.append({'label': 'All audio settings', 'icon': _IC.format('sliders')})
+            todo.append(('more', None))
+        rows.append({'label': 'Timing', 'icon': _IC.format('clock'),
+                     'value': '' if delay.strip('+-0. s') == '' else delay})
+        todo.append(('timing', None))
+        first = len(rows)
         if subs:
             rows.append({'label': 'Off', 'status': '' if on and streams else 'ready'})
             todo.append(('off', None))
@@ -207,19 +226,7 @@ class PlayerMenu(object):
             rows.append({'label': self._language(track), 'line': self._track_line(track, kind),
                          'status': 'ready' if on and track.get('index') == current else ''})
             todo.append(('track', track.get('index')))
-        preselect = next((i for i, row in enumerate(rows) if row.get('status')), 0)
-        if subs:
-            rows.append({'label': 'Search online', 'icon': _IC.format('magnifying-glass')})
-            todo.append(('search', None))
-            rows.append({'label': 'Look', 'icon': _IC.format('font')})
-            todo.append(('look', None))
-        delay = _info('Player.SubtitleDelay' if subs else 'Player.AudioDelay')
-        rows.append({'label': 'Timing', 'icon': _IC.format('clock'),
-                     'value': '' if delay.strip('+-0. s') == '' else delay})
-        todo.append(('timing', None))
-        if not subs:
-            rows.append({'label': 'All audio settings', 'icon': _IC.format('sliders')})
-            todo.append(('more', None))
+        preselect = next((i for i, row in enumerate(rows) if row.get('status')), min(first, len(rows) - 1))
         pick = ui.select('Subtitles' if subs else 'Audio', rows, layout='side', preselect=preselect,
                          subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
         if pick < 0:
@@ -244,8 +251,8 @@ class PlayerMenu(object):
     # ---- what is playing, in plain words ------------------------------------
 
     def info(self):
-        """The "i" button (owner photo, 2026-12-23: the skin's panel spoke of
-        ff-hevc-d3d11va and RAW, RAW, RAW)."""
+        """Picture and sound, in the playback menu (owner, 2026-12-23: the "i"
+        button is for what is being watched)."""
         if not kstate.has_video():
             return
         from resources.lib import ui
@@ -271,7 +278,7 @@ class PlayerMenu(object):
         if end:
             rows.append({'label': 'Ends at {}'.format(end), 'icon': _IC.format('clock'),
                          'line': '{} left'.format(left) if left else ''})
-        pick = ui.select('Playing', rows, layout='side',
+        pick = ui.select('Picture and sound', rows, layout='side',
                          subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
         if pick >= 0 and rows[pick]['label'] in ('Audio', 'Subtitles'):
             self.tracks('audio' if rows[pick]['label'] == 'Audio' else 'subtitle')
@@ -279,7 +286,7 @@ class PlayerMenu(object):
     # ---- actions ------------------------------------------------------------
 
     def _change_source(self, now):
-        params = {'rescrape': 'True', 'force_select': 'True', 'ids': json.dumps(now['ids'])}
+        params = {'rescrape': 'True', 'force_select': 'True', 'kp_switch': '1', 'ids': json.dumps(now['ids'])}
         if now['episode']:
             params.update({
                 'mode': 'tv', 'media_type': 'tv', 'query': now['show'],
@@ -290,9 +297,10 @@ class PlayerMenu(object):
         url = JACKTOOK + '?' + urlencode(dict(action='search', **params))
         self.log('Playback menu: change source for {} {}'.format(
             now['show'] or now['title'], now['ids']))
-        # The list opens over the picture; picking a source replaces what plays,
-        # B on the list keeps watching.
-        xbmc.executebuiltin('PlayMedia({})'.format(url))
+        # The list opens over the picture; picking a source goes on at the same
+        # moment, B on the list keeps watching. RunPlugin: PlayMedia keeps Kodi's
+        # drawing thread waiting until a source is picked, over a running film.
+        xbmc.executebuiltin('RunPlugin({})'.format(url))
 
     @staticmethod
     def _listen_on():

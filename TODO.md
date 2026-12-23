@@ -39,7 +39,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.54**, repository add-on **2.0.2**,
+- Service `service.kodipersonal.setup` **1.0.55**, repository add-on **2.0.2**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -65,7 +65,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.54 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.55 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.

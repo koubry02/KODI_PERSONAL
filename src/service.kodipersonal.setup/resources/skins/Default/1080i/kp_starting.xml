@@ -4,7 +4,15 @@
     <animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
     <animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
     <controls>
-        <control type="group">
+        <!-- choosing another source: the film stays in sight -->
+        <control type="group"><visible>!String.IsEmpty(Window(Home).Property(kodipersonal.cover_clear)) + !Window.IsVisible(source_select.xml)</visible>
+            <centerleft>50%</centerleft><top>900</top><width>520</width><height>88</height>
+            <control type="image"><width>520</width><height>88</height><texture border="24" colordiffuse="E617171B">kp/round.png</texture></control>
+            <control type="label"><width>520</width><height>88</height><align>center</align><aligny>center</aligny>
+                <animation effect="fade" start="100" end="45" time="1100" tween="sine" easing="inout" pulse="true" condition="true">Conditional</animation>
+                <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>Looking for sources</label></control>
+        </control>
+        <control type="group"><visible>String.IsEmpty(Window(Home).Property(kodipersonal.cover_clear))</visible>
             <control type="image"><width>1920</width><height>1080</height>
                 <texture colordiffuse="FF000000">kp/white.png</texture></control>
             <control type="image"><width>1920</width><height>1080</height>
@@ -22,7 +30,7 @@
                     <visible>String.IsEmpty(Window(Home).Property(kodipersonal.starting_logo))</visible></control>
             </control>
         </control>
-        <control type="label"><left>0</left><top>960</top><width>1920</width><height>40</height><align>center</align><aligny>center</aligny>
+        <control type="label"><visible>String.IsEmpty(Window(Home).Property(kodipersonal.cover_clear))</visible><left>0</left><top>960</top><width>1920</width><height>40</height><align>center</align><aligny>center</aligny>
             <font>font_mini</font><textcolor>80FFFFFF</textcolor>
             <animation effect="fade" start="0" end="100" delay="9000" time="600">WindowOpen</animation>
             <label>Still looking. B to stop</label></control>

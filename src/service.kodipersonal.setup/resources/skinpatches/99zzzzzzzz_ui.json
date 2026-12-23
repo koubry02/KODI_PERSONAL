@@ -420,11 +420,23 @@
    "file": "1080i/Includes_Font.xml",
    "marker": "KODIPERSONAL typeface bold v1",
    "find": "<param name=\"font_bold\">PlusJakartaSans-Bold.ttf</param>",
-   "replace": "<param name=\"font_bold\">CinemaSans-Bold.ttf</param><!-- KODIPERSONAL typeface bold v1, was <param name=\"font_bold\">PlusJakartaSans-Bold.ttf</param> -->",
+   "replace": "<param name=\"font_bold\">CinemaSoft-Bold.ttf</param><!-- KODIPERSONAL typeface bold v1, was <param name=\"font_bold\">PlusJakartaSans-Bold.ttf</param> --><!-- KODIPERSONAL typeface soft bold v1 -->",
    "requires": [
-    "fonts/CinemaSans-Bold.ttf",
-    "fonts/CinemaSans-Regular.ttf",
-    "fonts/CinemaSans-Light.ttf"
+    "fonts/CinemaSoft-Bold.ttf",
+    "fonts/CinemaSoft-Regular.ttf",
+    "fonts/CinemaSoft-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface soft bold",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface soft bold v1",
+   "find": "<param name=\"font_bold\">CinemaSans-Bold.ttf</param>",
+   "replace": "<param name=\"font_bold\">CinemaSoft-Bold.ttf</param><!-- KODIPERSONAL typeface soft bold v1 -->",
+   "requires": [
+    "fonts/CinemaSoft-Bold.ttf",
+    "fonts/CinemaSoft-Regular.ttf",
+    "fonts/CinemaSoft-Light.ttf"
    ]
   },
   {
@@ -432,11 +444,23 @@
    "file": "1080i/Includes_Font.xml",
    "marker": "KODIPERSONAL typeface regular v1",
    "find": "<param name=\"font_regular\">PlusJakartaSans-Medium.ttf</param>",
-   "replace": "<param name=\"font_regular\">CinemaSans-Regular.ttf</param><!-- KODIPERSONAL typeface regular v1, was <param name=\"font_regular\">PlusJakartaSans-Medium.ttf</param> -->",
+   "replace": "<param name=\"font_regular\">CinemaSoft-Regular.ttf</param><!-- KODIPERSONAL typeface regular v1, was <param name=\"font_regular\">PlusJakartaSans-Medium.ttf</param> --><!-- KODIPERSONAL typeface soft regular v1 -->",
    "requires": [
-    "fonts/CinemaSans-Bold.ttf",
-    "fonts/CinemaSans-Regular.ttf",
-    "fonts/CinemaSans-Light.ttf"
+    "fonts/CinemaSoft-Bold.ttf",
+    "fonts/CinemaSoft-Regular.ttf",
+    "fonts/CinemaSoft-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface soft regular",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface soft regular v1",
+   "find": "<param name=\"font_regular\">CinemaSans-Regular.ttf</param>",
+   "replace": "<param name=\"font_regular\">CinemaSoft-Regular.ttf</param><!-- KODIPERSONAL typeface soft regular v1 -->",
+   "requires": [
+    "fonts/CinemaSoft-Bold.ttf",
+    "fonts/CinemaSoft-Regular.ttf",
+    "fonts/CinemaSoft-Light.ttf"
    ]
   },
   {
@@ -444,11 +468,23 @@
    "file": "1080i/Includes_Font.xml",
    "marker": "KODIPERSONAL typeface light v1",
    "find": "<param name=\"font_light\">PlusJakartaSans-Regular.ttf</param>",
-   "replace": "<param name=\"font_light\">CinemaSans-Light.ttf</param><!-- KODIPERSONAL typeface light v1, was <param name=\"font_light\">PlusJakartaSans-Regular.ttf</param> -->",
+   "replace": "<param name=\"font_light\">CinemaSoft-Light.ttf</param><!-- KODIPERSONAL typeface light v1, was <param name=\"font_light\">PlusJakartaSans-Regular.ttf</param> --><!-- KODIPERSONAL typeface soft light v1 -->",
    "requires": [
-    "fonts/CinemaSans-Bold.ttf",
-    "fonts/CinemaSans-Regular.ttf",
-    "fonts/CinemaSans-Light.ttf"
+    "fonts/CinemaSoft-Bold.ttf",
+    "fonts/CinemaSoft-Regular.ttf",
+    "fonts/CinemaSoft-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface soft light",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface soft light v1",
+   "find": "<param name=\"font_light\">CinemaSans-Light.ttf</param>",
+   "replace": "<param name=\"font_light\">CinemaSoft-Light.ttf</param><!-- KODIPERSONAL typeface soft light v1 -->",
+   "requires": [
+    "fonts/CinemaSoft-Bold.ttf",
+    "fonts/CinemaSoft-Regular.ttf",
+    "fonts/CinemaSoft-Light.ttf"
    ]
   },
   {
@@ -653,6 +689,226 @@
    "marker": "KODIPERSONAL tab steps v5",
    "find": "$VAR[KP_Tab_Left_$PARAM[window]]</onleft><!-- KODIPERSONAL tab steps v1 -->",
    "replace": "$VAR[KP_Tab_Left_$PARAM[window]]</onleft><onleft condition=\"!Skin.HasSetting(HomeSwitcher.Vertical) + String.IsEmpty(Window(Home).Property(KP.Top))\">SetFocus(300)</onleft><!-- KODIPERSONAL tab steps v5 --><!-- KODIPERSONAL tab steps v1 -->"
+  },
+  {
+   "name": "player: the info button shows what you are watching",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL what plays v1",
+   "find": "                            <onup>ActivateWindow(1145)</onup>\n                            <!-- KODIPERSONAL no focus panel 1145 -->\n                            <onclick>ActivateWindow(1145)</onclick>\n",
+   "replace": "                            <onup>8200</onup>\n                            <!-- KODIPERSONAL no focus panel 1145 --><!-- KODIPERSONAL what plays v1 -->\n                            <onclick>$VAR[Action_OSD_WikiInfo]</onclick>\n"
+  },
+  {
+   "name": "player: up from the audio button goes to the time line",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL audio up v1",
+   "find": "                            <onup>ActivateWindow(1146)</onup>\n",
+   "replace": "                            <onup>8200</onup><!-- KODIPERSONAL audio up v1 -->\n"
+  },
+  {
+   "name": "player: up from the subtitles button goes to the time line",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL subtitles up v1",
+   "find": "                            <onup>ActivateWindow(1147)</onup>\n",
+   "replace": "                            <onup>8200</onup><!-- KODIPERSONAL subtitles up v1 -->\n"
+  },
+  {
+   "name": "player: Skip intro in the controls",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL skip button v1",
+   "find": "                    <!-- Right Side Buttons -->\n",
+   "replace": "                    <!-- KODIPERSONAL skip button v1 -->\n                    <control type=\"button\" id=\"6010\">\n                        <centerleft>50%</centerleft><centerbottom>100</centerbottom><width>380</width><height>120</height>\n                        <visible>!String.IsEmpty(Window(Home).Property(kodipersonal.skip))</visible>\n                        <align>center</align><aligny>center</aligny><font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>\n                        <texturefocus border=\"60\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/pill_focus.png</texturefocus><texturenofocus border=\"60\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/pill.png</texturenofocus>\n                        <label>$INFO[Window(Home).Property(kodipersonal.skip_label)]</label>\n                        <onclick>NotifyAll(service.kodipersonal.setup,skip_intro)</onclick>\n                        <onclick>Close</onclick>\n                        <onleft>6091</onleft><onright>6005</onright><onup>8200</onup><ondown>noop</ondown>\n                    </control>\n                    <!-- Right Side Buttons -->\n"
+  },
+  {
+   "name": "player: to the Skip button",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL skip button v2",
+   "find": "                        <onright>6005</onright>\n                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])",
+   "replace": "                        <!-- KODIPERSONAL skip button v2 -->\n                        <onright condition=\"!String.IsEmpty(Window(Home).Property(kodipersonal.skip))\">6010</onright>\n                        <onright condition=\"![!String.IsEmpty(Window(Home).Property(kodipersonal.skip))]\">6005</onright>\n                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])"
+  },
+  {
+   "name": "player: back to the Skip button",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL skip button v3",
+   "find": "                        <onleft>6004</onleft>\n",
+   "replace": "                        <!-- KODIPERSONAL skip button v3 -->\n                        <onleft condition=\"!String.IsEmpty(Window(Home).Property(kodipersonal.skip))\">6010</onleft>\n                        <onleft condition=\"![!String.IsEmpty(Window(Home).Property(kodipersonal.skip))]\">6004</onleft>\n"
+  },
+  {
+   "name": "player: Skip is chosen when the controls come up",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL skip button v4",
+   "find": "    <onunload>Dialog.Close(1143)</onunload>\n",
+   "replace": "    <!-- KODIPERSONAL skip button v4 -->\n    <onload condition=\"!String.IsEmpty(Window(Home).Property(kodipersonal.skip))\">SetFocus(6010)</onload>\n    <onunload>Dialog.Close(1143)</onunload>\n"
+  },
+  {
+   "name": "titles use the width there is",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL wide title v1",
+   "find": "                <wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>\n                <label>$INFO[$PARAM[title]]</label>\n                <font>font_title_midi</font>\n",
+   "replace": "                <!-- KODIPERSONAL wide title v1 --><width>$PARAM[text_width]</width>\n                <wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>\n                <label>$INFO[$PARAM[title]]</label>\n                <font>font_title_midi</font>\n"
+  },
+  {
+   "name": "titles use the width there is (2)",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL wide title v2",
+   "find": "    <include name=\"Info_Title_Text\">\n        <param name=\"visible\">true</param>\n",
+   "replace": "    <include name=\"Info_Title_Text\">\n        <!-- KODIPERSONAL wide title v2 --><param name=\"text_width\">info_panel_w</param>\n        <param name=\"visible\">true</param>\n"
+  },
+  {
+   "name": "player: room between the episode and its story",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL episode gap v1",
+   "find": "                    <param name=\"height\">120</param>\n                    <param name=\"width\">$PARAM[width]</param>\n                    <param name=\"top\">28</param><!-- KODIPERSONAL two line plot episode v1 -->",
+   "replace": "                    <param name=\"height\">120</param>\n                    <param name=\"width\">$PARAM[width]</param>\n                    <param name=\"top\">32</param><!-- KODIPERSONAL two line plot episode v1 --><!-- KODIPERSONAL episode gap v1 -->",
+   "all": true
+  },
+  {
+   "name": "player: Episodes, not Playlist",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "KODIPERSONAL episodes v1",
+   "find": "Disable1140)\">$LOCALIZE[559]</value>",
+   "replace": "Disable1140)\">Episodes</value><!-- KODIPERSONAL episodes v1 -->"
+  },
+  {
+   "name": "player: Episodes, not Playlist (list)",
+   "file": "1080i/Custom_1140_OSD_Playlist.xml",
+   "marker": "KODIPERSONAL episodes v2",
+   "find": "<param name=\"label\">$LOCALIZE[559]</param>",
+   "replace": "<param name=\"label\">Episodes</param><!-- KODIPERSONAL episodes v2 -->"
+  },
+  {
+   "name": "player: the hint can be read",
+   "file": "1080i/DialogSeekBar.xml",
+   "marker": "KODIPERSONAL hint v3",
+   "find": "<!-- KODIPERSONAL hint v1 --><param name=\"centerbottom\">34</param>",
+   "replace": "<!-- KODIPERSONAL hint v1 --><!-- KODIPERSONAL hint v3 --><param name=\"textcolor\">main_fg_90</param><param name=\"centerbottom\">34</param>"
+  },
+  {
+   "name": "episode cards: words",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "KODIPERSONAL episode words v1",
+   "find": "    <variable name=\"Label_OSD_HintText\">\n",
+   "replace": "    <!-- KODIPERSONAL episode words v1 -->\n    <variable name=\"KP_Card_Main\">\n        <value condition=\"String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Title)\">$INFO[ListItem.Title]</value>\n        <value>$INFO[ListItem.Label]</value>\n    </variable>\n    <variable name=\"KP_Card_Lower\">\n        <value condition=\"String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Episode) + Window.IsActive(videos)\">$INFO[ListItem.Episode,Episode ]$INFO[ListItem.Duration(m),  ·  , min]</value>\n        <value condition=\"String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Episode) + !String.IsEmpty(ListItem.TvShowTitle)\">$INFO[ListItem.TvShowTitle]$INFO[ListItem.Season,  S]$INFO[ListItem.Episode, E]</value>\n        <value>$VAR[Label_Landscape_Lower]</value>\n    </variable>\n    <variable name=\"KP_Card_Lower_Weather\">\n        <value>$VAR[Label_Landscape_Lower_Weather]</value>\n    </variable>\n    <variable name=\"Label_OSD_HintText\">\n"
+  },
+  {
+   "name": "episode cards: title",
+   "file": "1080i/Includes_Layouts.xml",
+   "marker": "KODIPERSONAL episode words v2",
+   "find": "        <param name=\"use_label2\">false</param>\n        <param name=\"label\">$INFO[ListItem.Label]</param>\n        <param name=\"aligny\">top</param>\n",
+   "replace": "        <param name=\"use_label2\">false</param>\n        <param name=\"label\">$VAR[KP_Card_Main]</param><!-- KODIPERSONAL episode words v2 -->\n        <param name=\"aligny\">top</param>\n"
+  },
+  {
+   "name": "episode cards: number",
+   "file": "1080i/Includes_Layouts.xml",
+   "marker": "KODIPERSONAL episode words v3",
+   "find": "<label>$VAR[Label_Landscape_Lower$PARAM[affix]]</label>",
+   "replace": "<label>$VAR[KP_Card_Lower$PARAM[affix]]</label><!-- KODIPERSONAL episode words v3 -->",
+   "all": true
+  },
+  {
+   "name": "episode cards: no show logo on the show's own page",
+   "file": "1080i/Includes_Layouts.xml",
+   "marker": "KODIPERSONAL episode logo v2",
+   "find": "<visible>String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible>",
+   "replace": "<visible>String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible><visible>!Window.IsActive(videos)</visible><!-- KODIPERSONAL episode logo v2 -->"
+  },
+  {
+   "name": "watched mark inside the card",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL watched mark v1",
+   "find": "                <nested />\n                <centerbottom>0</centerbottom>\n                <right>$PARAM[right]</right>\n                <width>64</width>\n                <height>64</height>\n",
+   "replace": "                <nested />\n                <!-- KODIPERSONAL watched mark v1 -->\n                <top>10</top>\n                <right>10</right>\n                <width>52</width>\n                <height>52</height>\n"
+  },
+  {
+   "name": "seasons in a row",
+   "file": "1080i/Includes_Views_Combined.xml",
+   "marker": "KODIPERSONAL seasons v1",
+   "find": "                <include content=\"View_Combined_List_Horz\" condition=\"$EXP[Exp_View_521_Include]\">\n",
+   "replace": "                <include content=\"KP_Seasons\" condition=\"$EXP[Exp_View_521_Include]\"><!-- KODIPERSONAL seasons v1 -->\n"
+  },
+  {
+   "name": "seasons in a row (list)",
+   "file": "1080i/Includes_Views_Combined.xml",
+   "marker": "KODIPERSONAL seasons v2",
+   "find": "    <include name=\"View_Combined_List_Horz\">\n",
+   "replace": "    <include name=\"KP_Seasons\">\n        <!-- KODIPERSONAL seasons v2: every season in view, the chosen one white; it was a wheel that hid the ones before -->\n        <definition>\n            <control type=\"group\">\n                <visible>$PARAM[visible]</visible>\n                <control type=\"list\" id=\"52$PARAM[id]\">\n                    <include content=\"View_Combined_List_Horz_Selector_Content\">\n                        <param name=\"id\">$PARAM[id]</param>\n                        <param name=\"visible\">$PARAM[visible]</param>\n                        <param name=\"viewtype_label\">$PARAM[viewtype_label]</param>\n                        <param name=\"include_movement\">$PARAM[include_movement]</param>\n                        <param name=\"overlay\">$PARAM[overlay]</param>\n                    </include>\n                    <width>1840</width>\n                    <orientation>horizontal</orientation>\n                    <preloaditems>2</preloaditems>\n                    <scrolltime tween=\"quadratic\" kp0-time=\"200\">200</scrolltime>\n                    <itemlayout width=\"180\" height=\"80\">\n                        <control type=\"label\"><left>40</left><top>5</top><width>150</width><height>70</height><aligny>center</aligny>\n                            <font>font_main</font><textcolor>99FFFFFF</textcolor><label>$INFO[ListItem.Label]</label></control>\n                    </itemlayout>\n                    <focusedlayout width=\"180\" height=\"80\">\n                        <control type=\"label\"><left>40</left><top>5</top><width>150</width><height>70</height><aligny>center</aligny>\n                            <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label></control>\n                        <control type=\"button\"><left>40</left><top>5</top><width max=\"150\">auto</width><height>70</height><aligny>center</aligny>\n                            <font>font_main_bold</font><textcolor>00FFFFFF</textcolor><focusedcolor>00FFFFFF</focusedcolor><textoffsetx>0</textoffsetx>\n                            <texturefocus /><texturenofocus /><hitrect x=\"0\" y=\"0\" w=\"0\" h=\"0\" />\n                            <label>$INFO[ListItem.Label]</label>\n                            <visible>Control.HasFocus(52$PARAM[id])</visible>\n                            <include content=\"View_Combined_Selector_HiddenButton_OnFocus\"><param name=\"id\">52$PARAM[id]</param></include>\n                        </control>\n                        <control type=\"image\"><left>40</left><top>70</top><width>120</width><height>4</height>\n                            <texture border=\"4,0,4,0\" colordiffuse=\"FFFFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/tabline.png</texture><visible>Control.HasFocus(52$PARAM[id])</visible></control>\n                    </focusedlayout>\n                </control>\n            </control>\n        </definition>\n    </include>\n\n    <include name=\"View_Combined_List_Horz\">\n"
+  },
+  {
+   "name": "nothing in the corner before the player was open",
+   "file": "1080i/Includes_Expressions.xml",
+   "marker": "KODIPERSONAL corner later v1",
+   "find": "<expression name=\"Exp_Video_IsNotPlaying\">[",
+   "replace": "<!-- KODIPERSONAL corner later v1 --><expression name=\"Exp_Video_IsNotPlaying\">[[Player.HasVideo + String.IsEmpty(Window(Home).Property(KP.Mini))] | "
+  },
+  {
+   "name": "buttons on every page (bar)",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL page buttons v1",
+   "find": "    <include name=\"Object_Indicator\">\n",
+   "replace": "    <!-- KODIPERSONAL page buttons v1 -->\n    <include name=\"KP_ButtonBar\">\n            <!-- the same bar as on Home -->\n            <control type=\"group\">\n                <visible>!String.IsEmpty(Window(Home).Property(KP.Bar.show))</visible><!-- KODIPERSONAL page buttons v3 -->\n                <animation effect=\"fade\" start=\"0\" end=\"100\" time=\"80\" kp0-time=\"200\">Visible</animation>\n                <animation effect=\"fade\" start=\"100\" end=\"0\" time=\"80\" kp0-time=\"200\">Hidden</animation>\n                <control type=\"image\"><bottom>0</bottom><height>150</height><texture>special://home/addons/service.kodipersonal.setup/resources/hints/fade.png</texture></control>\n                \n                <control type=\"grouplist\">\n                    <centerleft>50%</centerleft><bottom>28</bottom><width>1800</width><height>44</height>\n                    <align>center</align><orientation>horizontal</orientation><itemgap>10</itemgap>\n                    <control type=\"image\"><width>32</width><height>44</height><aspectratio>keep</aspectratio><texture>$INFO[Window(Home).Property(KP.Bar.1.key),special://home/addons/service.kodipersonal.setup/resources/hints/glass/,.png]</texture><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.1.key))</visible><animation effect=\"zoom\" start=\"100\" end=\"122\" center=\"auto\" time=\"32\" kp0-time=\"80\" condition=\"!String.IsEmpty(Window(Home).Property(KP.Bar.1.key)) + String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.1.key))\">Conditional</animation></control>\n                    <control type=\"label\"><width>auto</width><height>44</height><aligny>center</aligny><font>font_mini</font><textcolor>FFFFFFFF</textcolor><label>$INFO[Window(Home).Property(KP.Bar.1.label)]</label><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.1.key))</visible><animation effect=\"fade\" start=\"100\" end=\"72\" time=\"64\" kp0-time=\"160\" condition=\"!String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.1.key))\">Conditional</animation></control>\n                    <control type=\"group\"><width>18</width><height>44</height><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.1.key))</visible></control>\n                    <control type=\"image\"><width>32</width><height>44</height><aspectratio>keep</aspectratio><texture>$INFO[Window(Home).Property(KP.Bar.2.key),special://home/addons/service.kodipersonal.setup/resources/hints/glass/,.png]</texture><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.2.key))</visible><animation effect=\"zoom\" start=\"100\" end=\"122\" center=\"auto\" time=\"32\" kp0-time=\"80\" condition=\"!String.IsEmpty(Window(Home).Property(KP.Bar.2.key)) + String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.2.key))\">Conditional</animation></control>\n                    <control type=\"label\"><width>auto</width><height>44</height><aligny>center</aligny><font>font_mini</font><textcolor>FFFFFFFF</textcolor><label>$INFO[Window(Home).Property(KP.Bar.2.label)]</label><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.2.key))</visible><animation effect=\"fade\" start=\"100\" end=\"72\" time=\"64\" kp0-time=\"160\" condition=\"!String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.2.key))\">Conditional</animation></control>\n                    <control type=\"group\"><width>18</width><height>44</height><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.2.key))</visible></control>\n                    <control type=\"image\"><width>32</width><height>44</height><aspectratio>keep</aspectratio><texture>$INFO[Window(Home).Property(KP.Bar.3.key),special://home/addons/service.kodipersonal.setup/resources/hints/glass/,.png]</texture><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.3.key))</visible><animation effect=\"zoom\" start=\"100\" end=\"122\" center=\"auto\" time=\"32\" kp0-time=\"80\" condition=\"!String.IsEmpty(Window(Home).Property(KP.Bar.3.key)) + String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.3.key))\">Conditional</animation></control>\n                    <control type=\"label\"><width>auto</width><height>44</height><aligny>center</aligny><font>font_mini</font><textcolor>FFFFFFFF</textcolor><label>$INFO[Window(Home).Property(KP.Bar.3.label)]</label><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.3.key))</visible><animation effect=\"fade\" start=\"100\" end=\"72\" time=\"64\" kp0-time=\"160\" condition=\"!String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.3.key))\">Conditional</animation></control>\n                    <control type=\"group\"><width>18</width><height>44</height><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.3.key))</visible></control>\n                    <control type=\"image\"><width>32</width><height>44</height><aspectratio>keep</aspectratio><texture>$INFO[Window(Home).Property(KP.Bar.4.key),special://home/addons/service.kodipersonal.setup/resources/hints/glass/,.png]</texture><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.4.key))</visible><animation effect=\"zoom\" start=\"100\" end=\"122\" center=\"auto\" time=\"32\" kp0-time=\"80\" condition=\"!String.IsEmpty(Window(Home).Property(KP.Bar.4.key)) + String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.4.key))\">Conditional</animation></control>\n                    <control type=\"label\"><width>auto</width><height>44</height><aligny>center</aligny><font>font_mini</font><textcolor>FFFFFFFF</textcolor><label>$INFO[Window(Home).Property(KP.Bar.4.label)]</label><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.4.key))</visible><animation effect=\"fade\" start=\"100\" end=\"72\" time=\"64\" kp0-time=\"160\" condition=\"!String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.4.key))\">Conditional</animation></control>\n                    <control type=\"group\"><width>18</width><height>44</height><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.4.key))</visible></control>\n                    <control type=\"image\"><width>32</width><height>44</height><aspectratio>keep</aspectratio><texture>$INFO[Window(Home).Property(KP.Bar.5.key),special://home/addons/service.kodipersonal.setup/resources/hints/glass/,.png]</texture><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.5.key))</visible><animation effect=\"zoom\" start=\"100\" end=\"122\" center=\"auto\" time=\"32\" kp0-time=\"80\" condition=\"!String.IsEmpty(Window(Home).Property(KP.Bar.5.key)) + String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.5.key))\">Conditional</animation></control>\n                    <control type=\"label\"><width>auto</width><height>44</height><aligny>center</aligny><font>font_mini</font><textcolor>FFFFFFFF</textcolor><label>$INFO[Window(Home).Property(KP.Bar.5.label)]</label><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.5.key))</visible><animation effect=\"fade\" start=\"100\" end=\"72\" time=\"64\" kp0-time=\"160\" condition=\"!String.IsEqual(Window(Home).Property(KP.Bar.flash),Window(Home).Property(KP.Bar.5.key))\">Conditional</animation></control>\n                    <control type=\"group\"><width>18</width><height>44</height><visible>!String.IsEmpty(Window(Home).Property(KP.Bar.5.key))</visible></control>\n                </control>\n            </control>\n    </include>\n\n    <include name=\"Object_Indicator\">\n"
+  },
+  {
+   "name": "buttons on every page",
+   "file": "1080i/MyVideoNav.xml",
+   "marker": "KODIPERSONAL page buttons v2",
+   "find": "        <include>View_Main</include>\n",
+   "replace": "        <include>View_Main</include>\n        <include>KP_ButtonBar</include><!-- KODIPERSONAL page buttons v2 -->\n"
+  },
+  {
+   "name": "descriptions: whole lines only",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL whole lines v1",
+   "find": "                    <wrapmultiline>true</wrapmultiline>\n                    <top>20</top>\n                    <bottom>20</bottom>\n",
+   "replace": "                    <wrapmultiline>true</wrapmultiline>\n                    <top>20</top><!-- KODIPERSONAL whole lines v1 -->\n                    <bottom>24</bottom>\n",
+   "all": true
+  },
+  {
+   "name": "watched mark: no ring when selected",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL watched mark v2",
+   "find": "                <include content=\"Object_Indicator_Selected\" condition=\"$PARAM[selected]\">\n",
+   "replace": "                <include content=\"Object_Indicator_Selected\" condition=\"false\"><!-- KODIPERSONAL watched mark v2 -->\n"
+  },
+  {
+   "name": "film page over what plays: keep watching",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page over v1",
+   "find": "                            <onclick>$VAR[Action_DialogInfo_PlayMedia]</onclick>\n                        </include>\n                        <include content=\"KP_Page_Button\">\n                            <param name=\"id\">4002</param>\n",
+   "replace": "                            <!-- KODIPERSONAL page over v1 -->\n                            <onclick condition=\"[Window.IsVisible(fullscreenvideo) + [String.IsEqual(ListItem.Title,VideoPlayer.Title) | String.IsEqual(ListItem.Title,VideoPlayer.TVShowTitle) | [!String.IsEmpty(ListItem.TVShowTitle) + String.IsEqual(ListItem.TVShowTitle,VideoPlayer.TVShowTitle)]]]\">Close</onclick>\n                            <onclick condition=\"![Window.IsVisible(fullscreenvideo) + [String.IsEqual(ListItem.Title,VideoPlayer.Title) | String.IsEqual(ListItem.Title,VideoPlayer.TVShowTitle) | [!String.IsEmpty(ListItem.TVShowTitle) + String.IsEqual(ListItem.TVShowTitle,VideoPlayer.TVShowTitle)]]]\">$VAR[Action_DialogInfo_PlayMedia]</onclick>\n                        </include>\n                        <include content=\"KP_Page_Button\">\n                            <visible>!Window.IsVisible(fullscreenvideo)</visible>\n                            <param name=\"id\">4002</param>\n"
+  },
+  {
+   "name": "film page over what plays: dark enough to read",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page over v2",
+   "find": "    <include name=\"KP_FilmPage\">\n        <control type=\"group\">\n",
+   "replace": "    <include name=\"KP_FilmPage\">\n        <!-- KODIPERSONAL page over v2 -->\n        <control type=\"image\"><visible>Window.IsVisible(fullscreenvideo)</visible><texture colordiffuse=\"D9000000\">common/white.png</texture></control>\n        <control type=\"group\">\n"
+  },
+  {
+   "name": "film page over what plays: the word",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page over v3",
+   "find": "    <variable name=\"KP_Page_Play\">\n",
+   "replace": "    <variable name=\"KP_Page_Play\">\n        <!-- KODIPERSONAL page over v3 -->\n        <value condition=\"[Window.IsVisible(fullscreenvideo) + [String.IsEqual(ListItem.Title,VideoPlayer.Title) | String.IsEqual(ListItem.Title,VideoPlayer.TVShowTitle) | [!String.IsEmpty(ListItem.TVShowTitle) + String.IsEqual(ListItem.TVShowTitle,VideoPlayer.TVShowTitle)]]]\">Keep watching</value>\n"
+  },
+  {
+   "name": "info in the player: nothing found leaves you in the player",
+   "file": "1080i/Custom_1193_VideoOSDInfo.xml",
+   "marker": "KODIPERSONAL info stays v1",
+   "find": "NumItems,0)\">PreviousMenu</onfocus>",
+   "replace": "NumItems,0)\">Dialog.Close(1193,force)</onfocus><!-- KODIPERSONAL info stays v1: it went back twice, to Home -->"
+  },
+  {
+   "name": "buttons on the search page too",
+   "file": "1080i/Custom_1182_Dialog_Topmenu_Overlay.xml",
+   "marker": "KODIPERSONAL page buttons v3",
+   "find": "KP.Bar.show)) + !$EXP[Exp_Hubs_Window_IsMultiSearch]</visible>",
+   "replace": "KP.Bar.show))</visible><!-- KODIPERSONAL page buttons v3 -->"
+  },
+  {
+   "name": "buttons in the player",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL player buttons v1",
+   "find": "            <include>Animation_OSD_HideForInfoDialog</include>\n            <include>OSD_HideControls</include>\n",
+   "replace": "            <include>Animation_OSD_HideForInfoDialog</include>\n            <include>OSD_HideControls</include>\n            <!-- KODIPERSONAL player buttons v1 -->\n            <control type=\"group\">\n                <visible>!String.IsEmpty(Window(Home).Property(KP.Bar.on))</visible>\n                <control type=\"grouplist\">\n                    <right>80</right><bottom>14</bottom><width>1200</width><height>40</height>\n                    <align>right</align><orientation>horizontal</orientation><itemgap>10</itemgap>\n                    <control type=\"image\"><width>32</width><height>40</height><aspectratio>keep</aspectratio><texture>special://home/addons/service.kodipersonal.setup/resources/hints/glass/a.png</texture></control>\n                    <control type=\"label\"><width>auto</width><height>40</height><aligny>center</aligny><font>font_mini</font><textcolor>CCFFFFFF</textcolor><label>Select</label></control>\n                    <control type=\"group\"><width>18</width><height>40</height></control>\n                    <control type=\"image\"><width>32</width><height>40</height><aspectratio>keep</aspectratio><texture>special://home/addons/service.kodipersonal.setup/resources/hints/glass/b.png</texture></control>\n                    <control type=\"label\"><width>auto</width><height>40</height><aligny>center</aligny><font>font_mini</font><textcolor>CCFFFFFF</textcolor><label>Close</label></control>\n                    <control type=\"group\"><width>18</width><height>40</height></control>\n                    <control type=\"image\"><width>32</width><height>40</height><aspectratio>keep</aspectratio><texture>special://home/addons/service.kodipersonal.setup/resources/hints/glass/x.png</texture></control>\n                    <control type=\"label\"><width>auto</width><height>40</height><aligny>center</aligny><font>font_mini</font><textcolor>CCFFFFFF</textcolor><label>Subtitles</label></control>\n                    <control type=\"group\"><width>18</width><height>40</height></control>\n                    <control type=\"image\"><width>32</width><height>40</height><aspectratio>keep</aspectratio><texture>special://home/addons/service.kodipersonal.setup/resources/hints/glass/menu.png</texture></control>\n                    <control type=\"label\"><width>auto</width><height>40</height><aligny>center</aligny><font>font_mini</font><textcolor>CCFFFFFF</textcolor><label>More</label></control>\n                    <control type=\"group\"><width>18</width><height>40</height></control>\n                </control>\n            </control>\n"
   }
  ]
 }

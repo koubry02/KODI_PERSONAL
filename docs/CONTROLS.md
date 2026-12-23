@@ -70,7 +70,7 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 |---|---|
 | D-pad, OK/A | Move, open. On a tab, A goes into its rows |
 | B / Back | Back. From a row: up to the tab bar. On the tab bar: For You (on For You it does nothing; it never opens the side menu) |
-| X | Options for the selected item (watchlist, watched, trailer, choose source) |
+| X | Film or episode: a short menu (play, choose source, all episodes, watched, details, remove from Continue Watching). Series: its details |
 | Y | Search everything (on YouTube and Live TV: search there). While something plays in the background: open it |
 | View | Home: For You, on the tabs, from anywhere (owner, 2026-12-23). On Home while something plays in the corner: stop it. Aerial starts from its icon and as the screensaver |
 | Menu | The Options menu, same as the sliders icon in the top bar: Surprise me, Playback, Accounts, Phone remote, Settings, Send log, Exit |
@@ -97,7 +97,7 @@ corner. While browsing, B stays Back.
 | OK/A | Show the controls (Pause, Subtitles, Audio, Change source, Next episode, Stop) |
 | Play/Pause | Pause / resume |
 | Left / Right | 10 s back / forward |
-| Up / Down | Show the controls and move through them (Up on Audio, Subtitles or Info opens its panel) |
+| Up / Down | Show the controls and move through them (Up goes to the time line; Skip intro is there while there is one) |
 | Rewind / Fast-forward | 10 s back / 30 s forward |
 | Channel up / down | Next / previous episode |
 | X | The list of subtitle languages |
@@ -133,7 +133,7 @@ corner. While browsing, B stays Back.
 ## Button bar
 
 The bar at the bottom shows only what matters right now (see TODO Phase 2):
-default A Select, B Back, X Options, Y Search; background play adds Y Now
+default A Select, B Back, X More, Y Search, also on series pages, lists and search; background play adds Y Now
 playing and, on Home, View Stop (View Home on the other tabs); Live TV shows Y Last channel; the guide shows X Remind
 me and Y Now; Surprise me shows Y Another one. The player shows no bar.
 

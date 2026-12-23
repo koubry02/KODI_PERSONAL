@@ -14,7 +14,7 @@ import xbmcgui
 import xbmcplugin
 import xbmcvfs
 
-FORMAT = 2
+FORMAT = 3
 END = b'#KP'            # a copy cut short by a power cut lacks it; never read such a one
 FOLDER = 'special://profile/addon_data/service.kodipersonal.setup/rows/'
 

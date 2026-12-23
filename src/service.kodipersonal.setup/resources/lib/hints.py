@@ -27,6 +27,9 @@ import xbmcgui
 HOME_WINDOW = 10000
 # Skin custom windows get 10000 added to their id: Custom_1101_*.xml is 11101.
 HUB_WINDOWS = frozenset([HOME_WINDOW] + list(range(11101, 11110)))
+SEARCH = 11105
+VIDEOS = 10025       # seasons, episodes, lists: the bar is in the page itself
+BAR_WINDOWS = HUB_WINDOWS | {VIDEOS}
 
 IDLE_HIDE_SECONDS = 8
 
@@ -61,7 +64,16 @@ def _focus_id():
         return 0
 
 
-def _a_label(window_id, focus):
+def selected():
+    """Where the selected title is read. On a series page the episodes are a
+    row of their own; plain ListItem is the season there."""
+    focus = _focus_id()
+    if 530 <= focus <= 539 and xbmcgui.getCurrentWindowId() == VIDEOS:
+        return 'Container({}).ListItem.'.format(focus)
+    return 'ListItem.'
+
+
+def _a_label(window_id, focus, item='ListItem.'):
     if focus == TAB_BAR:
         return 'Open'
     if focus == ROW_NAMES:
@@ -70,22 +82,41 @@ def _a_label(window_id, focus):
         return 'Watch'
     if window_id == 11104:
         return 'Play'
-    kind = xbmc.getInfoLabel('ListItem.DBType')
+    kind = xbmc.getInfoLabel(item + 'DBType')
     if kind in ('tvshow', 'season', 'set'):
         return 'Open'
     # Same rule as the skin patch "A on a new film opens its page".
     if kind in ('movie', 'episode'):
-        if xbmc.getInfoLabel('ListItem.PercentPlayed') not in ('', '0'):
+        if xbmc.getInfoLabel(item + 'PercentPlayed') not in ('', '0'):
             return 'Resume'
         return 'Play' if kind == 'episode' else 'Open'
-    if xbmc.getInfoLabel('ListItem.Property(IsPlayable)').lower() == 'true':
+    if xbmc.getInfoLabel(item + 'Property(IsPlayable)').lower() == 'true':
         return 'Play'
     return 'Select'
+
+
+def _page_items(playing_behind):
+    """Seasons, episodes and lists."""
+    item = selected()
+    kind = xbmc.getInfoLabel(item + 'DBType')
+    items = [('a', 'Episodes' if kind == 'season' else _a_label(VIDEOS, _focus_id(), item)), ('b', 'Back')]
+    if kind in ('movie', 'episode', 'tvshow'):
+        items.append(('x', 'Details' if kind == 'tvshow' else 'More'))
+    items.append(('y', 'Now playing' if playing_behind else 'Search'))
+    return tuple(items + [('view', 'Home')])
 
 
 def wanted_items(playing_behind, window_id=None):
     """The bar for what is focused now. Only buttons that do something here,
     each named for what it does."""
+    if window_id == VIDEOS:
+        return _page_items(playing_behind)
+    if window_id == SEARCH:
+        kind = xbmc.getInfoLabel('ListItem.DBType')
+        items = [('a', _a_label(window_id, _focus_id()) if kind else 'Select'), ('b', 'Back')]
+        if kind in ('movie', 'episode', 'tvshow'):
+            items.append(('x', 'Details' if kind == 'tvshow' else 'More'))
+        return tuple(items + [('view', 'Home')])
     focus = _focus_id()
     on_tabs = focus == TAB_BAR
     on_item = not on_tabs and focus != ROW_NAMES and bool(xbmc.getInfoLabel('ListItem.Label'))
@@ -97,7 +128,8 @@ def wanted_items(playing_behind, window_id=None):
     elif window_id != HOME_WINDOW:
         items.append(('b', 'For You'))             # B on another tab: For You
     if on_item:
-        items.append(('x', 'More'))                # context menu of the title
+        show = xbmc.getInfoLabel('ListItem.DBType') == 'tvshow'
+        items.append(('x', 'Details' if show else 'More'))      # card_menu.py
     items.append(('y', 'Now playing' if playing_behind else
                   SEARCH_LABEL.get(window_id, 'Search')))
     if window_id != HOME_WINDOW:
@@ -202,16 +234,28 @@ class ButtonHints(object):
         except Exception:
             return True
 
+    def _search_open(self, window):
+        """The search page is a window of another add-on; asked once per window
+        (the question makes Kodi's drawing wait)."""
+        if getattr(self, 'asked', None) is None or self.asked[0] != window or time.time() - self.asked[1] > 3:
+            self.asked = (window, time.time(), xbmc.getCondVisibility(
+                'Window.IsActive(script-skinvariables-multisearch-generated.xml)'))
+        return self.asked[2]
+
     def tick(self):
         try:
             window_id = xbmcgui.getCurrentWindowId()
             self._guess_press(window_id)
-            if window_id not in HUB_WINDOWS and self.home.getProperty('KP.Bar.title'):
+            dialog_up = blocking_dialog()   # the bar describes the screen behind it
+            if window_id >= 13000 and self._search_open(window_id):
+                window_id = SEARCH
+            if window_id not in BAR_WINDOWS and self.home.getProperty('KP.Bar.title'):
                 self._set('title', '')
-            if not self._enabled() or window_id not in HUB_WINDOWS:
+            on = self._enabled()
+            self._set('on', '1' if on else '')
+            if not on or window_id not in BAR_WINDOWS:
                 self._set('show', '')
                 return
-            dialog_up = blocking_dialog()   # the bar describes the screen behind it
             idle = xbmc.getGlobalIdleTime() >= IDLE_HIDE_SECONDS
             self._why('dialog {}'.format(dialog_up) if dialog_up else
                       'idle' if idle else 'shown on {}'.format(window_id))
