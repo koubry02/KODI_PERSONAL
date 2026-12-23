@@ -29,6 +29,8 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import kstate
+
 ADDON = xbmcaddon.Addon()
 ADDON_ID = ADDON.getAddonInfo('id')
 ADDON_VERSION = ADDON.getAddonInfo('version')
@@ -58,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.50'
+SERVICE_VERSION = '1.0.51'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -3213,9 +3215,9 @@ def _safe_to_reload_skin():
         pass
     if xbmc.getSkinDir() != AF3_ID:
         return False, 'AF3 is not the active skin'
-    if not xbmc.getCondVisibility('Window.IsActive(home)'):
+    if not kstate.on_home():
         return False, 'Home is not the active window'
-    if xbmc.getCondVisibility('System.HasActiveModalDialog'):
+    if kstate.dialog_open():
         return False, 'a dialog is open'
     if not xbmc.getCondVisibility('System.IdleTime({})'.format(MENU_HEAL_IDLE_SECONDS)):
         return False, 'the remote was used in the last {} seconds'.format(MENU_HEAL_IDLE_SECONDS)
@@ -3427,7 +3429,7 @@ MAINTENANCE_IDLE_SECONDS = 120
 def _maintenance_may_run():
     # Maintenance reads and rewrites skin and add-on files and blocks the service
     # loop, so it waits until nothing plays and nobody is pressing buttons.
-    return not xbmc.getCondVisibility('Player.HasMedia') and \
+    return not kstate.has_media() and \
         xbmc.getGlobalIdleTime() >= MAINTENANCE_IDLE_SECONDS
 
 
@@ -3621,8 +3623,8 @@ def main():
         if monitor.idle(1):
             break
         update_playing_release(release_player, release_home)
-        if not home_ready_logged and xbmc.getCondVisibility('Window.IsActive(home)') \
-                and not xbmc.getCondVisibility('System.HasActiveModalDialog'):
+        if not home_ready_logged and kstate.on_home() \
+                and not kstate.dialog_open():
             home_ready_logged = True
             log('Startup timing: Home idle {:.1f} s after the service started.'.format(
                 time.time() - SERVICE_STARTED_AT))
@@ -3696,7 +3698,7 @@ def main():
             hourly_maintenance(monitor)
             last_maintenance = time.time()
         if not livetv_started and time.time() - loop_started > 90 \
-                and not xbmc.getCondVisibility('Player.HasMedia'):   # it restarts Live TV
+                and not kstate.has_media():   # it restarts Live TV
             # First live-only playlist without waiting for the hourly pass.
             livetv_started = True
             try:

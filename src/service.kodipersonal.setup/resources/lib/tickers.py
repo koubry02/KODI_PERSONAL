@@ -21,6 +21,8 @@ import time
 import xbmc
 import xbmcgui
 
+from resources.lib import kstate
+
 
 def _blocking():
     from resources.lib.hints import blocking_dialog
@@ -42,8 +44,7 @@ class PauseWhenMinimised(object):
 
     @staticmethod
     def _movie_or_episode():
-        if xbmc.getCondVisibility('PVR.IsPlayingTV') or \
-                xbmc.getCondVisibility('VideoPlayer.Content(livetv)'):
+        if kstate.live_tv():
             return False
         try:
             path = xbmc.Player().getPlayingFile()
@@ -57,12 +58,12 @@ class PauseWhenMinimised(object):
             'jacktook' in path or 'real-debrid' in path or 'torbox' in path
 
     def tick(self):
-        full = xbmc.getCondVisibility('Window.IsActive(fullscreenvideo)')
+        full = kstate.fullscreen_video()
         left = self.was_full and not full
         self.was_full = full
         if not left or not _on(self.addon, 'pause_when_minimised'):
             return
-        if xbmc.getCondVisibility('Player.HasVideo') and \
+        if kstate.has_video() and \
                 not xbmc.getCondVisibility('Player.Paused') and self._movie_or_episode():
             xbmc.executebuiltin('PlayerControl(Play)')
             self.log('Pause when minimised: paused.')
@@ -96,9 +97,9 @@ class NewEpisodesNotice(object):
         # without a Trakt sign-in pops up a sign-in error (found in testing).
         if self.addon.getSetting('setup_done') != 'true' or not _trakt_linked():
             return
-        on_home = xbmc.getCondVisibility('Window.IsActive(home)') and \
+        on_home = kstate.on_home() and \
             not _blocking() and \
-            not xbmc.getCondVisibility('Player.HasMedia')
+            not kstate.has_media()
         if not on_home:
             self.home_since = None
             return
@@ -148,7 +149,7 @@ class YouTubeAutoplay(object):
 
     @staticmethod
     def _youtube_playing():
-        if not xbmc.getCondVisibility('Player.HasVideo'):
+        if not kstate.has_video():
             return False
         path = xbmc.getInfoLabel('Player.FilenameAndPath')
         return 'youtube' in path or 'googlevideo' in path
@@ -170,7 +171,7 @@ class YouTubeAutoplay(object):
         if not _on(self.addon, 'youtube_autoplay', True):
             self.queue, self.active = [], False
             return
-        if not xbmc.getCondVisibility('Window.IsActive(fullscreenvideo)'):
+        if not kstate.fullscreen_video():
             focused = xbmc.getInfoLabel('ListItem.FileNameAndPath')
             if 'plugin.video.youtube' in focused and focused != self.focused:
                 self.focused = focused
@@ -241,7 +242,7 @@ class PosterGlow(object):
         self.home = xbmcgui.Window(10000)
 
     def tick(self):
-        if xbmcgui.getCurrentWindowId() not in HUBS or xbmc.getCondVisibility('Player.HasVideo'):
+        if xbmcgui.getCurrentWindowId() not in HUBS or kstate.has_video():
             return
         art = xbmc.getInfoLabel('ListItem.Art(poster)') or xbmc.getInfoLabel('ListItem.Art(thumb)')
         if not art:
@@ -332,8 +333,12 @@ class EmptyTab(object):
     def _filled(window):
         if window == 11106:
             return xbmc.getCondVisibility('PVR.HasTVChannels')
-        return any(xbmc.getCondVisibility('Integer.IsGreater(Container({0}).NumItems,0) | '
-                                          'Container({0}).IsUpdating'.format(n)) for n in range(501, 510))
+        return any(kstate.items(n) for n in range(501, 510))
+
+    @staticmethod
+    def _loading():
+        return xbmc.getCondVisibility(' | '.join(
+            'Container({}).IsUpdating'.format(n) for n in range(501, 510)))
 
     def tick(self):
         window = xbmcgui.getCurrentWindowId()
@@ -342,14 +347,14 @@ class EmptyTab(object):
             self._show('', '')
         if window != 10000 and not 11101 <= window <= 11104 and window != 11106:
             return
-        if xbmc.getCondVisibility('System.HasActiveModalDialog | Window.IsVisible(movieinformation)'):
+        if kstate.dialog_open() and _blocking():
             self._show('', '')        # a film's page or a menu is on top
             self.since = time.time()
             return
         if self._filled(window):
             self._show('', '')
             self.since = time.time()
-        elif time.time() - self.since >= self.WAIT:
+        elif time.time() - self.since >= self.WAIT and not (window != 11106 and self._loading()):
             self._show(*self.TEXT.get(window, self.OTHER))
 
 
@@ -460,7 +465,7 @@ class SubtitlesAuto(object):
         xbmc.executebuiltin('ActivateWindow(subtitlesearch)')
 
     def tick(self):
-        if not xbmc.getCondVisibility('Player.HasVideo'):
+        if not kstate.has_video():
             self.file, self.done, self.last = None, True, None
             return
         try:
@@ -471,7 +476,7 @@ class SubtitlesAuto(object):
             self.file, self.started_at, self.done, self.last = current, time.time(), False, None
             self.searching = False
             return
-        if xbmc.getCondVisibility('PVR.IsPlayingTV') or xbmc.getCondVisibility('VideoPlayer.Content(livetv)'):
+        if kstate.live_tv():
             return
         if not self.done:
             if time.time() - self.started_at >= self.SETTLE:
@@ -527,7 +532,7 @@ class AudioAuto(object):
         self.player, self.file, self.tries = xbmc.Player(), None, 0
 
     def tick(self):
-        if not xbmc.getCondVisibility('Player.HasVideo'):
+        if not kstate.has_video():
             self.file = None
             return
         try:
@@ -539,7 +544,7 @@ class AudioAuto(object):
         if not self.tries:
             return
         self.tries -= 1
-        if xbmc.getCondVisibility('PVR.IsPlayingTV') or 'youtube' in current or 'googlevideo' in current:
+        if kstate.live_tv() or 'youtube' in current or 'googlevideo' in current:
             self.tries = 0
             return
         result = (self.jsonrpc('Player.GetProperties', {
@@ -591,7 +596,7 @@ class NoFileNames(object):
         self.log, self.player, self.seen = log, xbmc.Player(), None
 
     def tick(self):
-        if not xbmc.getCondVisibility('Player.HasVideo'):
+        if not kstate.has_video():
             self.seen = None
             return
         shown = xbmc.getInfoLabel('VideoPlayer.Title') or xbmc.getInfoLabel('Player.Title')
@@ -599,7 +604,7 @@ class NoFileNames(object):
             return
         self.seen = shown
         title = clean_title(shown)
-        if not title or xbmc.getCondVisibility('VideoPlayer.Content(livetv)') or \
+        if not title or kstate.live_tv() or \
                 'youtube' in self.player.getPlayingFile():
             return
         item = self.player.getPlayingItem()
@@ -702,12 +707,12 @@ class PlayStartCover(object):
             else:
                 self._look()
             return
-        if xbmc.getCondVisibility('Player.HasVideo'):
+        if kstate.has_video():
             if self.win is None:
                 self._end()          # a background pre-fetch during playback
                 return
             self.video_since = self.video_since or now
-            if xbmc.getCondVisibility('Window.IsActive(fullscreenvideo)') or \
+            if kstate.fullscreen_video() or \
                     now - self.video_since > self.FULLSCREEN_WAIT:
                 self._end()
             return

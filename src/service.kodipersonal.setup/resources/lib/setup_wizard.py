@@ -25,6 +25,8 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import kstate
+
 READY, TODO, ATTENTION = 'ready', 'todo', 'attention'
 STATE_WORD = {READY: 'Ready', TODO: 'To do', ATTENTION: 'Check'}
 STATE_COLOUR = {READY: 'FF66BB6A', TODO: 'B3FFFFFF', ATTENTION: 'FFE8AA28'}
@@ -614,9 +616,14 @@ class SetupWizard(object):
         self.log = log
         self.media = media_dir
         self.pending = addon.getSetting('setup_done') != 'true'
+        self.born = time.time()
         self.requested = False
 
     def suppress_af3_wizard(self):
+        # The skin edits keep it from opening; this is the belt to those braces.
+        if time.time() < getattr(self, 'look_again', 0):
+            return
+        self.look_again = time.time() + (2 if time.time() - self.born < 60 else 60)
         if xbmc.getCondVisibility('Skin.HasSetting(SetupWizard.Pending)'):
             # On the owner's Kodi 21 the reset did not hold, and this wrote the
             # skin's settings every second. Try the other way, then once a minute.
@@ -637,9 +644,9 @@ class SetupWizard(object):
         self.requested = True
 
     def _ready(self):
-        on_home = getattr(self, 'requested', False) or xbmc.getCondVisibility('Window.IsActive(home)')
+        on_home = getattr(self, 'requested', False) or kstate.on_home()
         return (on_home
-                and not xbmc.getCondVisibility('System.HasActiveModalDialog')
+                and not kstate.dialog_open()
                 and not xbmc.getCondVisibility('Window.IsVisible({})'.format(self.AF3_WIZARD)))
 
     def tick(self):

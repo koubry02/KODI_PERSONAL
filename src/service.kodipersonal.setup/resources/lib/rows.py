@@ -22,7 +22,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import plottext, ratings, rowdraw
+from resources.lib import kstate, plottext, ratings, rowdraw
 
 ADDON_ID = 'service.kodipersonal.setup'
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -287,8 +287,8 @@ class Keeper(object):
         for _ in range(20):
             if self.monitor.waitForAbort(0.2):
                 return False
-            if xbmc.getCondVisibility('Player.HasVideo'):
-                while xbmc.getCondVisibility('Player.HasVideo'):
+            if kstate.has_video():
+                while kstate.has_video():
                     if self.monitor.waitForAbort(2):
                         return False
             if xbmc.getGlobalIdleTime() >= 1:

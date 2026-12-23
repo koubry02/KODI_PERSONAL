@@ -20,6 +20,8 @@ from urllib.parse import urlencode
 import xbmc
 import xbmcgui
 
+from resources.lib import kstate
+
 JACKTOOK = 'plugin://plugin.video.jacktook/'
 SLEEP_ALARM = 'kodipersonal_sleep'
 STOP_AFTER_PROPERTY = 'kodipersonal.stop_after'
@@ -56,10 +58,9 @@ class PlayerMenu(object):
 
     def _now(self):
         """Describe what is playing, or None for nothing / Live TV."""
-        if not xbmc.getCondVisibility('Player.HasVideo'):
+        if not kstate.has_video():
             return None
-        if xbmc.getCondVisibility('VideoPlayer.Content(livetv)') or \
-                xbmc.getCondVisibility('PVR.IsPlayingTV'):
+        if kstate.live_tv():
             return None
         try:
             path = xbmc.Player().getPlayingFile()
@@ -192,7 +193,7 @@ class PlayerMenu(object):
 
     def tracks(self, kind):
         """The languages of this video. A picks and closes, B closes."""
-        if not xbmc.getCondVisibility('Player.HasVideo'):
+        if not kstate.has_video():
             return
         from resources.lib import ui
         have = self._tracks()
@@ -322,7 +323,7 @@ class PlayerMenu(object):
         if not stop_after and not sleep:
             self.quiet_since = None
             return
-        if not xbmc.getCondVisibility('Player.HasVideo'):
+        if not kstate.has_video():
             self.quiet_since = self.quiet_since or time.time()
             quiet = time.time() - self.quiet_since
             if stop_after and quiet > AFTER_EPISODE:
