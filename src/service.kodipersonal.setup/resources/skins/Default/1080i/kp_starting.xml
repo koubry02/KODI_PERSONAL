@@ -4,16 +4,27 @@
     <animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
     <animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
     <controls>
-        <control type="image"><width>1920</width><height>1080</height>
-            <texture colordiffuse="FF0B0B0D">kp/white.png</texture></control>
-        <control type="image"><width>1920</width><height>1080</height>
-            <texture colordiffuse="$INFO[Window(Home).Property(kodipersonal.glow)]">kp/glow.png</texture></control>
-        <control type="label"><left>160</left><top>470</top><width>1600</width><height>80</height><align>center</align>
-            <font>font_title_midi</font><textcolor>FFFFFFFF</textcolor>
-            <label>$INFO[Window(Home).Property(kodipersonal.starting_title)]</label></control>
-        <control type="label"><left>160</left><top>560</top><width>1600</width><height>40</height><align>center</align>
-            <font>font_mini</font><textcolor>99FFFFFF</textcolor>
-            <animation effect="fade" start="100" end="35" time="900" pulse="true" condition="true">Conditional</animation>
-            <label>Starting playback</label></control>
+        <control type="group">
+            <control type="image"><width>1920</width><height>1080</height>
+                <texture colordiffuse="FF000000">kp/white.png</texture></control>
+            <control type="image"><width>1920</width><height>1080</height>
+                <aspectratio>scale</aspectratio><fadetime>250</fadetime>
+                <texture background="true" colordiffuse="4DFFFFFF">$INFO[Window(Home).Property(kodipersonal.starting_fanart)]</texture>
+                <animation effect="zoom" start="104" end="100" center="960,540" time="6000" tween="sine" easing="out">WindowOpen</animation></control>
+            <control type="group">
+                <animation effect="fade" start="100" end="45" time="1100" tween="sine" easing="inout" pulse="true" condition="true">Conditional</animation>
+                <control type="image"><left>640</left><top>420</top><width>640</width><height>240</height>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <texture background="true" colordiffuse="D9FFFFFF">$INFO[Window(Home).Property(kodipersonal.starting_logo)]</texture></control>
+                <control type="label"><left>260</left><top>490</top><width>1400</width><height>100</height><align>center</align><aligny>center</aligny>
+                    <font>font_title_midi</font><textcolor>D9FFFFFF</textcolor>
+                    <label>$INFO[Window(Home).Property(kodipersonal.starting_title)]</label>
+                    <visible>String.IsEmpty(Window(Home).Property(kodipersonal.starting_logo))</visible></control>
+            </control>
+        </control>
+        <control type="label"><left>0</left><top>960</top><width>1920</width><height>40</height><align>center</align><aligny>center</aligny>
+            <font>font_mini</font><textcolor>80FFFFFF</textcolor>
+            <animation effect="fade" start="0" end="100" delay="9000" time="600">WindowOpen</animation>
+            <label>Still looking. B to stop</label></control>
     </controls>
 </window>

@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.47'
+SERVICE_VERSION = '1.0.48'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -1978,17 +1978,28 @@ def apply_screensaver():
 
 # Arctic Fuse 3's loading screen ("Arctic Fuse, Loading Widgets...") is the
 # dialog Custom_1198_Dialog_Startup.xml. Its <controls> block is replaced with
-# Kodi's own startup picture, still, plus a small spinning circle bottom right
-# (owner, 2026-12-22), so Kodi's splash and the skin's loading screen look like
-# one. The <visible> conditions are kept, so it appears and disappears exactly
+# our own quiet start screen (owner, 2026-12-23: tasteful, seems quick, not the
+# default logo). The <visible> conditions are kept, so it appears and disappears exactly
 # when AF3 decides. The patch carries a marker, keeps AF3's original once in the
 # service profile, and is re-applied after an AF3 update replaces the file.
 # Takes effect from the next Kodi start.
 AF3_LOADING_RELPATH = os.path.join('1080i', 'Custom_1198_Dialog_Startup.xml')
 AF3_LOADING_BACKUP = 'Custom_1198_Dialog_Startup.af3-original.xml'
 AF3_LOADING_ANY = '<!-- KODIPERSONAL loading screen'
-AF3_LOADING_MARKER = AF3_LOADING_ANY + ' v2 -->'
-KODI_SPLASHES = ('special://xbmc/media/splash.jpg', 'special://xbmc/media/splash.png')
+AF3_LOADING_MARKER = AF3_LOADING_ANY + ' v3 -->'
+# Three bars that light up one after the other, on black. The dim ones are in
+# branding/splash.png too, which Kodi shows first, so the two look like one.
+# (kp0-time keeps these times out of the skin-wide speed-up in skinpatch.py.)
+_BAR = """
+        <control type="image">
+            <left>{x}</left><top>480</top><width>64</width><height>120</height>
+            <texture>special://home/addons/service.kodipersonal.setup/resources/branding/bar.png</texture>
+            <animation type="Conditional" condition="true" loop="true">
+                <effect type="fade" start="16" end="92" delay="{up}" kp0-delay="{up}" time="130" kp0-time="130" tween="sine" easing="out" />
+                <effect type="fade" start="100" end="17" delay="{down}" kp0-delay="{down}" time="420" kp0-time="420" tween="sine" easing="inout" />
+                <effect type="fade" start="100" end="100" delay="960" kp0-delay="960" time="20" kp0-time="20" />
+            </animation>
+        </control>"""
 AF3_LOADING_CONTROLS = """<controls>
         """ + AF3_LOADING_MARKER + """
         <control type="image">
@@ -1997,23 +2008,8 @@ AF3_LOADING_CONTROLS = """<controls>
             <width>100%</width>
             <height>100%</height>
             <texture colordiffuse="ff000000">common/white.png</texture>
-        </control>
-        <control type="image">
-            <left>0</left>
-            <top>0</top>
-            <width>100%</width>
-            <height>100%</height>
-            <aspectratio>scale</aspectratio>
-            <texture>@SPLASH@</texture>
-        </control>
-        <control type="image">
-            <right>80</right>
-            <bottom>80</bottom>
-            <width>56</width>
-            <height>56</height>
-            <texture>special://home/addons/service.kodipersonal.setup/resources/branding/spinner.png</texture>
-            <animation effect="rotate" start="0" end="-360" center="auto" time="1000" loop="true" condition="true">Conditional</animation>
-        </control>
+        </control>""" + ''.join(_BAR.format(x=876 + i * 52, up=i * 110, down=i * 110 + 130)
+                                for i in range(3)) + """
     </controls>"""
 
 
@@ -2043,8 +2039,7 @@ def patch_af3_loading_screen():
                 fh.write(data)
     except Exception as exc:
         log('Loading screen: could not save AF3 original: {}'.format(exc), xbmc.LOGWARNING)
-    splash = next((s for s in KODI_SPLASHES if xbmcvfs.exists(s)), KODI_SPLASHES[0])
-    new_text = text[:match.start()] + AF3_LOADING_CONTROLS.replace('@SPLASH@', splash) \
+    new_text = text[:match.start()] + AF3_LOADING_CONTROLS \
         + text[match.end():]
     tmp = path + '.kodipersonal.tmp'
     try:
@@ -2059,7 +2054,7 @@ def patch_af3_loading_screen():
         except Exception:
             pass
         return False
-    log('Loading screen: Kodi logo with a spinning circle (from the next Kodi start).')
+    log('Loading screen: three moving bars on black (from the next Kodi start).')
     return True
 
 
@@ -2661,6 +2656,11 @@ BRANDING_IMAGES = (
      'blank.png'),
     ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', 'media', 'jtk_fanart.png'),
      'dark.png'),
+    # Its waiting screens: see through to our own while that is up, else the same look.
+    ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', '1080i', 'resolver.xml'),
+     'jacktook_resolver.xml'),
+    ('plugin.video.jacktook', os.path.join('resources', 'skins', 'Default', '1080i', 'search_status.xml'),
+     'jacktook_search_status.xml'),
 )
 BRANDING_DIR = os.path.join(ADDON_PATH, 'resources', 'branding')
 
@@ -3029,20 +3029,19 @@ def patch_af3_home_back():
 
 
 def apply_splash():
-    # Kodi's own startup picture stays (owner, 2026-12-22). Up to 1.0.38 the
-    # build wrote its own splash.png and a logo copy; remove those once.
-    if not ADDON.getSetting('splash_logo_hash'):
-        return
-    for target in (SPLASH_DEST_PNG, LOADING_LOGO_DEST):
-        path = xbmcvfs.translatePath(target)
+    """Kodi's first picture is the still version of our start screen (owner,
+    2026-12-23). Kodi looks in special://home/media before its own."""
+    data = _read_bytes(os.path.join(ADDON_PATH, 'resources', 'branding', 'splash.png'))
+    if data:
+        dest = xbmcvfs.translatePath(SPLASH_DEST_PNG)
+        if _read_bytes(dest) != data:
+            _copy_if_different(data, os.path.dirname(dest), dest, 'Start picture')
+    old = xbmcvfs.translatePath(LOADING_LOGO_DEST)
+    if os.path.exists(old):
         try:
-            if os.path.exists(path):
-                os.remove(path)
-                log('Startup splash: removed {}; Kodi shows its own logo.'.format(target))
-        except Exception as exc:
-            log('Startup splash: could not remove {}: {}'.format(target, exc), xbmc.LOGWARNING)
-            return
-    ADDON.setSetting('splash_logo_hash', '')
+            os.remove(old)
+        except OSError as exc:
+            log('Start picture: could not remove {}: {}'.format(old, exc), xbmc.LOGWARNING)
 
 
 KEYMAP_NAME = 'kodipersonal.xml'
