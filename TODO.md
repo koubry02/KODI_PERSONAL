@@ -39,12 +39,14 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.46**, repository add-on **2.0.2**,
+- Service `service.kodipersonal.setup` **1.0.47**, repository add-on **2.0.2**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
   Jacktook 1.24.0 (`python3 _tools/check_updates.py`, weekly on GitHub).
-- The owner's Xbox ran Kodi 22.0-RC2 (Python 3.14). The build runs on Kodi 21 too.
+- The owner's Xbox runs **Kodi 21.2, Python 3.8.15** since the reinstall of 2026-12-22 (it ran
+  22.0-RC2 before). Check every Python line against 3.8 (`_tools/stub`, run with 3.8). Kodi on the
+  Xbox also refuses `ctypes`, `os.fsync`, `platform.*` (it starts a program) and `Path.resolve()`.
 - What it does for the user: `README.md`. Each version: `<news>` in the service's
   `addon.xml`.
 - How it holds together:
@@ -63,7 +65,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.46 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.47 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.

@@ -58,7 +58,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.46'
+SERVICE_VERSION = '1.0.47'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2119,6 +2119,14 @@ def patch_af3_search_back():
 # is skipped (the add-on changed), never forced. Python files are compiled
 # before they replace the original, and their bytecode is dropped.
 BRANDING_TEXT = (
+    # The skin's own Welcome wizard: never asked for, never opened (owner,
+    # 2026-12-23; switching it off each time did not hold on Kodi 21).
+    (AF3_ID, (
+        (os.path.join('shortcuts', 'skinvariables-startup.json'),
+         '"Skin.SetBool(SetupWizard.Pending)"', '"Skin.Reset(SetupWizard.Pending)"'),
+        (os.path.join('shortcuts', 'skinvariables-build-templates.json'),
+         '"Skin.HasSetting(SetupWizard.Pending)"', '"Skin.HasSetting(KP.NoWelcomeWizard)"'),
+    )),
     # Fast search with suggestions: everything is in resources/lib/quicksearch.py.
     # One guarded line, so an update of the add-on can at worst bring back the
     # normal search.
@@ -2144,6 +2152,13 @@ BRANDING_TEXT = (
     # 2026-12-23). The next row loads it. Tell only when it keeps failing for 3
     # minutes; a load that works clears the mark.
     ('plugin.video.themoviedb.helper', (
+        # Windows refuses resolve() to apps on the console: its hourly upkeep died.
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'collections', 'database.py'),
+         'Path(__file__).resolve()', 'Path(__file__).absolute()'),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'collections', 'runtime_database.py'),
+         'Path(filename).resolve()', 'Path(filename).absolute()'),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'collections', 'runtime_database.py'),
+         'self.filename.resolve()', 'Path(self.filename).absolute()'),
         (os.path.join('resources', 'tmdbhelper', 'lib', 'script', 'sync', 'provider_errors.py'),
          "        if get_property(self.notification_property):\n"
          "            return False\n"
@@ -2160,6 +2175,40 @@ BRANDING_TEXT = (
          "        return True\n"),
     )),
     ('plugin.video.jacktook', (
+        # Kodi 21 on the Xbox (owner's log, 2026-12-23): Python 3.8, and Windows
+        # calls that apps on the console do not get.
+        # Play stopped with an error: 1.0.42 to 1.0.46 put this line there.
+        (os.path.join('lib', 'search.py'),
+         '    def __exit__(self, *_error):\n'
+         '        self.shutdown(wait=False, cancel_futures=True)\n'
+         '        return False\n',
+         '    def __exit__(self, *_error):\n'
+         '        try:\n'
+         '            self.shutdown(wait=False, cancel_futures=True)\n'
+         '        except TypeError:             # Kodi 21 has Python 3.8\n'
+         '            self.shutdown(wait=False)\n'
+         '        return False\n'),
+        # The background part (Trakt, updates) did not start.
+        (os.path.join('lib', 'torrserver_builtin', '_backends.py'),
+         '\nimport ctypes\nimport os\n',
+         '\ntry:  # KODIPERSONAL xbox\n    import ctypes\nexcept (ImportError, OSError):\n'
+         '    ctypes = None\nimport os\n'),
+        (os.path.join('lib', 'torrserver_builtin', '_backends.py'),
+         'def platform_key():\n    system = ',
+         'def platform_key():\n    if os.name == "nt":  # KODIPERSONAL xbox\n        return None\n    system = '),
+        (os.path.join('lib', 'utils', 'general', 'utils.py'),
+         '        return True\n    machine = platform.machine().lower()\n    if "ANDROID_STORAGE" in os.environ:\n',
+         '        return True\n    if os.name == "nt":  # KODIPERSONAL xbox\n        return False\n'
+         '    machine = platform.machine().lower()\n    if "ANDROID_STORAGE" in os.environ:\n'),
+        # Nothing it saved (history, chosen sources) reached the disk.
+        (os.path.join('lib', 'db', 'pickle_db.py'),
+         '                    f.flush()\n                    os.fsync(f.fileno())\n',
+         '                    f.flush()\n                    if hasattr(os, "fsync"):  # KODIPERSONAL xbox\n'
+         '                        os.fsync(f.fileno())\n'),
+        (os.path.join('lib', 'services', 'maintenance.py'),
+         'Path(path).resolve().as_uri()', 'Path(path).absolute().as_uri()'),
+        (os.path.join('lib', 'api', 'trakt', 'base_cache.py'),
+         '            path = path.resolve()\n', '            path = path.absolute()\n'),
         # Mark the moment a source starts resolving: the service covers the
         # screen until the first frame, so Home never flashes in between.
         (os.path.join('lib', 'utils', 'player', 'utils.py'),
@@ -2331,7 +2380,10 @@ BRANDING_TEXT = (
          '    """Does not wait for lookups that were left behind."""\n'
          '\n'
          '    def __exit__(self, *_error):\n'
-         '        self.shutdown(wait=False, cancel_futures=True)\n'
+         '        try:\n'
+         '            self.shutdown(wait=False, cancel_futures=True)\n'
+         '        except TypeError:             # Kodi 21 has Python 3.8\n'
+         '            self.shutdown(wait=False)\n'
          '        return False\n'
          '\n'
          '\n'
@@ -3536,6 +3588,12 @@ def main():
                 surprise.open()
             except Exception as exc:
                 log('Surprise me: failed: {}'.format(exc), xbmc.LOGERROR)
+        if monitor.take('send_log'):
+            try:
+                from resources.lib import sendlog
+                sendlog.run(log)
+            except Exception as exc:
+                log('Send log: failed: {}'.format(exc), xbmc.LOGERROR)
         for request in [r for r in list(monitor.requests) if r.startswith('options.')]:
             monitor.take(request)
             try:
