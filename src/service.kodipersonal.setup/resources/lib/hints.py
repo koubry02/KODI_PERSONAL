@@ -159,6 +159,7 @@ class ButtonHints(object):
         self.addon = addon
         self.log = log
         self.home = xbmcgui.Window(HOME_WINDOW)
+        self.fresh = 0          # when "Play from beginning" was last selected
         global ACTIVE
         ACTIVE = self
 
@@ -228,6 +229,20 @@ class ButtonHints(object):
         if key:
             self.flash(key)
 
+    def _from_the_start(self, dialog):
+        """Is "Play from beginning" being picked? The source add-on goes on from
+        Trakt's place whatever was picked; this tells it (kodipersonal.fresh)."""
+        if dialog == 10106:
+            picked = xbmc.getInfoLabel('System.CurrentControl') == xbmc.getLocalizedString(12021)
+            self.fresh = time.time() if picked else 0
+        elif not self.fresh:
+            return
+        elif time.time() - self.fresh > 3 and not self.home.getProperty('kodipersonal.starting'):
+            self.fresh = 0                      # B, not A; or it plays by now
+        value = '1' if self.fresh else ''
+        if self.home.getProperty('kodipersonal.fresh') != value:
+            self.home.setProperty('kodipersonal.fresh', value)
+
     def _enabled(self):
         try:
             return self.addon.getSettingBool('show_button_hints')
@@ -247,6 +262,7 @@ class ButtonHints(object):
             window_id = xbmcgui.getCurrentWindowId()
             self._guess_press(window_id)
             dialog_up = blocking_dialog()   # the bar describes the screen behind it
+            self._from_the_start(dialog_up)
             if window_id >= 13000 and self._search_open(window_id):
                 window_id = SEARCH
             if window_id not in BAR_WINDOWS and self.home.getProperty('KP.Bar.title'):

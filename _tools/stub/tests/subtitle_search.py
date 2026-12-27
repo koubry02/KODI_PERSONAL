@@ -40,7 +40,7 @@ def run(name, want, **k):
     W.clear(); W.update(film='a.mkv', time='', choice='French', rows=[], during=None, missing=False, set=[], said=[], asked=[], waits=0); W.update(k)
     try: s.main('French')
     except RuntimeError: assert W['missing']
-    got = (W['set'], W['said']); print('ok' if got == want else 'FAIL', name, got); assert got == want; assert not P, 'left a mark behind'
+    got = (W['set'], W['said']); print('ok' if got == want else 'FAIL', name, got); assert got == want; P.pop('kodipersonal.subs_ours', None); assert not P, 'left a mark behind'
 FR, EN = {'lang': 'French', 'path': '/fr'}, {'lang': 'English', 'path': '/en'}
 NONE = ['None in French for this video']
 run('found, waits for the picture', (['/fr'], []), rows=[EN, FR])

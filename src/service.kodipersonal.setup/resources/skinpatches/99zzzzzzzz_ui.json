@@ -916,6 +916,49 @@
    "marker": "<variable name=\"KP_Tab_Focus_Home\">",
    "find": "    <include name=\"Home_ControlList_Item\">\n",
    "replace": "    <!-- KODIPERSONAL tab focus v1 -->\n    <variable name=\"KP_Tab_Focus_Home\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101] | $EXP[Exp_Hub_Enabled_1102] | $EXP[Exp_Hub_Enabled_1103] | $EXP[Exp_Hub_Enabled_1104] | $EXP[Exp_Hub_Enabled_1106]\">SetFocus(300)</value>\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_home\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101] | $EXP[Exp_Hub_Enabled_1102] | $EXP[Exp_Hub_Enabled_1103] | $EXP[Exp_Hub_Enabled_1104] | $EXP[Exp_Hub_Enabled_1106]\">SetFocus(300)</value>\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1101\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102] | $EXP[Exp_Hub_Enabled_1103] | $EXP[Exp_Hub_Enabled_1104] | $EXP[Exp_Hub_Enabled_1106]\">SetFocus(300)</value>\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1102\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103] | $EXP[Exp_Hub_Enabled_1104] | $EXP[Exp_Hub_Enabled_1106]\">SetFocus(300)</value>\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1103\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104] | $EXP[Exp_Hub_Enabled_1106]\">SetFocus(300)</value>\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1104\">\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">SetFocus(300)</value>\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1106\">\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_MultiSearch\">\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1107\">\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1108\">\n        <value>noop</value>\n    </variable>\n    <variable name=\"KP_Tab_Focus_1109\">\n        <value>noop</value>\n    </variable>\n    <include name=\"Home_ControlList_Item\">\n"
+  },
+  {
+   "name": "header: a word when there is an update",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL update word v1",
+   "find": "<!-- KODIPERSONAL top corner v1 -->",
+   "replace": "<!-- KODIPERSONAL top corner v1 --><!-- KODIPERSONAL update word v1 --><control type=\"group\"><width>232</width><height>80</height>\n                <visible>!String.IsEmpty(Window(Home).Property(KP.Update))</visible>\n                <control type=\"image\"><centertop>50%</centertop><width>214</width><height>54</height><texture border=\"24\" colordiffuse=\"24FFFFFF\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round.png</texture></control>\n                <control type=\"image\"><centertop>50%</centertop><width>214</width><height>54</height><texture border=\"24\">special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/round_line.png</texture><visible>String.IsEqual(Window(Home).Property(KP.Top),update)</visible></control>\n                <control type=\"label\"><centertop>50%</centertop><width>214</width><height>54</height><align>center</align><aligny>center</aligny><font>font_mini_bold</font><textcolor>FFFFFFFF</textcolor><label>$INFO[Window(Home).Property(KP.Update)]</label></control>\n            </control>"
+  },
+  {
+   "name": "header: right from the tabs reaches the update word first",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL update steps v1",
+   "find": "        <value>SetProperty(KP.Top,search,Home)</value>\n",
+   "replace": "        <value condition=\"!String.IsEmpty(Window(Home).Property(KP.Update))\">SetProperty(KP.Top,update,Home)</value>\n        <value>SetProperty(KP.Top,search,Home)</value><!-- KODIPERSONAL update steps v1 -->\n",
+   "all": true
+  },
+  {
+   "name": "header: the keys of the update word",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL update keys v1",
+   "find": "<onleft condition=\"String.IsEqual(Window(Home).Property(KP.Top),search)\">ClearProperty(KP.Top,Home)</onleft>",
+   "replace": "<!-- KODIPERSONAL update keys v1 --><onleft condition=\"String.IsEqual(Window(Home).Property(KP.Top),search) + String.IsEmpty(Window(Home).Property(KP.Update))\">ClearProperty(KP.Top,Home)</onleft><onleft condition=\"String.IsEqual(Window(Home).Property(KP.Top),search) + !String.IsEmpty(Window(Home).Property(KP.Update))\">SetProperty(KP.Top,update,Home)</onleft><onleft condition=\"String.IsEqual(Window(Home).Property(KP.Top),update)\">ClearProperty(KP.Top,Home)</onleft><onright condition=\"String.IsEqual(Window(Home).Property(KP.Top),update)\">SetProperty(KP.Top,search,Home)</onright><onclick condition=\"String.IsEqual(Window(Home).Property(KP.Top),update)\">RunScript(special://home/addons/service.kodipersonal.setup/update_page.py)</onclick>"
+  },
+  {
+   "name": "picture and sound in words: Atmos as the build found it",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL atmos v1",
+   "find": "    <variable name=\"KP_Quality_Sound\">\n",
+   "replace": "    <variable name=\"KP_Quality_Sound\"><!-- KODIPERSONAL atmos v1 -->\n        <value condition=\"!String.IsEmpty(Window(Home).Property(KP.Sound))\">$INFO[Window(Home).Property(KP.Sound)]</value>\n"
+  },
+  {
+   "name": "the skin helper says nothing in the corner while it works",
+   "file": "1080i/DialogExtendedProgressBar.xml",
+   "marker": "KODIPERSONAL quiet helper v1",
+   "find": "<param name=\"visible\">!Window.IsActive(DialogNotification.xml) + ",
+   "replace": "<!-- KODIPERSONAL quiet helper v1 --><param name=\"visible\">!String.IsEqual(Control.GetLabel(30),Skin Variables) + !Window.IsActive(DialogNotification.xml) + "
+  },
+  {
+   "name": "\"Ends at\" only when it is known how long it lasts",
+   "file": "1080i/Includes_Info.xml",
+   "marker": "KODIPERSONAL ends known v1",
+   "find": "+ !String.IsEmpty($PARAM[container]$PARAM[listitem].EndTimeResume)</param>",
+   "replace": "+ !String.IsEmpty($PARAM[container]$PARAM[listitem].EndTimeResume) + !String.IsEmpty($PARAM[container]$PARAM[listitem].Duration)</param><!-- KODIPERSONAL ends known v1 -->"
   }
  ]
 }

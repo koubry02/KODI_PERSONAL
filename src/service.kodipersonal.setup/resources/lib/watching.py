@@ -63,6 +63,19 @@ def save(data):
     data['hidden'] = {k: t for k, t in data['hidden'].items() if t > old}
     os.makedirs(os.path.dirname(_file()), exist_ok=True)
     disk.write(_file(), json.dumps(data))
+    tell_places(data)
+
+
+def tell_places(data=None):
+    """Home property kodipersonal.places, {key: [season, episode, percent]}: our
+    edit of Jacktook's player goes on from there when Trakt does not know."""
+    places = {}
+    for key, item in (data or load())['items'].items():
+        f, total = item.get('f') or {}, item.get('total') or 0
+        if total:
+            places[key] = [f.get('season') or 0, f.get('episode') or 0,
+                           round(100.0 * item.get('position', 0) / total, 2)]
+    xbmcgui.Window(10000).setProperty('kodipersonal.places', json.dumps(places))
 
 
 def note(key, f, position, total):
@@ -327,6 +340,7 @@ class Watcher(object):
         self.tried = ''
         self.rewind = False     # the row has a new first card; show it from there
         self.described_at = 0
+        tell_places()
 
     def _describe(self, path):
         from resources.lib.player_menu import PlayerMenu

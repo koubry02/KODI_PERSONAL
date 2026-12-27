@@ -20,7 +20,7 @@ from urllib.parse import urlencode
 import xbmc
 import xbmcgui
 
-from resources.lib import kstate
+from resources.lib import filefacts, kstate
 
 JACKTOOK = 'plugin://plugin.video.jacktook/'
 SLEEP_ALARM = 'kodipersonal_sleep'
@@ -117,7 +117,7 @@ class PlayerMenu(object):
         from resources.lib import ui
         rows = [{'label': label, 'value': label2, 'icon': ICONS.get(key, '')}
                 for key, label, label2 in entries]
-        choice = ui.select('Playback', rows, subtitle=now['show'] or now['title'], layout='side',
+        choice = ui.select('Playback', rows, subtitle=now['show'] or now['title'], layout='side', away=True,
                            hints=[('a', 'Select'), ('b', 'Back')])
         if choice < 0:
             return
@@ -173,6 +173,13 @@ class PlayerMenu(object):
     @staticmethod
     def _sound(track):
         codec = (track.get('codec') or '').lower()
+        try:
+            facts = filefacts.of(xbmc.Player().getPlayingFile())
+        except RuntimeError:
+            facts = None
+        if filefacts.is_atmos(codec, track.get('channels') or 0, facts,
+                              xbmcgui.Window(10000).getProperty('kodipersonal.release'), track.get('name')):
+            codec = 'truehd_atmos'
         names = (('truehd_atmos', 'Dolby Atmos'), ('eac3_ddp_atmos', 'Dolby Atmos'), ('truehd', 'Dolby TrueHD'),
                  ('eac3', 'Dolby Digital Plus'), ('ac3', 'Dolby Digital'), ('dtshd_ma', 'DTS-HD'),
                  ('dts', 'DTS'), ('aac', 'AAC'), ('opus', 'Opus'), ('flac', 'FLAC'))
@@ -227,12 +234,14 @@ class PlayerMenu(object):
                          'status': 'ready' if on and track.get('index') == current else ''})
             todo.append(('track', track.get('index')))
         preselect = next((i for i, row in enumerate(rows) if row.get('status')), min(first, len(rows) - 1))
-        pick = ui.select('Subtitles' if subs else 'Audio', rows, layout='side', preselect=preselect,
+        pick = ui.select('Subtitles' if subs else 'Audio', rows, layout='side', away=True, preselect=preselect,
                          subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
         if pick < 0:
             return
         what, index = todo[pick]
         self.log('Playback menu: {} {}'.format(kind, what))
+        if what == 'off' or (what == 'track' and subs):
+            xbmcgui.Window(10000).setProperty('kodipersonal.subs_picked', '1')  # tickers.SubtitlesAuto
         if what == 'off':
             self._rpc('Player.SetSubtitle', playerid=1, subtitle='off')
         elif what == 'track' and subs:
@@ -278,7 +287,7 @@ class PlayerMenu(object):
         if end:
             rows.append({'label': 'Ends at {}'.format(end), 'icon': _IC.format('clock'),
                          'line': '{} left'.format(left) if left else ''})
-        pick = ui.select('Picture and sound', rows, layout='side',
+        pick = ui.select('Picture and sound', rows, layout='side', away=True,
                          subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
         if pick >= 0 and rows[pick]['label'] in ('Audio', 'Subtitles'):
             self.tracks('audio' if rows[pick]['label'] == 'Audio' else 'subtitle')
@@ -345,7 +354,7 @@ class PlayerMenu(object):
         if self.home.getProperty(SLEEP_PROPERTY):
             labels.append('Off')
         from resources.lib import ui
-        choice = ui.select('Sleep timer', [{'label': x} for x in labels], layout='side')
+        choice = ui.select('Sleep timer', [{'label': x} for x in labels], layout='side', away=True)
         if choice < 0:
             return
         xbmc.executebuiltin('CancelAlarm({},true)'.format(SLEEP_ALARM))

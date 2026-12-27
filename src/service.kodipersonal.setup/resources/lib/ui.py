@@ -32,10 +32,14 @@ PRESS_MS = 70  # how long the glow shows before a press closes the window
 CLOSED_OUTSIDE = False     # the last window was closed by Kodi (Home button), not by B
 
 
-def run_modal(window):
+AWAY = 25           # seconds without a button, over a film that plays
+
+
+def run_modal(window, away=False):
     """doModal() that also ends when Kodi closes the window itself (Home button,
     Dialog.Close). Plain doModal() keeps waiting then, and with it the whole
-    service: no menu, no next episode, no start picture until a restart."""
+    service: no menu, no next episode, no start picture until a restart.
+    AWAY: over a film it goes away by itself, like the player's controls."""
     import threading
     import xbmc
     global CLOSED_OUTSIDE
@@ -44,8 +48,13 @@ def run_modal(window):
     done = threading.Event()
 
     def watch():
-        monitor, seen, gone = xbmc.Monitor(), False, 0
+        monitor, seen, gone, turn = xbmc.Monitor(), False, 0, 0
+        quiet = kstate.Quiet(AWAY) if away and kstate.fullscreen_video() else None
         while not done.wait(0.25) and not monitor.abortRequested():
+            turn += 1
+            if quiet and seen and turn % 3 == 0 and quiet.due(window.presses):
+                window.close()
+                return
             if kstate.dialog_open():
                 seen, gone = True, 0
             elif seen:
@@ -102,7 +111,7 @@ def _hints(window, hints):
 class _ListWindow(xbmcgui.WindowXMLDialog):
     def __init__(self, *args, **kwargs):
         self.spec = kwargs.pop('spec')
-        self.choice = -1
+        self.choice, self.presses = -1, 0
         super().__init__(*args)
 
     def onInit(self):
@@ -136,6 +145,7 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
             _close_after_glow(self)
 
     def onAction(self, action):
+        self.presses += 1
         _flash(self, action.getId())
         if action.getId() in ACTION_BACK:
             self.choice = -1
@@ -149,13 +159,13 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
                 self.setFocus(self.list)
 
 
-def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glow=''):
+def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glow='', away=False):
     """rows: [{'label', 'line', 'value', 'status' ('ready'|'todo'|'attention'),
     'detail', 'icon'}]. Returns the index picked, or -1."""
     window = _ListWindow('kp_list.xml', ADDON_PATH, 'Default', '1080i', spec={
         'title': title, 'subtitle': subtitle, 'rows': rows, 'preselect': preselect,
         'layout': layout, 'hints': hints, 'glow': glow})
-    run_modal(window)
+    run_modal(window, away)
     choice = window.choice
     del window
     return choice
