@@ -39,7 +39,7 @@ If the install stays at 0%, see
 
 | Tab | Rows |
 |---|---|
-| For You | Continue Watching, This Week, Up Next, Continue Movies, Watchlist, Popular right now |
+| For You | Continue Watching, This Week, Up Next, Recently Watched, Watchlist, Popular right now |
 | Discover | Surprise me, Trending Series, Trending Movies, Recommended Shows, Recommended Movies, Hidden Gems, Action, Sci-Fi, Comedy, Drama, Thriller |
 | Movies | Trending, Sci-Fi, Top Rated, In cinemas, Coming soon |
 | Series | Trending, Sci-Fi and Fantasy, Top Rated |
@@ -61,7 +61,9 @@ If the install stays at 0%, see
   pick it yourself.
 - Audio in English, or in the original language of the film or series.
 - Subtitles in French, English and Arabic.
-- Next episode, "Still watching?", skip intro, sleep timer, mini player.
+- The next episode is offered when the credits start and opens without leaving the player. A scene after the credits is announced.
+- "Still watching?", skip intro, sleep timer, mini player.
+- Subtitles stay on or off as you left them, always in your own style.
 - Dolby Digital, Dolby Digital Plus and TrueHD (Atmos) go to the soundbar
   untouched, and the TV follows the film's frame rate.
 

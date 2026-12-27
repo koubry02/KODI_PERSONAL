@@ -21,7 +21,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import kstate, watching
+from resources.lib import filefacts, kstate, updates, watching
 
 
 def _blocking():
@@ -372,11 +372,27 @@ def _same_text(track):
         (1 if track.get('isimpaired') or 'sdh' in name else 0)
 
 
-def pick_subtitle(tracks, want):
+def subtitle_kinds(tracks, inside):
+    """How far each of Kodi's TRACKS takes our look: 0 plain text, 1 text with a
+    style of its own, 2 pictures. INSIDE: the subtitle tracks the file says it
+    has (filefacts), which come after the ones that were added."""
+    added = len(tracks) - len(inside)
+    if added < 0 or not inside:
+        return {}
+    out = {}
+    for place, track in enumerate(tracks):
+        codec = '' if place < added else inside[place - added]['codec'].upper()
+        out[track.get('index')] = 2 if filefacts.is_picture(codec) else \
+            1 if codec.endswith(('/ASS', '/SSA')) else 0
+    return out
+
+
+def pick_subtitle(tracks, want, kinds=None):
     """Index of the track in language WANT (two letters), or None."""
     fits = [t for t in tracks if _two_letters(t.get('language')) == want
             and not t.get('isforced') and 'forced' not in str(t.get('name') or '').lower()]
-    return min(fits, key=_same_text).get('index') if fits else None
+    kinds = kinds or {}
+    return min(fits, key=lambda t: (kinds.get(t.get('index'), 0), _same_text(t))).get('index') if fits else None
 
 
 class SubtitlesAuto(object):
@@ -394,9 +410,10 @@ class SubtitlesAuto(object):
     SETTLE = 4.0        # seconds: the file and Kodi's own choice are in place
 
     def __init__(self, addon, log, jsonrpc):
-        self.log, self.jsonrpc = log, jsonrpc
+        self.addon, self.log, self.jsonrpc = addon, log, jsonrpc
         self.player = xbmc.Player()
-        self.file, self.started_at, self.done, self.last = None, 0.0, True, None
+        self.file, self.began, self.started_at, self.done, self.last = None, '', 0.0, True, None
+        self.ours = 0
         # Once: turn on "download the first match" (the Options switch can
         # still turn it off afterwards).
         try:
@@ -432,14 +449,21 @@ class SubtitlesAuto(object):
 
     def _remember(self, state):
         """The user changed the subtitles: that is the rule from now on."""
+        now = str(self._setting(self.SETTING) or '')
+        spoken = now if now.lower() not in self.NO_CHOICE + ('none',) else ''
         if state == 'off':
             value = 'none'
+            if spoken:
+                self.addon.setSetting('subs_language', spoken)
         elif state:
             value = (xbmc.convertLanguage(state, xbmc.ENGLISH_NAME) or '').split(';')[0].strip()
-        else:
-            return            # a track that does not name its language
-        if value and value != self._setting(self.SETTING):
+        elif spoken:
+            return            # on already; this track does not name its language
+        else:                 # it does not say, but on is on (owner, 2026-12-25)
+            value = self.addon.getSetting('subs_language') or 'English'
+        if value and value != now:
             self.jsonrpc('Settings.SetSettingValue', {'setting': self.SETTING, 'value': value})
+            kstate.write_settings()
             self.log('Subtitles: "{}" for every video from now on.'.format(value))
 
     def _start(self, youtube):
@@ -454,10 +478,20 @@ class SubtitlesAuto(object):
                 self._set(subtitle='off')
                 self.log('Subtitles: off, as chosen before.')
             return
-        index = pick_subtitle(tracks, _two_letters(choice))
+        facts = filefacts.of(self.file)
+        kinds = subtitle_kinds(tracks, facts.subtitles()) if facts else {}
+        index = pick_subtitle(tracks, _two_letters(choice), kinds)
+        if index is None and len(tracks) == 1 and not _two_letters(tracks[0].get('language')):
+            index = tracks[0].get('index')      # the only one, and it does not say
         if index is not None:
             self._set(subtitle=index, enable=True)
-            self.log('Subtitles: {}, as chosen before (track {}).'.format(choice, index))
+            self.log('Subtitles: {}, as chosen before (track {}, kind {}).'.format(
+                choice, index, kinds.get(index, 'unknown')))
+            # Our look does not reach pictures nor a style written in the lines:
+            # look for a plain text to put in its place (owner, 2026-12-27).
+            if kinds.get(index) and not youtube and self._setting('subtitles.downloadfirst'):
+                xbmc.executebuiltin('RunScript(special://home/addons/service.kodipersonal.setup/'
+                                    'subtitle_search.py,{},better)'.format(choice))
             return
         if state not in (None, 'off'):
             self._set(subtitle='off')     # never another language by itself
@@ -477,22 +511,56 @@ class SubtitlesAuto(object):
             current = self.player.getPlayingFile()
         except Exception:
             return
-        if current != self.file:
-            self.file, self.started_at, self.done, self.last = current, time.time(), False, None
+        # The time of the start too (autoplay.py): the same file started again
+        # is a new video, and its subtitles being off is nobody's choice.
+        began = xbmcgui.Window(10000).getProperty('kodipersonal.played')
+        if (current, began) != (self.file, self.began):
+            self.file, self.began, self.started_at = current, began, time.time()
+            self.done, self.last = False, None
+            xbmcgui.Window(10000).clearProperty('kodipersonal.subs_picked')
             return
         if kstate.live_tv():
             return
+        # Picked in our list: counts at once, also in the first seconds, when a
+        # change could still be Kodi's own.
+        home = xbmcgui.Window(10000)
+        if home.getProperty('kodipersonal.subs_picked') == '1':
+            home.clearProperty('kodipersonal.subs_picked')
+            home.setProperty('kodipersonal.subs_mine', current)
+            home.clearProperty('kodipersonal.subs_ours')
+            state = self._look()[1]
+            if state is not None:
+                self.done, self.last = True, state
+                self._remember(state)
+            return
         if not self.done:
-            if time.time() - self.started_at >= self.SETTLE:
+            facts = filefacts.of(current)       # which tracks are text; it may take a moment
+            waited = time.time() - self.started_at
+            if waited >= self.SETTLE and (facts is None or facts.tracks is not None or waited > 8):
                 self.done = True
                 self._start('youtube' in current or 'googlevideo' in current)
+            elif str(self._setting(self.SETTING) or '').lower() == 'none' and \
+                    self._look()[1] not in (None, 'off'):
+                self._set(subtitle='off')       # off is off from the first second
             return
         state = self._look()[1]
+        ours = home.getProperty('kodipersonal.subs_ours') == current
+        self.ours = self.ours + 1 if ours else 0
+        if self.ours > 5:       # nothing changed by it: the next change is the person's
+            home.clearProperty('kodipersonal.subs_ours')
         if state is None or state == self.last:
             return
         before, self.last = self.last, state
-        # What our own search puts on is in the chosen language already, so
-        # remembering it changes nothing.
+        if ours:
+            # Our own search put it on. Kodi reads the language of an added file
+            # from its name and can be wrong, so it is not taken for a choice.
+            home.clearProperty('kodipersonal.subs_ours')
+            return
+        if state == 'off' and xbmc.getGlobalIdleTime() > 10:
+            # Nobody touched anything: an add-on did it, not the person (Jacktook
+            # did, a few seconds into each film, and the choice was lost).
+            self.log('Subtitles: turned off, but not by a button; the choice stays.')
+            return
         if before is not None:
             self._remember(state)
 
@@ -522,6 +590,147 @@ def pick_audio(streams, original):
                 return (sound, -int(s.get('channels') or 0), int(s.get('index') or 0))
             return min(plain, key=rank)['index']
     return None
+
+
+class SoundName(object):
+    """The name of the sound for the player's line (Home property KP.Sound):
+    "Dolby Atmos" when it is, which Kodi 21 cannot tell (owner, 2026-12-27).
+    Also starts the one reading of the file (filefacts)."""
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log = log
+        self.player, self.file, self.said = xbmc.Player(), None, None
+        self.home = xbmcgui.Window(10000)
+
+    def tick(self):
+        if not kstate.has_video():
+            if self.file is not None:
+                self.file = None
+                filefacts.start('', self.log)
+                self._say('')
+            return
+        try:
+            current = self.player.getPlayingFile()
+        except Exception:
+            return
+        if current != self.file:
+            self.file = current
+            self._say('')
+            if not kstate.live_tv() and 'youtube' not in current and 'googlevideo' not in current:
+                filefacts.start(current, self.log)
+        codec = xbmc.getInfoLabel('VideoPlayer.AudioCodec')
+        channels = xbmc.getInfoLabel('VideoPlayer.AudioChannels')
+        self._say('Dolby Atmos' if filefacts.is_atmos(
+            codec, int(channels) if channels.isdigit() else 0, filefacts.of(current),
+            self.home.getProperty('kodipersonal.release')) else '')
+
+    def _say(self, name):
+        if name != self.said:
+            self.said = name
+            self.home.setProperty('KP.Sound', name)
+
+
+class Credits(object):
+    """Where the credits start, for the next episode card (Home property
+    kodipersonal.credits, read by our edits of Jacktook's player): a chapter of
+    the file; else as long before the end as the show's other episodes, which
+    Jacktook reports in kodipersonal.credits_found (owner, 2026-12-27)."""
+    KEEP = 5
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log = log
+        self.player, self.file, self.done = xbmc.Player(), None, True
+        self.home = xbmcgui.Window(10000)
+
+    @staticmethod
+    def _path():
+        import xbmcvfs
+        return xbmcvfs.translatePath('special://profile/addon_data/service.kodipersonal.setup/credits.json')
+
+    def _load(self):
+        import json
+        try:
+            with open(self._path(), 'r', encoding='utf-8') as fh:
+                return json.load(fh)
+        except Exception:
+            return {}
+
+    def _learn(self, show, left):
+        import json
+        from resources.lib import files as disk
+        known = self._load()
+        known[show] = ([left] + known.get(show, []))[:self.KEEP]
+        if len(known) > 200:
+            known.pop(next(iter(known)))
+        disk.write(self._path(), json.dumps(known).encode('utf-8'))
+
+    def tick(self):
+        if not kstate.has_video():
+            if self.file is not None:
+                self.file, self.done = None, True
+                for key in ('credits', 'credits_found'):
+                    self.home.clearProperty('kodipersonal.' + key)
+            return
+        try:
+            current, length = self.player.getPlayingFile(), self.player.getTotalTime()
+        except Exception:
+            return
+        if current != self.file:
+            self.file, self.done = current, False
+            for key in ('credits', 'credits_found'):
+                self.home.clearProperty('kodipersonal.' + key)
+            return
+        show = xbmc.getInfoLabel('VideoPlayer.TVShowTitle')
+        found = self.home.getProperty('kodipersonal.credits_found')
+        if found:
+            self.home.clearProperty('kodipersonal.credits_found')
+            start, _, total = found.partition('|')
+            if show and 10 <= int(total) - int(start) <= 600:
+                self._learn(show, int(total) - int(start))
+        if self.done or length < 60:
+            return
+        facts = filefacts.of(current)
+        if facts is None or facts.chapters is None:
+            return
+        self.done = True
+        start = facts.credits_at(length)
+        if start is not None and show:
+            self._learn(show, int(length - start))
+        elif show:
+            left = self._load().get(show)
+            if left:                    # the shortest, and a little later still
+                start = length - max(12, min(left) - 8)
+        if start is not None:
+            self.home.setProperty('kodipersonal.credits', '{:.0f}'.format(start))
+            self.log('Credits: from {:.0f} s of {:.0f}.'.format(start, length))
+
+
+class QuietPlayer(object):
+    """The player's controls and the page about the film go away by themselves:
+    after a while without a button, and at once when play is pressed (owner,
+    2026-12-27: "i press play i have to do it manually using b")."""
+    CONTROLS, PAGE = 5, 25
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log, self.top = log, 0
+        self.quiet = kstate.Quiet(self.CONTROLS)
+
+    def tick(self):
+        top = xbmcgui.getCurrentWindowDialogId() if kstate.has_video() and (
+            kstate.fullscreen_video() or kstate.window() == kstate.FULLSCREEN_LIVETV) else 0
+        if top != self.top:
+            self.top = top
+            self.quiet.reset()
+            self.quiet.wait = self.CONTROLS if top == 12901 else self.PAGE
+        if top not in (12901, 11193, 12003):
+            return
+        why = self.quiet.due(xbmc.getInfoLabel('System.CurrentControlID'))
+        if not why:
+            return
+        self.top = 0
+        self.log('Player: the controls close, {}.'.format(why))
+        for window in ('12003', '1193', 'videoosd'):
+            xbmc.executebuiltin('Dialog.Close({},true)'.format(window))
 
 
 class AudioAuto(object):
@@ -656,7 +865,8 @@ class _CoverWindow(xbmcgui.WindowXMLDialog):
             if home.getProperty('kodipersonal.trailer'):
                 home.setProperty('kodipersonal.trailer', 'stop')    # its download lets go
             home.clearProperty('kodipersonal.starting')
-            if not home.getProperty('kodipersonal.cover_clear') and video:
+            if not home.getProperty('kodipersonal.cover_clear') and video and \
+                    home.getProperty('kodipersonal.starting_by') != 'next':
                 xbmc.Player().stop()          # still opening: never mind
 
 
@@ -867,7 +1077,7 @@ class PlayStartCover(object):
 
 
 WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,
-            AudioAuto, NoFileNames, SubtitlesAuto, PlayStartCover, watching.Watcher)
+            SoundName, AudioAuto, NoFileNames, SubtitlesAuto, QuietPlayer, PlayStartCover, Credits, updates.Notice, watching.Watcher)
 
 
 def build(addon, log, jsonrpc):

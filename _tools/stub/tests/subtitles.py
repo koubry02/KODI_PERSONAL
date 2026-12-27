@@ -14,7 +14,14 @@ class P:
     def getPlayingFile(s): return W['file']
     def isPlayingVideo(s): return bool(W['file'])
     def isPlaying(s): return bool(W['file'])
-g.WindowXMLDialog=g.WindowXML=object; x.Player=P; x.Monitor=object; g.Window=object
+g.WindowXMLDialog=g.WindowXML=object; x.Player=P; x.Monitor=object
+H={}; IDLE=[0]; x.getGlobalIdleTime=lambda: IDLE[0]
+class Win:
+    def __init__(s,*a): pass
+    def getProperty(s,k): return H.get(k,'')
+    def setProperty(s,k,v): H[k]=v
+    def clearProperty(s,k): H.pop(k,None)
+g.Window=Win
 def rpc(m,p):
     if m=='Settings.GetSettingValue': return {'result':{'value':W['set'][p['setting']]}}
     if m=='Settings.SetSettingValue': W['set'][p['setting']]=p['value']; return {}
@@ -23,7 +30,9 @@ def rpc(m,p):
         if p['subtitle']=='off': W['on']=False
         else: W['cur']=p['subtitle']; W['on']=True
 class A:
-    def getSetting(s,k): return 'true'
+    KEPT={}
+    def getSetting(s,k): return s.KEPT.get(k, '' if k=='subs_language' else 'true')
+    def setSetting(s,k,v): s.KEPT[k]=v
 x.getInfoLabel=lambda k:''
 from resources.lib import tickers
 T=[1000.0]; tickers.time=types.SimpleNamespace(time=lambda:T[0])
@@ -43,3 +52,10 @@ W['on']=False; go(2); eq(S()[0],'none','turned off')
 play('d',['eng','fre'],on=True); eq(S(),('none',0,False,0),'next film: off')
 W['file']=None; go(); play('e',['ara','eng'],on=False); eq(S()[2],False,'still off'); W['on']=True; go(2); eq(S()[0],'Arabic','on again in Arabic')
 play('f',[]); eq(S()[0],'Arabic','no tracks: rule stays'); play('youtube.com/x',['eng']); eq(len(W['ran']),0,'YouTube: no search')
+
+W['file']=None; go(); W['set']['locale.subtitlelanguage']='English'
+play('g',['eng','fre']); eq(S(),('English',0,True,0),'English again'); IDLE[0]=60; W['on']=False; go(3); eq(S()[0],'English','switched off by an add-on, nobody touched a button: rule stays'); IDLE[0]=0
+H['kodipersonal.played']='2'; W.update(on=False,cur=0); go(3); eq(S()[0],'English','the same file started again: rule stays'); go(6); eq(S()[2],True,'and they come back on')
+H['kodipersonal.subs_ours']='g'; W['tr']=tr('eng','fre'); W['cur']=1; go(2); eq((S()[0],'kodipersonal.subs_ours' in H),('English',False),'our own search put one on that says French: rule stays')
+H['kodipersonal.subs_ours']='g'; go(8); eq('kodipersonal.subs_ours' in H,False,'a mark without a change runs out'); W['on']=False; go(2); eq(S()[0],'none','then Off by hand counts')
+play('h',['']); eq(S()[2],False,'off'); H['kodipersonal.subs_picked']='1'; W['on']=True; go(2); eq(S()[0] not in ('none',''),True,'a track without a language, picked in our list: on stays on')

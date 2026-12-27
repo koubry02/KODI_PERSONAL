@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.56'
+SERVICE_VERSION = '1.0.57'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -1488,20 +1488,26 @@ def _assert_kodi_settings(wanted, purpose):
 
 
 def apply_clock_once():
+    # Once; Kodi's own settings can change them back.
     # 14:30 everywhere: the clock in the corner had no AM or PM while "Ends at"
-    # did (owner, 2026-12-23). Once; Kodi's own setting can change it back.
-    try:
-        if ADDON.getSetting('clock_24h_v1') == 'true':
-            return
-        result = _jsonrpc('Settings.SetSettingValue',
-                          {'setting': 'locale.use24hourclock', 'value': '24hours'})
-        if result and 'error' not in result:
-            ADDON.setSetting('clock_24h_v1', 'true')
-            log('Clock: 24 hours.')
-        else:
-            log('Clock: could not be set: {}'.format(result), xbmc.LOGWARNING)
-    except Exception as exc:
-        log('Clock: {}'.format(exc), xbmc.LOGWARNING)
+    # did (owner, 2026-12-23).
+    # A on something half watched goes on where it was, as the button bar says,
+    # without asking first; "Play from beginning" is under X (2026-12-27).
+    for mark, setting, value, said in (
+            ('clock_24h_v1', 'locale.use24hourclock', '24hours', 'Clock: 24 hours.'),
+            ('resume_v1', 'myvideos.playaction', 2, 'Half watched: Play goes on, without a question.'),
+            ('resume_a_v1', 'myvideos.selectaction', 2, 'Half watched: A goes on, without a question.')):
+        try:
+            if ADDON.getSetting(mark) == 'true':
+                continue
+            result = _jsonrpc('Settings.SetSettingValue', {'setting': setting, 'value': value})
+            if result and 'error' not in result:
+                ADDON.setSetting(mark, 'true')
+                log(said)
+            else:
+                log('{} could not be set: {}'.format(setting, result), xbmc.LOGWARNING)
+        except Exception as exc:
+            log('{}: {}'.format(setting, exc), xbmc.LOGWARNING)
 
 
 def apply_weather():
@@ -2949,6 +2955,288 @@ BRANDING_TEXT = (
         (os.path.join('lib', 'db', 'cached.py'),
          '                        utc_now() + expires,\n                    ),\n',
          '                        (utc_now() + expires).isoformat(" "),  # KODIPERSONAL dates\n                    ),\n'),
+        # The name of the file that plays: it tells Dolby Atmos (resources/lib/filefacts.py).
+        (os.path.join('lib', 'player.py'), '''        self.data = data
+        self.url = self.data["url"]''',
+         '''        self.data = data
+        _kp_home().setProperty("kodipersonal.release", str(data.get("title") or ""))  # KODIPERSONAL release
+        self.url = self.data["url"]'''),
+        # The next episode without the show's page in between, the card when the credits
+        # begin, and a word about a scene after them (owner, 2026-12-27).
+        (os.path.join('lib', 'player.py'), '''    def _kp_skip_offer(self, kind, inside, end_sec):  # KODIPERSONAL skip again
+''',
+         r'''    def _kp_next_cover(self):  # KODIPERSONAL next stays
+        """The start screen over the film before it stops, so the show's page is
+        never seen between two episodes."""
+        home = _kp_home()
+        if home.getProperty("kodipersonal.cover_ready") != "1" or getattr(self, "_kp_covered", False):
+            return
+        self._kp_covered = True
+        home.setProperty("kodipersonal.starting_title", xbmc.getInfoLabel("VideoPlayer.TVShowTitle"))
+        home.setProperty("kodipersonal.starting_by", "next")
+        home.clearProperty("kodipersonal.switching")
+        home.setProperty("kodipersonal.starting_scope", "1")
+        home.setProperty("kodipersonal.starting", str(time.time()))
+        for _ in range(12):
+            if home.getProperty("kodipersonal.cover_up") == "1":
+                sleep(350)  # it fades in
+                break
+            sleep(100)
+
+    def _kp_next_dropped(self):
+        """B on that start screen: no next episode."""
+        return getattr(self, "_kp_covered", False) and not _kp_home().getProperty("kodipersonal.starting")
+
+    def _kp_ending(self):  # KODIPERSONAL credits
+        """(second the credits start at or None, a scene comes after them)"""
+        total = getattr(self, "total_time", 0) or 0
+        if total < 60:
+            return None, False
+        segments = getattr(self, "skip_intro_segments", None) or {}
+        outro = segments.get("outro")
+        if outro:
+            start = (outro.get("start_ms") or 0) / 1000.0
+            end = (outro.get("end_ms") or total * 1000) / 1000.0
+            if start > total * 0.5:
+                scene = total - end > 20 and not segments.get("preview")
+                if not getattr(self, "_kp_told_ending", False):
+                    self._kp_told_ending = True
+                    _kp_home().setProperty(
+                        "kodipersonal.credits_found", "" if scene else "{:.0f}|{:.0f}".format(start, total))
+                return start, scene
+        try:
+            start = float(_kp_home().getProperty("kodipersonal.credits") or 0)
+        except ValueError:
+            start = 0
+        return (start if start > total * 0.5 else None), False
+
+    def _kp_tell_scene(self):
+        if self.stinger_notified:
+            return
+        self.stinger_notified = True
+        words = [str(k).lower() for k in self.stinger_keywords or []]
+        if "duringcreditsstinger" in words:
+            text = "There are scenes during and after the credits" if "aftercreditsstinger" in words \
+                else "There is a scene during the credits"
+        else:
+            text = "There is a scene after the credits"
+        notification(text, heading="Not over yet", time=7000, sound=False)
+
+    def _kp_skip_offer(self, kind, inside, end_sec):  # KODIPERSONAL skip again, too
+'''),
+        (os.path.join('lib', 'player.py'), '''        if not JacktookPLayer._nextep_queue:
+            return False
+
+        while JacktookPLayer._nextep_queue:
+            entry = JacktookPLayer._nextep_queue.pop(0)
+''',
+         '''        search = getattr(JacktookPLayer, "_kp_search", None)  # KODIPERSONAL next stays
+        if search is not None and search.is_alive():
+            search.join(45)
+        JacktookPLayer._kp_search = None
+        if self._kp_next_dropped():
+            del JacktookPLayer._nextep_queue[:]
+        if not JacktookPLayer._nextep_queue:
+            if getattr(self, "_kp_covered", False):
+                _kp_home().clearProperty("kodipersonal.starting")
+            return False
+
+        while JacktookPLayer._nextep_queue:
+            entry = JacktookPLayer._nextep_queue.pop(0)
+'''),
+        (os.path.join('lib', 'player.py'), '''        Thread(target=self._background_search_and_queue, args=(item_data, next_tv_data)).start()
+''',
+         '''        self._kp_next_cover()  # KODIPERSONAL next stays: Play now answers at once
+        JacktookPLayer._kp_search = Thread(
+            target=self._background_search_and_queue, args=(item_data, next_tv_data))
+        JacktookPLayer._kp_search.start()
+'''),
+        (os.path.join('lib', 'player.py'), '''            f"S{next_tv_data.get('season')}E{next_tv_data.get('episode')}"
+        )
+        self.stop()
+''',
+         '''            f"S{next_tv_data.get('season')}E{next_tv_data.get('episode')}"
+        )
+        self._kp_next_cover()
+        self.stop()
+'''),
+        (os.path.join('lib', 'player.py'), '''                f"({len(cached_results)} sources), stopping player"
+            )
+
+        self.stop()
+''',
+         '''                f"({len(cached_results)} sources), stopping player"
+            )
+
+        if self.isPlayingVideo():
+            self._kp_next_cover()
+        self.stop()
+'''),
+        (os.path.join('lib', 'player.py'), '''            self.handle_playback_stop()  # the end of what this one started
+''',
+         '''            search = getattr(JacktookPLayer, "_kp_search", None)  # KODIPERSONAL next stays
+            if search is not None and search.is_alive():
+                self._kp_next_cover()
+            self.handle_playback_stop()  # what this one started has ended
+'''),
+        (os.path.join('lib', 'player.py'), '''        self.data["next_tv_data"] = next_tv_data
+            item_info["next_tv_data"] = next_tv_data
+        xbmc.executebuiltin(''',
+         '''        self.data["next_tv_data"] = next_tv_data
+            item_info["next_tv_data"] = next_tv_data
+        else:  # KODIPERSONAL credits: the last one there is, so nothing to offer
+            self.next_dialog = False
+            return
+        xbmc.executebuiltin('''),
+        (os.path.join('lib', 'player.py'), '''                if self.current_time < 10:
+                    self.playback_started_properly = True
+''',
+         '''                # KODIPERSONAL credits: also when it went on from the middle
+                if self.current_time < max(10, self.total_time - 90):
+                    self.playback_started_properly = True
+'''),
+        (os.path.join('lib', 'player.py'), '''            use_percentage = get_setting("playnext_use_percentage", False)
+            if use_percentage:
+''',
+         '''            kp_start, kp_scene = self._kp_ending()  # KODIPERSONAL credits
+            if kp_scene and self.current_time >= kp_start:
+                self._kp_tell_scene()
+            if kp_scene or (kp_start is not None and self.total_time - kp_start >= 12):
+                kp_from = self.total_time - 11 if kp_scene else kp_start
+                if self.next_dialog and self.current_time >= kp_from:
+                    self._open_next_dialog()
+                return
+
+            use_percentage = get_setting("playnext_use_percentage", False)
+            if use_percentage:  # KODIPERSONAL credits
+'''),
+        (os.path.join('lib', 'player.py'), '''        segment_types = ["recap", "intro"]
+        if self.skip_credits_enabled:
+            segment_types.append("outro")
+        return segment_types
+''',
+         '''        segment_types = ["recap", "intro"]
+        # KODIPERSONAL credits: with a scene after them there is something to skip to
+        if getattr(self, "skip_credits_enabled", False) or self._kp_ending()[1]:
+            segment_types.append("outro")
+        return segment_types
+'''),
+        # The same in the add-on's newer text.
+        (os.path.join('lib', 'player.py'), '''        segment_types = ["recap", "intro"]
+        if getattr(self, "skip_credits_enabled", False):
+            segment_types.append("outro")
+        return segment_types
+''',
+         '''        segment_types = ["recap", "intro"]
+        # KODIPERSONAL credits: with a scene after them there is something to skip to
+        if getattr(self, "skip_credits_enabled", False) or self._kp_ending()[1]:
+            segment_types.append("outro")
+        return segment_types
+'''),
+        (os.path.join('lib', 'player.py'), '''            kodilog(f"Stinger keywords: {self.stinger_keywords}, has_stinger: {self.has_stinger}")
+''',
+         '''            kodilog(f"Stinger keywords: {self.stinger_keywords}, has_stinger={self.has_stinger}")
+            if self.has_stinger:  # KODIPERSONAL credits
+                from lib.clients.introdb import kp_film_segments
+
+                self.skip_intro_segments = kp_film_segments(ids)
+'''),
+        (os.path.join('lib', 'player.py'), '''            if time_left <= stinger_notification_time:
+                notification(translation(90183), time=5000)
+                self.stinger_notified = True
+''',
+         '''            kp_start = self._kp_ending()[0]  # KODIPERSONAL credits
+            if self.current_time >= kp_start if kp_start else time_left <= stinger_notification_time:
+                self._kp_tell_scene()
+'''),
+        (os.path.join('lib', 'player.py'), '''        kodilog("[PLAYER] handle_playback_stop entered")
+''',
+         '''        kodilog("[PLAYER] handle_playback_stop: entered")
+        if self.has_stinger and 80 <= (self.watched_percentage or 0) < 97:  # KODIPERSONAL credits
+            self._kp_tell_scene()  # leaving when the credits roll
+'''),
+        (os.path.join('lib', 'clients', 'introdb.py'), '''    ("credits", "outro"),
+)
+''',
+         '''    ("credits", "outro"),
+    ("preview", "preview"),  # KODIPERSONAL credits: what follows is no scene then
+)
+'''),
+        (os.path.join('lib', 'clients', 'introdb.py'), '''def get_segments(ids, season, episode):
+''',
+         '''def kp_film_segments(ids):  # KODIPERSONAL credits
+    """The credits of a film, or None."""
+    selected = _select_id(ids)
+    if selected is None:
+        return None
+    try:
+        response = requests.get(
+            f"{INTRODB_BASE_URL}{INTRODB_SEGMENTS_PATH}",
+            params={selected[0]: selected[1]},
+            timeout=INTRODB_TIMEOUT,
+        )
+        found = _extract_segments(response.json()) if response.status_code == 200 else {}
+    except (requests.exceptions.RequestException, ValueError, AttributeError):
+        return None
+    return {k: v for k, v in found.items() if k in ("outro", "preview")} or None
+
+
+def get_segments(ids, season, episode):  # KODIPERSONAL credits
+'''),
+        # It switched subtitles off a few seconds into each film, which then counted
+        # as the person's choice for every film after it (owner, 2026-12-25 and 27).
+        (os.path.join('lib', 'player.py'), '''            kodilog("Auto subtitle selection disabled")
+            self.showSubtitles(False)
+''',
+         '''            pass  # KODIPERSONAL subtitles: they stay as chosen (tickers.SubtitlesAuto)
+'''),
+        (os.path.join('lib', 'player.py'), '''            self._queue_from_autoscrape_cache(next_tv_data, ids)
+        except Exception as e:
+''',
+         '''            if self._kp_next_dropped():  # KODIPERSONAL next stays
+                self._kp_covered = False
+                return
+            if not self._queue_from_autoscrape_cache(next_tv_data, ids):
+                if getattr(self, "_kp_covered", False):  # the film shows again
+                    self._kp_covered = False
+                    _kp_home().clearProperty("kodipersonal.starting")
+                notification("No source found for it", heading="Next episode", time=5000, sound=False)
+        except Exception as e:
+'''),
+        (os.path.join('resources', 'language', 'resource.language.en_gb', 'strings.po'),
+         'msgid "Skip Ending"\nmsgstr "Skip Ending"\n', 'msgid "Skip Ending"\nmsgstr "Skip Credits"\n'),
+        # "Play from beginning" went on from Trakt's place all the same (Kodi takes the
+        # percentage over the choice); and when Trakt knows no place, ours is used.
+        (os.path.join('lib', 'player.py'), '''                self._handle_simkl_scrobble()
+            with timing.stage("subtitles"):
+''',
+         '''                self._handle_simkl_scrobble()
+            self._kp_begin_at(list_item)  # KODIPERSONAL begin at
+            with timing.stage("subtitles"):
+'''),
+        (os.path.join('lib', 'player.py'), '''    def _kp_next_dropped(self):
+''',
+         '''    def _kp_begin_at(self, list_item):  # KODIPERSONAL begin at
+        home = _kp_home()
+        try:
+            if home.getProperty("kodipersonal.fresh") == "1":
+                home.clearProperty("kodipersonal.fresh")
+                list_item.setProperty("StartPercent", "0")
+                return
+            if float(list_item.getProperty("StartPercent") or 0) > 0:
+                return
+            ids, tv = self.data.get("ids") or {}, self.data.get("tv_data") or {}
+            film = self.data.get("mode") == "movies"
+            place = loads(home.getProperty("kodipersonal.places") or "{}").get(
+                "{}:{}".format("movie" if film else "show", ids.get("tmdb_id")))
+            if place and 1 < place[2] < 90 and (film or [int(tv.get("season")), int(tv.get("episode"))] == place[:2]):
+                list_item.setProperty("StartPercent", str(place[2]))
+                self.playback_started_properly = True
+        except (TypeError, ValueError, AttributeError, IndexError) as error:
+            kodilog(f"Begin at: {error}")
+
+    def _kp_next_dropped(self):  # KODIPERSONAL next stays
+'''),
     )),
     # A trailer whose download hangs (owner's log, 2026-12-23: 18 seconds before
     # B did anything). Kodi waits for this helper, the helper for YouTube: let go
@@ -3854,6 +4142,15 @@ def _maintenance_may_run():
 
 def full_pass(monitor, profile):
     """Every start step that only matters after an update. False on shutdown."""
+    home = xbmcgui.Window(10000)
+    home.setProperty('kodipersonal.pass', 'running')        # "Updating" on Home (updates.py)
+    try:
+        return _full_pass(monitor, profile)
+    finally:
+        home.clearProperty('kodipersonal.pass')
+
+
+def _full_pass(monitor, profile):
     # Clear corrupt cached addon packages first so any install the dependency
     # healer or Kodi's auto update does next fetches a fresh zip.
     purge_addon_package_cache()
@@ -3931,6 +4228,9 @@ class LaterPass(object):
         home.setProperty('kodipersonal.session', '1')
         self.waiting = bool(due) and (running or kstate.has_media())
         self.quiet_since = None
+        home.clearProperty('kodipersonal.update_now')
+        if self.waiting:
+            home.setProperty('kodipersonal.pass', 'waiting')
 
     def now(self):
         """True once, when it may run."""
@@ -3939,6 +4239,9 @@ class LaterPass(object):
         if kstate.has_media():
             self.quiet_since = None
             return False
+        if xbmcgui.Window(10000).getProperty('kodipersonal.update_now') == '1' and not kstate.dialog_open():
+            self.waiting = False        # asked for on the update page
+            return True
         self.quiet_since = self.quiet_since or time.time()
         if time.time() - self.quiet_since < self.QUIET or \
                 xbmc.getGlobalIdleTime() < self.IDLE or kstate.dialog_open():

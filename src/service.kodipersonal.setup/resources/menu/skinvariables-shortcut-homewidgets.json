@@ -21,6 +21,13 @@
         "guid": "guid-d07d9a3b"
     },
     {
+        "label": "Recently Watched",
+        "icon": "",
+        "path": "plugin://service.kodipersonal.setup/?row=saved&id=for-you-recently-watched&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&v=$INFO[Window(Home).Property(KP.Row.for-you-recently-watched)]",
+        "target": "videos",
+        "guid": "guid-98801ce3"
+    },
+    {
         "label": "Watchlist",
         "icon": "",
         "path": "plugin://service.kodipersonal.setup/?row=saved&id=for-you-watchlist&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&v=$INFO[Window(Home).Property(KP.Row.for-you-watchlist)]",

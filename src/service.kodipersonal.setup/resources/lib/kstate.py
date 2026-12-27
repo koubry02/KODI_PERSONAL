@@ -6,6 +6,8 @@
 # 2 ms or more in the picture, growing when many come in a row. The calls below
 # read the same values without that. Use them for everything that repeats or
 # runs on a button press; keep getCondVisibility for the rare rest.
+import time
+
 import xbmc
 import xbmcgui
 
@@ -60,3 +62,41 @@ def items(container):
         return int(xbmc.getInfoLabel('Container({}).NumItems'.format(container)) or 0)
     except ValueError:
         return 0
+
+
+def write_settings():
+    """Kodi's settings to disk, now. Kodi itself does it on a clean exit only,
+    which an Xbox rarely gives it; any skin setting makes it write them all."""
+    xbmc.executebuiltin('Skin.SetBool(KodiPersonal.Saved)')
+
+
+class Quiet(object):
+    """Says when something over the film can close by itself: play was pressed
+    after a pause, or no button for WAIT seconds. KEY: what is selected; it
+    also counts as a button, for remotes in an app, which Kodi's own idle time
+    does not notice."""
+
+    def __init__(self, wait, resumed=1.0):
+        self.wait, self.after = wait, resumed
+        self.reset()
+
+    def reset(self):
+        self.paused, self.resumed, self.key, self.since = False, 0.0, None, 0.0
+
+    def due(self, key):
+        """The reason to close, or ''."""
+        now = time.time()
+        if key != self.key:
+            self.key, self.since = key, now
+        if xbmc.getCondVisibility('Player.Paused'):
+            self.paused, self.resumed = True, 0.0
+            return ''
+        if self.paused:
+            self.paused, self.resumed = False, now
+        if xbmc.getCondVisibility('Player.Seeking | Player.Caching'):
+            return ''
+        if self.resumed and now - self.resumed >= self.after:
+            return 'play was pressed'
+        if min(xbmc.getGlobalIdleTime(), now - self.since) >= self.wait:
+            return 'no button for a while'
+        return ''

@@ -35,6 +35,14 @@
           }
         },
         {
+          "label": "Recently Watched",
+          "_comment": "Films and shows you finished, last one first, from your Trakt history (owner, 2026-12-27).",
+          "params": {
+            "info": "trakt_history",
+            "tmdb_type": "both"
+          }
+        },
+        {
           "label": "Watchlist",
           "params": {
             "info": "trakt_watchlist",

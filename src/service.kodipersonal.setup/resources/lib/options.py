@@ -24,6 +24,8 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
+from resources.lib import kstate
+
 OWN_ID = 'service.kodipersonal.setup'
 
 
@@ -49,6 +51,7 @@ class Options(object):
     def _set(self, b, value):
         if 'kodi' in b:
             self.jsonrpc('Settings.SetSettingValue', {'setting': b['kodi'], 'value': value})
+            kstate.write_settings()     # now: the Xbox may be switched off on this page
             return
         addon_id = b.get('addon') or OWN_ID
         key = b.get('id') or b.get('own')
