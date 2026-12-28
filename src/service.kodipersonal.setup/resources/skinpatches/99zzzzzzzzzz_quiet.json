@@ -1,0 +1,12 @@
+{
+ "_comment": "No progress box over our own pictures (owner, 2026-12-28: \"jacktook still shows its loading notification\").",
+ "edits": [
+  {
+   "name": "No progress box over the loading picture or the update screen",
+   "file": "1080i/DialogExtendedProgressBar.xml",
+   "marker": "<!-- KODIPERSONAL no box v1 -->",
+   "find": "<!-- KODIPERSONAL quiet helper v1 --><param name=\"visible\">!String.IsEqual(Control.GetLabel(30),Skin Variables) + ",
+   "replace": "<!-- KODIPERSONAL no box v1 --><!-- KODIPERSONAL quiet helper v1 --><param name=\"visible\">String.IsEmpty(Window(Home).Property(kodipersonal.cover_up)) + !Skin.HasSetting(KP.Updating) + !String.IsEqual(Control.GetLabel(30),Skin Variables) + "
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KODI_PERSONAL: takes the buttons while the build updates (resources/lib/updating.py).
+     The picture is in Custom_1198_Dialog_Startup.xml. -->
+<window type="dialog" id="1196">
+    <onload condition="!Skin.HasSetting(KP.Updating)">Dialog.Close(1196,true)</onload>
+    <defaultcontrol always="true">19601</defaultcontrol>
+    <controls>
+        <control type="button" id="19601">
+            <left>0</left>
+            <top>0</top>
+            <width>1</width>
+            <height>1</height>
+            <texturefocus />
+            <texturenofocus />
+            <label></label>
+            <onclick>noop</onclick>
+            <onback>Skin.Reset(KP.Updating)</onback>
+            <onback>Dialog.Close(1196,true)</onback>
+        </control>
+    </controls>
+</window>

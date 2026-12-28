@@ -1,6 +1,6 @@
 # Lune
 
-A self-updating Kodi build for **Xbox Series X**: one calm, fast screen for your
+A Kodi build for **Xbox Series X**: one calm, fast screen for your
 Stremio sources, Trakt, YouTube and Live TV, made to be read from the couch and
 driven with a controller or a media remote. With an app for your phone.
 
@@ -92,8 +92,9 @@ Premium, the official YouTube app on the Xbox is simpler.
 
 ## Updates
 
-This build updates itself. To pull an update now: Settings > Add-ons > **Check
-for updates**, then restart Kodi.
+When there is a new version, **Update ready** shows at the top right of Home.
+Press it, then **Install now**: the moon says where it is, and Home comes back
+with the new version. No restart. Nothing installs by itself.
 
 Every other add-on stays on the version you have until you update it (Add-ons >
 My add-ons), because a new version can undo changes this build makes. If one does

@@ -39,7 +39,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.59**, repository add-on **2.0.2**,
+- Service `service.kodipersonal.setup` **1.0.60**, repository add-on **2.0.2**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -56,7 +56,8 @@ the PDF.
     broke;
   - rows are saved on disk and drawn by `rowdraw.py`, then refreshed when idle;
   - search asks the public catalogue Stremio uses (`quicksearch.py`);
-  - other add-ons do not update by themselves (owner decision);
+  - nothing updates by itself: Lune only from "Update ready" on Home, the others stay
+    on their version (owner decisions);
   - the word at the top right of Home (`updates.py`, `update_page.py`) says when there is an update;
     its page reads `<news>`, so keep the lines as `- Title: more`;
   - Lune, the phone app: `phone/` (app, relay, Android) and `phone.py`, `hearts.py`, `phoneseal.py`,
@@ -71,7 +72,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.59 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.60 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] Owner's check of 1.0.58 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
       learned from the show's other episodes), scenes after the credits, styled subtitles.

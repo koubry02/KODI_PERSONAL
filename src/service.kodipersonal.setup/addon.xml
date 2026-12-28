@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.59"
+       version="1.0.60"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -59,7 +59,11 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.59
+    <news>v1.0.60
+- A calm update screen: from Install now to the new Home, with the moon and where it is. B hides it.
+- Pressing play shows the moon only: the progress box on top of it is gone.
+- Updates when you want: press Update ready at the top of Home. Nothing by itself, never while watching.
+v1.0.59
 - One Continue Watching: what you left and the next episode of your series, one card each.
 - Remove from Watchlist: press X on a title there. It goes from the phones and Trakt too.
 - New episode notifications on the phone, also when the TV is off.

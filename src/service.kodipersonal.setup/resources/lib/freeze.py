@@ -6,9 +6,9 @@
 # Kodi has a switch per add-on ("Auto-update" on its info page), stored as a row
 # in Addons*.db, table update_rules, updateRule 1. There is no API for it, so the
 # rows are written directly. Kodi reads them only when it starts. The caller
-# therefore keeps Kodi's global setting on "notify" in a session that added rows,
-# and on "install" once every row was already there at start. The build's own
-# add-ons never get a row, so the build itself keeps updating.
+# therefore offers no update in a session that added rows, and does once every row
+# was already there at start. The build's own add-ons never get a row, so they can
+# update when the owner asks for it (update_page.py).
 import os
 import re
 import sqlite3
