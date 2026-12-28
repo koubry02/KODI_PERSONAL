@@ -46,7 +46,7 @@ else:
     p = sync_playwright().start()
     d = dict(p.devices['iPhone 15 Pro']); d.pop('default_browser_type', None); d.pop('screen', None); d['viewport'] = {'width': int(os.environ.get('W', 402)), 'height': int(os.environ.get('H', 874))}
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']); c = b.new_context(**d)
-    c.add_init_script("window.errs=[];addEventListener('error',e=>errs.push(e.message));addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=':root{--top:59px!important;--bottom:34px!important}';document.head.append(s)})")
+    c.add_init_script("window.errs=[];addEventListener('error',e=>errs.push(e.message));addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=':root{--top:62px!important;--bottom:34px!important}';document.head.append(s)})")
     pg = c.new_page()
     def go(to): pg.goto(to); return 'ok'
     def js(code):

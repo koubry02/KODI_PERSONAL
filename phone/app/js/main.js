@@ -697,6 +697,7 @@ function keyboardRoom() {
 }
 
 async function begin() {
+  if (ios && installed && CSS.supports("anchor-name: --a")) document.documentElement.style.setProperty("--edge", "18px");   // iOS 26 and later
   const hash = location.hash;
   if (hash) history.replaceState(null, "", location.pathname + location.search);
   const fresh = parse(location.origin + "/" + hash);
