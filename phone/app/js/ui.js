@@ -114,7 +114,7 @@ export function sheet(title, text, ...content) {
     if (from == null) return;
     const y = e.touches[0].clientY, d = y - from;
     speed = (y - last) / Math.max(1, e.timeStamp - when); last = y; when = e.timeStamp;
-    if (d > 4 || box.classList.contains("held")) {
+    if (d > (e.target.closest?.("input") ? 24 : 10) || box.classList.contains("held")) {
       if (e.cancelable) e.preventDefault();
       box.classList.add("held");
       box.style.setProperty("--drag", Math.max(0, d) + "px");

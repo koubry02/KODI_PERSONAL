@@ -2,6 +2,7 @@
 // It does what drive.py says: fetches the next step, runs it, answers.
 import UIKit
 import WebKit
+import ObjectiveC
 
 @main final class App: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
@@ -26,7 +27,18 @@ final class Page: UIViewController, WKUIDelegate {
         web.isOpaque = false; web.backgroundColor = .black; view.backgroundColor = .black
         web.uiDelegate = self
         view.addSubview(web)
+        letPagesFocus()
         next()
+    }
+    /// The keyboard also comes for a box the test itself picks, as after a tap.
+    func letPagesFocus() {
+        guard let content = web.scrollView.subviews.first(where: { String(describing: type(of: $0)).hasPrefix("WKContent") }), let kind = object_getClass(content) else { return }
+        let name = sel_getUid("_elementDidFocus:userIsInteracting:blurPreviousNode:activityStateChanges:userObject:")
+        guard let method = class_getInstanceMethod(kind, name) else { return print("no keyboard here") }
+        typealias Old = @convention(c) (Any, Selector, UnsafeRawPointer, Bool, Bool, UInt, Any?) -> Void
+        let old = unsafeBitCast(method_getImplementation(method), to: Old.self)
+        let new: @convention(block) (Any, UnsafeRawPointer, Bool, Bool, UInt, Any?) -> Void = { me, node, _, blur, changes, object in old(me, name, node, true, blur, changes, object) }
+        method_setImplementation(method, imp_implementationWithBlock(new))
     }
     func next() {
         URLSession.shared.dataTask(with: URL(string: "http://localhost:9000/next")!) { data, _, _ in

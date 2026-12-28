@@ -7,6 +7,7 @@ exec > "$out/log.txt" 2>&1
 trap 'cat "$out/log.txt" >&2 || true' EXIT
 sh "$here/prepare.sh" "$work/app"
 cd "$work" && npm init -y > /dev/null && npm install --silent wrangler@4
+defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 app="$work/Lune.app"; mkdir -p "$app"
 cat > "$app/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>

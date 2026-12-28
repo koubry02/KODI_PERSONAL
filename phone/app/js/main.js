@@ -451,8 +451,9 @@ function swipeBack(el, under, done) {
 }
 
 // ---- tabs -----------------------------------------------------------------------------------------------------------
-const pill = h("button.pill", { onClick: settings }, "TV is off");
-const home = screen("home", "For You", h("div.right", null, pill, h("button.gear", { "aria-label": "Settings", onClick: settings }, icon("gear", 21)))), find = screen("find", "Search"), list = screen("list", "Watchlist"), remote = screen("remote", "Remote");
+const home = screen("home", "For You", h("button.gear", { "aria-label": "Settings", onClick: settings }, icon("gear", 25))), find = screen("find", "Search"), list = screen("list", "Watchlist"), remote = screen("remote", "Remote");
+const away = h("p.away-line");              // says something only when the TV is not there
+home.scroll.querySelector(".head").after(away);
 const screens = { home, find, list, remote };
 const field = h("input", { id: "q", type: "search", placeholder: "Movies and series", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Search movies and series" });
 const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); field.focus(); } }, icon("close", 20));
@@ -477,8 +478,7 @@ function refresh() {
     drawing = 0;
     drawHome(); drawList(); drawSearch(); drawPlay();
     document.querySelectorAll("[data-heart]").forEach((b) => b.look());
-    pill.className = "pill " + tv;
-    pill.textContent = { on: "TV is on", joining: "Joining", off: "TV is off", offline: "Offline" }[tv];
+    away.textContent = tv === "off" ? "TV is off" : tv === "offline" ? "You're offline" : "";
   });
 }
 
@@ -519,12 +519,14 @@ async function opened() {
   if (Date.now() - what.t < 60e3) { closeAll(); setTimeout(() => openTitle({ ...what.it, s: undefined, e: undefined, et: undefined }), 60); }
 }
 
+/** The box is ready to type in once its sheet has arrived. */
+const typeSoon = (input) => setTimeout(() => input.isConnected && input.focus({ preventScroll: true }), 420);
 function askName() {
   const input = h("input", { value: name, placeholder: "Name", maxlength: 24, autocomplete: "given-name", enterkeyhint: "done", "aria-label": "Your name" });
-  const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } s.close(); };
+  const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } input.blur(); s.close(); };
   const s = sheet("What's your name?", "", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: save }, "Done")));
   input.onkeydown = (e) => e.key === "Enter" && save();
-  setTimeout(() => input.focus(), 350);
+  typeSoon(input);
 }
 function unlink() {
   const s = sheet("Unlink this phone?", "Linking it again takes a new code from the TV.", h("div.acts", null,
@@ -548,7 +550,7 @@ function keyboard(open) {
   input.oninput = () => send(false);
   input.onkeydown = (e) => { if (e.key === "Enter") { send(true); typing?.close(); typing = null; } };
   typing = sheet("Type on the TV", "", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: () => { send(true); typing?.close(); typing = null; } }, "Done")));
-  setTimeout(() => input.focus(), 350);
+  typeSoon(input);
 }
 
 // ---- the line -------------------------------------------------------------------------------------------------------------
@@ -683,7 +685,9 @@ function keyboardRoom() {
   if (native) return;                     // the Android app says it itself: lune.room()
   const vv = window.visualViewport;
   const look = () => {
-    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop), open = kb > 120;
+    const kb = Math.max(0, innerHeight - vv.height), open = kb > 120;
+    // An iPhone pushes the page up under the keyboard: go along with it, so nothing moves.
+    root.style.transform = open && vv.offsetTop > 0 ? `translateY(${vv.offsetTop}px)` : "";
     root.style.setProperty("--kb", open ? kb + "px" : "0px");
     root.classList.toggle("typing", open && document.activeElement === field);
     if (open && scrollY) scrollTo(0, 0);

@@ -29,10 +29,10 @@ svg { display: block; flex: none; }
 .off { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-#app { position: fixed; inset: 0; overflow: hidden; background: #000; }
+#app { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: #000; }
 
 /* ---- a screen: title that shrinks into a bar, content under it ---- */
-.screen { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.screen { position: absolute; inset: 0; background: #000; overflow: hidden; overflow: clip; }
 .tab { visibility: hidden; opacity: 0; }
 .tab.here { visibility: visible; opacity: 1; }
 .scroll {
@@ -53,15 +53,10 @@ svg { display: block; flex: none; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 20px 4px; }
 .head h1 { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -.3px; transform-origin: 0 100%; }
 
-.pill { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--fill); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .2s, transform .15s; }
-.pill::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.4); transition: background .3s; }
-.right { display: flex; align-items: center; gap: 8px; }
-.gear { width: 34px; height: 34px; border-radius: 50%; background: var(--fill); display: flex; align-items: center; justify-content: center; position: relative; transition: background .15s; }
-.gear::before { content: ""; position: absolute; inset: -5px; }
-.pill:active, .gear:active { background: var(--press); }
-.pill.on::before { background: var(--go); }
-.pill.joining::before { animation: breathe 1s ease-in-out infinite alternate; }
-@keyframes breathe { to { opacity: .25; } }
+.gear { width: 44px; height: 44px; margin-right: -10px; display: flex; align-items: center; justify-content: center; color: var(--soft); transition: opacity .15s; }
+.gear:active { opacity: .5; }
+.away-line { padding: 0 20px; font-size: 15px; line-height: 20px; color: var(--faint); }
+.away-line:empty { display: none; }
 
 /* ---- rows of titles ---- */
 .part { margin-top: 24px; }
