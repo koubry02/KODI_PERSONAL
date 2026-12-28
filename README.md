@@ -79,7 +79,8 @@ If the install stays at 0%, see
 - Start anything on the TV, pause, skip, change subtitles and audio, move around.
 - iPhone: open `tv.koubry.eu.org` in Safari, Share, Add to Home Screen. Android: the
   app from the releases page, with lock screen buttons, a widget and a quick
-  settings tile. Both take new versions by themselves.
+  settings tile. The iPhone app is always the newest; the Android app says when there
+  is a new version and waits for your tap.
 - Link it on the TV: Options, Phones, Add a phone, then scan the code. Up to eight
   phones. How it is made and kept private: [phone/README.md](phone/README.md).
 
