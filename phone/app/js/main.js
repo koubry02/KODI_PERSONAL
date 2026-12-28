@@ -757,7 +757,7 @@ function newer(version) {
 }
 
 window.lune = { back, look, room, newer, say, open: (it) => { closeAll(); setTimeout(() => openTitle({ ...it, s: undefined, e: undefined, et: undefined }), 60); }, newsState: async () => { newsOn = await news.on(); if (newsOn) say("Notifications are on"); }, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
-if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { type: "module" }).catch(() => {});
+if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 // A newer version of the web app: taken in the background, shown the next time
 // the app is out of sight, so nothing changes under the finger.
 if ("serviceWorker" in navigator && !native) {
