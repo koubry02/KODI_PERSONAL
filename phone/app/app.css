@@ -3,9 +3,11 @@
 
 :root {
   --ease: cubic-bezier(.32, .72, 0, 1);
+  --spring: linear(0, .32 8%, .72 18%, .97 28%, 1.045 38%, 1.03 50%, 1.005 66%, 1);
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
-  --tabs: calc(48px + max(var(--bottom) - 14px, 8px));
+  --float: max(var(--bottom) - 10px, 12px);     /* from the bottom of the screen to the tabs */
+  --tabs: calc(60px + var(--float));
   --edge: 0px;      /* iOS 26 blurs the top of the screen this much further than the status bar */
   --kb: 0px;
   --ink: #fff; --soft: rgba(255,255,255,.7); --faint: rgba(255,255,255,.52);
@@ -93,28 +95,33 @@ img.in { opacity: 1 !important; }
 .empty svg { margin: 0 auto 16px; opacity: .8; }
 .empty h2 { margin-bottom: 6px; color: #fff; font-size: 21px; line-height: 27px; font-weight: 650; }
 
-/* ---- the bar with the tabs ---- */
+/* ---- the tabs: a bar that floats, with a light patch that glides to the chosen one ---- */
 .tabs {
-  position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; height: var(--tabs); display: grid; grid-template-columns: repeat(4, 1fr);
-  background: linear-gradient(rgba(10,9,9,.8), rgba(10,9,9,.97) 60px); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); border-top: .5px solid var(--line);
-  transition: transform .3s var(--ease);
+  position: absolute; z-index: 20; left: 16px; right: 16px; bottom: var(--float); height: 60px; padding: 5px; border-radius: 30px; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: rgba(26,25,26,.72); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow: 0 10px 34px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.07);
+  transform-origin: 50% 100%; transition: translate .34s var(--ease), scale .34s var(--ease); touch-action: none;
 }
-.tabs button { position: relative; height: 48px; padding-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 13px; font-weight: 600; color: var(--faint); transition: color .15s; }
-.tabs button svg { width: 24px; height: 24px; transition: transform .25s var(--ease); }
-.tabs button[aria-selected=true] { color: #fff; --hole: #000; }
+.tabs button { position: relative; border-radius: 25px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.82); }
+.tabs button svg { width: 27px; height: 27px; transition: transform .3s var(--ease); }
+.tabs button[aria-selected=true] { color: #fff; --hole: #2b2a2b; }
 .tabs button[aria-selected=true] .f { fill: currentColor; }
 .tabs button:active svg { transform: scale(.88); }
-.typing .tabs { transform: translateY(100%); }
+.patch { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 25px; background: rgba(255,255,255,.15); translate: calc(100% * var(--at, 0)) 0; transition: translate .42s var(--spring), scale .25s var(--ease), background .2s; }
+.tabs.held .patch { scale: 1.08 1.12; background: rgba(255,255,255,.22); transition: translate .08s linear, scale .25s var(--ease), background .2s; }
+.tabs.held { scale: 1.02; }
+.tabs.small { scale: .84; }
+.typing .tabs { translate: 0 calc(100% + 60px); }
 .tabs .dot { position: absolute; top: 5px; left: calc(50% + 9px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--tag); color: #000; font-size: 11px; line-height: 17px; font-weight: 700; text-align: center; }
 
 /* ---- on the TV now ---- */
 .now {
-  position: absolute; z-index: 19; left: 10px; right: 10px; bottom: calc(var(--tabs) + 8px); height: 62px; padding: 0 8px; border-radius: 18px;
+  position: absolute; z-index: 19; left: 16px; right: 16px; bottom: calc(var(--tabs) + 8px); height: 62px; padding: 0 8px; border-radius: 24px;
   display: flex; align-items: center; gap: 12px; background: rgba(44,42,42,.78); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
   box-shadow: 0 8px 30px rgba(0,0,0,.45), inset 0 0 0 .5px rgba(255,255,255,.1); transition: transform .38s var(--ease), opacity .25s; overflow: hidden;
 }
 .now.away { transform: translateY(90px); opacity: 0; pointer-events: none; }
-.now .pic { position: relative; width: 78px; height: 46px; border-radius: 11px; overflow: hidden; background: #1a1c22; }
+.now .pic { position: relative; width: 78px; height: 46px; border-radius: 16px; overflow: hidden; background: #1a1c22; }
 .now span { flex: 1; min-width: 0; }
 .now small, .now strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .now small { font-size: 13px; line-height: 17px; color: var(--soft); }
@@ -127,6 +134,7 @@ img.in { opacity: 1 !important; }
 
 /* ---- search ---- */
 .find { position: absolute; z-index: 18; left: 0; right: 0; bottom: 0; padding: 18px 16px 10px; background: linear-gradient(transparent, rgba(0,0,0,.88) 45%); transform: translateY(calc(-1 * max(var(--kb), var(--lift)))); transition: transform .28s var(--ease); --lift: var(--tabs); pointer-events: none; }
+.find::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 100vh; background: rgba(0,0,0,.88); }
 .lifted .find { --lift: calc(var(--tabs) + 70px); }
 .typing .find { --lift: 0px; padding-bottom: 8px; }
 .find label { pointer-events: auto; height: 50px; border-radius: 25px; background: rgba(58,55,54,.8); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); display: flex; align-items: center; gap: 10px; padding: 0 4px 0 17px; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }
