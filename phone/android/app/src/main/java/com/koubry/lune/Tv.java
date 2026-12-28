@@ -96,7 +96,7 @@ final class Tv {
     String title() { return play.optString("t"); }
     String line() {
         if (!play.has("s")) return play.optString("et");
-        return play.optInt("s") + "x" + String.format(java.util.Locale.ROOT, "%02d", play.optInt("e")) + (play.optString("et").isEmpty() ? "" : "  " + play.optString("et"));
+        return "S" + play.optInt("s") + " E" + play.optInt("e") + (play.optString("et").isEmpty() ? "" : " \u00b7 " + play.optString("et"));
     }
 
     /** From our own line, or from the app's page, which hears the same. */

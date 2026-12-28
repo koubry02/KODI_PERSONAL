@@ -17,7 +17,7 @@ js("document.querySelector('.page .scroll').scrollTop=520"); wait(.6); shot('10-
 js("const q=document.querySelector('#q'); q.value='tide'; q.dispatchEvent(new Event('input'))"); wait(1); tap('.hit > button'); wait(1.2); shot('11-film'); tap('.page .back'); wait(.7)
 tap('#to-list'); wait(.8); shot('12-watchlist')
 tap('#to-remote'); wait(.8); shot('13-remote')
-tap('#remote .under .plain', 0); until("document.querySelector('.sheet.in')"); wait(.6); shot('14-subtitles'); tap('.veil'); wait(.6)
+tap('#remote .tool', 0); until("document.querySelector('.sheet.in')"); wait(.6); shot('14-subtitles'); tap('.veil'); wait(.6)
 tap('#remote .switch button', 1); wait(.6); shot('15-arrows')
 before = len(did()['did']); js("const e=document.querySelector('[data-k=up]'),o={bubbles:true,cancelable:true,pointerId:1}; e.dispatchEvent(new PointerEvent('pointerdown',o)); e.dispatchEvent(new PointerEvent('pointerup',o))"); wait(.4)
 ok('an arrow reaches the TV', len(did()['did']) > before)

@@ -20,7 +20,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -107,7 +106,7 @@ final class News {
     static String words(JSONObject n) {
         if (n.optInt("n") > 1) return n.optInt("e") == 1 ? "Season " + n.optInt("s") + " is out" : n.optInt("n") + " new episodes are out";
         String title = n.optString("et");
-        return String.format(Locale.ROOT, "%dx%02d is out", n.optInt("s"), n.optInt("e")) + (title.isEmpty() || title.matches("(?i)(episode|tba|tbd)\\b.*") ? "" : ": " + title);
+        return "S" + n.optInt("s") + " E" + n.optInt("e") + " is out" + (title.isEmpty() || title.matches("(?i)(episode|tba|tbd)\\b.*") ? "" : ": " + title);
     }
 
     private static Bitmap picture(String url) {

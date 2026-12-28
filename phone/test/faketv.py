@@ -21,6 +21,8 @@ if os.environ.get('LUNE_ART'):
 rows.folder = lambda: HOME + '/rows/'
 hearts._file = lambda: HOME + '/hearts.json'
 watching.linked = lambda: False
+watching._file = lambda: HOME + '/watching.json'
+watching.forget_on_trakt = lambda key: 0
 rows.prepare = lambda *a: None
 xbmcvfs.translatePath = lambda p: HOME if 'addon_data' in p else p
 LOG = open(HOME + '/log.txt', 'a', buffering=1)

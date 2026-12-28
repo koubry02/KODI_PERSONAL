@@ -639,6 +639,12 @@ class Phones(object):
         if done is None:
             if do == 'watch':
                 done = watch(what, self.log)
+            elif do == 'unwatch':
+                from resources.lib import watching
+                kind, number = what.get('k'), _digits(what.get('id') or '')
+                done = kind in ('movie', 'show') and bool(number)
+                if done:
+                    watching.remove('{}:{}'.format(kind, number), self.log)
             elif do == 'text':
                 done = xbmcgui.getCurrentWindowDialogId() == 10103
                 if done:
@@ -779,8 +785,8 @@ def add_page(phones):
         place = address().partition('://')[2]
         ui.card('Add a phone', ['Cancel'], poster=picture, glow='FF3A4670', text=(
             '1.  On the phone, open [B]{}[/B]\n\n'
-            '2.  Put Lune on the Home Screen, as it shows\n\n'
-            '3.  Open Lune, tap Scan, and point it at this code').format(place),
+            '2.  Install Lune as it shows, then open it\n\n'
+            '3.  Tap Scan').format(place),
             hints=[('b', 'Back')], until=phones.paired.is_set)
     finally:
         phones.uninvite()

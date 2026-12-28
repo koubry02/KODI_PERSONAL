@@ -90,6 +90,7 @@ for what in ({'c': 'exec', 'x': 'Quit()'}, {'c': 'key', 'k': 'Quit'}, {'c': 'wat
     except AssertionError: got = 0
     time.sleep(0.15)
     check('refused: ' + json.dumps(what), not got and [x for x in did()['did'] if not x.startswith('Player.')] == before)
+check('off Continue Watching', p.ask({'c': 'unwatch', 'k': 'show', 'id': '100'})['ok'] == 1 and p.ask({'c': 'unwatch', 'k': 'show', 'id': '1)x'})['ok'] == 0)
 check('still fine after that', p.ask({'c': 'play'})['ok'] == 1)
 mail = json.dumps({'ref': 'r1', 'm': seal.seal(keys, 'mail', 5, {'c': 'heart', 'on': 1, 'k': 'movie', 'id': '777', 't': 'Night Ferry'})})
 hearts = lambda: json.load(open(HOME + '/hearts.json')) if os.path.exists(HOME + '/hearts.json') else {'on': {}, 'off': {}}
