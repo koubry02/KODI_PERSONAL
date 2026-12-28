@@ -15,19 +15,11 @@ android {
     // The app itself is the web app next door, carried inside.
     sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir("web").get().asFile]
     buildFeatures { buildConfig true }
-    signingConfigs {
-        own {
-            storeFile file(System.getenv("LUNE_KEYS") ?: "none")
-            storePassword System.getenv("LUNE_WORD") ?: ""
-            keyAlias "lune"
-            keyPassword System.getenv("LUNE_WORD") ?: ""
-        }
-    }
     buildTypes {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro"
-            signingConfig System.getenv("LUNE_KEYS") ? signingConfigs.own : signingConfigs.debug
+            signingConfig null      // signed afterwards, away from everything else (lune.yml)
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

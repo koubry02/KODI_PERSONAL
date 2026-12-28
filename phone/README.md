@@ -11,8 +11,9 @@ phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, res
 | `app/` | the app itself, plain JavaScript, no build step. iPhone: Safari, Share, Add to Home Screen |
 | `relay/` | a Worker with one Durable Object per TV; it serves `app/` and carries sealed messages |
 | `android/` | the same app inside an Android app, with lock screen controls, widget, quick settings tile, share and updates |
+| `safe/` | a second, tiny Worker that keeps the key the Android app is signed with. It opens only for the Lune build of this repo, which proves itself with GitHub's signed note; there is no password |
 | `tools/draw.py` | draws the moon: icons, the opening picture for each iPhone, Android's icons |
-| `test/` | `seal.sh` (all sides understand each other), `faketv.py` (a TV made of paper), `line.py` (what must be refused) |
+| `test/` | `seal.sh` (all sides understand each other), `faketv.py` (a TV made of paper), `line.py` (what must be refused), `safe.mjs` (who the safe opens for) |
 
 ## Safety
 
@@ -26,6 +27,12 @@ phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, res
   never addresses.
 - Accounts (debrid, Trakt) stay on the TV. Nothing secret is in this repo.
 - Hearts saved while the TV is off wait on the relay, sealed, until it is on.
+
+## The Android signature
+
+Made by the first build and kept in `safe/`. It must not be lost: without it Android refuses
+updates and the app has to be removed and installed again. So do not delete the Worker
+`lune-safe` on Cloudflare.
 
 ## Putting it online
 
