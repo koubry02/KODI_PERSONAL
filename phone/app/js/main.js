@@ -109,8 +109,13 @@ const empty = (ico, title, text, ...more) => h("div.empty", null, icon(ico, 44, 
 function screen(id, title, right) {
   const body = h("div"), big = h("h1", null, title), bar = h("div.bar", null, h("b", null, title));
   const scroll = h("div.scroll", null, h("div.head", null, big, right), body);
+  let last = 0;
   scroll.addEventListener("scroll", () => {
-    const y = scroll.scrollTop;
+    const y = scroll.scrollTop, by = y - last;
+    if (Math.abs(by) > 5 || y < 40) {           // the tabs make room on the way down, and are back on the way up
+      if (y + scroll.clientHeight < scroll.scrollHeight - 4 || by > 0) tabs.classList.toggle("small", by > 0 && y > 60);
+      last = y;
+    }
     bar.style.setProperty("--shown", String(Math.min(1, Math.max(0, (y - 26) / 22))));
     if (y < 0) big.style.transform = `scale(${1 + Math.min(0.12, -y / 700)})`; else if (big.style.transform) big.style.transform = "";
   }, { passive: true });
@@ -458,13 +463,40 @@ const screens = { home, find, list, remote };
 const field = h("input", { id: "q", type: "search", placeholder: "Movies and series", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Search movies and series" });
 const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); field.focus(); } }, icon("close", 20));
 const tabs = h("nav.tabs", { role: "tablist", "aria-label": "Main" }, [["home", "home", "For You"], ["find", "search", "Search"], ["list", "heart", "Watchlist"], ["remote", "remote", "Remote"]].map(([id, ico, label]) =>
-  h("button", { role: "tab", id: "to-" + id, "aria-selected": false, onClick: () => { if (here === id) { if (id === "find" && !find.scroll.scrollTop) field.focus(); screens[id].scroll.scrollTo({ top: 0, behavior: "smooth" }); } show(id, true); } }, icon(ico, 25, 1.9), label)));
+  h("button", { role: "tab", id: "to-" + id, "aria-label": label, "aria-selected": false, onClick: () => { if (here === id) { if (id === "find" && !find.scroll.scrollTop) field.focus(); screens[id].scroll.scrollTo({ top: 0, behavior: "smooth" }); } show(id, true); } }, icon(ico, 27, 1.9))));
+tabs.prepend(h("i.patch"));
+/** A finger that slides along the bar takes the patch with it; the tab it is on when it lets go opens. */
+{
+  const ids = ["home", "find", "list", "remote"];
+  let from = null, over = -1;
+  const place = (x) => { const r = tabs.getBoundingClientRect(), one = (r.width - 10) / 4; return Math.min(3, Math.max(0, (x - r.left - 5) / one - 0.5)); };
+  tabs.addEventListener("pointerdown", (e) => { from = e.clientX; over = -1; });
+  tabs.addEventListener("pointermove", (e) => {
+    if (from == null || (over < 0 && Math.abs(e.clientX - from) < 8)) return;
+    if (over < 0) { tabs.setPointerCapture(e.pointerId); tabs.classList.add("held"); }
+    const at = place(e.clientX), now = Math.round(at);
+    tabs.style.setProperty("--at", at);
+    if (now !== over) { if (over >= 0) tick(); over = now; tabs.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", i === now)); }
+  });
+  const up = (e) => {
+    if (from != null && over >= 0) {
+      tabs.classList.remove("held");
+      tabs.addEventListener("click", (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
+      setTimeout(() => tabs.dispatchEvent(new Event("click")), 50);           // when no click came, forget about it
+      show(e.type === "pointerup" ? ids[over] : here);
+    }
+    from = null; over = -1;
+  };
+  tabs.addEventListener("pointerup", up); tabs.addEventListener("pointercancel", up);
+}
 
 function show(id, tapped) {
   if (covered()) closeAll();
   if (tapped && here !== id) tick();
   if (id === "remote" && here !== "remote") chosen = false;
   here = id;
+  tabs.classList.remove("small");
+  tabs.style.setProperty("--at", Object.keys(screens).indexOf(id));
   for (const [n, el] of Object.entries(screens)) { el.classList.toggle("here", n === id); el.inert = n !== id; $("to-" + n).setAttribute("aria-selected", n === id); }
   if (id !== "find") field.blur();
   drawPlay();
@@ -697,6 +729,7 @@ function keyboardRoom() {
 }
 
 async function begin() {
+  if (!ios) document.documentElement.style.setProperty("--float", "calc(var(--bottom) + 8px)");       // above Android's own strip
   if (ios && installed && CSS.supports("anchor-name: --a")) document.documentElement.style.setProperty("--edge", "18px");   // iOS 26 and later
   const hash = location.hash;
   if (hash) history.replaceState(null, "", location.pathname + location.search);
