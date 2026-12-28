@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.58"
+       version="1.0.59"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -59,7 +59,11 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.58
+    <news>v1.0.59
+- One Continue Watching: what you left and the next episode of your series, one card each.
+- Remove from Watchlist: press X on a title there. It goes from the phones and Trakt too.
+- New episode notifications on the phone, also when the TV is off.
+v1.0.58
 - Lune, on your phone: search, Watchlist, Continue Watching and a remote. Open tv.koubry.eu.org on the phone, then Options, Phones, Add a phone.
 - What you save on the phone is on the TV at once: also when the TV was off, it comes when you switch it on.
 - Watchlist has its own tab: right after For You, once a phone is linked. As many as eight phones.

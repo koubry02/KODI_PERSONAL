@@ -34,6 +34,12 @@ const ICONS = {
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
   clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   share: '<path d="M12 14.5V3.5M8.3 7 12 3.3 15.7 7M7 10.5H6A1.5 1.5 0 0 0 4.5 12v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1"/>',
+  gear: '<path d="M4 7.5h9M19 7.5h1M4 16.5h1M11 16.5h9"/><circle cx="16" cy="7.5" r="2.6"/><circle cx="8" cy="16.5" r="2.6"/>',
+  person: '<circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.6 2 7.2 6"/>',
+  subs: '<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M7 14.5h4M14 14.5h3M7 11h2M12 11h5"/>',
+  sound: '<path d="M4 9.7v4.6h3.4L12 18V6L7.4 9.7z"/><path d="M15.4 9a4.2 4.2 0 0 1 0 6M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+  next: '<path d="M5.5 5.2v13.6a.9.9 0 0 0 1.4.7l9.6-6.8a.9.9 0 0 0 0-1.4L6.900 4.500a.9.9 0 0 0-1.400.7z" fill="currentColor" stroke="none"/><path d="M19 5v14"/>',
+  bell: '<path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>',
   add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', film: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
@@ -108,7 +114,7 @@ export function sheet(title, text, ...content) {
     if (from == null) return;
     const y = e.touches[0].clientY, d = y - from;
     speed = (y - last) / Math.max(1, e.timeStamp - when); last = y; when = e.timeStamp;
-    if (d > 4 || box.classList.contains("held")) {
+    if (d > (e.target.closest?.("input") ? 24 : 10) || box.classList.contains("held")) {
       if (e.cancelable) e.preventDefault();
       box.classList.add("held");
       box.style.setProperty("--drag", Math.max(0, d) + "px");
@@ -125,8 +131,18 @@ export function sheet(title, text, ...content) {
   it.box = box;
   return it;
 }
-export const choice = (label, small, pick, { mark, ico, second } = {}) =>
-  h("button.line-item", { onClick: pick }, ico && icon(ico, 23), h("span", null, label, small && h("small", null, small)), mark && icon("check", 22, 2.6));
+export const choice = (label, small, pick, { mark, ico, value, danger } = {}) =>
+  h("button.line-item" + (danger ? ".danger" : ""), { onClick: pick }, ico && icon(ico, 23), h("span", null, label, small && h("small", null, small)), value && h("em", null, value), mark && icon("check", 22, 2.6));
+
+/** A line with a switch that moves at once; WORK may take a moment. */
+export function toggle(label, on, work, ico) {
+  const el = h("button.line-item.toggle", { role: "switch", "aria-checked": on, onClick: () => {
+    const now = el.getAttribute("aria-checked") !== "true";
+    el.setAttribute("aria-checked", now); tick();
+    Promise.resolve(work(now)).then((is) => typeof is === "boolean" && el.setAttribute("aria-checked", is));
+  } }, ico && icon(ico, 23), h("span", null, label), h("i.knob"));
+  return el;
+}
 
 let quiet;
 export function say(text) {

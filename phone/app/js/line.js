@@ -71,6 +71,7 @@ export class Line extends EventTarget {
       clearTimeout(slow);
       this.tries = 0;
       this.flush();
+      this.dispatchEvent(new Event("open"));
       this.beat = setInterval(() => {
         ws.send("p");
         clearTimeout(this.proof);
@@ -106,6 +107,9 @@ export class Line extends EventTarget {
         this.dispatchEvent(new CustomEvent("heard", { detail: { ...got.what, kept: got.n * 1000 } }));
       }
     }
+    if (msg.voice) this.dispatchEvent(new CustomEvent("voice", { detail: msg.voice }));
+    if (msg.news) this.dispatchEvent(new CustomEvent("news", { detail: msg.news }));
+    if ("push" in msg) this.dispatchEvent(new CustomEvent("push", { detail: msg.push }));
     if (msg.safe || msg.full) {
       this.mail = this.mail.filter((m) => m.ref !== (msg.safe || msg.full));
       await store.put("mail", this.mail);
@@ -154,6 +158,13 @@ export class Line extends EventTarget {
       if (ws === this.ws && ws.readyState === 1) ws.send(JSON.stringify({ m }));
     }).catch(() => {});
     return answer;
+  }
+
+  /** To the relay itself, about notifications. Nothing in it is a secret. */
+  plain(what) {
+    if (this.ws?.readyState !== 1) return false;
+    this.ws.send(JSON.stringify(what));
+    return true;
   }
 
   /** For the TV whenever it is on: kept here until the relay has it. */

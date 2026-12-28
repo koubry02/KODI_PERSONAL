@@ -70,7 +70,7 @@ first and written only when different, followed by `Action(reloadkeymaps)`.
 |---|---|
 | D-pad, OK/A | Move, open. On a tab, A goes into its rows |
 | B / Back | Back. From a row: up to the tab bar. On the tab bar: For You (on For You it does nothing; it never opens the side menu) |
-| X | Film or episode: a short menu (play, play from beginning, choose source, all episodes, watched, details, remove from Continue Watching). Series: its details |
+| X | Film or episode: a short menu (play, play from beginning, choose source, all episodes, watched, details, remove from Continue Watching or the Watchlist). Series: its details |
 | Y | Search everything (on YouTube and Live TV: search there). While something plays in the background: open it |
 | View | Home: For You, on the tabs, from anywhere (owner, 2026-12-23). On Home while something plays in the corner: stop it. The screensaver starts from its icon or after 5 minutes |
 | Menu | The Options menu, same as the sliders icon in the top bar: Surprise me, Playback, Accounts, Phones, Settings, Send log, Exit |

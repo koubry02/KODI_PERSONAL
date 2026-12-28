@@ -86,7 +86,7 @@ def being_fetched(row_id):
 
 
 def stale(entry, path, reload_stamp=''):
-    if entry is None or (path.startswith('watching:') and 'source' not in entry):
+    if entry is None or (path.startswith('watching:') and not ('source' in entry and 'next' in entry)):
         return True
     if not 0 <= time.time() - entry.get('time', 0) < ttl(path):
         return True
@@ -184,6 +184,7 @@ def _watching(row_id, old, stamp):
     be mixed in again at any moment without asking (watching.py)."""
     from resources.lib import watching
     files, trakt = watching.fetch(_directory)
+    nexts, watched = watching.fetch_next(_directory, old or {})
     with watching.LOCK:
         old = load(row_id) or old           # it may have been mixed again meanwhile
         before = old['files'] if old else None
@@ -198,7 +199,12 @@ def _watching(row_id, old, stamp):
         else:
             entry = {'time': int(time.time()), 'reload': stamp, 'source': files,
                      'trakt': trakt if trakt is not None else (old or {}).get('trakt')}
-        entry['files'] = watching.merge(entry.get('source') or [], entry.get('trakt'))
+        had = old or {}
+        if nexts is None and 'next' not in had:         # up to 1.0.58 they had a row of their own
+            had = {'next': (load('for-you-up-next') or {}).get('files') or []}
+        entry.update(next=had.get('next') or [] if nexts is None else nexts, next_odd=nexts is None,
+                     watched=had.get('watched') if watched is None else watched)
+        entry['files'] = watching.again(entry)
         save(row_id, entry)
     return entry, before is None or before != entry['files']
 
@@ -293,6 +299,9 @@ def prepare(row_id, path, entry):
             records.append(record(f, store.get(key), store.get('home:' + key).get('date')))
         except Exception as exc:
             xbmc.log('[KODIPERSONAL] Row {}: item skipped ({}).'.format(row_id, exc), xbmc.LOGWARNING)
+    if 'info=trakt_watchlist' in path:
+        for r in records:
+            r[2]['kp.watchlist'] = '1'          # card_menu.py: "Remove from Watchlist"
     kinds = {r[4][0][1][0] for r in records}
     ready = {'format': rowdraw.FORMAT, 'day': time.strftime('%Y%m%d'), 'time': entry.get('time', 0),
              'ttl': ttl(path), 'trakt': is_trakt(path), 'reload': entry.get('reload') or '', 'records': records,
@@ -429,7 +438,9 @@ class Keeper(object):
         """Dates such as "Tomorrow" are part of the prepared copies."""
         for row_id, path in sources().items():
             ready, entry = prepared(row_id), load(row_id)
-            if not entry or (ready and ready['day'] == day):
+            marked = 'info=trakt_watchlist' not in path or not (ready and ready['records']) or \
+                'kp.watchlist' in ready['records'][0][2]
+            if not entry or (ready and ready['day'] == day and marked):
                 continue
             if prepare(row_id, path, entry)['records'] != (ready or {}).get('records'):
                 xbmcgui.Window(10000).setProperty('KP.Row.' + row_id, str(int(time.time())))
@@ -440,7 +451,8 @@ class Keeper(object):
         """Half-written files of a session that was cut off."""
         try:
             for name in os.listdir(folder()):
-                if name.endswith('.tmp') or name.startswith('for-you-continue-movies.'):
+                if name.endswith('.tmp') or name.startswith('for-you-continue-movies.') or \
+                        (name.startswith('for-you-up-next.') and 'next' in (load('for-you-continue-watching') or {})):
                     os.remove(os.path.join(folder(), name))
         except OSError:
             pass

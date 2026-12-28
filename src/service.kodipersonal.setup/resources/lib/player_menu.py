@@ -279,7 +279,7 @@ class PlayerMenu(object):
             x for x in (self._sound(track), self._language(track) if track else '') if x) or 'None'})
         if track:
             rows.append({'label': 'Audio output', 'icon': _IC.format('headphones'),
-                         'line': 'Original sound, straight to your TV or soundbar' if straight
+                         'line': 'Original sound' if straight
                          else 'Unpacked by the console'})
         rows.append({'label': 'Subtitles', 'icon': _IC.format('closed-captioning'),
                      'line': self._current(have, 'subtitle')})
