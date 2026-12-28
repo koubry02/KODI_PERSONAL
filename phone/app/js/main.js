@@ -567,6 +567,7 @@ async function scan() {
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", width: { ideal: 1280 } } }); }
   catch { at_.close(); say(ios ? "Allow the camera: Settings, Apps, Safari, Camera" : "Allow the camera to scan the code"); return null; }
   if (over) { stream.getTracks().forEach((t) => t.stop()); return null; }
+  video.onplaying = () => video.classList.add("in");         // black until there is a picture
   video.srcObject = stream;
   await video.play().catch(() => {});
   const read = await reader();

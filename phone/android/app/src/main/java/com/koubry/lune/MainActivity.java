@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -58,6 +59,8 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new Page(), "LuneAndroid");
         web.setWebViewClient(new Files());
         web.setWebChromeClient(new WebChromeClient() {
+            /** Android's own grey play sign, before a video has its first picture. */
+            @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); }
             @Override public void onPermissionRequest(PermissionRequest request) { runOnUiThread(() -> camera(request)); }
         });
         setContentView(web);
