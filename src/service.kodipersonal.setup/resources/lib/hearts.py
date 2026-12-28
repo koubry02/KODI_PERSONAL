@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# KODI_PERSONAL build: what a phone puts on the Watchlist or takes off it, at
-# once here and then on Trakt (2026-12-28). Trakt's list takes minutes to come
+# KODI_PERSONAL build: what a phone puts on the Watchlist, and what a phone or
+# the TV takes off it, at once here and then on Trakt (2026-12-28). Trakt's list takes minutes to come
 # back, and it may be away or not linked, so ours is laid over it:
 #
 #   <profile>/hearts.json  {"on":  {key: {"t", "ids", "f", "told"}},   first in the row
@@ -54,7 +54,7 @@ def merge(files, data=None, now=None, linked=True, kind=None):
     theirs, order = {}, []
     for f in files or []:
         key = ratings.title_key(f)
-        if key in data['off'] and now - data['off'][key]['t'] < GONE:
+        if key in data['off'] and (now - data['off'][key]['t'] < GONE or not data['off'][key].get('told')):
             continue
         theirs[key or f.get('file')] = f
         order.append(key or f.get('file'))
@@ -104,7 +104,18 @@ def lay(row_id, files):
     from resources.lib import watching
     if files is not None and ROWS[row_id] is None:
         seen(files)
+        if any(not heart.get('told') for part in load().values() for heart in part.values()):
+            tell(lambda text, level=xbmc.LOGINFO: xbmc.log('[KODIPERSONAL] ' + text, level))
     return merge(files, linked=watching.linked(), kind=ROWS[row_id])
+
+
+def remove(key, log):
+    """The TV's own menu: off the Watchlist here, on the phones and on Trakt."""
+    if not key:
+        return
+    set_heart(False, key, {'tmdb': int(key.partition(':')[2])}, None)
+    redraw(log)
+    threading.Thread(target=tell, args=(log,), name='kodipersonal-hearts', daemon=True).start()
 
 
 def redraw(log=None):
@@ -124,7 +135,7 @@ def redraw(log=None):
         rows.prepare(row_id, rows.sources().get(row_id, ''), entry)
         xbmcgui.Window(10000).setProperty('KP.Row.' + row_id, str(int(time.time() * 10)))
     if changed and log:
-        log('Watchlist: changed from a phone.')
+        log('Watchlist: changed.')
     return changed
 
 

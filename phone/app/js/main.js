@@ -2,7 +2,8 @@ import { keysFrom, unb64 } from "./seal.js";
 import * as store from "./store.js";
 import { Line } from "./line.js";
 import * as catalogue from "./catalogue.js";
-import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed } from "./ui.js";
+import * as news from "./news.js";
+import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed, toggle as toggle_ } from "./ui.js";
 
 const VERSION = "__VERSION__";
 const APK = "https://github.com/koubry02/KODI_PERSONAL/releases/latest/download/Lune.apk";
@@ -39,6 +40,7 @@ function setHeart(it, on) {
   line?.post({ c: "heart", on: on ? 1 : 0, ...clean, w: undefined });
   tick("done");
   if (on) say(tv === "on" ? "On the TV's Watchlist" : "Saved for the TV");
+  if (on && it.k === "show") offerNews(it);
   refresh();
 }
 function heartButton(it, extra = "") {
@@ -126,10 +128,9 @@ function fill(el, parts) {
 
 // ---- For You ------------------------------------------------------------------------------
 function drawHome() {
-  const some = ["watching", "next", "week", "hearts", "series", "films"].some((n) => lists[n]?.length);
+  const some = ["watching", "week", "hearts", "series", "films"].some((n) => lists[n]?.length);
   fill(home, [
-    ["watching", lists.watching, (l) => row("Continue Watching", l, (it) => wide(it))],
-    ["next", lists.next, (l) => row("Up Next", l, (it) => wide(it, `${it.t}  ${code(it)}`))],
+    ["watching", lists.watching, (l) => row("Continue Watching", l, (it) => wide(it, it.s != null ? `${it.t}  ${code(it)}` : null))],
     ["hearts", hearts().slice(0, 20), (l) => row("Watchlist", l, (it) => poster(it))],
     ["week", [lists.week, new Date().getDate()], ([l]) => row("This Week", l, (it) => wide(it, `${it.t}  ${day(it.d)}`))],
     ["series", (lists.series?.length ? lists.series : popular?.show) || [], (l) => row("Trending series", l, (it) => poster(it))],
@@ -368,7 +369,7 @@ function openTitle(it, from) {
   const facts = h("div.facts"), text = h("p.short", { onClick: () => text.classList.toggle("short") });
   about.append(h("h1", null, it.t), facts, text, h("div.acts", null, button, heart), h("div.more", null, second, trailer));
   const act = (label, what, off) => { button.replaceChildren(...(off ? [] : [icon("play", 20)]), label); button.disabled = !!off; button.onclick = () => what && start(what); };
-  const known = [...(lists.watching || []), ...(lists.next || [])].find((x) => same(x, it));
+  const known = (lists.watching || []).find((x) => same(x, it));
   const went = (x) => { second.classList.remove("off"); second.onclick = () => start(x, true); };
   const lead = () => {
     const x = it.s != null ? it : known;
@@ -474,9 +475,38 @@ function settings() {
   const s = sheet("Lune", { on: "Your TV is on and linked.", offline: "You're offline. What you save goes to the TV later.", joining: "Joining your TV." }[tv] || "Your TV is off. Open it on the TV and it joins by itself.",
     h("div.lines", null, choice(name || "Your name", "Shown on the TV with what you save", () => { s.close(); setTimeout(askName, 60); }, { ico: "heart" }),
       android && !native && choice("Get the Android app", "Lock screen buttons, widget and quick settings", () => { location.href = APK; }, { ico: "add" }),
+      news.can() && installed && toggle_("New episodes", "A notification when one is out", newsOn, turnNews, "bell"),
       choice("Unlink this phone", "It can no longer see or control the TV", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash" })),
     h("p", { style: { "text-align": "center", "font-size": "13px", color: "var(--faint)", padding: "8px" } }, "Version " + VERSION));
 }
+// ---- notifications ----
+let voice = "", newsOn = false;
+async function turnNews(on) {
+  if (!on) { await news.stop(line); newsOn = false; say("Notifications are off"); return false; }
+  if (tv === "offline") { say("You're offline"); return false; }
+  const why = await news.start(line, voice).catch(() => "failed");
+  if (native) return;                       // Android asks now, and tells us: lune.newsState()
+  if (why) say(why === "refused" ? (ios ? "Allow them: Settings, Notifications, Lune" : "Allow notifications for Lune in the phone's settings") : why === "offline" ? "You're offline" : "That didn't work. Try again later");
+  return (newsOn = await news.on());
+}
+/** Once, after the first series somebody saves: that is when it makes sense. */
+async function offerNews(it) {
+  if (!news.can() || news.refused() || newsOn || (await store.get("offered")) || !installed) return;
+  store.put("offered", true);
+  setTimeout(() => {
+    if (covered()) return store.put("offered", false);
+    const s = sheet("New episodes", `Get a notification when there is a new episode of ${it.t}, and of your other series.`, h("div.acts", null,
+      h("button.big", { onClick: () => { s.close(); turnNews(true); } }, "Turn on"), h("button.big.second", { onClick: () => s.close() }, "Not now")));
+  }, 900);
+}
+/** A tapped notification: its series. */
+async function opened() {
+  const what = await store.get("open");
+  if (!what) return;
+  await store.put("open", null);
+  if (Date.now() - what.t < 60e3) { closeAll(); setTimeout(() => openTitle({ ...what.it, s: undefined, e: undefined, et: undefined }), 60); }
+}
+
 function askName() {
   const input = h("input", { value: name, placeholder: "Your name", maxlength: 24, autocomplete: "given-name", enterkeyhint: "done", "aria-label": "Your name" });
   const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } s.close(); };
@@ -490,6 +520,7 @@ function unlink() {
     h("button.big.second", { onClick: () => s.close() }, "Keep")));
 }
 async function forget() {
+  await news.stop(line).catch(() => {});
   native?.unlinked?.();
   await store.clear();
   location.reload();
@@ -513,6 +544,13 @@ function join(link) {
   line = new Line(link, name || (native?.model?.() || (ios ? "iPhone" : android ? "Android" : "Computer")));
   line.addEventListener("state", (e) => { tv = e.detail; if (tv === "off" || tv === "offline") { play = {}; keyboard(0); } refresh(); });
   line.addEventListener("mail", refresh);
+  line.addEventListener("open", () => {
+    if (native?.news) line.plain({ ask: "news" });
+    else if (news.can()) { line.plain({ ask: "voice" }); news.again(line).catch(() => {}); }
+  });
+  line.addEventListener("voice", (e) => { voice = e.detail; });
+  line.addEventListener("news", (e) => native?.news?.(JSON.stringify(e.detail)));
+  line.addEventListener("push", (e) => { if (e.detail !== 0 && e.detail !== 201) say("Notifications didn't arrive. Try again later"); });
   line.addEventListener("unpaired", async () => { await store.clear(); native?.unlinked?.(); sessionStorage.setItem("why", "gone"); location.reload(); });
   line.addEventListener("heard", ({ detail: d }) => {
     if (d.lists) {
@@ -668,7 +706,12 @@ async function begin() {
   join(link);
   drawHome(); drawList(); drawSearch();
   if (want.get("q")) look(want.get("q"));
+  if (native && want.has("open")) try { openTitle({ ...JSON.parse(want.get("open")), s: undefined, e: undefined, et: undefined }); } catch { /* not a title */ }
   lift();
+  news.on().then((x) => { newsOn = x; }).catch(() => {});
+  opened();
+  document.addEventListener("visibilitychange", () => document.hidden || opened());
+  navigator.serviceWorker?.addEventListener("message", (e) => e.data === "open" && opened());
   setInterval(() => play.t && !document.hidden && clock(), 500);
   if (sessionStorage.getItem("new")) { sessionStorage.removeItem("new"); if (!name) setTimeout(askName, 500); }
   if (!lists.series?.length || !lists.films?.length) {
@@ -693,11 +736,24 @@ function room(top, bottom, kb) {
 }
 function newer(version) {
   if (covered()) return;
-  const s = sheet("Lune has an update", "Version " + version + ". It takes a few seconds.", h("div.acts", null,
+  const s = sheet("Lune has an update", "Version " + version + ". It takes a few seconds. After this one, updates come by themselves.", h("div.acts", null,
     h("button.big", { onClick: () => { s.close(); say("Downloading"); native.update(); } }, "Update"), h("button.big.second", { onClick: () => s.close() }, "Later")));
 }
 
-window.lune = { back, look, room, newer, say, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
-if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+window.lune = { back, look, room, newer, say, open: (it) => { closeAll(); setTimeout(() => openTitle({ ...it, s: undefined, e: undefined, et: undefined }), 60); }, newsState: async () => { newsOn = await news.on(); if (newsOn) say("Notifications are on"); }, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
+if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { type: "module" }).catch(() => {});
+// A newer version of the web app: taken in the background, shown the next time
+// the app is out of sight, so nothing changes under the finger.
+if ("serviceWorker" in navigator && !native) {
+  const had = !!navigator.serviceWorker.controller;
+  let newerApp = false, looked = Date.now();
+  navigator.serviceWorker.addEventListener("controllerchange", () => { newerApp = had; if (had && document.hidden) location.reload(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { if (newerApp && !covered()) location.reload(); return; }
+    if (Date.now() - looked < 3600e3) return;
+    looked = Date.now();
+    navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => {});
+  });
+}
 addEventListener("hashchange", () => location.hash && location.reload());
 begin().catch((e) => { console.error(e); $("splash")?.remove(); });

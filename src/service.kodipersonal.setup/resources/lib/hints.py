@@ -128,7 +128,7 @@ def wanted_items(playing_behind, window_id=None):
     elif window_id != HOME_WINDOW:
         items.append(('b', 'For You'))             # B on another tab: For You
     if on_item:
-        show = xbmc.getInfoLabel('ListItem.DBType') == 'tvshow'
+        show = xbmc.getInfoLabel('ListItem.DBType') == 'tvshow' and not xbmc.getInfoLabel('ListItem.Property(kp.watchlist)')
         items.append(('x', 'Details' if show else 'More'))      # card_menu.py
     items.append(('y', 'Now playing' if playing_behind else
                   SEARCH_LABEL.get(window_id, 'Search')))

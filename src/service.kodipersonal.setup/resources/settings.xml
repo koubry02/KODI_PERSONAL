@@ -139,7 +139,7 @@
     </category>
     <category id="autoplay" label="Autoplay">
       <group id="1">
-        <setting id="autoplay_enabled" type="boolean" label="When a show is caught up, play the next show in Up Next (uses the next-episode countdown)">
+        <setting id="autoplay_enabled" type="boolean" label="When a show is caught up, play the next show you follow (uses the next-episode countdown)">
           <level>0</level>
           <default>false</default>
           <control type="toggle" />
@@ -230,7 +230,7 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
-        <setting id="autoplay_wrap" type="boolean" label="Go back to the top of Up Next when the row runs out">
+        <setting id="autoplay_wrap" type="boolean" label="Go back to the first show when they run out">
           <level>0</level>
           <default>false</default>
           <control type="toggle" />

@@ -5,6 +5,7 @@
 //               who: "tv" or a phone's id. pass: made from a key the relay never sees.
 //   the rest    files of the app
 import { DurableObject } from "cloudflare:workers";
+import { wake, keyPair } from "./push.js";
 
 const ROOM = /^[\w-]{22}$/, WHO = /^(tv|[\w-]{6})$/, PASS = /^[\w-]{22,43}$/;
 const MAX_PHONE = 16 * 1024, MAX_TV = 512 * 1024, MAX_PHONES = 12;
@@ -12,6 +13,9 @@ const MAX_MAIL = 300;             // hearts waiting for the TV, per phone
 const MAX_LINES = 6;              // open lines per phone (the app and Android's own)
 const QUIET = 70_000;             // the TV pings every 25 s; silent for longer: gone
 const FORGET = 180 * 86400_000;   // a TV not seen for half a year: empty the room
+
+const MAX_NEWS = 60, MAX_NOTE = 2800;      // notifications waiting for their hour, per phone; letters in one
+const LATE = 12 * 3600_000, KEPT = 24 * 3600_000;
 
 const UNPAIRED = 4003, REPLACED = 4001, FULL = 4008;
 
@@ -42,6 +46,7 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.kv = ctx.storage.kv;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("p", "o"));
   }
 
@@ -49,7 +54,10 @@ export class Room extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tv (one INTEGER PRIMARY KEY, pass TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS phones (id TEXT PRIMARY KEY, pass TEXT NOT NULL, kept TEXT);
       CREATE TABLE IF NOT EXISTS mail (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL, ref TEXT NOT NULL,
-        m TEXT NOT NULL, UNIQUE (phone, ref));`);
+        m TEXT NOT NULL, UNIQUE (phone, ref));
+      CREATE TABLE IF NOT EXISTS news (phone TEXT NOT NULL, at INTEGER NOT NULL, m TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (phone, at));
+      CREATE TABLE IF NOT EXISTS push (phone TEXT PRIMARY KEY, target TEXT NOT NULL);`);
   }
 
   known() {
@@ -65,7 +73,7 @@ export class Room extends DurableObject {
       const row = this.sql.exec("SELECT pass FROM tv").toArray()[0];
       if (!row) this.sql.exec("INSERT INTO tv VALUES (1, ?)", proof);   // the first one owns the room
       else if (row.pass !== proof) refused = UNPAIRED;
-      if (!refused) await this.ctx.storage.setAlarm(Date.now() + FORGET);
+      if (!refused) { this.kv.put("seen", Date.now()); await this.plan(); }
     } else {
       const row = this.known() && this.sql.exec("SELECT pass FROM phones WHERE id = ?", who).toArray()[0];
       if (!row || row.pass !== proof) refused = UNPAIRED;
@@ -138,6 +146,7 @@ export class Room extends DurableObject {
 
   fromTv(msg) {
     if (msg.phones && typeof msg.phones === "object") return this.setPhones(msg.phones);
+    if (typeof msg.news === "string" && Array.isArray(msg.list)) return this.setNews(msg.news, msg.list);
     if (typeof msg.m === "string") {
       if (typeof msg.to === "string") for (const ws of this.ctx.getWebSockets("line:" + msg.to)) this.send(ws, { m: msg.m });
       if (typeof msg.keep === "string") this.sql.exec("UPDATE phones SET kept = ? WHERE id = ?", msg.m, msg.keep);
@@ -153,7 +162,7 @@ export class Room extends DurableObject {
     for (const { id } of this.sql.exec("SELECT id FROM phones").toArray()) {
       if (names.has(id)) continue;
       this.sql.exec("DELETE FROM phones WHERE id = ?", id);
-      this.sql.exec("DELETE FROM mail WHERE phone = ?", id);
+      for (const table of ["mail", "news", "push"]) this.sql.exec(`DELETE FROM ${table} WHERE phone = ?`, id);
       for (const ws of this.ctx.getWebSockets(id)) this.shut(ws, UNPAIRED);
     }
     for (const [id, pass] of wanted) {
@@ -163,7 +172,64 @@ export class Room extends DurableObject {
     if (tv) this.send(tv, { phones: names.size });
   }
 
+  /** What to tell a phone and when, as the TV knows it now: [[time, sealed], ...]. */
+  setNews(phone, list) {
+    if (!this.sql.exec("SELECT id FROM phones WHERE id = ?", phone).toArray().length) return;
+    const now = Date.now();
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec("DELETE FROM news WHERE phone = ? AND at > ? AND tries = 0", phone, now);
+      for (const [at, m] of list.slice(0, MAX_NEWS)) {
+        if (Number.isInteger(at) && at > now && at < now + 90 * 86400_000 && typeof m === "string" && m.length <= MAX_NOTE) {
+          this.sql.exec("INSERT OR REPLACE INTO news (phone, at, m) VALUES (?, ?, ?)", phone, at, m);
+        }
+      }
+    });
+    return this.plan();
+  }
+
+  /** A phone wants its notifications here (Apple's or Google's address for it), or no more. */
+  async setPush(ws, who, push) {
+    this.tables();
+    if (push === 0) return void this.sql.exec("DELETE FROM push WHERE phone = ?", who);
+    if (typeof push !== "object" || !push || JSON.stringify(push).length > 1500) return;
+    this.sql.exec("INSERT OR REPLACE INTO push VALUES (?, ?)", who, JSON.stringify({ to: push.to, p: push.p, a: push.a }));
+    // The first one at once: the phone made it itself, and sees that it works.
+    const said = typeof push.m === "string" && push.m.length <= MAX_NOTE ? await this.tell(who, push.m) : 0;
+    this.send(ws, { push: said });
+  }
+
+  /** Through Apple or Google to the phone. The answer's number; a phone that is gone is forgotten. */
+  async tell(who, m) {
+    const [row] = this.sql.exec("SELECT target FROM push WHERE phone = ?", who).toArray();
+    if (!row) return 0;
+    const said = await wake(JSON.parse(row.target), JSON.stringify({ m }), await this.voice()).catch(() => 599);
+    if (said === 400 || said === 404 || said === 410) this.sql.exec("DELETE FROM push WHERE phone = ? AND target = ?", who, row.target);
+    return said;
+  }
+
+  /** The key pair Apple and Google know this room by; made here, once. */
+  async voice() {
+    const had = this.kv.get("voice");
+    if (had) return had;
+    const made = await keyPair();
+    if (!this.kv.get("voice")) this.kv.put("voice", made);
+    return this.kv.get("voice");
+  }
+
+  /** One alarm for all: the next notification, or the day to forget a TV that never came back. */
+  async plan() {
+    const [{ at }] = this.sql.exec("SELECT MIN(at) AS at FROM news WHERE tries >= 0 AND phone IN (SELECT phone FROM push)").toArray();
+    const forget = (this.kv.get("seen") || Date.now()) + FORGET;
+    await this.ctx.storage.setAlarm(Math.max(Date.now() + 500, Math.min(at ?? forget, forget)));
+  }
+
   fromPhone(ws, who, line, msg) {
+    if ("push" in msg) return this.setPush(ws, who, msg.push).then(() => this.plan());
+    if (msg.ask === "voice") return this.voice().then((v) => this.send(ws, { voice: v.open }));
+    if (msg.ask === "news") {
+      this.tables();
+      return this.send(ws, { news: this.sql.exec("SELECT at, m FROM news WHERE phone = ? ORDER BY at", who).toArray().map((r) => [r.at, r.m]) });
+    }
     if (typeof msg.m !== "string") return;
     const tv = this.tv();
     if (typeof msg.ref === "string" && msg.ref.length <= 24) {
@@ -196,8 +262,25 @@ export class Room extends DurableObject {
   }
 
   async alarm() {
-    if (this.tv()) return this.ctx.storage.setAlarm(Date.now() + FORGET);
-    for (const ws of this.ctx.getWebSockets()) this.shut(ws, UNPAIRED);
-    await this.ctx.storage.deleteAll();
+    const now = Date.now();
+    if (this.tv()) this.kv.put("seen", now);
+    if (now - (this.kv.get("seen") || 0) >= FORGET) {
+      for (const ws of this.ctx.getWebSockets()) this.shut(ws, UNPAIRED);
+      return this.ctx.storage.deleteAll();
+    }
+    this.tables();
+    this.sql.exec("DELETE FROM news WHERE at < ?", now - KEPT);
+    const due = this.sql.exec("SELECT phone, at, m, tries FROM news WHERE tries >= 0 AND at <= ? AND phone IN (SELECT phone FROM push) ORDER BY at", now).toArray();
+    for (const { phone, at, m, tries } of due) {
+      // Done before it is sent: never the same one twice, whatever happens.
+      this.sql.exec("UPDATE news SET tries = -1 WHERE phone = ? AND at = ?", phone, at);
+      if (now - at > LATE) continue;
+      const said = await this.tell(phone, m);
+      if ((said === 429 || said >= 500) && tries < 3) {
+        const later = now + 600_000 * (tries + 1);
+        this.sql.exec("INSERT OR IGNORE INTO news (phone, at, m, tries) VALUES (?, ?, ?, ?)", phone, later, m, tries + 1);
+      }
+    }
+    await this.plan();
   }
 }

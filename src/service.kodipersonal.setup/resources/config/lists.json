@@ -13,7 +13,7 @@
       "widgets": [
         {
           "label": "Continue Watching",
-          "_comment": "Films and episodes you started, last watched first. Made by the build itself (resources/lib/watching.py): what plays here is in the row the moment you leave it, what Trakt knows from elsewhere is mixed in. Highest intent, so first.",
+          "_comment": "Films and episodes you started, last watched first. Made by the build itself (resources/lib/watching.py): what plays here is in the row the moment you leave it, what Trakt knows from elsewhere is mixed in, and so is the next episode of each show (owner, 2026-12-28). Highest intent, so first.",
           "path": "plugin://service.kodipersonal.setup/?row=watching"
         },
         {
@@ -25,13 +25,6 @@
             "info": "trakt_calendar",
             "tmdb_type": "tv",
             "length": "8"
-          }
-        },
-        {
-          "label": "Up Next",
-          "params": {
-            "info": "trakt_nextepisodes",
-            "tmdb_type": "tv"
           }
         },
         {

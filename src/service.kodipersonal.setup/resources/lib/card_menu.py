@@ -5,7 +5,7 @@
 # Kodi's own menu cannot leave its entries out (Play next, Queue item, Reset
 # resume position, Add to favourites...), so films and episodes get this short
 # one; everything else keeps Kodi's. On a show X opens its page: there was
-# nothing else to choose.
+# nothing else to choose, unless it is on the Watchlist (taken off here too).
 import json
 import threading
 import time
@@ -40,7 +40,8 @@ def look():
             'season': _number(_info('Season')), 'episode': _number(_info('Episode')),
             'begun': _info('PercentPlayed') not in ('', '0'),
             'watched': _info('PlayCount') not in ('', '0'),
-            'watching': _info('Property(kp.watching)') == '1'}
+            'watching': _info('Property(kp.watching)') == '1',
+            'saved': _info('Property(kp.watchlist)') == '1'}
 
 
 def own(kind):
@@ -56,7 +57,7 @@ def open(log):
     if not own(card['kind']) or not card['path']:
         xbmc.executebuiltin('Action(ContextMenu)')
         return
-    if card['kind'] == 'tvshow' and not card['watching']:
+    if card['kind'] == 'tvshow' and not (card['watching'] or card['saved']):
         xbmc.executebuiltin('Action(Info)')
         return
     entries = [('details', 'Details', 'info2')]
@@ -69,6 +70,8 @@ def open(log):
                     ('details', 'Details', 'info2')]
     if card['watching']:
         entries.append(('remove', 'Remove from Continue Watching', 'xmark'))
+    if card['saved'] and card['tmdb']:
+        entries.append(('unsave', 'Remove from Watchlist', 'xmark'))
     from resources.lib import ui
     before = xbmcgui.getCurrentWindowDialogId()
     line = card['show'] and '{}  \u00b7  S{} E{}'.format(card['show'], card['season'], card['episode'])
@@ -96,6 +99,9 @@ def open(log):
     elif what == 'remove':
         from resources.lib import watching
         watching.remove(_key(card), log)
+    elif what == 'unsave':
+        from resources.lib import hearts
+        hearts.remove(_key(card), log)
     elif what == 'watched':
         threading.Thread(target=mark, args=(card, not card['watched'], log), name='kodipersonal-mark',
                          daemon=True).start()
@@ -120,8 +126,8 @@ def mark(card, watched, log):
             watching.tell('sync/history' if watched else 'sync/history/remove', body)
         except Exception as exc:
             log('Card menu: Trakt did not take it ({}).'.format(type(exc).__name__), xbmc.LOGWARNING)
-    if watched and card['watching']:
-        watching.remove(_key(card), log)
+    if watched and card['watching'] and card['tmdb']:
+        watching.finish(_key(card), card['season'], card['episode'], log)
     xbmcgui.Window(10000).setProperty('TMDbHelper.Widgets.Reload', str(int(time.time())))
     if kstate.window() == hints.VIDEOS and not kstate.dialog_open():
         xbmc.executebuiltin('Container.Refresh')

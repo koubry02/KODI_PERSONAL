@@ -106,6 +106,29 @@ check('one phone cannot read the other', mine is None)
 left = len(did()['phones']); s.say({'c': 'bye'})
 check('one leaves, the other stays', until(lambda: len(did()['phones']) == left - 1) and p.ask({'c': 'tracks'})['ok'] == 1)
 check('the one that left is refused', until(lambda: code_of(room2, two, keys2.passed) == 4003))
+# notifications: written by the TV for one phone, kept by the relay until their hour
+def relay_says(phone, what, name):
+    phone.line.send(json.dumps(what))
+    end = time.time() + 6
+    while time.time() < end:
+        if not phone.line.ready(1): continue
+        msg = json.loads(phone.line.read() or 'null') or {}
+        if name in msg: return msg[name]
+got = relay_says(p, {'ask': 'voice'}, 'voice')
+check('the relay has a key pair for Apple and Google', len(got) == 87 and got == relay_says(p, {'ask': 'voice'}, 'voice'))
+tv('news 3600')
+def coming(phone):
+    return relay_says(phone, {'ask': 'news'}, 'news')
+check('what is coming is on the relay', until(lambda: len(coming(p)) == 2, 8))
+first = coming(p)[0]
+note = seal.open_(keys, 'news', first[1])
+check('sealed for this phone', note and note[1]['t'] == 'Salt Road' and first[0] == note[1]['at'] * 1000)
+check('and for no other', seal.open_(keys2, 'news', first[1]) is None and 'Salt' not in json.dumps(first))
+for to in ('https://evil.test/x', 'http://web.push.apple.com/x', 'https://127.0.0.1/'):
+    k = 'B' + 'A' * 86
+    check('no notification to ' + to, relay_says(p, {'push': {'to': to, 'p': k, 'a': 'A' * 22, 'm': '1.x'}}, 'push') == 400)
+tv('news 2'); time.sleep(4)
+check('its hour passed with no address: nothing breaks', p.ask({'c': 'tracks'})['ok'] == 1)
 tv('drop'); check('the line comes back by itself', until(lambda: not did()['line'], 3) and until(lambda: did()['line'], 8))
 r = Phone(room, one, keys); check('and works', r.ask({'c': 'pause'})['ok'] == 1)
 sys.exit(1 if bad else 0)

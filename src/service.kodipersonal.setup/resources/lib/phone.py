@@ -23,7 +23,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import files as disk, kstate, phoneseal
+from resources.lib import files as disk, kstate, news, phoneseal
 
 ADDON_ID = 'service.kodipersonal.setup'
 DATA = 'special://profile/addon_data/{}/'.format(ADDON_ID)
@@ -31,7 +31,7 @@ TMDBH = 'plugin://plugin.video.themoviedb.helper/'
 PING, PATIENCE = 25, 15             # seconds between pings; to wait for the answer
 LISTS_EVERY, KEEP_EVERY = 3, 45     # look for changed rows; copies for phones that are away
 MOST_PHONES = 8
-LISTS = (('watching', 'for-you-continue-watching'), ('next', 'for-you-up-next'), ('week', 'for-you-this-week'),
+LISTS = (('watching', 'for-you-continue-watching'), ('week', 'for-you-this-week'),
          ('hearts', 'for-you-watchlist'), ('hearts', 'watchlist-series'), ('hearts', 'watchlist-movies'),
          ('series', 'series-trending'), ('films', 'movies-trending'))
 KEYS = {'up': 'Up', 'down': 'Down', 'left': 'Left', 'right': 'Right', 'ok': 'Select'}
@@ -389,6 +389,8 @@ class Phones(object):
         self.said = None
         self.sent_at = 0.0
         self.new = []                       # titles to announce on the TV
+        self.news = news.News(_path('news.json'), short, log)
+        self.news_for = None                # the phones and notes the relay has
         self.started = False
 
     # -- keeping --
@@ -415,7 +417,7 @@ class Phones(object):
     def start(self):
         if self._wanted() and not self.started:
             self.started = True
-            for work in (self._run, self._work):
+            for work in (self._run, self._work, self._news):
                 threading.Thread(target=work, name='kodipersonal-phone', daemon=True).start()
 
     def _run(self):
@@ -580,6 +582,33 @@ class Phones(object):
             except Exception as exc:
                 self.log('Phone: {} failed: {}'.format(job or 'work', type(exc).__name__ + ' ' + str(exc)[:120]),
                          xbmc.LOGWARNING)
+
+    def _news(self):
+        """New episodes, for the phones' notifications: worked out here, sealed,
+        and kept on the relay until their hour (news.py)."""
+        if self.monitor.waitForAbort(40):               # the start belongs to the rows
+            return
+        while not self.monitor.waitForAbort(3):
+            if not self.data['phones'] or not self.online:
+                self.news_for = None
+                continue
+            try:
+                if self.news.due():
+                    self.news.look(self.monitor.waitForAbort)
+                now, phones = time.time(), sorted(self.data['phones'])
+                ahead = [n for n in self.news.notes if n['at'] > now + 30]
+                if self.news_for != (phones, self.news.at):
+                    for phone in phones:
+                        keys = self._keys(phone)
+                        if keys and not self._relay({'news': phone, 'list': [
+                                [n['at'] * 1000, phoneseal.seal(keys, 'news', n['at'], n)] for n in ahead]}):
+                            break
+                    else:
+                        self.news_for = (phones, self.news.at)
+            except Exception as exc:
+                self.log('Phone: news failed: {}'.format(type(exc).__name__ + ' ' + str(exc)[:120]), xbmc.LOGWARNING)
+                if self.monitor.waitForAbort(300):
+                    return
 
     @staticmethod
     def _name():

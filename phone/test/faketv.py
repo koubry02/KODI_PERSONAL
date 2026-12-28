@@ -2,19 +2,22 @@
 trying the app against a local relay.
   npx wrangler dev -c phone/relay/wrangler.jsonc --port 8787
   python3 phone/test/faketv.py http://localhost:8787 /tmp/faketv      (writes link.txt there)
-Commands on its input: "pair", "unlink", "drop" (line cut), "add" (a title from Trakt), "quit"."""
+Commands on its input: "news 20" (a new episode in 20 seconds), "pair", "unlink", "drop" (line cut), "add" (a title from Trakt), "quit"."""
 import json, os, sys, time, types
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', '..', '_tools', 'stub'), os.path.join(HERE, '..', '..', 'src', 'service.kodipersonal.setup')]
 import stubs  # noqa: E402,F401
 sys.modules.setdefault('xbmcplugin', types.ModuleType('xbmcplugin'))
 import xbmc, xbmcgui, xbmcvfs  # noqa: E401,E402
-from resources.lib import files, hearts, kstate, phone, quicksearch, rows, watching  # noqa: E402
+from resources.lib import files, hearts, news, kstate, phone, quicksearch, rows, watching  # noqa: E402
 
 RELAY, HOME = sys.argv[1], sys.argv[2]
+ART = os.environ.get('LUNE_ART') or 'https://img.test/'        # drawn posters: phone/test/iphone/pretend.py
 os.makedirs(HOME + '/rows', exist_ok=True)
 phone._path = lambda name: os.path.join(HOME, name)
 phone.address = lambda: RELAY
+if os.environ.get('LUNE_ART'):
+    phone._picture = lambda art, *names: next((art[n] for n in names if art.get(n)), '')
 rows.folder = lambda: HOME + '/rows/'
 hearts._file = lambda: HOME + '/hearts.json'
 watching.linked = lambda: False
@@ -29,15 +32,15 @@ NAMES = ['Slow Thunder', 'Low Tide', 'Glass Coast', 'A House of Wind', 'Ember Va
 def show(i, s=None, e=None, pc=0, date=''):
     f = {'type': 'episode' if s else 'tvshow', 'title': ['Homecoming', 'The Long Way Round', 'Salt', 'What the River Said'][i % 4] if s else NAMES[i], 'showtitle': NAMES[i], 'year': 2026,
          'file': 'plugin://x/?info=play&tmdb_type=tv&tmdb_id=%d' % (100 + i), 'uniqueid': {'tvshow.tmdb': str(100 + i)}, 'customproperties': {'tvshow.imdb_id': 'tt%07d' % (100 + i)} if s else {'imdb_id': 'tt%07d' % (100 + i)},
-         'art': {'tvshow.poster': 'https://img.test/p%d.jpg' % i, 'poster': 'https://img.test/p%d.jpg' % i, 'landscape': 'https://img.test/w%d.jpg' % i, 'thumb': 'https://img.test/w%d.jpg' % i}, 'firstaired': date}
+         'art': {'tvshow.poster': (ART + 'p%d.svg') % i, 'poster': (ART + 'p%d.svg') % i, 'landscape': (ART + 'w%d.svg') % i, 'thumb': (ART + 'w%d.svg') % i}, 'firstaired': date}
     if s: f.update(season=s, episode=e)
     if pc: f['resume'] = {'position': pc, 'total': 100}
     return f
 def movie(i):
     return {'type': 'movie', 'title': NAMES[i], 'year': 2025, 'file': 'plugin://x/?info=play&tmdb_type=movie&tmdb_id=%d' % (200 + i), 'uniqueid': {'tmdb': str(200 + i), 'imdb': 'tt%07d' % (200 + i)},
-            'art': {'poster': 'https://img.test/p%d.jpg' % i, 'fanart': 'https://img.test/w%d.jpg' % i}}
+            'art': {'poster': (ART + 'p%d.svg') % i, 'fanart': (ART + 'w%d.svg') % i}}
 day = lambda n: time.strftime('%Y-%m-%d', time.localtime(time.time() + n * 86400))
-for name, got in {'for-you-continue-watching': [show(0, 2, 1, 38), show(1, 1, 5, 71)], 'for-you-up-next': [show(2, 1, 4), show(3, 2, 2), show(6, 1, 1)], 'for-you-this-week': [show(2, 2, 1, 0, day(0)), show(4, 1, 7, 0, day(1)), show(5, 3, 2, 0, day(3))],
+for name, got in {'for-you-continue-watching': [show(0, 2, 1, 38), show(1, 1, 5, 71), show(2, 1, 4), show(3, 2, 2), show(6, 1, 1)], 'for-you-this-week': [show(2, 2, 1, 0, day(0)), show(4, 1, 7, 0, day(1)), show(5, 3, 2, 0, day(3))],
                   'for-you-watchlist': [show(3), movie(4), show(5)], 'watchlist-series': [show(3), show(5)], 'watchlist-movies': [movie(4)], 'series-trending': [show(i) for i in range(11, 1, -1)], 'movies-trending': [movie(i) for i in range(2, 12)]}.items():
     if not os.path.exists(HOME + '/rows/' + name + '.json'): rows.save(name, {'time': 0, 'files': got})
 
@@ -58,7 +61,7 @@ kstate.fullscreen_video = lambda: P['up']
 kstate.dialog_open = lambda: False
 kstate.window = lambda: 10000
 xbmcgui.getCurrentWindowDialogId = lambda: 10103 if os.path.exists(HOME + '/keyboard') else 9999
-label = {'VideoPlayer.TVShowTitle': 'Slow Thunder', 'VideoPlayer.Title': 'Homecoming', 'VideoPlayer.Season': '2', 'VideoPlayer.Episode': '1', 'Player.Art(tvshow.landscape)': 'https://img.test/w0.jpg', 'Player.Art(tvshow.poster)': 'https://img.test/p0.jpg'}
+label = {'VideoPlayer.TVShowTitle': 'Slow Thunder', 'VideoPlayer.Title': 'Homecoming', 'VideoPlayer.Season': '2', 'VideoPlayer.Episode': '1', 'Player.Art(tvshow.landscape)': ART + 'w0.svg', 'Player.Art(tvshow.poster)': ART + 'p0.svg'}
 xbmc.getInfoLabel = lambda n: label.get(n, '')
 split = lambda s: {'hours': int(s // 3600), 'minutes': int(s % 3600 // 60), 'seconds': int(s % 60)}
 subs = [{'index': i, 'language': l, 'name': ''} for i, l in enumerate(('eng', 'fre', 'ara'))]
@@ -81,11 +84,16 @@ def builtin(text, wait=False):
 xbmc.executebuiltin = builtin
 class Monitor(object):
     def abortRequested(self): return False
-    def waitForAbort(self, t=0): time.sleep(t); return False
+    def waitForAbort(self, t=0): time.sleep(min(t, 0.5)); return False
 xbmc.Monitor = Monitor
 xbmc.sleep = lambda ms: time.sleep(ms / 1000.0)
 xbmcgui.Window(10000).setProperty('kodipersonal.skip', 'x|200'); xbmcgui.Window(10000).setProperty('kodipersonal.skip_label', 'Skip Intro')
 
+news.News.due = lambda self: False
+def coming(seconds):
+    at = int(time.time()) + seconds
+    phones.news.notes = [{'k': 'show', 'id': '106', 'im': 'tt0000106', 't': 'Salt Road', 'p': ART + 'p6.svg', 'at': at + i, 's': 2, 'e': 5 + i, 'et': 'The Lighthouse', 'n': 1} for i in range(2)]
+    phones.news.at = time.time()
 phones = phone.Phones(log)
 phones.start()
 def tell():
@@ -99,6 +107,7 @@ for command in iter(sys.stdin.readline, ''):
     command = command.strip()
     if command == 'pair':
         with open(HOME + '/link.txt', 'w') as fh: fh.write(phones.invite())
+    elif command.startswith('news'): coming(int(command.split()[1]))
     elif command == 'uninvite': phones.uninvite()
     elif command == 'unlink': phones.unlink(sorted(phones.data['phones'])[0])
     elif command == 'drop': phones.line.sock.close()

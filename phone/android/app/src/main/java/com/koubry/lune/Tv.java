@@ -30,6 +30,7 @@ final class Tv {
         return one;
     }
 
+    private final Context context;
     private final SharedPreferences store;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ArrayDeque<JSONObject> waiting = new ArrayDeque<>();
@@ -47,7 +48,7 @@ final class Tv {
     volatile Bitmap art;
     private String artOf = "";
 
-    private Tv(Context context) { store = context.getSharedPreferences("tv", Context.MODE_PRIVATE); }
+    private Tv(Context context) { this.context = context; store = context.getSharedPreferences("tv", Context.MODE_PRIVATE); }
 
     // ---- linked or not ----
     boolean linked() { return store.contains("key"); }
@@ -59,9 +60,29 @@ final class Tv {
 
     void unlink() {
         store.edit().clear().apply();
+        News.forget(context);
         until = 0;
         drop();
         set(new JSONObject(), false);
+    }
+
+    /** Our key, or null while not linked. */
+    Seal seal() {
+        String text = store.getString("key", "");
+        if (text.isEmpty()) return null;
+        byte[] key = new byte[text.length() / 2];
+        for (int i = 0; i < key.length; i++) key[i] = (byte) Integer.parseInt(text.substring(i * 2, i * 2 + 2), 16);
+        try { return new Seal(key); } catch (java.security.GeneralSecurityException e) { return null; }
+    }
+
+    // ---- what is coming up (News) ----
+    private volatile boolean news;
+    boolean wantsNews() { return news; }
+    void fetchNews() {
+        news = true;
+        follow(14_000);
+        Wire w = wire;
+        if (w != null) try { w.send("{\"ask\":\"news\"}"); } catch (IOException e) { /* the next line asks */ }
     }
 
     // ---- what plays ----
@@ -170,12 +191,11 @@ final class Tv {
     }
 
     private void talk() throws Exception {
-        String text = store.getString("key", "");
-        byte[] key = new byte[text.length() / 2];
-        for (int i = 0; i < key.length; i++) key[i] = (byte) Integer.parseInt(text.substring(i * 2, i * 2 + 2), 16);
-        seal = new Seal(key);
+        seal = seal();
+        if (seal == null) throw new IOException("not linked");
         Wire w = wire = new Wire(store.getString("host", ""), "lune1, " + store.getString("room", "") + ", " + store.getString("phone", "") + ", " + seal.pass);
         w.patience(5000);
+        if (news) w.send("{\"ask\":\"news\"}");
         String mine = "";
         long pinged = SystemClock.elapsedRealtime(), answered = pinged;
         while (SystemClock.elapsedRealtime() < until) {
@@ -187,6 +207,7 @@ final class Tv {
             answered = SystemClock.elapsedRealtime();
             if (got.equals("o")) continue;
             JSONObject msg = new JSONObject(got);
+            if (msg.has("news")) { news = false; News.take(context, msg.getJSONArray("news")); }
             if (msg.has("tv")) {
                 up = "";
                 if (msg.getInt("tv") == 1) {

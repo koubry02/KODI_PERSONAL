@@ -31,7 +31,9 @@ import org.json.JSONObject;
 /** The app: the same screens as on the iPhone, carried inside, with Android's own things around them. */
 public final class MainActivity extends Activity {
     private static final String HOME = "https://lune.local/";      // never leaves the phone: answered from the app's files
-    private static final int CAMERA = 7;
+    private static final int CAMERA = 7, NEWS = 8;
+    static volatile boolean visible;
+    private boolean newer;
     private static final Map<String, String> KINDS = Map.of("html", "text/html", "css", "text/css", "js", "text/javascript", "svg", "image/svg+xml",
             "png", "image/png", "woff2", "font/woff2", "txt", "text/plain");
     private WebView web;
@@ -77,8 +79,10 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         web.loadUrl(HOME + start(getIntent()));
         new Thread(() -> {
-            String newer = Updater.look();
-            if (!newer.isEmpty()) web.postDelayed(() -> js("newer(" + JSONObject.quote(newer) + ")"), 2500);
+            Keep.plan(this);
+            String name = Updater.look();
+            newer = !name.isEmpty() && Updater.alone(this);         // by itself, when the app is left (onStop)
+            if (!name.isEmpty() && !newer) web.postDelayed(() -> js("newer(" + JSONObject.quote(name) + ")"), 2500);
         }, "lune-news").start();
     }
 
@@ -92,7 +96,13 @@ public final class MainActivity extends Activity {
         CharSequence text = Intent.ACTION_SEND.equals(action) ? i.getCharSequenceExtra(Intent.EXTRA_TEXT)
                 : Intent.ACTION_PROCESS_TEXT.equals(action) ? i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT) : null;
         if (text != null) return "?q=" + Uri.encode(text.toString().substring(0, Math.min(300, text.length())));
+        if (action.equals("com.koubry.lune.title")) return "?open=" + Uri.encode(title(i));
         return action.startsWith("com.koubry.lune.") ? "?tab=" + action.substring(16) : "";
+    }
+
+    /** The series of a tapped notification, as JSON and nothing else. */
+    private static String title(Intent i) {
+        try { return new JSONObject(String.valueOf(i.getStringExtra("title"))).toString(); } catch (org.json.JSONException e) { return "{}"; }
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -100,6 +110,7 @@ public final class MainActivity extends Activity {
         String where = start(i);
         if (where.startsWith("#")) web.loadUrl(HOME + "?again=" + System.currentTimeMillis() + where);
         else if (where.startsWith("?q=")) js("look(" + JSONObject.quote(Uri.decode(where.substring(3))) + ")");
+        else if (where.startsWith("?open=")) js("open(" + title(i) + ")");
         else if (where.startsWith("?tab=")) js("show(" + JSONObject.quote(where.substring(5)) + ")");
     }
 
@@ -128,6 +139,8 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { goBack(); }
 
+    @Override protected void onStart() { super.onStart(); visible = true; Keep.notNow(this); }
+    @Override protected void onStop() { visible = false; if (newer) Keep.soon(this); super.onStop(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); js("wake()"); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
@@ -144,9 +157,24 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
+        if (code == NEWS) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) turnNews();
+            else if (Build.VERSION.SDK_INT >= 33 && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) newsPage();
+            return;
+        }
         if (code != CAMERA || asked == null) return;
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) asked.grant(new String[] {PermissionRequest.RESOURCE_VIDEO_CAPTURE}); else asked.deny();
         asked = null;
+    }
+
+    // ---- new episodes ----
+    private void turnNews() {
+        if (!News.may(this)) { newsPage(); return; }
+        News.turn(this, true);
+        js("newsState()");
+    }
+    private void newsPage() {
+        startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
     }
 
     // ---- the app's files, and nothing else ----
@@ -196,9 +224,21 @@ public final class MainActivity extends Activity {
             try { tv.set(new JSONObject(json), true); } catch (org.json.JSONException e) { return; }
             if (tv.playing()) runOnUiThread(() -> { if (hasWindowFocus()) TvService.follow(MainActivity.this); });
         }
+        @JavascriptInterface public String newsState() { return News.on(MainActivity.this) ? "on" : "off"; }
+        @JavascriptInterface public void askNews() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, NEWS);
+                } else turnNews();
+            });
+        }
+        @JavascriptInterface public void stopNews() { News.turn(MainActivity.this, false); }
+        @JavascriptInterface public void news(String list) {
+            try { News.take(getApplicationContext(), new org.json.JSONArray(list)); } catch (org.json.JSONException e) { /* the page made it */ }
+        }
         @JavascriptInterface public void update() {
             new Thread(() -> {
-                try { Updater.install(MainActivity.this); } catch (IOException | RuntimeException e) { web.post(() -> js("say('The download did not work. Try again later.')")); }
+                try { Updater.install(MainActivity.this, false); } catch (IOException | RuntimeException e) { web.post(() -> js("say('The download did not work. Try again later.')")); }
             }, "lune-update").start();
         }
     }

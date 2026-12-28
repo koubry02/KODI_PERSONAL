@@ -34,6 +34,7 @@ const ICONS = {
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
   clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   share: '<path d="M12 14.5V3.5M8.3 7 12 3.3 15.7 7M7 10.5H6A1.5 1.5 0 0 0 4.5 12v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1"/>',
+  bell: '<path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>',
   add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', film: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
@@ -127,6 +128,16 @@ export function sheet(title, text, ...content) {
 }
 export const choice = (label, small, pick, { mark, ico, second } = {}) =>
   h("button.line-item", { onClick: pick }, ico && icon(ico, 23), h("span", null, label, small && h("small", null, small)), mark && icon("check", 22, 2.6));
+
+/** A line with a switch that moves at once; WORK may take a moment. */
+export function toggle(label, small, on, work, ico) {
+  const el = h("button.line-item.toggle", { role: "switch", "aria-checked": on, onClick: () => {
+    const now = el.getAttribute("aria-checked") !== "true";
+    el.setAttribute("aria-checked", now); tick();
+    Promise.resolve(work(now)).then((is) => typeof is === "boolean" && el.setAttribute("aria-checked", is));
+  } }, ico && icon(ico, 23), h("span", null, label, small && h("small", null, small)), h("i.knob"));
+  return el;
+}
 
 let quiet;
 export function say(text) {
