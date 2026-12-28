@@ -16,10 +16,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * New versions come from the releases on GitHub and go in by themselves while the
- * app is closed (Keep). Android checks that they carry the same signature. The
- * first time it wants its owner's word that Lune may install: that is asked in
- * the app.
+ * New versions come from the releases on GitHub. The app only says that there is
+ * one; nothing is downloaded or installed before its owner taps Update (owner,
+ * 2026-12-28: it installed by itself and interrupted him). Android checks that it
+ * carries the same signature.
  */
 final class Updater {
     private static final String LATEST = "https://api.github.com/repos/koubry02/KODI_PERSONAL/releases/latest";
@@ -29,7 +29,7 @@ final class Updater {
     static String look() {
         try {
             JSONObject release = new JSONObject(new String(read(LATEST), java.nio.charset.StandardCharsets.UTF_8));
-            tag = release.getString("tag_name");
+            String tag = release.getString("tag_name");
             if (!tag.startsWith("lune-1.") || Integer.parseInt(tag.substring(7)) <= BuildConfig.VERSION_CODE) return "";
             JSONArray files = release.getJSONArray("assets");
             for (int i = 0; i < files.length(); i++) {
@@ -37,24 +37,6 @@ final class Updater {
             }
         } catch (Exception e) { /* next time */ }
         return "";
-    }
-
-    private static android.content.SharedPreferences store(Context c) { return c.getSharedPreferences("update", Context.MODE_PRIVATE); }
-
-    /** Does Android let us do it without asking? ASKED: a version it did want to ask about. */
-    static boolean alone(Context c) {
-        return Build.VERSION.SDK_INT >= 31 && c.getPackageManager().canRequestPackageInstalls() && !store(c).getString("asked", "").equals(tag);
-    }
-    static volatile String tag = "";
-
-    static void quietly(Context c) {
-        if (MainActivity.visible || Tv.of(c).playing() || look().isEmpty() || !alone(c)) return;
-        // A version that does not take is not tried for ever.
-        String key = "tries " + tag;
-        int tries = store(c).getInt(key, 0);
-        if (tries >= 4) return;
-        store(c).edit().putInt(key, tries + 1).apply();
-        try { install(c, true); } catch (IOException | RuntimeException e) { /* next time */ }
     }
 
     private static HttpURLConnection get(String from) throws IOException {
@@ -80,11 +62,10 @@ final class Updater {
     }
 
     /** Hand it to Android, which asks when it has to. */
-    static void install(Context c, boolean quiet) throws IOException {
+    static void install(Context c) throws IOException {
         PackageInstaller box = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams how = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         how.setAppPackageName(c.getPackageName());
-        if (Build.VERSION.SDK_INT >= 31) how.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         HttpURLConnection from = get(url);
         int id = box.createSession(how);
         try (PackageInstaller.Session session = box.openSession(id)) {
@@ -92,7 +73,7 @@ final class Updater {
                 in.transferTo(out);
                 session.fsync(out);
             }
-            session.commit(PendingIntent.getBroadcast(c, id, new Intent(c, Answer.class).putExtra("quiet", quiet).putExtra("tag", tag), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());
+            session.commit(PendingIntent.getBroadcast(c, id, new Intent(c, Answer.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());
         } catch (IOException | RuntimeException e) {
             box.abandonSession(id);
             throw e;
@@ -102,13 +83,6 @@ final class Updater {
     public static final class Answer extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
             if (i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1) != PackageInstaller.STATUS_PENDING_USER_ACTION) return;
-            if (i.getBooleanExtra("quiet", false)) {
-                // Not over whatever is on the screen: the app asks when it is opened.
-                store(c).edit().putString("asked", i.getStringExtra("tag")).apply();
-                int id = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0);
-                try { c.getPackageManager().getPackageInstaller().abandonSession(id); } catch (RuntimeException e) { /* gone */ }
-                return;
-            }
             Intent ask = Build.VERSION.SDK_INT >= 33 ? i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class) : (Intent) i.getParcelableExtra(Intent.EXTRA_INTENT);
             if (ask != null) c.startActivity(ask.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }

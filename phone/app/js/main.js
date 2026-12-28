@@ -785,9 +785,12 @@ function room(top, bottom, kb) {
   root.classList.toggle("typing", kb > 0 && document.activeElement === field);
 }
 function newer(version) {
-  if (covered()) return;
-  const s = sheet("Update to Lune " + version + "?", "Later updates install by themselves.", h("div.acts", null,
-    h("button.big", { onClick: () => { s.close(); say("Downloading"); native.update(); } }, "Update"), h("button.big.second", { onClick: () => s.close() }, "Later")));
+  let later = ""; try { later = localStorage.getItem("later") || ""; } catch { /* asks again */ }
+  const [which, when] = later.split(" ");
+  if (covered() || (which === version && Date.now() - when < 864e5)) return;         // "Later": not before tomorrow
+  const s = sheet("Lune " + version + " is ready", "", h("div.acts", null,
+    h("button.big", { onClick: () => { s.close(); say("Downloading"); native.update(); } }, "Update"),
+    h("button.big.second", { onClick: () => { try { localStorage.setItem("later", version + " " + Date.now()); } catch { /* fine */ } s.close(); } }, "Later")));
 }
 
 window.lune = { back, look, room, newer, say, open: (it) => { closeAll(); setTimeout(() => openTitle({ ...it, s: undefined, e: undefined, et: undefined }), 60); }, newsState: async () => { newsOn = await news.on(); if (newsOn) say("Notifications are on"); }, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };

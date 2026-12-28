@@ -19,6 +19,7 @@ concurrency: { group: lune, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       LUNE_NUMBER: ${{ github.run_number }}
     steps:
@@ -62,6 +63,7 @@ jobs:
   sign:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       id-token: write
@@ -114,6 +116,7 @@ jobs:
   online:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:

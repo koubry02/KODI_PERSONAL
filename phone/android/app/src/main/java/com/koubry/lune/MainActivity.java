@@ -32,8 +32,7 @@ import org.json.JSONObject;
 public final class MainActivity extends Activity {
     private static final String HOME = "https://lune.local/";      // never leaves the phone: answered from the app's files
     private static final int CAMERA = 7, NEWS = 8;
-    static volatile boolean visible;
-    private boolean newer;
+    private long looked;
     private static final Map<String, String> KINDS = Map.of("html", "text/html", "css", "text/css", "js", "text/javascript", "svg", "image/svg+xml",
             "png", "image/png", "woff2", "font/woff2", "txt", "text/plain");
     private WebView web;
@@ -78,12 +77,17 @@ public final class MainActivity extends Activity {
         });
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         web.loadUrl(HOME + start(getIntent()));
+        Keep.plan(this);
+    }
+
+    /** Is there a newer version? Only said; the page asks, and update() does it. */
+    private void lookForNewer() {
+        if (System.currentTimeMillis() - looked < 3 * 3600_000L) return;
+        looked = System.currentTimeMillis();
         new Thread(() -> {
-            Keep.plan(this);
             String name = Updater.look();
-            newer = !name.isEmpty() && Updater.alone(this);         // by itself, when the app is left (onStop)
-            if (!name.isEmpty() && !newer) web.postDelayed(() -> js("newer(" + JSONObject.quote(name) + ")"), 2500);
-        }, "lune-news").start();
+            if (!name.isEmpty()) web.postDelayed(() -> js("newer(" + JSONObject.quote(name) + ")"), 2500);
+        }, "lune-newer").start();
     }
 
     /** Where to begin: a tab, a text to look up, or a code from the TV. */
@@ -139,8 +143,7 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { goBack(); }
 
-    @Override protected void onStart() { super.onStart(); visible = true; Keep.notNow(this); }
-    @Override protected void onStop() { visible = false; if (newer) Keep.soon(this); super.onStop(); }
+    @Override protected void onStart() { super.onStart(); lookForNewer(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); js("wake()"); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
@@ -238,7 +241,7 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void update() {
             new Thread(() -> {
-                try { Updater.install(MainActivity.this, false); } catch (IOException | RuntimeException e) { web.post(() -> js("say('The download did not work. Try again later.')")); }
+                try { Updater.install(MainActivity.this); } catch (IOException | RuntimeException e) { web.post(() -> js("say('The download did not work. Try again later.')")); }
             }, "lune-update").start();
         }
     }
