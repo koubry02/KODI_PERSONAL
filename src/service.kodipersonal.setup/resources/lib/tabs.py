@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 
 import xbmcvfs
 
-YOUTUBE_SLOT, LIVETV_SLOT = '1104', '1106'
+YOUTUBE_SLOT, LIVETV_SLOT, WATCHLIST_SLOT = '1104', '1106', '1107'
 YOUTUBE_FILE = 'special://profile/addon_data/plugin.video.youtube/access_manager.json'
 # In the order to switch on (SponsorBlock works on top of YouTube).
 ADDONS = {YOUTUBE_SLOT: ('plugin.video.youtube', 'script.service.sponsorblock'),
@@ -41,9 +41,16 @@ def livetv_ready():
         return False
 
 
+def watchlist_ready():
+    """The Watchlist has its own tab once a phone fills it (owner, 2026-12-28)."""
+    from resources.lib import phone
+    return phone.linked()
+
+
 def hidden():
     """The slots that stay out of the top bar for now."""
-    return {slot for slot, ready in ((YOUTUBE_SLOT, youtube_ready), (LIVETV_SLOT, livetv_ready))
+    return {slot for slot, ready in ((YOUTUBE_SLOT, youtube_ready), (LIVETV_SLOT, livetv_ready),
+                                (WATCHLIST_SLOT, watchlist_ready))
             if not ready()}
 
 
@@ -58,7 +65,7 @@ def hubs(data, away):
 
 def parked():
     """Add-ons that should be off now, because their tab is not set up."""
-    return {addon_id for slot in hidden() for addon_id in ADDONS[slot]}
+    return {addon_id for slot in hidden() for addon_id in ADDONS.get(slot, ())}
 
 
 def _call(method, **params):

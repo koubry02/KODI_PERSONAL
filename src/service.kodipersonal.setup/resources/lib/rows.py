@@ -160,6 +160,10 @@ def refresh(row_id, path):
                  and not str(f.get('label', '')).lower().startswith('next page')]
     if is_trakt(path) and not files:
         files = [] if _really_empty(path, old or {}) else None
+    if 'info=trakt_watchlist' in path:
+        from resources.lib import hearts
+        if row_id in hearts.ROWS:           # what a phone just saved or removed
+            files = hearts.lay(row_id, files)
     if files is None or (not files and old and old['files'] and not is_trakt(path)):
         # Failed, or suddenly empty: most likely no network. Keep what we have;
         # a Trakt row may really be empty, so believe it the second time, but
@@ -462,7 +466,9 @@ class Keeper(object):
             known = sources()
             if not 0 < next_check - time.time() <= self.CHECK_EVERY:    # also after a clock change
                 next_check = time.time() + self.CHECK_EVERY
-                pending += [r for r in known if r not in pending]
+                from resources.lib import phone
+                off = () if phone.linked() else ('watchlist-series', 'watchlist-movies')    # no tab, no work
+                pending += [r for r in known if r not in pending and r not in off]
             wanted = bool(asked)
             row_id = asked.pop(0) if asked else pending.pop(0) if pending else None
             if row_id is None:

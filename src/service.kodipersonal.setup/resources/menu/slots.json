@@ -8,6 +8,13 @@
             "mode": "Standard"
         },
         {
+            "slot": "1107",
+            "name": "Watchlist",
+            "toggle": "true",
+            "hub_type": "Custom",
+            "mode": "Standard"
+        },
+        {
             "slot": "1101",
             "name": "Discover",
             "toggle": "true",

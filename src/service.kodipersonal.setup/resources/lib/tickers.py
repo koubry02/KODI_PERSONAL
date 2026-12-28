@@ -320,7 +320,8 @@ class EmptyTab(object):
 
     WAIT = 5            # rows and the channel list need a moment
     TEXT = {11104: ('Nothing from YouTube yet', 'Sign in under Menu, Accounts, YouTube'),
-            11106: ('No channels yet', 'Add your playlist under Menu, Accounts, Live TV')}
+            11106: ('No channels yet', 'Add your playlist under Menu, Accounts, Live TV'),
+            11107: ('Your Watchlist is empty', 'Tap a heart in Lune on your phone')}
     OTHER = ('Nothing to show yet', 'Check the connection, and your accounts under Menu, Accounts')
 
     def __init__(self, addon, log, jsonrpc):
@@ -347,7 +348,7 @@ class EmptyTab(object):
         if window != self.window:
             self.window, self.since = window, time.time()
             self._show('', '')
-        if window != 10000 and not 11101 <= window <= 11104 and window != 11106:
+        if window != 10000 and not 11101 <= window <= 11104 and window not in (11106, 11107):
             return
         if xbmcgui.getCurrentWindowDialogId() in (10138, 10160):
             self.since = time.time()  # a busy circle is in front: the rows cannot be counted

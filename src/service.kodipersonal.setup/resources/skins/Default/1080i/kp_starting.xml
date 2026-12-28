@@ -29,6 +29,8 @@
                     <label>$INFO[Window(Home).Property(kodipersonal.starting_title)]</label>
                     <visible>String.IsEmpty(Window(Home).Property(kodipersonal.starting_logo))</visible></control>
             </control>
+            <control type="image"><left>924</left><top>730</top><width>72</width><height>72</height>
+                <texture>special://home/addons/service.kodipersonal.setup/resources/branding/moon.apng</texture></control>
         </control>
         <control type="label"><visible>String.IsEmpty(Window(Home).Property(kodipersonal.cover_clear))</visible><left>0</left><top>960</top><width>1920</width><height>40</height><align>center</align><aligny>center</aligny>
             <font>font_mini</font><textcolor>80FFFFFF</textcolor>

@@ -304,7 +304,9 @@ def build():
         "1109": ("$LOCALIZE[31639]", "shapes.png"),
     }
     hubs_items = []
-    for slot_id in known:
+    # The bar shows them in this order: ours first, as in lists.json.
+    ours = [s["slot"] for s in cfg["sections"] if s["slot"] != "home"]
+    for slot_id in ours + [k for k in known if k not in ours]:
         if slot_id == "home" or slot_id == "1105":
             continue  # Home is fixed; 1105 is Search (not a custom slot)
         section = sections_by_slot.get(slot_id)

@@ -35,11 +35,12 @@ CLOSED_OUTSIDE = False     # the last window was closed by Kodi (Home button), n
 AWAY = 25           # seconds without a button, over a film that plays
 
 
-def run_modal(window, away=False):
+def run_modal(window, away=False, until=None):
     """doModal() that also ends when Kodi closes the window itself (Home button,
     Dialog.Close). Plain doModal() keeps waiting then, and with it the whole
     service: no menu, no next episode, no start picture until a restart.
-    AWAY: over a film it goes away by itself, like the player's controls."""
+    AWAY: over a film it goes away by itself, like the player's controls.
+    UNTIL: a function; the window closes when it says True."""
     import threading
     import xbmc
     global CLOSED_OUTSIDE
@@ -52,6 +53,9 @@ def run_modal(window, away=False):
         quiet = kstate.Quiet(AWAY) if away and kstate.fullscreen_video() else None
         while not done.wait(0.25) and not monitor.abortRequested():
             turn += 1
+            if until and seen and until():
+                window.close()
+                return
             if quiet and seen and turn % 3 == 0 and quiet.due(window.presses):
                 window.close()
                 return
@@ -199,11 +203,11 @@ class _CardWindow(xbmcgui.WindowXMLDialog):
             _close_after_glow(self)
 
 
-def card(title, buttons, kicker='', meta='', text='', poster='', fanart='', glow='', hints=None):
+def card(title, buttons, kicker='', meta='', text='', poster='', fanart='', glow='', hints=None, until=None):
     window = _CardWindow('kp_card.xml', ADDON_PATH, 'Default', '1080i', spec={
         'title': title, 'buttons': buttons, 'kicker': kicker, 'meta': meta, 'text': text,
         'poster': poster, 'fanart': fanart, 'glow': glow, 'hints': hints})
-    run_modal(window)
+    run_modal(window, until=until)
     choice = window.choice
     del window
     return choice

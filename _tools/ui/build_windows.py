@@ -366,6 +366,8 @@ def waiting_body(fanart, logo, title, texture, extra=''):
                     <label>@TITLE@</label>
                     <visible>String.IsEmpty(@LOGO@)</visible></control>
             </control>
+            <control type="image"><left>924</left><top>730</top><width>72</width><height>72</height>
+                <texture>special://home/addons/service.kodipersonal.setup/resources/branding/moon.apng</texture></control>
         </control>'''.replace('@FAN@', '$INFO[%s]' % fanart).replace('@LOGO@', logo).replace(
         '@TITLE@', title).replace('@MEDIA@', texture).replace('@EXTRA@', extra)
 

@@ -65,6 +65,30 @@
       "mode": "Standard"
     },
     {
+      "slot": "1107",
+      "name": "Watchlist",
+      "icon": "heart.png",
+      "type": "widgets",
+      "mode": "Standard",
+      "_comment": "Shows once a phone is linked (resources/lib/tabs.py). What a phone saves is there at once (resources/lib/hearts.py).",
+      "widgets": [
+        {
+          "label": "Series",
+          "params": {
+            "info": "trakt_watchlist",
+            "tmdb_type": "tv"
+          }
+        },
+        {
+          "label": "Movies",
+          "params": {
+            "info": "trakt_watchlist",
+            "tmdb_type": "movie"
+          }
+        }
+      ]
+    },
+    {
       "slot": "1101",
       "name": "Discover",
       "icon": "compass.png",

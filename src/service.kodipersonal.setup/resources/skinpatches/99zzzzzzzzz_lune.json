@@ -1,0 +1,54 @@
+{
+ "_comment": "Lune (owner 2026-12-28): Watchlist has its own tab, right after For You, once a phone is linked.",
+ "edits": [
+  {
+   "name": "tabs: room for six names",
+   "file": "1080i/Includes_Constants.xml",
+   "marker": "KODIPERSONAL sixth tab v1",
+   "find": "    <constant name=\"home_menu_item_w_4\">152</constant>\n",
+   "replace": "    <!-- KODIPERSONAL sixth tab v1: YouTube, then Live TV, now that Watchlist comes first -->\n    <constant name=\"home_menu_item_w_4\">172</constant>\n    <constant name=\"home_menu_item_w_5\">152</constant>\n"
+  },
+  {
+   "name": "tabs: right from For You",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL watchlist step KP_Tab_Right_Home",
+   "find": "    <variable name=\"KP_Tab_Right_Home\">\n",
+   "replace": "    <variable name=\"KP_Tab_Right_Home\">\n        <!-- KODIPERSONAL watchlist step KP_Tab_Right_Home -->\n        <value condition=\"$EXP[Exp_Hub_Enabled_1107]\">ReplaceWindow(1107)</value>\n"
+  },
+  {
+   "name": "tabs: right from For You (home)",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL watchlist step KP_Tab_Right_home",
+   "find": "    <variable name=\"KP_Tab_Right_home\">\n",
+   "replace": "    <variable name=\"KP_Tab_Right_home\">\n        <!-- KODIPERSONAL watchlist step KP_Tab_Right_home -->\n        <value condition=\"$EXP[Exp_Hub_Enabled_1107]\">ReplaceWindow(1107)</value>\n"
+  },
+  {
+   "name": "tabs: left from Discover",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL watchlist step KP_Tab_Left_1101",
+   "find": "    <variable name=\"KP_Tab_Left_1101\">\n",
+   "replace": "    <variable name=\"KP_Tab_Left_1101\">\n        <!-- KODIPERSONAL watchlist step KP_Tab_Left_1101 -->\n        <value condition=\"$EXP[Exp_Hub_Enabled_1107]\">ReplaceWindow(1107)</value>\n"
+  },
+  {
+   "name": "tabs: right from Watchlist",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL watchlist step KP_Tab_Right_1107",
+   "find": "    <variable name=\"KP_Tab_Right_1107\">\n",
+   "replace": "    <variable name=\"KP_Tab_Right_1107\">\n        <!-- KODIPERSONAL watchlist step KP_Tab_Right_1107 -->\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101]\">ReplaceWindow(1101)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1102]\">ReplaceWindow(1102)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1103]\">ReplaceWindow(1103)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1104]\">ReplaceWindow(1104)</value>\n        <value condition=\"$EXP[Exp_Hub_Enabled_1106]\">ReplaceWindow(1106)</value>\n"
+  },
+  {
+   "name": "tabs: where the focus lands from Watchlist",
+   "file": "1080i/Includes_Home.xml",
+   "marker": "KODIPERSONAL watchlist step KP_Tab_Focus_1107",
+   "find": "    <variable name=\"KP_Tab_Focus_1107\">\n",
+   "replace": "    <variable name=\"KP_Tab_Focus_1107\">\n        <!-- KODIPERSONAL watchlist step KP_Tab_Focus_1107 -->\n        <value condition=\"$EXP[Exp_Hub_Enabled_1101] | $EXP[Exp_Hub_Enabled_1102] | $EXP[Exp_Hub_Enabled_1103] | $EXP[Exp_Hub_Enabled_1104] | $EXP[Exp_Hub_Enabled_1106]\">SetFocus(300)</value>\n"
+  },
+  {
+   "name": "busy: the moon goes through its phases",
+   "file": "1080i/DialogBusy.xml",
+   "marker": "KODIPERSONAL moon busy v1",
+   "find": "                <texture>special://home/addons/service.kodipersonal.setup/resources/branding/spinner.png</texture>\n                <animation effect=\"rotate\" start=\"0\" end=\"-360\" center=\"auto\" time=\"1000\" loop=\"true\" condition=\"true\">Conditional</animation>\n",
+   "replace": "                <!-- KODIPERSONAL moon busy v1 -->\n                <texture>special://home/addons/service.kodipersonal.setup/resources/branding/moon.apng</texture>\n                <visible>!String.IsEqual(Window(Home).Property(kodipersonal.cover_up),1)</visible>\n"
+  }
+ ]
+}

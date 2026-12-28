@@ -273,7 +273,7 @@ async function tracks(what) {
   const got = await ask({ c: "tracks" });
   if (!got) return;
   tick();
-  const s = sheet(what === "sub" ? "Subtitles" : "Audio", "", (got[what] || []).map((t) => choice(t.n, t.l, () => { s.close(); control({ c: what, i: t.i }); }, { mark: t.on })));
+  const s = sheet(what === "sub" ? "Subtitles" : "Audio", got[what]?.length ? "" : "Nothing to choose from here.", (got[what] || []).map((t) => choice(t.n, t.l, () => { s.close(); control({ c: what, i: t.i }); }, { mark: t.on })));
 }
 function drawRemote() {
   if (!chosen) view = play.t ? 0 : 1;

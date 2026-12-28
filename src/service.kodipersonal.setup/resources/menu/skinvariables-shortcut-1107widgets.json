@@ -1,0 +1,16 @@
+[
+    {
+        "label": "Series",
+        "icon": "",
+        "path": "plugin://service.kodipersonal.setup/?row=saved&id=watchlist-series&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&v=$INFO[Window(Home).Property(KP.Row.watchlist-series)]",
+        "target": "videos",
+        "guid": "guid-c3f15352"
+    },
+    {
+        "label": "Movies",
+        "icon": "",
+        "path": "plugin://service.kodipersonal.setup/?row=saved&id=watchlist-movies&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&v=$INFO[Window(Home).Property(KP.Row.watchlist-movies)]",
+        "target": "videos",
+        "guid": "guid-9d003027"
+    }
+]

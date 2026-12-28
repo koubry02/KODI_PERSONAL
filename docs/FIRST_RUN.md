@@ -17,7 +17,8 @@ Short version: [FIRST_RUN_CARD.md](FIRST_RUN_CARD.md).
 Control > turn on **Allow remote control via HTTP** and set a password. Install
 **Kore** on Android (or Official Kodi Remote on iPhone), on the same Wi-Fi, and add
 the address and login. Now you can paste long keys from the phone. After the
-install, the same switch is in Options > **Phone remote**.
+install, the same switch is in Options > **Phones** > Other remote apps, and Lune, our own
+phone app, is linked there too.
 
 ## Install
 
@@ -40,9 +41,9 @@ install, the same switch is in Options > **Phone remote**.
    | 2 | Video add-ons | **TMDbHelper** |
    | 3 | Video add-ons | **Jacktook** |
    | 4 | Subtitles | **a4kSubtitles** |
-   | 5 | Services | **Setup** (last) |
+   | 5 | Services | **Lune** (last) |
 
-   Setup alone also works, because it asks for all the others. It then fetches
+   Lune alone also works, because it asks for all the others. It then fetches
    about 30 add-ons (60 MB or more) behind one line that stays at 0%, so you cannot
    see which one is slow.
 5. If the look did not change: Settings > Interface > Skin > **Arctic Fuse 3**.
@@ -56,7 +57,7 @@ install, the same switch is in Options > **Phone remote**.
 The number counts finished parts, not time, so it can stand still while Kodi works:
 
 - **Arctic Fuse 3 at 77%**: all its parts are in, and it is unpacking the skin.
-- **Setup at 0%**: it is still on the first add-on it needs, the skin.
+- **Lune at 0%**: it is still on the first add-on it needs, the skin.
 
 Stay in Kodi, because the Xbox pauses it when you go to the Xbox home. Quitting
 during the unpacking starts it over. Give the skin 20 minutes and any other
@@ -114,7 +115,7 @@ The sliders icon in the top bar, or the Menu button:
 - **Playback:** subtitle language, find missing subtitles, next episode and its
   countdown, "Still watching?", next show when caught up, skip intro, YouTube
   autoplay, pause when minimised, new episodes notice.
-- **Phone remote:** the switch, the address and the login for the phone app.
+- **Phones:** link Lune on your phone, unlink a phone, or use another remote app.
 - **Settings, Send log, Exit.**
 
 While something plays, Menu opens the playback menu instead: Change source,
