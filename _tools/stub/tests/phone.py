@@ -103,6 +103,39 @@ check('each once', len(told), 2)
 check('nothing left', (hearts.tell(lambda *a: None), len(told)), (True, 2))
 watching.linked, watching.tell = real
 
+# taken off on the TV itself (card_menu.py)
+from resources.lib import card_menu, ui  # noqa: E402
+told.clear()
+hearts.threading = types.SimpleNamespace(Thread=lambda target, args, **k: types.SimpleNamespace(start=lambda: target(*args)), RLock=None)
+watching.linked, watching.tell = lambda: True, lambda path, body: told.append((path, body))
+hearts.redraw = lambda *a: None
+hearts.set_heart(True, 'show:44', {'tmdb': 44}, show(44))
+card = {'kind': 'tvshow', 'path': 'x', 'tmdb': '44', 'title': 'S44', 'show': '', 'season': 0, 'episode': 0, 'where': 'ListItem.',
+        'begun': False, 'watched': False, 'watching': False, 'saved': True}
+card_menu.look, shown = lambda: dict(card), []
+kstate.dialog_open = lambda: False
+xbmc.sleep = lambda ms: None
+sys.modules['xbmcgui'].getCurrentWindowDialogId = lambda: 9999
+
+
+def choose(title, entries, **more):
+    shown.append([e['label'] for e in entries])
+    return len(entries) - 1
+
+
+ui.select = choose
+card_menu.open(lambda *a: None)
+check('the menu on a saved show', shown[-1], ['Details', 'Remove from Watchlist'])
+check('off here', ('show:44' in hearts.load()['on'], 'show:44' in hearts.load()['off']), (False, True))
+check('and on Trakt', told[-1], ('sync/watchlist/remove', {'shows': [{'ids': {'tmdb': 44}}]}))
+card.update(saved=False)
+card_menu.open(lambda *a: None)
+check('any other show: its page, as before', len(shown), 1)
+data = hearts.load()
+data['off']['show:44'].update(told=False, t=time.time() - 9 * 86400)
+check('Trakt never heard: it stays off', titles(hearts.merge([show(44), show(3)], data)), titles(hearts.merge([show(3)], data)))
+watching.linked, watching.tell = real
+
 # what a phone may ask
 ran = []
 xbmc.executebuiltin = lambda text, wait=False: ran.append(text)

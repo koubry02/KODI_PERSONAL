@@ -2,7 +2,8 @@ import { keysFrom, unb64 } from "./seal.js";
 import * as store from "./store.js";
 import { Line } from "./line.js";
 import * as catalogue from "./catalogue.js";
-import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed } from "./ui.js";
+import * as news from "./news.js";
+import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed, toggle as toggle_ } from "./ui.js";
 
 const VERSION = "__VERSION__";
 const APK = "https://github.com/koubry02/KODI_PERSONAL/releases/latest/download/Lune.apk";
@@ -22,7 +23,7 @@ const hearts = () => {
   const own = Object.values(mine).sort((a, b) => b.t - a.t);
   return [...own.filter((m) => m.on).map((m) => m.it), ...(lists.hearts || []).filter((x) => !own.some((m) => same(m.it, x)))];
 };
-const code = (it) => (it.s != null ? `${it.s}x${String(it.e).padStart(2, "0")}` : "");
+const code = (it) => (it.s != null ? `S${it.s} E${it.e}` : "");
 const day = (text) => {
   const d = new Date(String(text).slice(0, 10) + "T12:00:00"), away = Math.round((d - new Date().setHours(12, 0, 0, 0)) / 864e5);
   if (isNaN(d)) return "";
@@ -38,7 +39,8 @@ function setHeart(it, on) {
   store.put("mine", mine);
   line?.post({ c: "heart", on: on ? 1 : 0, ...clean, w: undefined });
   tick("done");
-  if (on) say(tv === "on" ? "On the TV's Watchlist" : "Saved for the TV");
+  if (on && tv !== "on") say("Saved for the TV");
+  if (on && it.k === "show") offerNews(it);
   refresh();
 }
 function heartButton(it, extra = "") {
@@ -67,9 +69,15 @@ async function start(it, from) {
   };
   if (tv !== "on") return say(tv === "offline" ? "You're offline" : "The TV is off");
   if (!play.t) return go();
-  const s = sheet("Replace what's playing?", `${play.t} is on the TV now. Your place is kept.`, h("div.acts", null,
-    h("button.big", { onClick: () => { s.close(); go(); } }, icon("play", 20), "Play " + it.t),
-    h("button.big.second", { onClick: () => s.close() }, "Keep watching")));
+  const s = sheet(`Replace ${play.t}?`, "", h("div.acts", null,
+    h("button.big", { onClick: () => { s.close(); go(); } }, icon("play", 20), h("span", null, "Play " + it.t)),
+    h("button.big.second", { onClick: () => s.close() }, "Cancel")));
+}
+async function unwatch(it) {
+  lists.watching = lists.watching.filter((x) => !same(x, it));
+  refresh();
+  tick("done");
+  await ask({ c: "unwatch", k: it.k, id: it.id });
 }
 const control = (what) => { tick(); return ask(what); };
 
@@ -80,17 +88,18 @@ function poster(it, tag) {
   if (pic) pic.addEventListener("error", () => el.append(h("span.name", null, it.t)));
   return press(el, () => openTitle(it, el), () => hold(it));
 }
-function wide(it, small) {
+function wide(it, side) {
   const pic = h("span.pic", null, picture(it.w || it.p), it.pc ? h("span.done", null, h("i", { style: { width: it.pc + "%" } })) : null);
-  return press(h("button.wide", { "aria-label": it.t }, pic, h("small", null, small ?? (it.s != null ? it.t : it.y || "")), h("strong", null, it.s != null ? it.et || code(it) : it.t)),
+  return press(h("button.wide", { "aria-label": it.t }, pic, h("strong", null, it.t), h("small", null, h("i", null, it.s != null ? [code(it), it.et].filter(Boolean).join(" · ") : it.y || ""), side && h("em", null, side))),
     () => openTitle(it, pic), () => hold(it));
 }
 function hold(it) {
-  const s = sheet(it.t, it.s != null ? `${code(it)}  ${it.et || ""}` : it.y ? String(it.y) : "",
-    (it.k === "movie" || it.s != null) && choice(it.pc ? "Go on watching" : "Play on the TV", "", () => { s.close(); start(it); }, { ico: "play" }),
+  const s = sheet(it.t, it.s != null ? [code(it), it.et].filter(Boolean).join(" · ") : it.y ? String(it.y) : "",
+    (it.k === "movie" || it.s != null) && choice(it.pc ? "Resume" : "Play on the TV", "", () => { s.close(); start(it); }, { ico: "play" }),
     it.pc ? choice("Play from the beginning", "", () => { s.close(); start(it, true); }, { ico: "again" }) : null,
     choice(loved(it) ? "Remove from Watchlist" : "Add to Watchlist", "", () => { s.close(); setHeart(it, !loved(it)); }, { ico: "heart" }),
-    choice("Details", "", () => { s.close(); setTimeout(() => openTitle(it), 80); }, { ico: "info" }));
+    choice("Details", "", () => { s.close(); setTimeout(() => openTitle(it), 80); }, { ico: "info" }),
+    tv === "on" && (lists.watching || []).some((x) => same(x, it)) && choice("Remove from Continue Watching", "", () => { s.close(); unwatch(it); }, { ico: "close" }));
 }
 const row = (title, items, card) => items?.length ? h("section.part", null, h("h2", null, title), h("div.row", null, items.map(card))) : null;
 const ghosts = (n) => h("section.part", null, h("h2", null, "\u00a0"), h("div.row", null, Array.from({ length: n }, () => h("span.poster.ghost"))));
@@ -126,12 +135,11 @@ function fill(el, parts) {
 
 // ---- For You ------------------------------------------------------------------------------
 function drawHome() {
-  const some = ["watching", "next", "week", "hearts", "series", "films"].some((n) => lists[n]?.length);
+  const some = ["watching", "week", "hearts", "series", "films"].some((n) => lists[n]?.length);
   fill(home, [
     ["watching", lists.watching, (l) => row("Continue Watching", l, (it) => wide(it))],
-    ["next", lists.next, (l) => row("Up Next", l, (it) => wide(it, `${it.t}  ${code(it)}`))],
     ["hearts", hearts().slice(0, 20), (l) => row("Watchlist", l, (it) => poster(it))],
-    ["week", [lists.week, new Date().getDate()], ([l]) => row("This Week", l, (it) => wide(it, `${it.t}  ${day(it.d)}`))],
+    ["week", [lists.week, new Date().getDate()], ([l]) => row("This Week", l, (it) => wide(it, day(it.d)))],
     ["series", (lists.series?.length ? lists.series : popular?.show) || [], (l) => row("Trending series", l, (it) => poster(it))],
     ["films", (lists.films?.length ? lists.films : popular?.movie) || [], (l) => row("Trending movies", l, (it) => poster(it))],
     ["wait", !some && !popular, (w) => w && h("div", null, ghosts(4), ghosts(4))],
@@ -141,7 +149,7 @@ function drawHome() {
 // ---- Search -----------------------------------------------------------------------------------
 let found = null, asked = "", looking = null, soon = 0;
 function hit(it) {
-  const facts = h("small", null, [it.y || "", it.k === "show" ? "series" : "movie"].filter(Boolean).join(", ")), score = h("small");
+  const facts = h("small", null, [it.k === "show" ? "Series" : "Movie", it.y].filter(Boolean).join(" · ")), score = h("small");
   const el = h("div.hit", null, h("button", { onClick: (e) => openTitle(it, e.currentTarget.querySelector(".poster")) },
     h("span.poster", null, picture(it.p)), h("span", null, h("b", null, it.t), facts, score)), heartButton(it));
   el.more = () => catalogue.details(it).then((d) => {
@@ -149,8 +157,8 @@ function hit(it) {
     if (d.item.id) it.id = d.item.id;
     if (d.score) score.append("IMDb ", h("em", null, d.score));
     const seasons = new Set(d.episodes.map((e) => e.s)).size;
-    if (seasons) facts.textContent += `, ${seasons} season${seasons > 1 ? "s" : ""}`;
-    else if (d.runtime) facts.textContent += `, ${d.runtime}`;
+    if (seasons) facts.textContent += ` · ${seasons} season${seasons > 1 ? "s" : ""}`;
+    else if (d.runtime) facts.textContent += ` · ${d.runtime}`;
   }).catch(() => {});
   return el;
 }
@@ -167,8 +175,8 @@ function drawSearch() {
   fill(find, [
     ["hits", found?.items?.map(key), () => { const l = (found?.items || []).map(hit); l.slice(0, 7).forEach((x) => x.more()); return h("div", { style: { "padding-top": "10px" } }, l); }],
     ["none", found && !found.items.length ? q : 0, (t) => t && (found.failed
-      ? empty("clock", "You're offline", "Keep the name and look it up later.", h("div", { style: { "margin-top": "18px" } }, h("button.plain", { onClick: () => { later = [t, ...later.filter((x) => x !== t)].slice(0, 20); store.put("later", later); tick("done"); say("Kept under To look up"); setText(""); } }, "Keep “" + t + "”")))
-      : empty("search", "Nothing found", "Check the spelling, or try fewer letters."))],
+      ? empty("clock", "You're offline", "", h("div", { style: { "margin-top": "18px" } }, h("button.plain", { onClick: () => { later = [t, ...later.filter((x) => x !== t)].slice(0, 20); store.put("later", later); tick("done"); say("Kept under To look up"); setText(""); } }, "Look up “" + t + "” later")))
+      : empty("search", "Nothing for “" + t + "”"))],
   ]);
 }
 const words = (t, ico, forget) => {
@@ -208,7 +216,7 @@ function drawList() {
   fill(list, [
     ["switch", 0, () => switcher(["All", "Series", "Movies"], kind, (i) => { kind = i; drawList(); })],
     ["grid", [shown, [...waiting]], () => shown.length ? h("div.grid", null, shown.map((it) => poster(it, waiting.has(key(it)) ? "Waiting" : "")))
-      : empty("heart", kind ? "Nothing here yet" : "Your Watchlist is empty", "Find something in Search and tap its heart. It shows on the TV by itself.")],
+      : empty("heart", kind ? ["", "No series yet", "No movies yet"][kind] : "Nothing saved yet", "", h("div", { style: { "margin-top": "18px" } }, h("button.plain", { onClick: () => { show("find"); field.focus(); } }, icon("search", 19), "Search")))],
   ]);
 }
 function switcher(names, at, pick) {
@@ -226,6 +234,7 @@ function switcher(names, at, pick) {
 const ui = {};
 let view = 0, chosen = false, dragging = false;
 const at = () => (play.t ? Math.min(play.of || 1e9, play.at + (play.on ? (performance.now() - playAt) / 1000 : 0)) : 0);
+const tool = (ico, label, go) => h("button.tool", { onClick: go }, h("i", null, icon(ico, 24, 1.9)), label);
 function buildRemote() {
   const rail = h("i"), bar = h("div.seek", { role: "slider", tabindex: 0, "aria-label": "Position" }, h("div.rail", null, rail));
   const left = h("span"), right = h("span");
@@ -241,13 +250,15 @@ function buildRemote() {
   bar.addEventListener("keydown", (e) => { const by = { ArrowLeft: -10, ArrowRight: 30 }[e.key]; if (by) step(by); });
   Object.assign(ui, { rail, bar, left, right, cover: h("div.cover"), title: h("h1"), sub: h("p"),
     pause: h("button.round.full", { onClick: toggle }), skip: h("button.plain.skip", { onClick: () => control({ c: "skip" }) }),
-    subs: h("button.plain", { onClick: () => tracks("sub") }, "Subtitles"), aud: h("button.plain", { onClick: () => tracks("aud") }, "Audio"),
-    next: h("button.plain", { onClick: () => control({ c: "next" }) }, "Next episode"), stop: h("button.plain", { onClick: () => control({ c: "stop" }) }, "Stop") });
+    subs: tool("subs", "Subtitles", () => tracks("sub")), aud: tool("sound", "Audio", () => tracks("aud")),
+    next: tool("next", "Next", () => control({ c: "next" })), stop: tool("stop", "Stop", () => control({ c: "stop" })) });
+  const about_ = () => play.id && openTitle({ k: play.k, id: String(play.id), im: play.im, t: play.t, p: play.p, w: play.w }, ui.cover);
+  for (const el of [ui.cover, ui.title]) el.addEventListener("click", about_);
   const step = (by) => { jumpTo(at() + by); control({ c: "seek", by }); };
-  ui.playing = h("div.playing", null, ui.cover, h("div", null, ui.title, ui.sub, ui.bar, h("div.times", null, left, right)),
+  ui.playing = h("div.playing", null, h("div.stage", null, ui.cover, ui.skip), h("div", null, ui.title, ui.sub, ui.bar, h("div.times", null, left, right)),
     h("div.control", null, h("button.round", { "aria-label": "Back 10 seconds", onClick: () => step(-10) }, h("b", null, "-10")), ui.pause, h("button.round", { "aria-label": "Forward 30 seconds", onClick: () => step(30) }, h("b", null, "+30"))),
-    ui.skip, h("div.under", null, ui.subs, ui.aud, ui.next, ui.stop));
-  ui.none = empty("tv", "Nothing is playing", "Pick something in For You and it starts on the TV.");
+    h("div.tools", null, ui.subs, ui.aud, ui.next, ui.stop));
+  ui.none = empty("tv", "Nothing is playing");
   ui.arrows = h("div.arrows", null, wheel(), h("div.under", null, [["back", "Back"], ["home", "Home"], ["menu", "Menu"]].map(([k, n]) => h("button.plain", { onClick: () => key_(k) }, n))));
   ui.switch = switcher(["Playing", "Arrows"], 0, (i) => { view = i; chosen = true; drawRemote(); });
   remote.scroll.replaceChildren(ui.switch, ui.playing, ui.none, ui.arrows);
@@ -281,15 +292,16 @@ function drawRemote() {
   ui.playing.classList.toggle("off", !!view || !play.t);
   ui.none.classList.toggle("off", !!view || !!play.t);
   ui.arrows.classList.toggle("off", !view);
+  ui.arrows.classList.toggle("asleep", tv !== "on");
   if (!play.t) return;
   const art = play.w || play.p || "";
   if (ui.cover.art !== art) { ui.cover.art = art; ui.cover.replaceChildren(picture(art) || ""); }
   ui.title.textContent = play.t;
-  ui.sub.textContent = play.s != null ? `${code(play)}. ${play.et || ""}` : play.live ? play.et || "" : "";
+  ui.sub.textContent = play.s != null ? [code(play), play.et].filter(Boolean).join(" · ") : play.live ? play.et || "" : "";
   ui.cover.classList.toggle("paused", !play.on);
   ui.pause.replaceChildren(icon(play.on ? "pause" : "play", 36)); ui.pause.setAttribute("aria-label", play.on ? "Pause" : "Play");
   ui.skip.textContent = play.skip || ""; ui.skip.classList.toggle("off", !play.skip);
-  ui.next.classList.toggle("off", play.s == null); ui.stop.classList.toggle("off", play.s != null);
+  ui.next.classList.toggle("off", play.s == null);
   ui.bar.classList.toggle("off", !!play.live);
   clock();
 }
@@ -312,7 +324,7 @@ function drawMini() {
   if (!play.t) return;
   const art = play.w || play.p || "";
   if (mini.art !== art) { mini.art = art; mini.pic.replaceChildren(picture(art) || ""); }
-  mini.t.textContent = play.s != null ? `${play.t}  ${code(play)}` : play.t;
+  mini.t.textContent = play.s != null ? `${play.t} · ${code(play)}` : play.t;
   mini.sub.textContent = play.on ? "On the TV now" : "Paused";
   mini.b.replaceChildren(icon(play.on ? "pause" : "play", 22)); mini.b.setAttribute("aria-label", play.on ? "Pause" : "Play");
 }
@@ -368,13 +380,13 @@ function openTitle(it, from) {
   const facts = h("div.facts"), text = h("p.short", { onClick: () => text.classList.toggle("short") });
   about.append(h("h1", null, it.t), facts, text, h("div.acts", null, button, heart), h("div.more", null, second, trailer));
   const act = (label, what, off) => { button.replaceChildren(...(off ? [] : [icon("play", 20)]), label); button.disabled = !!off; button.onclick = () => what && start(what); };
-  const known = [...(lists.watching || []), ...(lists.next || [])].find((x) => same(x, it));
+  const known = (lists.watching || []).find((x) => same(x, it));
   const went = (x) => { second.classList.remove("off"); second.onclick = () => start(x, true); };
   const lead = () => {
     const x = it.s != null ? it : known;
-    if (it.k === "movie") { act(known?.pc ? "Go on watching" : "Play on the TV", it); if (known?.pc) went(it); }
-    else if (x) { act(`${x.pc ? "Go on with" : "Play"} ${code(x)}`, { ...it, ...x, im: it.im || x.im }); if (x.pc) went({ ...it, ...x }); }
-    else act("Play 1x01", { ...it, s: 1, e: 1 });
+    if (it.k === "movie") { act(known?.pc ? "Resume" : "Play on the TV", it); if (known?.pc) went(it); }
+    else if (x) { act(`${x.pc ? "Resume" : "Play"} ${code(x)}`, { ...it, ...x, im: it.im || x.im }); if (x.pc) went({ ...it, ...x }); }
+    else act("Play S1 E1", { ...it, s: 1, e: 1 });
   };
   const sayFacts = (d) => {
     const seasons = d ? new Set(d.episodes.map((e) => e.s)).size : 0;
@@ -395,7 +407,7 @@ function openTitle(it, from) {
     if (it.k === "movie") { if (!d.out) act(d.date ? "Comes out " + day(d.date) : "Not out yet", null, true); return; }
     if (d.episodes.length && !d.episodes.some((e) => e.out)) act("Starts " + day(d.episodes[0].d), null, true);
     episodes(d.episodes, it.s ?? known?.s);
-  }).catch(() => { if (!text.textContent) text.textContent = navigator.onLine ? "" : "You're offline. The rest comes when you're back."; });
+  }).catch(() => { if (!text.textContent) text.textContent = navigator.onLine ? "" : "You're offline"; });
 
   function episodes(eps, first) {
     if (!eps.length) return;
@@ -439,8 +451,9 @@ function swipeBack(el, under, done) {
 }
 
 // ---- tabs -----------------------------------------------------------------------------------------------------------
-const pill = h("button.pill", { onClick: settings }, "TV is off");
-const home = screen("home", "For You", pill), find = screen("find", "Search"), list = screen("list", "Watchlist"), remote = screen("remote", "Remote");
+const home = screen("home", "For You", h("button.gear", { "aria-label": "Settings", onClick: settings }, icon("gear", 25))), find = screen("find", "Search"), list = screen("list", "Watchlist"), remote = screen("remote", "Remote");
+const away = h("p.away-line");              // says something only when the TV is not there
+home.scroll.querySelector(".head").after(away);
 const screens = { home, find, list, remote };
 const field = h("input", { id: "q", type: "search", placeholder: "Movies and series", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Search movies and series" });
 const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); field.focus(); } }, icon("close", 20));
@@ -465,31 +478,63 @@ function refresh() {
     drawing = 0;
     drawHome(); drawList(); drawSearch(); drawPlay();
     document.querySelectorAll("[data-heart]").forEach((b) => b.look());
-    pill.className = "pill " + tv;
-    pill.textContent = { on: "TV is on", joining: "Joining", off: "TV is off", offline: "Offline" }[tv];
+    away.textContent = tv === "off" ? "TV is off" : tv === "offline" ? "You're offline" : "";
   });
 }
 
 function settings() {
-  const s = sheet("Lune", { on: "Your TV is on and linked.", offline: "You're offline. What you save goes to the TV later.", joining: "Joining your TV." }[tv] || "Your TV is off. Open it on the TV and it joins by itself.",
-    h("div.lines", null, choice(name || "Your name", "Shown on the TV with what you save", () => { s.close(); setTimeout(askName, 60); }, { ico: "heart" }),
-      android && !native && choice("Get the Android app", "Lock screen buttons, widget and quick settings", () => { location.href = APK; }, { ico: "add" }),
-      choice("Unlink this phone", "It can no longer see or control the TV", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash" })),
-    h("p", { style: { "text-align": "center", "font-size": "13px", color: "var(--faint)", padding: "8px" } }, "Version " + VERSION));
+  const s = sheet("Settings", "", h("div.lines", null,
+      choice("Name", "", () => { s.close(); setTimeout(askName, 60); }, { ico: "person", value: name || "Add" }),
+      news.can() && installed && toggle_("New episode notifications", newsOn, turnNews, "bell"),
+      android && !native && choice("Get the Android app", "", () => { location.href = APK; }, { ico: "add" })),
+    h("div.lines", null, choice("Unlink this phone", "", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash", danger: true })),
+    h("p.version", null, "Lune " + VERSION));
 }
+
+// ---- notifications ----
+let voice = "", newsOn = false;
+async function turnNews(on) {
+  if (!on) { await news.stop(line); newsOn = false; say("Notifications are off"); return false; }
+  if (tv === "offline") { say("You're offline"); return false; }
+  const why = await news.start(line, voice).catch(() => "failed");
+  if (native) return;                       // Android asks now, and tells us: lune.newsState()
+  if (why) say(why === "refused" ? (ios ? "Allow them: Settings, Notifications, Lune" : "Allow notifications for Lune in the phone's settings") : why === "offline" ? "You're offline" : "That didn't work. Try again later");
+  return (newsOn = await news.on());
+}
+/** Once, after the first series somebody saves: that is when it makes sense. */
+async function offerNews(it) {
+  if (!news.can() || news.refused() || newsOn || (await store.get("offered")) || !installed) return;
+  store.put("offered", true);
+  setTimeout(() => {
+    if (covered()) return store.put("offered", false);
+    const s = sheet("Notify you of new episodes?", "", h("div.acts", null,
+      h("button.big", { onClick: () => { s.close(); turnNews(true); } }, "Notify me"), h("button.big.second", { onClick: () => s.close() }, "Not now")));
+  }, 900);
+}
+/** A tapped notification: its series. */
+async function opened() {
+  const what = await store.get("open");
+  if (!what) return;
+  await store.put("open", null);
+  if (Date.now() - what.t < 60e3) { closeAll(); setTimeout(() => openTitle({ ...what.it, s: undefined, e: undefined, et: undefined }), 60); }
+}
+
+/** The box is ready to type in once its sheet has arrived. */
+const typeSoon = (input) => setTimeout(() => input.isConnected && input.focus({ preventScroll: true }), 420);
 function askName() {
-  const input = h("input", { value: name, placeholder: "Your name", maxlength: 24, autocomplete: "given-name", enterkeyhint: "done", "aria-label": "Your name" });
-  const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } s.close(); };
-  const s = sheet("Whose phone is this?", "The TV says who saved something.", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: save }, "Done")));
+  const input = h("input", { value: name, placeholder: "Name", maxlength: 24, autocomplete: "given-name", enterkeyhint: "done", "aria-label": "Your name" });
+  const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } input.blur(); s.close(); };
+  const s = sheet("What's your name?", "", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: save }, "Done")));
   input.onkeydown = (e) => e.key === "Enter" && save();
-  setTimeout(() => input.focus(), 350);
+  typeSoon(input);
 }
 function unlink() {
-  const s = sheet("Unlink this phone?", "To use it again, scan the code on the TV.", h("div.acts", null,
-    h("button.big", { onClick: async () => { s.close(); try { await line.ask({ c: "bye" }, 1500); } catch { /* the TV hears it next time */ } forget(); } }, "Unlink"),
-    h("button.big.second", { onClick: () => s.close() }, "Keep")));
+  const s = sheet("Unlink this phone?", "Linking it again takes a new code from the TV.", h("div.acts", null,
+    h("button.big.danger", { onClick: async () => { s.close(); try { await line.ask({ c: "bye" }, 1500); } catch { /* the TV hears it next time */ } forget(); } }, "Unlink"),
+    h("button.big.second", { onClick: () => s.close() }, "Cancel")));
 }
 async function forget() {
+  await news.stop(line).catch(() => {});
   native?.unlinked?.();
   await store.clear();
   location.reload();
@@ -505,7 +550,7 @@ function keyboard(open) {
   input.oninput = () => send(false);
   input.onkeydown = (e) => { if (e.key === "Enter") { send(true); typing?.close(); typing = null; } };
   typing = sheet("Type on the TV", "", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: () => { send(true); typing?.close(); typing = null; } }, "Done")));
-  setTimeout(() => input.focus(), 350);
+  typeSoon(input);
 }
 
 // ---- the line -------------------------------------------------------------------------------------------------------------
@@ -513,6 +558,13 @@ function join(link) {
   line = new Line(link, name || (native?.model?.() || (ios ? "iPhone" : android ? "Android" : "Computer")));
   line.addEventListener("state", (e) => { tv = e.detail; if (tv === "off" || tv === "offline") { play = {}; keyboard(0); } refresh(); });
   line.addEventListener("mail", refresh);
+  line.addEventListener("open", () => {
+    if (native?.news) line.plain({ ask: "news" });
+    else if (news.can()) { line.plain({ ask: "voice" }); news.again(line).catch(() => {}); }
+  });
+  line.addEventListener("voice", (e) => { voice = e.detail; });
+  line.addEventListener("news", (e) => native?.news?.(JSON.stringify(e.detail)));
+  line.addEventListener("push", (e) => { if (e.detail !== 0 && e.detail !== 201) say("Notifications didn't arrive. Try again later"); });
   line.addEventListener("unpaired", async () => { await store.clear(); native?.unlinked?.(); sessionStorage.setItem("why", "gone"); location.reload(); });
   line.addEventListener("heard", ({ detail: d }) => {
     if (d.lists) {
@@ -598,29 +650,29 @@ const step = (n, ...what) => h("li", null, h("i", null, typeof n === "string" ? 
 
 function welcome(link) {
   const icon_ = h("img.icon", { src: "icons/icon-192.png", alt: "" });
-  const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x);
+  const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x.filter(Boolean));
   root.replaceChildren(page);
   const linking = async (l) => {
-    put(h("h1", null, "Joining your TV"), h("p", null, "One moment."));
+    put(h("h1", null, "Joining your TV"), h("div.wait"));
     if (await pair(l)) { sessionStorage.setItem("new", "1"); return location.replace(location.pathname); }
-    ask1("That code is no longer good. Open Phones on the TV for a new one.");
+    ask1("That code has expired. The TV has a new one under Options, Phones.");
   };
-  const ask1 = (why) => put(h("h1", null, "Link your TV"), h("p", null, why || "Your lists, search and remote, on your phone."),
-    h("ol.steps", null, step("tv", "On the TV, open Options, then Phones"), step("add", "Choose Add a phone"), step("scan", "Scan the code it shows")),
+  const ask1 = (why) => put(h("h1", null, "Link your TV"), why && h("p", null, why),
+    h("ol.steps", null, step("tv", "On the TV: Options, Phones"), step("add", "Choose Add a phone"), step("scan", "Scan the code it shows")),
     h("div.foot", null, h("button.big", { onClick: async () => { const l = await scan(); if (l) linking(l); } }, icon("scan", 22), "Scan")));
   if (ios && !installed) {
-    return put(h("h1", null, "Put Lune on your iPhone"), h("p", null, "It opens like any other app, without Safari around it."),
-      h("ol.steps", null, step("share", "Tap Share. On newer iPhones it's behind the three dots"), step("add", "Choose Add to Home Screen, then Add"), step("scan", "Open Lune from there and scan the code on the TV")));
+    return put(h("h1", null, "Put Lune on your iPhone"), 
+      h("ol.steps", null, step("share", "Tap Share. On newer iPhones, tap ··· first"), step("add", "Choose Add to Home Screen, then Add"), step("scan", "Open Lune from there and scan the code on the TV")));
   }
   if (link && android && !installed) {
     const { hash } = link;
-    return put(h("h1", null, "Link your TV"), h("p", null, "Open it in the app, or go on here in the browser."), h("ol.steps"), h("div.foot", null,
+    return put(h("h1", null, "Link your TV"), h("ol.steps"), h("div.foot", null,
       h("a.big", { href: `intent://link/${hash}#Intent;scheme=lune;package=com.koubry.lune;S.browser_fallback_url=${encodeURIComponent(APK)};end` }, "Open in the app"),
       h("button.big.second", { onClick: () => linking(link) }, "Use it here")));
   }
   if (link) return linking(link);
   if (android && !installed) {
-    return put(h("h1", null, "Put Lune on your phone"), h("p", null, "The Android app also has lock screen buttons, a widget and a quick settings tile."), h("ol.steps"),
+    return put(h("h1", null, "Put Lune on your phone"), h("ol.steps"),
       h("div.foot", null, h("a.big", { href: APK }, "Get the Android app"),
         h("button.big.second", { onClick: async () => { if (install) { install.prompt(); await install.userChoice.catch(() => {}); } ask1(); } }, install ? "Install from the browser" : "Use it here")));
   }
@@ -633,7 +685,9 @@ function keyboardRoom() {
   if (native) return;                     // the Android app says it itself: lune.room()
   const vv = window.visualViewport;
   const look = () => {
-    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop), open = kb > 120;
+    const kb = Math.max(0, innerHeight - vv.height), open = kb > 120;
+    // An iPhone pushes the page up under the keyboard: go along with it, so nothing moves.
+    root.style.transform = open && vv.offsetTop > 0 ? `translateY(${vv.offsetTop}px)` : "";
     root.style.setProperty("--kb", open ? kb + "px" : "0px");
     root.classList.toggle("typing", open && document.activeElement === field);
     if (open && scrollY) scrollTo(0, 0);
@@ -668,7 +722,12 @@ async function begin() {
   join(link);
   drawHome(); drawList(); drawSearch();
   if (want.get("q")) look(want.get("q"));
+  if (native && want.has("open")) try { openTitle({ ...JSON.parse(want.get("open")), s: undefined, e: undefined, et: undefined }); } catch { /* not a title */ }
   lift();
+  news.on().then((x) => { newsOn = x; }).catch(() => {});
+  opened();
+  document.addEventListener("visibilitychange", () => document.hidden || opened());
+  navigator.serviceWorker?.addEventListener("message", (e) => e.data === "open" && opened());
   setInterval(() => play.t && !document.hidden && clock(), 500);
   if (sessionStorage.getItem("new")) { sessionStorage.removeItem("new"); if (!name) setTimeout(askName, 500); }
   if (!lists.series?.length || !lists.films?.length) {
@@ -693,11 +752,24 @@ function room(top, bottom, kb) {
 }
 function newer(version) {
   if (covered()) return;
-  const s = sheet("Lune has an update", "Version " + version + ". It takes a few seconds.", h("div.acts", null,
+  const s = sheet("Update to Lune " + version + "?", "Later updates install by themselves.", h("div.acts", null,
     h("button.big", { onClick: () => { s.close(); say("Downloading"); native.update(); } }, "Update"), h("button.big.second", { onClick: () => s.close() }, "Later")));
 }
 
-window.lune = { back, look, room, newer, say, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
-if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+window.lune = { back, look, room, newer, say, open: (it) => { closeAll(); setTimeout(() => openTitle({ ...it, s: undefined, e: undefined, et: undefined }), 60); }, newsState: async () => { newsOn = await news.on(); if (newsOn) say("Notifications are on"); }, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
+if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { type: "module" }).catch(() => {});
+// A newer version of the web app: taken in the background, shown the next time
+// the app is out of sight, so nothing changes under the finger.
+if ("serviceWorker" in navigator && !native) {
+  const had = !!navigator.serviceWorker.controller;
+  let newerApp = false, looked = Date.now();
+  navigator.serviceWorker.addEventListener("controllerchange", () => { newerApp = had; if (had && document.hidden) location.reload(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { if (newerApp && !covered()) location.reload(); return; }
+    if (Date.now() - looked < 3600e3) return;
+    looked = Date.now();
+    navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => {});
+  });
+}
 addEventListener("hashchange", () => location.hash && location.reload());
 begin().catch((e) => { console.error(e); $("splash")?.remove(); });

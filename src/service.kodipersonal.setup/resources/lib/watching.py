@@ -7,13 +7,16 @@
 # had a row further down) and an episode came minutes later. Now it is one row
 # for both. What plays here is noted while it plays (which title, how far) and
 # is in the row the moment you leave it; what Trakt knows from elsewhere is
-# mixed in, last watched first.
+# mixed in, last watched first. The next episode of a show you are up to date
+# with is in it as well (owner, 2026-12-28: "merge up next and continue
+# watching"): one card per show, what you are in the middle of or what comes next.
 #
 #   <profile>/watching.json  {"items":  {key: {"t", "position", "total", "f", "seen"}},
-#                             "hidden": {key: time}}
+#                             "hidden": {key: time}, "done": {key: [time, season, episode]}}
 #   key    'movie:603' or 'show:1399' (one card per show), as in ratings.py
 #   hidden removed by hand or watched to the end: Trakt's copy stays out until it
 #          is played again after that time
+#   done   watched to the end, so the next episode may show (removed by hand: not)
 import calendar
 import json
 import os
@@ -33,11 +36,13 @@ SOURCE = 'watching:info=trakt_ondeck'       # rows.json: a Trakt row, made here
 ROW = 'for-you-continue-watching'
 TMDBH = 'plugin://plugin.video.themoviedb.helper/'
 TRAKT_ADDON = 'script.module.tmdbhelper.sync.trakt'
+NEXT = TMDBH + '?info=trakt_nextepisodes&tmdb_type=tv&widget=true&labelformatting=false'
 LISTS = tuple(TMDBH + '?info=trakt_ondeck&tmdb_type={}&widget=true&labelformatting=false'.format(t)
               for t in ('movie', 'tv'))
 FIRST_NOTE, EVERY = 60, 60  # seconds of playing before a title counts; between notes
 FINISHED = 0.90             # the rest is credits
 KEEP = 45 * 86400
+FORGOTTEN = 3 * 365 * 86400 # what was removed by hand comes back when watched, not by itself
 ELSEWHERE = 86400           # gone from Trakt after this long: finished on another device
 LOCK = threading.RLock()
 
@@ -52,15 +57,18 @@ def load():
     try:
         with open(_file(), 'r', encoding='utf-8') as fh:
             data = json.load(fh)
-        return {'items': dict(data['items']), 'hidden': dict(data['hidden'])}
+        if 'done' not in data:              # up to 1.0.58: nearly all of these were watched, not removed
+            data['done'] = {k: [t, -1, -1] for k, t in data['hidden'].items() if k.startswith('show:')}
+        return {'items': dict(data['items']), 'hidden': dict(data['hidden']), 'done': dict(data['done'])}
     except Exception:
-        return {'items': {}, 'hidden': {}}
+        return {'items': {}, 'hidden': {}, 'done': {}}
 
 
 def save(data):
-    old = time.time() - KEEP
-    data['items'] = {k: v for k, v in data['items'].items() if v.get('t', 0) > old}
-    data['hidden'] = {k: t for k, t in data['hidden'].items() if t > old}
+    now = time.time()
+    data['items'] = {k: v for k, v in data['items'].items() if v.get('t', 0) > now - KEEP}
+    data['hidden'] = {k: t for k, t in data['hidden'].items() if t > now - FORGOTTEN}
+    data['done'] = {k: v for k, v in data.get('done', {}).items() if v[0] > now - KEEP}
     os.makedirs(os.path.dirname(_file()), exist_ok=True)
     disk.write(_file(), json.dumps(data))
     tell_places(data)
@@ -83,18 +91,36 @@ def note(key, f, position, total):
     with LOCK:
         data = load()
         if total and position / float(total) >= FINISHED:
-            data['items'].pop(key, None)
-            data['hidden'][key] = time.time()
+            _finished(data, key, f.get('season'), f.get('episode'))
         else:
             data['items'][key] = {'t': time.time(), 'position': position, 'total': total, 'f': f}
             data['hidden'].pop(key, None)
+            data['done'].pop(key, None)
         save(data)
+
+
+def _finished(data, key, season, episode):
+    data['items'].pop(key, None)
+    data['hidden'][key] = now = time.time()
+    if key.startswith('show:'):
+        data['done'][key] = [now, season or 0, episode or 0]
+
+
+def finish(key, season, episode, log):
+    """Marked as watched on the menu: out, and what comes next may show."""
+    with LOCK:
+        data = load()
+        _finished(data, key, season, episode)
+        save(data)
+    redraw(log)
+    threading.Thread(target=forget_on_trakt, args=(key,), name='kodipersonal-forget', daemon=True).start()
 
 
 def hide(key):
     with LOCK:
         data = load()
         data['items'].pop(key, None)
+        data['done'].pop(key, None)
         data['hidden'][key] = time.time()
         save(data)
 
@@ -166,6 +192,23 @@ def progress():
         return None
 
 
+def watched_shows():
+    """{key: when an episode of it was last watched}, or None when Trakt could not say."""
+    if not linked():
+        return None
+    try:
+        found = {}
+        for item in _ask('sync/watched/shows?extended=noseasons') or []:
+            tmdb = ((item.get('show') or {}).get('ids') or {}).get('tmdb')
+            if tmdb and item.get('last_watched_at'):
+                found['show:{}'.format(tmdb)] = calendar.timegm(time.strptime(item['last_watched_at'][:19], '%Y-%m-%dT%H:%M:%S'))
+        return found
+    except Exception as exc:
+        xbmc.log('[KODIPERSONAL] Continue Watching: Trakt did not say what was watched ({}).'.format(
+            type(exc).__name__), xbmc.LOGINFO)
+        return None
+
+
 def forget_on_trakt(key):
     """Take the title out of Trakt's own list too, so it does not come back on
     another device. Quiet when that fails: it stays hidden here."""
@@ -186,8 +229,41 @@ def _same_episode(a, b):
     return (a.get('type') == 'movie') or (a.get('season'), a.get('episode')) == (b.get('season'), b.get('episode'))
 
 
-def merge(files, trakt, data=None, now=None):
-    """The row: Trakt's items and what was played here, last watched first."""
+def _out(f):
+    """When the episode came out (its day), or None when nobody knows."""
+    try:
+        day = time.strptime(str(f.get('firstaired') or f.get('premiered') or '')[:10], '%Y-%m-%d')
+        return time.mktime(day[:3] + (0, 0, 0, 0, 0, -1))
+    except (ValueError, OverflowError):
+        return None
+
+
+def _add_next(row, nexts, watched, data, now):
+    """The next episodes, one card per show, among what is in ROW already."""
+    for i, f in enumerate(nexts):
+        key = ratings.title_key(f)
+        if not key:
+            continue
+        seen, there = (watched or {}).get(key) or 0, row.get(key)
+        done, hidden = data['done'].get(key), data['hidden'].get(key)
+        if done:
+            if [f.get('season') or 0, f.get('episode') or 0] == done[1:]:
+                continue                    # just watched: Trakt has not moved on yet
+            seen = max(seen, done[0])
+        elif hidden and seen <= hidden:
+            continue                        # removed by hand
+        if there and not seen > max(there[0], 0) + 120:
+            continue                        # in the middle of an episode
+        out = _out(f)
+        if out and out > now:
+            continue                        # not out yet: that is what This Week is for
+        # A new episode of a show you follow counts from the day it came out.
+        when = max(seen, out) if seen and out else seen
+        row[key] = (when or -1000 - i, f)
+
+
+def merge(files, trakt, data=None, now=None, nexts=(), watched=None):
+    """The row: Trakt's items, what was played here and what comes next, last watched first."""
     now = now or time.time()
     data = data if data is not None else load()
     row = {}
@@ -209,6 +285,7 @@ def merge(files, trakt, data=None, now=None):
         f = dict(there[1] if there and _same_episode(there[1], item['f']) else item['f'])
         f['resume'] = {'position': item['position'], 'total': item['total']}
         row[key] = (item['t'], f)
+    _add_next(row, nexts, watched, data, now)
     out = []
     for _when, f in sorted(row.values(), key=lambda pair: -pair[0]):
         f = dict(f)
@@ -244,12 +321,29 @@ def fetch(directory):
     return files, trakt
 
 
+def fetch_next(directory, old):
+    """(next episodes, {show: last watched}), for rows.refresh. OLD: the row as it is on disk."""
+    if not linked():
+        return [], None
+    files = directory(NEXT)
+    if files is None:                       # an error, or nothing left to watch: both look the same
+        from resources.lib import rows
+        files = [] if old.get('next_odd') and rows._trakt_answers() else None
+    return files, watched_shows()
+
+
+def again(entry):
+    """The row's titles from what is kept in ENTRY."""
+    return merge(entry.get('source', entry.get('files')) or [], entry.get('trakt'),
+                 nexts=entry.get('next') or [], watched=entry.get('watched'))
+
+
 def redraw(log=None):
     """Mix again with what is on disk, at once, and show it."""
     from resources.lib import rows
     with LOCK:
         entry = rows.load(ROW) or {'time': 0, 'reload': '', 'source': [], 'trakt': None, 'files': []}
-        files = merge(entry.get('source', entry['files']), entry.get('trakt'))
+        files = again(entry)
         if files == entry['files']:
             return False
         entry['files'] = files

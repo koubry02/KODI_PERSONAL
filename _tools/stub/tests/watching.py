@@ -8,6 +8,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', '..', '..', 'src', 'service.kodipersonal.setup')]
 import stubs  # noqa: E402,F401
+sys.modules.setdefault('xbmcplugin', type(sys)('xbmcplugin'))
 from resources.lib import watching as w  # noqa: E402
 
 FOLDER = tempfile.mkdtemp()
@@ -77,4 +78,53 @@ w.save(data)
 check('never reached Trakt: kept', '3' in names(w.merge([movie(1)], gone)), True)
 with open(w._file(), 'w') as fh:
     fh.write('{"items": ')
-check('a broken file is an empty one', w.load(), {'items': {}, 'hidden': {}})
+check('a broken file is an empty one', w.load(), {'items': {}, 'hidden': {}, 'done': {}})
+
+
+# the next episodes in the same row (owner, 2026-12-28)
+DAY = 86400
+
+
+def nxt(n, s, e, days=None):
+    return dict(episode(n, s, e), firstaired=time.strftime('%Y-%m-%d', time.localtime(NOW + days * DAY)) if days is not None else '')
+
+
+def row(data=None, **more):
+    return names(w.merge(lists, trakt, data or {'items': {}, 'hidden': {}, 'done': {}}, NOW, **more))
+
+
+nexts = [nxt(2, 1, 5), nxt(5, 3, 2, -400), nxt(6, 1, 9, -900), nxt(7, 2, 1, 2)]
+seen = {'show:2': NOW - 5000, 'show:5': NOW - 300, 'show:6': NOW - 30 * DAY, 'show:7': NOW - 60}
+check('next episodes among the rest, by when you last watched', row(nexts=nexts, watched=seen), ['2:4', '5:2', '1', '3', '6:9'])
+check('one card per show: in the middle of 4, not 5', '2:5' in row(nexts=nexts, watched=seen), False)
+check('unless a later one was watched since', row(nexts=nexts, watched=dict(seen, **{'show:2': NOW + 60}))[0], '2:5')
+check('not out yet: not here', [x for x in row(nexts=nexts, watched=seen) if x[0] == '7'], [])
+check('a new episode of a show you follow comes forward', row(nexts=[nxt(6, 2, 1, -1)], watched={'show:6': NOW - 20 * DAY}),
+      ['2:4', '1', '3', '6:1'])
+check('before what you left longer ago', names(w.merge([movie(1)], {'movie:1': {'t': NOW - 5 * DAY, 'ids': [1]}},
+      {'items': {}, 'hidden': {}, 'done': {}}, NOW, nexts=[nxt(6, 2, 1, -1)], watched={'show:6': NOW - 20 * DAY})), ['6:1', '1'])
+check('Trakt cannot say when: after the rest, in its order', row(nexts=nexts), ['2:4', '1', '3', '5:2', '6:9'])
+check('marked for the menu too', w.merge([], {}, {'items': {}, 'hidden': {}, 'done': {}}, NOW, nexts=nexts[1:2])[0]['customproperties'], {'kp.watching': '1'})
+
+os.remove(w._file())
+w.note('show:5', nxt(5, 3, 2), 2390, 2400)
+check('just watched: that episode is gone at once', '5:2' in names(w.merge([], {}, nexts=nexts, watched=seen)), False)
+check('and the one after it comes, first', names(w.merge([], {}, nexts=[nxt(5, 3, 3)] + nexts[2:], watched=seen))[0], '5:3')
+w.redraw, w.forget_on_trakt = lambda *a: None, lambda *a: None
+w.finish('show:6', 1, 9, None)
+check('marked as watched: the same', names(w.merge([], {}, nexts=[nxt(6, 1, 9), nxt(6, 1, 10)], watched=seen)), ['6:10'])
+w.remove('show:5', lambda *a: None)
+check('removed by hand: the next one stays out too', names(w.merge([], {}, nexts=[nxt(5, 3, 3)], watched=seen)), [])
+check('until you watch it again', names(w.merge([], {}, nexts=[nxt(5, 3, 4)], watched={'show:5': time.time() + 60})), ['5:4'])
+with open(w._file(), 'w') as fh:
+    fh.write('{"items": {}, "hidden": {"show:5": %d, "movie:1": 5}}' % NOW)
+check('from before: what was watched does not hide what comes next', names(w.merge([], {}, nexts=[nxt(5, 3, 3)], watched={})), ['5:3'])
+
+real = w.linked, w.watched_shows
+w.linked, w.watched_shows = lambda: True, lambda: {}
+from resources.lib import rows as r  # noqa: E402
+r._trakt_answers = lambda: True
+check('Trakt row failed once: keep what we have', w.fetch_next(lambda path: None, {})[0], None)
+check('twice, while Trakt answers: nothing is left', w.fetch_next(lambda path: None, {'next_odd': True})[0], [])
+w.linked, w.watched_shows = real
+print('all fine')
