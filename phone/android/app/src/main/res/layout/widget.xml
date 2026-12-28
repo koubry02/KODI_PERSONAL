@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:minHeight="56dp" android:gravity="center_vertical" android:orientation="horizontal"
+    android:background="@drawable/widget_back" android:clipToOutline="true" android:paddingStart="10dp" android:paddingEnd="8dp">
+    <ImageView android:id="@+id/art" android:layout_width="46dp" android:layout_height="46dp" android:scaleType="centerCrop" android:background="@drawable/art_back" android:clipToOutline="true" android:src="@mipmap/ic_front" android:contentDescription="@null" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:text="Lune" />
+        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#B3FFFFFF" android:textSize="13sp" android:text="Nothing is playing" />
+    </LinearLayout>
+    <ImageButton android:id="@+id/less" android:layout_width="44dp" android:layout_height="48dp" android:background="@drawable/touch" android:src="@drawable/ic_less" android:contentDescription="Back 10 seconds" android:visibility="gone" />
+    <ImageButton android:id="@+id/pause" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/touch" android:src="@drawable/ic_pause" android:contentDescription="Pause" android:visibility="gone" />
+    <ImageButton android:id="@+id/more" android:layout_width="44dp" android:layout_height="48dp" android:background="@drawable/touch" android:src="@drawable/ic_more" android:contentDescription="Forward 30 seconds" android:visibility="gone" />
+    <ImageButton android:id="@+id/find" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/touch" android:src="@drawable/ic_find" android:contentDescription="Search" />
+</LinearLayout>

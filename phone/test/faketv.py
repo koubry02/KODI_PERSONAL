@@ -1,0 +1,109 @@
+"""A TV made of paper: the real resources/lib/phone.py with a pretend Kodi, for
+trying the app against a local relay.
+  npx wrangler dev -c phone/relay/wrangler.jsonc --port 8787
+  python3 phone/test/faketv.py http://localhost:8787 /tmp/faketv      (writes link.txt there)
+Commands on its input: "pair", "unlink", "drop" (line cut), "add" (a title from Trakt), "quit"."""
+import json, os, sys, time, types
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..', '..', '_tools', 'stub'), os.path.join(HERE, '..', '..', 'src', 'service.kodipersonal.setup')]
+import stubs  # noqa: E402,F401
+sys.modules.setdefault('xbmcplugin', types.ModuleType('xbmcplugin'))
+import xbmc, xbmcgui, xbmcvfs  # noqa: E401,E402
+from resources.lib import files, hearts, kstate, phone, quicksearch, rows, watching  # noqa: E402
+
+RELAY, HOME = sys.argv[1], sys.argv[2]
+os.makedirs(HOME + '/rows', exist_ok=True)
+phone._path = lambda name: os.path.join(HOME, name)
+phone.address = lambda: RELAY
+rows.folder = lambda: HOME + '/rows/'
+hearts._file = lambda: HOME + '/hearts.json'
+watching.linked = lambda: False
+rows.prepare = lambda *a: None
+xbmcvfs.translatePath = lambda p: HOME if 'addon_data' in p else p
+LOG = open(HOME + '/log.txt', 'a', buffering=1)
+def log(text, level=0): LOG.write('%.2f %s\n' % (time.time(), text))
+log.__name__ = 'log'
+quicksearch.CATALOGUE.details = lambda kind, imdb: {'name': 'From the catalogue', 'moviedb_id': int(imdb[2:]), 'poster': 'https://img.test/%s.jpg' % imdb, 'imdb_id': imdb}
+
+NAMES = ['Slow Thunder', 'Low Tide', 'Glass Coast', 'A House of Wind', 'Ember Valley', 'North by Night', 'Salt Road', 'The Quiet Engine', 'Paper Suns', 'Night Ferry', 'Harbour Nine', 'The Far Orchard']
+def show(i, s=None, e=None, pc=0, date=''):
+    f = {'type': 'episode' if s else 'tvshow', 'title': ['Homecoming', 'The Long Way Round', 'Salt', 'What the River Said'][i % 4] if s else NAMES[i], 'showtitle': NAMES[i], 'year': 2026,
+         'file': 'plugin://x/?info=play&tmdb_type=tv&tmdb_id=%d' % (100 + i), 'uniqueid': {'tvshow.tmdb': str(100 + i)}, 'customproperties': {'tvshow.imdb_id': 'tt%07d' % (100 + i)} if s else {'imdb_id': 'tt%07d' % (100 + i)},
+         'art': {'tvshow.poster': 'https://img.test/p%d.jpg' % i, 'poster': 'https://img.test/p%d.jpg' % i, 'landscape': 'https://img.test/w%d.jpg' % i, 'thumb': 'https://img.test/w%d.jpg' % i}, 'firstaired': date}
+    if s: f.update(season=s, episode=e)
+    if pc: f['resume'] = {'position': pc, 'total': 100}
+    return f
+def movie(i):
+    return {'type': 'movie', 'title': NAMES[i], 'year': 2025, 'file': 'plugin://x/?info=play&tmdb_type=movie&tmdb_id=%d' % (200 + i), 'uniqueid': {'tmdb': str(200 + i), 'imdb': 'tt%07d' % (200 + i)},
+            'art': {'poster': 'https://img.test/p%d.jpg' % i, 'fanart': 'https://img.test/w%d.jpg' % i}}
+day = lambda n: time.strftime('%Y-%m-%d', time.localtime(time.time() + n * 86400))
+for name, got in {'for-you-continue-watching': [show(0, 2, 1, 38), show(1, 1, 5, 71)], 'for-you-up-next': [show(2, 1, 4), show(3, 2, 2), show(6, 1, 1)], 'for-you-this-week': [show(2, 2, 1, 0, day(0)), show(4, 1, 7, 0, day(1)), show(5, 3, 2, 0, day(3))],
+                  'for-you-watchlist': [show(3), movie(4), show(5)], 'watchlist-series': [show(3), show(5)], 'watchlist-movies': [movie(4)], 'series-trending': [show(i) for i in range(11, 1, -1)], 'movies-trending': [movie(i) for i in range(2, 12)]}.items():
+    if not os.path.exists(HOME + '/rows/' + name + '.json'): rows.save(name, {'time': 0, 'files': got})
+
+P = {'on': 1, 'at': 1182.0, 'of': 3120, 'since': time.time(), 'up': True, 'sub': 0, 'aud': 0}
+DONE = []
+now = lambda: P['at'] + (time.time() - P['since'] if P['on'] else 0)
+def put(at=None, on=None): P.update(at=now() if at is None else at, since=time.time(), on=P['on'] if on is None else on)
+class Player(object):
+    def getPlayingFile(self): return 'x' if P['up'] else 1 / 0
+    def getTotalTime(self): return P['of']
+    def getTime(self): return now()
+    def seekTime(self, t): put(t); DONE.append('seek %d' % t)
+    def stop(self): P['up'] = False; DONE.append('stop')
+xbmc.Player = Player
+kstate.has_video = kstate.has_media = lambda: P['up']
+kstate.live_tv = lambda: False
+kstate.fullscreen_video = lambda: P['up']
+kstate.dialog_open = lambda: False
+kstate.window = lambda: 10000
+xbmcgui.getCurrentWindowDialogId = lambda: 10103 if os.path.exists(HOME + '/keyboard') else 9999
+label = {'VideoPlayer.TVShowTitle': 'Slow Thunder', 'VideoPlayer.Title': 'Homecoming', 'VideoPlayer.Season': '2', 'VideoPlayer.Episode': '1', 'Player.Art(tvshow.landscape)': 'https://img.test/w0.jpg', 'Player.Art(tvshow.poster)': 'https://img.test/p0.jpg'}
+xbmc.getInfoLabel = lambda n: label.get(n, '')
+split = lambda s: {'hours': int(s // 3600), 'minutes': int(s % 3600 // 60), 'seconds': int(s % 60)}
+subs = [{'index': i, 'language': l, 'name': ''} for i, l in enumerate(('eng', 'fre', 'ara'))]
+def rpc(method, **p):
+    if method == 'Player.GetProperties':
+        return {'time': split(now()), 'totaltime': split(P['of']), 'speed': P['on'], 'subtitles': subs, 'currentsubtitle': subs[max(0, P['sub'])], 'subtitleenabled': P['sub'] >= 0,
+                'audiostreams': [{'index': 0, 'language': 'eng', 'codec': 'eac3', 'channels': 6}, {'index': 1, 'language': 'fre', 'codec': 'ac3', 'channels': 6}], 'currentaudiostream': {'index': P['aud']}}
+    DONE.append(method + ' ' + json.dumps(p))
+    if method == 'Player.PlayPause': put(on=1 if p['play'] else 0)
+    if method == 'Player.SetSubtitle': P['sub'] = p['subtitle'] if p['subtitle'] != 'off' else -1
+    if method == 'Player.SetAudioStream': P['aud'] = p['stream']
+phone._rpc = rpc
+xbmc.ENGLISH_NAME = 2
+xbmc.convertLanguage = lambda c, f: {'eng': 'English', 'fre': 'French', 'ara': 'Arabic'}.get(c, '')
+from resources.lib import player_menu  # noqa: E402
+player_menu.PlayerMenu._rpc = staticmethod(rpc)
+def builtin(text, wait=False):
+    DONE.append(text)
+    if text.startswith('PlayMedia'): P['up'] = True; put(0, 1)
+xbmc.executebuiltin = builtin
+class Monitor(object):
+    def abortRequested(self): return False
+    def waitForAbort(self, t=0): time.sleep(t); return False
+xbmc.Monitor = Monitor
+xbmc.sleep = lambda ms: time.sleep(ms / 1000.0)
+xbmcgui.Window(10000).setProperty('kodipersonal.skip', 'x|200'); xbmcgui.Window(10000).setProperty('kodipersonal.skip_label', 'Skip Intro')
+
+phones = phone.Phones(log)
+phones.start()
+def tell():
+    while True:
+        with open(HOME + '/did.json.tmp', 'w') as fh: json.dump({'did': DONE, 'phones': [p['name'] for p in phones.data['phones'].values()], 'here': len(phones.sessions), 'line': bool(phones.line)}, fh)
+        os.replace(HOME + '/did.json.tmp', HOME + '/did.json')
+        time.sleep(0.05)
+import threading  # noqa: E402
+threading.Thread(target=tell, daemon=True).start()
+for command in iter(sys.stdin.readline, ''):
+    command = command.strip()
+    if command == 'pair':
+        with open(HOME + '/link.txt', 'w') as fh: fh.write(phones.invite())
+    elif command == 'uninvite': phones.uninvite()
+    elif command == 'unlink': phones.unlink(sorted(phones.data['phones'])[0])
+    elif command == 'drop': phones.line.sock.close()
+    elif command == 'nothing': P['up'] = False
+    elif command == 'add':
+        entry = rows.load('for-you-watchlist'); entry['files'].append(movie(9)); rows.save('for-you-watchlist', entry)
+    elif command == 'quit': os._exit(0)
+while True: time.sleep(60)

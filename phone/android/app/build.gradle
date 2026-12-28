@@ -1,0 +1,43 @@
+plugins { id "com.android.application" }
+
+def number = (System.getenv("LUNE_NUMBER") ?: "1").toInteger()
+
+android {
+    namespace "com.koubry.lune"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.koubry.lune"
+        minSdk 29
+        targetSdk 36
+        versionCode number
+        versionName "1." + number
+    }
+    // The app itself is the web app next door, carried inside.
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir("web").get().asFile]
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        own {
+            storeFile file(System.getenv("LUNE_KEYS") ?: "none")
+            storePassword System.getenv("LUNE_WORD") ?: ""
+            keyAlias "lune"
+            keyPassword System.getenv("LUNE_WORD") ?: ""
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro"
+            signingConfig System.getenv("LUNE_KEYS") ? signingConfigs.own : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+tasks.register("web", Copy) {
+    from "../../app"
+    exclude "splash/**", "_headers", "sw.js", "manifest.webmanifest"
+    filesMatching(["js/main.js"]) { filter { it.replace("__VERSION__", "1." + number) } }
+    into layout.buildDirectory.dir("web/app")
+}
+preBuild.dependsOn "web"

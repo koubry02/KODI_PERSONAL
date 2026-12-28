@@ -1,0 +1,702 @@
+import { keysFrom, unb64 } from "./seal.js";
+import * as store from "./store.js";
+import { Line } from "./line.js";
+import * as catalogue from "./catalogue.js";
+import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed } from "./ui.js";
+
+const VERSION = "__VERSION__";
+const APK = "https://github.com/koubry02/KODI_PERSONAL/releases/latest/download/Lune.apk";
+const $ = (id) => document.getElementById(id);
+
+let line = null, tv = "off", play = {}, playAt = 0, lists = {}, mine = {}, recents = [], later = [], popular = null;
+let here = "home", name = "";
+
+// ---- titles --------------------------------------------------------------------
+const key = (it) => `${it.k}:${it.id || it.im}`;
+const same = (a, b) => a.k === b.k && ((a.id && a.id === b.id) || (a.im && a.im === b.im));
+const loved = (it) => {
+  const own = Object.values(mine).find((m) => same(m.it, it));
+  return own ? own.on : (lists.hearts || []).some((x) => same(x, it));
+};
+const hearts = () => {
+  const own = Object.values(mine).sort((a, b) => b.t - a.t);
+  return [...own.filter((m) => m.on).map((m) => m.it), ...(lists.hearts || []).filter((x) => !own.some((m) => same(m.it, x)))];
+};
+const code = (it) => (it.s != null ? `${it.s}x${String(it.e).padStart(2, "0")}` : "");
+const day = (text) => {
+  const d = new Date(String(text).slice(0, 10) + "T12:00:00"), away = Math.round((d - new Date().setHours(12, 0, 0, 0)) / 864e5);
+  if (isNaN(d)) return "";
+  return away === 0 ? "Today" : away === 1 ? "Tomorrow" : away === -1 ? "Yesterday" : away > 1 && away < 7 ? d.toLocaleDateString("en-GB", { weekday: "long" })
+    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(Math.abs(away) > 300 ? { year: "numeric" } : {}) });
+};
+const time = (s) => { s = Math.max(0, Math.floor(s)); const p = (n) => String(n).padStart(2, "0"); const m = Math.floor(s / 60); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };
+
+function setHeart(it, on) {
+  const clean = Object.fromEntries(["k", "id", "im", "t", "y", "p", "w"].filter((f) => it[f]).map((f) => [f, it[f]]));
+  for (const [k, m] of Object.entries(mine)) if (same(m.it, it)) delete mine[k];
+  mine[key(it)] = { on, it: clean, t: Date.now() };
+  store.put("mine", mine);
+  line?.post({ c: "heart", on: on ? 1 : 0, ...clean, w: undefined });
+  tick("done");
+  if (on) say(tv === "on" ? "On the TV's Watchlist" : "Saved for the TV");
+  refresh();
+}
+function heartButton(it, extra = "") {
+  const b = h("button.heart" + extra, { "data-heart": "", onClick: (e) => { e.stopPropagation(); const on = !loved(it); setHeart(it, on); if (on) { b.classList.remove("pop"); b.offsetWidth; b.classList.add("pop"); } } }, icon("heart", 25));
+  b.look = () => { const on = loved(it); b.classList.toggle("on", on); b.setAttribute("aria-label", (on ? "Remove from Watchlist: " : "Add to Watchlist: ") + it.t); b.setAttribute("aria-pressed", on); };
+  b.look();
+  return b;
+}
+
+// ---- telling the TV ---------------------------------------------------------------
+async function ask(what, patience) {
+  try {
+    const got = await line.ask(what, patience);
+    if (!got.ok) throw new Error("no");
+    return got;
+  } catch (e) {
+    say(e.message === "off" ? "The TV is off" : e.message === "slow" ? "The TV didn't answer" : e.message === "no" ? "The TV couldn't do that" : "Lost the TV for a moment");
+    return null;
+  }
+}
+async function start(it, from) {
+  const go = async () => {
+    tick("done");
+    say("Starting on the TV");
+    await ask({ c: "watch", k: it.k, id: it.id, im: it.im, s: it.s, e: it.e, ...(from ? { start: 1 } : {}) }, 15000);
+  };
+  if (tv !== "on") return say(tv === "offline" ? "You're offline" : "The TV is off");
+  if (!play.t) return go();
+  const s = sheet("Replace what's playing?", `${play.t} is on the TV now. Your place is kept.`, h("div.acts", null,
+    h("button.big", { onClick: () => { s.close(); go(); } }, icon("play", 20), "Play " + it.t),
+    h("button.big.second", { onClick: () => s.close() }, "Keep watching")));
+}
+const control = (what) => { tick(); return ask(what); };
+
+// ---- cards --------------------------------------------------------------------------
+function poster(it, tag) {
+  const pic = picture(it.p, it.t);
+  const el = h("button.poster", { "aria-label": it.t }, !pic && h("span.name", null, it.t), pic, tag && h("span.tag", null, tag));
+  if (pic) pic.addEventListener("error", () => el.append(h("span.name", null, it.t)));
+  return press(el, () => openTitle(it, el), () => hold(it));
+}
+function wide(it, small) {
+  const pic = h("span.pic", null, picture(it.w || it.p), it.pc ? h("span.done", null, h("i", { style: { width: it.pc + "%" } })) : null);
+  return press(h("button.wide", { "aria-label": it.t }, pic, h("small", null, small ?? (it.s != null ? it.t : it.y || "")), h("strong", null, it.s != null ? it.et || code(it) : it.t)),
+    () => openTitle(it, pic), () => hold(it));
+}
+function hold(it) {
+  const s = sheet(it.t, it.s != null ? `${code(it)}  ${it.et || ""}` : it.y ? String(it.y) : "",
+    (it.k === "movie" || it.s != null) && choice(it.pc ? "Go on watching" : "Play on the TV", "", () => { s.close(); start(it); }, { ico: "play" }),
+    it.pc ? choice("Play from the beginning", "", () => { s.close(); start(it, true); }, { ico: "again" }) : null,
+    choice(loved(it) ? "Remove from Watchlist" : "Add to Watchlist", "", () => { s.close(); setHeart(it, !loved(it)); }, { ico: "heart" }),
+    choice("Details", "", () => { s.close(); setTimeout(() => openTitle(it), 80); }, { ico: "info" }));
+}
+const row = (title, items, card) => items?.length ? h("section.part", null, h("h2", null, title), h("div.row", null, items.map(card))) : null;
+const ghosts = (n) => h("section.part", null, h("h2", null, "\u00a0"), h("div.row", null, Array.from({ length: n }, () => h("span.poster.ghost"))));
+const empty = (ico, title, text, ...more) => h("div.empty", null, icon(ico, 44, 1.6), h("h2", null, title), text, ...more);
+
+// ---- a screen whose title shrinks into its bar -----------------------------------------
+function screen(id, title, right) {
+  const body = h("div"), big = h("h1", null, title), bar = h("div.bar", null, h("b", null, title));
+  const scroll = h("div.scroll", null, h("div.head", null, big, right), body);
+  scroll.addEventListener("scroll", () => {
+    const y = scroll.scrollTop;
+    bar.style.setProperty("--shown", String(Math.min(1, Math.max(0, (y - 26) / 22))));
+    if (y < 0) big.style.transform = `scale(${1 + Math.min(0.12, -y / 700)})`; else if (big.style.transform) big.style.transform = "";
+  }, { passive: true });
+  const el = h("main.screen.tab", { id, "aria-label": title }, h("div.tint"), scroll, bar);
+  Object.assign(el, { body, scroll, parts: new Map() });
+  return el;
+}
+/** Only what changed is drawn again, so rows keep their place. */
+function fill(el, parts) {
+  const next = new Map(), nodes = [];
+  for (const [id, what, make] of parts) {
+    const sign = JSON.stringify(what) ?? "", old = el.parts.get(id);
+    const node = old && old.sign === sign ? old.node : make(what);
+    if (!node) continue;
+    if (old && old.node !== node) { const a = old.node.querySelector?.(".row"), b = node.querySelector?.(".row"); if (a && b) requestAnimationFrame(() => { b.scrollLeft = a.scrollLeft; }); }
+    next.set(id, { sign, node });
+    nodes.push(node);
+  }
+  el.parts = next;
+  if (nodes.length !== el.body.childNodes.length || nodes.some((n, i) => el.body.childNodes[i] !== n)) el.body.replaceChildren(...nodes);
+}
+
+// ---- For You ------------------------------------------------------------------------------
+function drawHome() {
+  const some = ["watching", "next", "week", "hearts", "series", "films"].some((n) => lists[n]?.length);
+  fill(home, [
+    ["watching", lists.watching, (l) => row("Continue Watching", l, (it) => wide(it))],
+    ["next", lists.next, (l) => row("Up Next", l, (it) => wide(it, `${it.t}  ${code(it)}`))],
+    ["hearts", hearts().slice(0, 20), (l) => row("Watchlist", l, (it) => poster(it))],
+    ["week", [lists.week, new Date().getDate()], ([l]) => row("This Week", l, (it) => wide(it, `${it.t}  ${day(it.d)}`))],
+    ["series", (lists.series?.length ? lists.series : popular?.show) || [], (l) => row("Trending series", l, (it) => poster(it))],
+    ["films", (lists.films?.length ? lists.films : popular?.movie) || [], (l) => row("Trending movies", l, (it) => poster(it))],
+    ["wait", !some && !popular, (w) => w && h("div", null, ghosts(4), ghosts(4))],
+  ]);
+}
+
+// ---- Search -----------------------------------------------------------------------------------
+let found = null, asked = "", looking = null, soon = 0;
+function hit(it) {
+  const facts = h("small", null, [it.y || "", it.k === "show" ? "series" : "movie"].filter(Boolean).join(", ")), score = h("small");
+  const el = h("div.hit", null, h("button", { onClick: (e) => openTitle(it, e.currentTarget.querySelector(".poster")) },
+    h("span.poster", null, picture(it.p)), h("span", null, h("b", null, it.t), facts, score)), heartButton(it));
+  el.more = () => catalogue.details(it).then((d) => {
+    if (!d) return;
+    if (d.item.id) it.id = d.item.id;
+    if (d.score) score.append("IMDb ", h("em", null, d.score));
+    const seasons = new Set(d.episodes.map((e) => e.s)).size;
+    if (seasons) facts.textContent += `, ${seasons} season${seasons > 1 ? "s" : ""}`;
+    else if (d.runtime) facts.textContent += `, ${d.runtime}`;
+  }).catch(() => {});
+  return el;
+}
+function drawSearch() {
+  const q = field.value.trim();
+  if (!q) {
+    return fill(find, [
+      ["later", later, (l) => l.length ? h("section.part", null, h("h2", null, "To look up"), l.map((t) => words(t, "clock", () => { later = later.filter((x) => x !== t); store.put("later", later); }))) : null],
+      ["recent", recents, (l) => l.length ? h("section.part", null, h("h2", null, "Recent"), l.slice(0, 5).map((t) => words(t, "search", () => { recents = recents.filter((x) => x !== t); store.put("recents", recents); }))) : null],
+      ["series", (lists.series?.length ? lists.series : popular?.show) || [], (l) => row("Trending series", l, (it) => poster(it))],
+      ["films", (lists.films?.length ? lists.films : popular?.movie) || [], (l) => row("Trending movies", l, (it) => poster(it))],
+    ]);
+  }
+  fill(find, [
+    ["hits", found?.items?.map(key), () => { const l = (found?.items || []).map(hit); l.slice(0, 7).forEach((x) => x.more()); return h("div", { style: { "padding-top": "10px" } }, l); }],
+    ["none", found && !found.items.length ? q : 0, (t) => t && (found.failed
+      ? empty("clock", "You're offline", "Keep the name and look it up later.", h("div", { style: { "margin-top": "18px" } }, h("button.plain", { onClick: () => { later = [t, ...later.filter((x) => x !== t)].slice(0, 20); store.put("later", later); tick("done"); say("Kept under To look up"); setText(""); } }, "Keep “" + t + "”")))
+      : empty("search", "Nothing found", "Check the spelling, or try fewer letters."))],
+  ]);
+}
+const words = (t, ico, forget) => {
+  const el = h("div.line-item", { style: { "padding-right": "8px" } }, h("button", { style: { display: "flex", gap: "14px", flex: 1, "min-width": 0, "align-items": "center", height: "50px" }, onClick: () => setText(t) }, h("i", { style: { opacity: 0.6 } }, icon(ico, 20)), h("span", null, t)),
+    h("button", { "aria-label": "Remove " + t, style: { padding: "12px", opacity: 0.6 }, onClick: () => { forget(); drawSearch(); } }, icon("close", 18)));
+  return el;
+};
+function setText(t) { field.value = t; typed(); }
+function typed() {
+  const q = field.value.trim();
+  clear.classList.toggle("off", !field.value);
+  clearTimeout(soon);
+  if (q === asked) return drawSearch();
+  asked = q;
+  looking?.abort();
+  if (!q) { found = null; return drawSearch(); }
+  soon = setTimeout(async () => {
+    looking = new AbortController();
+    try { found = { items: await catalogue.search(q, looking.signal) }; } catch (e) { if (e.name === "AbortError") return; found = { items: [], failed: true }; }
+    if (asked !== q) return;
+    find.scroll.scrollTop = 0;
+    drawSearch();
+  }, 130);
+}
+function remember() {
+  const q = field.value.trim();
+  if (q.length < 2 || !found?.items.length) return;
+  recents = [q, ...recents.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 8);
+  store.put("recents", recents);
+}
+
+// ---- Watchlist ------------------------------------------------------------------------------------
+let kind = 0;
+function drawList() {
+  const all = hearts(), shown = all.filter((it) => !kind || it.k === (kind === 1 ? "show" : "movie"));
+  const waiting = new Set((line?.mail || []).filter((m) => m.what.c === "heart" && m.what.on).map((m) => key(m.what)));
+  fill(list, [
+    ["switch", 0, () => switcher(["All", "Series", "Movies"], kind, (i) => { kind = i; drawList(); })],
+    ["grid", [shown, [...waiting]], () => shown.length ? h("div.grid", null, shown.map((it) => poster(it, waiting.has(key(it)) ? "Waiting" : "")))
+      : empty("heart", kind ? "Nothing here yet" : "Your Watchlist is empty", "Find something in Search and tap its heart. It shows on the TV by itself.")],
+  ]);
+}
+function switcher(names, at, pick) {
+  const thumb = h("i"), box = h("div.switch", { role: "group", style: { "--n": names.length, "--at": at } }, thumb);
+  names.forEach((n, i) => box.append(h("button", { "aria-pressed": i === at, onClick: () => {
+    box.style.setProperty("--at", i);
+    [...box.querySelectorAll("button")].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    tick(); pick(i);
+  } }, n)));
+  box.set = (i) => { box.style.setProperty("--at", i); [...box.querySelectorAll("button")].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); };
+  return box;
+}
+
+// ---- Remote -------------------------------------------------------------------------------------------
+const ui = {};
+let view = 0, chosen = false, dragging = false;
+const at = () => (play.t ? Math.min(play.of || 1e9, play.at + (play.on ? (performance.now() - playAt) / 1000 : 0)) : 0);
+function buildRemote() {
+  const rail = h("i"), bar = h("div.seek", { role: "slider", tabindex: 0, "aria-label": "Position" }, h("div.rail", null, rail));
+  const left = h("span"), right = h("span");
+  let want = 0;
+  const move = (e) => { const r = bar.getBoundingClientRect(); want = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); rail.style.transform = `scaleX(${want})`; left.textContent = time(want * play.of); };
+  bar.addEventListener("pointerdown", (e) => { if (!play.of || play.live) return; dragging = true; bar.classList.add("held"); bar.setPointerCapture(e.pointerId); tick(); move(e); });
+  bar.addEventListener("pointermove", (e) => dragging && move(e));
+  for (const end of ["pointerup", "pointercancel"]) bar.addEventListener(end, (e) => {
+    if (!dragging) return;
+    dragging = false; bar.classList.remove("held");
+    if (e.type === "pointerup") { jumpTo(want * play.of); control({ c: "seek", to: Math.round(want * play.of) }); }
+  });
+  bar.addEventListener("keydown", (e) => { const by = { ArrowLeft: -10, ArrowRight: 30 }[e.key]; if (by) step(by); });
+  Object.assign(ui, { rail, bar, left, right, cover: h("div.cover"), title: h("h1"), sub: h("p"),
+    pause: h("button.round.full", { onClick: toggle }), skip: h("button.plain.skip", { onClick: () => control({ c: "skip" }) }),
+    subs: h("button.plain", { onClick: () => tracks("sub") }, "Subtitles"), aud: h("button.plain", { onClick: () => tracks("aud") }, "Audio"),
+    next: h("button.plain", { onClick: () => control({ c: "next" }) }, "Next episode"), stop: h("button.plain", { onClick: () => control({ c: "stop" }) }, "Stop") });
+  const step = (by) => { jumpTo(at() + by); control({ c: "seek", by }); };
+  ui.playing = h("div.playing", null, ui.cover, h("div", null, ui.title, ui.sub, ui.bar, h("div.times", null, left, right)),
+    h("div.control", null, h("button.round", { "aria-label": "Back 10 seconds", onClick: () => step(-10) }, h("b", null, "-10")), ui.pause, h("button.round", { "aria-label": "Forward 30 seconds", onClick: () => step(30) }, h("b", null, "+30"))),
+    ui.skip, h("div.under", null, ui.subs, ui.aud, ui.next, ui.stop));
+  ui.none = empty("tv", "Nothing is playing", "Pick something in For You and it starts on the TV.");
+  ui.arrows = h("div.arrows", null, wheel(), h("div.under", null, [["back", "Back"], ["home", "Home"], ["menu", "Menu"]].map(([k, n]) => h("button.plain", { onClick: () => key_(k) }, n))));
+  ui.switch = switcher(["Playing", "Arrows"], 0, (i) => { view = i; chosen = true; drawRemote(); });
+  remote.scroll.replaceChildren(ui.switch, ui.playing, ui.none, ui.arrows);
+  remote.querySelector(".bar").remove();
+}
+const key_ = (k) => { tick(); if (tv === "on") line.ask({ c: "key", k }).catch(() => {}); else say("The TV is off"); };
+function wheel() {
+  const el = h("div.wheel", null, ["up", "down", "left", "right"].map((k) => h("button", { "data-k": k, "aria-label": k }, icon(k, 32, 2.4))), h("button", { "data-k": "ok" }, "OK"));
+  let timer, b;
+  const stop = () => { clearInterval(timer); clearTimeout(timer); b?.classList.remove("held"); b = null; };
+  el.addEventListener("pointerdown", (e) => {            // at the touch, not at the release
+    b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.k; e.preventDefault(); b.classList.add("held"); key_(k);
+    if (k !== "ok") timer = setTimeout(() => { timer = setInterval(() => key_(k), 130); }, 380);
+  });
+  for (const end of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(end, stop);
+  el.addEventListener("click", (e) => { if (e.detail === 0) key_(e.target.closest("button")?.dataset.k); });     // keyboards and screen readers
+  return el;
+}
+function toggle() { play.at = at(); playAt = performance.now(); play.on = play.on ? 0 : 1; drawPlay(); control({ c: play.on ? "play" : "pause" }); }
+function jumpTo(s) { play.at = Math.min(play.of || 1e9, Math.max(0, s)); playAt = performance.now(); clock(); }
+async function tracks(what) {
+  const got = await ask({ c: "tracks" });
+  if (!got) return;
+  tick();
+  const s = sheet(what === "sub" ? "Subtitles" : "Audio", "", (got[what] || []).map((t) => choice(t.n, t.l, () => { s.close(); control({ c: what, i: t.i }); }, { mark: t.on })));
+}
+function drawRemote() {
+  if (!chosen) view = play.t ? 0 : 1;
+  ui.switch.set(view);
+  ui.playing.classList.toggle("off", !!view || !play.t);
+  ui.none.classList.toggle("off", !!view || !!play.t);
+  ui.arrows.classList.toggle("off", !view);
+  if (!play.t) return;
+  const art = play.w || play.p || "";
+  if (ui.cover.art !== art) { ui.cover.art = art; ui.cover.replaceChildren(picture(art) || ""); }
+  ui.title.textContent = play.t;
+  ui.sub.textContent = play.s != null ? `${code(play)}. ${play.et || ""}` : play.live ? play.et || "" : "";
+  ui.cover.classList.toggle("paused", !play.on);
+  ui.pause.replaceChildren(icon(play.on ? "pause" : "play", 36)); ui.pause.setAttribute("aria-label", play.on ? "Pause" : "Play");
+  ui.skip.textContent = play.skip || ""; ui.skip.classList.toggle("off", !play.skip);
+  ui.next.classList.toggle("off", play.s == null); ui.stop.classList.toggle("off", play.s != null);
+  ui.bar.classList.toggle("off", !!play.live);
+  clock();
+}
+function clock() {
+  if (!play.t) return;
+  const now = at(), far = play.of ? now / play.of : 0;
+  if (!dragging) { ui.rail.style.transform = `scaleX(${far})`; ui.left.textContent = play.live ? "Live" : time(now); }
+  ui.right.textContent = play.of && !play.live ? "Ends at " + new Date(Date.now() + (play.of - now) * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+  mini.far.style.width = far * 100 + "%";
+}
+
+// ---- on the TV now, over the tabs -------------------------------------------------------------------------
+const mini = h("div.now.away", { role: "button", tabindex: 0, "aria-label": "Open the remote", onClick: () => { chosen = false; show("remote"); } });
+Object.assign(mini, { pic: h("div.pic"), t: h("strong"), sub: h("small"), far: h("i.far"), b: h("button.round.full", { onClick: (e) => { e.stopPropagation(); toggle(); } }) });
+mini.append(mini.pic, h("span", null, mini.sub, mini.t), mini.b, mini.far);
+function drawMini() {
+  const up = !!play.t && here !== "remote";
+  mini.classList.toggle("away", !up);
+  root.classList.toggle("lifted", up);
+  if (!play.t) return;
+  const art = play.w || play.p || "";
+  if (mini.art !== art) { mini.art = art; mini.pic.replaceChildren(picture(art) || ""); }
+  mini.t.textContent = play.s != null ? `${play.t}  ${code(play)}` : play.t;
+  mini.sub.textContent = play.on ? "On the TV now" : "Paused";
+  mini.b.replaceChildren(icon(play.on ? "pause" : "play", 22)); mini.b.setAttribute("aria-label", play.on ? "Pause" : "Play");
+}
+function drawPlay() { drawMini(); drawRemote(); }
+
+// ---- a title's page --------------------------------------------------------------------------------------------
+function openTitle(it, from) {
+  remember();
+  document.activeElement?.blur?.();
+  const hero = h("div.hero", null), about = h("div.about"), more = h("div"), bar = h("div.bar", null, h("b", null, it.t));
+  const scroll = h("div.scroll", null, hero, about, more);
+  const el = h("main.screen.page", { "aria-label": it.t }, scroll, bar, h("button.back", { "aria-label": "Back", onClick: () => at_.close() }, icon("back", 24, 2.4)));
+  scroll.addEventListener("scroll", () => {
+    const y = scroll.scrollTop, img = hero.lastElementChild;
+    bar.style.setProperty("--shown", String(Math.min(1, Math.max(0, (y - hero.offsetHeight + 120) / 50))));
+    if (img) img.style.transform = y < 0 ? `translateY(${y}px) scale(${1 - y / hero.offsetHeight})` : `translateY(${y * 0.35}px)`;
+  }, { passive: true });
+  const art = (url) => { const p = picture(url); if (p) { p.loading = "eager"; hero.append(p); } };
+  art(it.w && it.s == null ? it.w : it.p);
+  root.append(el);
+
+  // From the card into the page, and back into it.
+  const under = document.querySelector(".tab.here");
+  const box = from?.getBoundingClientRect(), all = root.getBoundingClientRect();
+  const cut = box && box.width ? `inset(${box.top - all.top}px ${all.right - box.right}px ${all.bottom - box.bottom}px ${box.left - all.left}px round 14px)` : null;
+  const full = "inset(0px 0px 0px 0px round 0px)", ease = "cubic-bezier(.32,.72,0,1)";
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) { /* just there */ } else if (cut) {
+    el.animate([{ clipPath: cut }, { clipPath: full }], { duration: 420, easing: ease });
+    under?.animate([{ transform: "none", filter: "brightness(1)" }, { transform: "scale(.95)", filter: "brightness(.5)" }], { duration: 420, easing: ease });
+  } else el.animate([{ transform: "translateX(100%)" }, { transform: "none" }], { duration: 420, easing: ease });
+
+  const at_ = layer((how) => {
+    el.style.pointerEvents = "none";
+    const gone = () => el.remove();
+    if (how === "fast" || still) return gone();
+    if (how === "swiped" || !cut || scroll.scrollTop > 200) {
+      const x = el.x || 0;
+      el.style.transform = "";
+      under?.animate([{ transform: `translateX(${-28 * (1 - x)}%)`, filter: `brightness(${0.6 + 0.4 * x})` }, { transform: "none", filter: "brightness(1)" }], { duration: 300, easing: ease });
+      if (under) { under.style.transform = under.style.filter = ""; }
+      el.animate([{ transform: `translateX(${x * 100}%)` }, { transform: "translateX(100%)" }], { duration: 300, easing: ease, fill: "forwards" }).onfinish = gone;
+    } else {
+      under?.animate([{ transform: "scale(.95)", filter: "brightness(.5)" }, { transform: "none", filter: "brightness(1)" }], { duration: 340, easing: ease });
+      el.animate([{ clipPath: full, opacity: 1 }, { opacity: 1, offset: 0.7 }, { clipPath: cut, opacity: 0 }], { duration: 340, easing: ease, fill: "forwards" }).onfinish = gone;
+    }
+  });
+  swipeBack(el, under, () => at_.close("swiped"));
+
+  // What it says: at once what we know, the rest when it is there.
+  const heart = heartButton(it);
+  const button = h("button.big"), second = h("button.plain.off", null, "From the beginning"), trailer = h("a.plain.off", { target: "_blank", rel: "noopener" }, icon("film", 20), "Trailer");
+  const facts = h("div.facts"), text = h("p.short", { onClick: () => text.classList.toggle("short") });
+  about.append(h("h1", null, it.t), facts, text, h("div.acts", null, button, heart), h("div.more", null, second, trailer));
+  const act = (label, what, off) => { button.replaceChildren(...(off ? [] : [icon("play", 20)]), label); button.disabled = !!off; button.onclick = () => what && start(what); };
+  const known = [...(lists.watching || []), ...(lists.next || [])].find((x) => same(x, it));
+  const went = (x) => { second.classList.remove("off"); second.onclick = () => start(x, true); };
+  const lead = () => {
+    const x = it.s != null ? it : known;
+    if (it.k === "movie") { act(known?.pc ? "Go on watching" : "Play on the TV", it); if (known?.pc) went(it); }
+    else if (x) { act(`${x.pc ? "Go on with" : "Play"} ${code(x)}`, { ...it, ...x, im: it.im || x.im }); if (x.pc) went({ ...it, ...x }); }
+    else act("Play 1x01", { ...it, s: 1, e: 1 });
+  };
+  const sayFacts = (d) => {
+    const seasons = d ? new Set(d.episodes.map((e) => e.s)).size : 0;
+    facts.replaceChildren(...[it.y && String(it.y), seasons ? `${seasons} season${seasons > 1 ? "s" : ""}` : it.k === "movie" && d?.runtime, ...(d?.genres?.slice(0, 2) || [])].filter(Boolean).map((t) => h("span", null, t)),
+      ...(d?.score ? [h("span", null, "IMDb ", h("em", null, d.score))] : []));
+  };
+  lead(); sayFacts(null);
+  catalogue.details({ ...it, s: undefined, e: undefined, et: undefined }).then((d) => {
+    if (!d || !el.isConnected) return;
+    if (!it.id && d.item.id) it.id = d.item.id;
+    if (!it.im) it.im = d.item.im;
+    if (!it.y) it.y = d.item.y;
+    heart.look();
+    if (d.item.w && !(it.w && it.s == null)) art(d.item.w);
+    sayFacts(d);
+    text.textContent = d.text;
+    if (/^[\w-]{11}$/.test(d.trailer)) { trailer.href = "https://www.youtube.com/watch?v=" + d.trailer; trailer.classList.remove("off"); }
+    if (it.k === "movie") { if (!d.out) act(d.date ? "Comes out " + day(d.date) : "Not out yet", null, true); return; }
+    if (d.episodes.length && !d.episodes.some((e) => e.out)) act("Starts " + day(d.episodes[0].d), null, true);
+    episodes(d.episodes, it.s ?? known?.s);
+  }).catch(() => { if (!text.textContent) text.textContent = navigator.onLine ? "" : "You're offline. The rest comes when you're back."; });
+
+  function episodes(eps, first) {
+    if (!eps.length) return;
+    const seasons = [...new Set(eps.map((e) => e.s))];
+    const box2 = h("div"), chips = h("div.chips", null, seasons.map((n) => h("button", { "data-s": n, onClick: () => { tick(); pick(n, true); } }, "Season " + n)));
+    const pick = (n, tapped) => {
+      for (const c of chips.children) { const on = +c.dataset.s === n; c.setAttribute("aria-pressed", on); if (on) requestAnimationFrame(() => { chips.scrollLeft = c.offsetLeft - (chips.clientWidth - c.offsetWidth) / 2; }); }
+      box2.replaceChildren(...eps.filter((e) => e.s === n).map((e) => h("button.ep" + (e.out ? "" : ".later"), { onClick: () => (e.out ? start({ ...it, s: e.s, e: e.e, et: e.t }) : say(e.d ? "Comes out " + day(e.d) : "Not out yet")) },
+        h("span.pic", null, picture(e.p)), h("span", null, h("strong", null, `${e.e}. ${e.t || "Episode " + e.e}`), h("small", null, day(e.d))))));
+      if (tapped) { const y = chips.offsetTop - scroll.clientHeight * 0.12; if (scroll.scrollTop > y) scroll.scrollTo({ top: more.offsetTop - 90 }); }
+    };
+    more.replaceChildren(chips, box2);
+    pick(seasons.includes(first) ? first : seasons.find((n) => eps.some((e) => e.s === n && e.out)) ?? seasons[0]);
+  }
+}
+
+/** From the left edge, the page follows the finger and the one below shows. */
+function swipeBack(el, under, done) {
+  let x0 = null, y0 = 0, on = false, x = 0, last = 0, t = 0, v = 0;
+  el.addEventListener("touchstart", (e) => { const p = e.touches[0]; x0 = p.clientX < 30 && e.touches.length === 1 ? p.clientX : null; y0 = p.clientY; on = false; last = p.clientX; t = e.timeStamp; }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    if (x0 == null) return;
+    const p = e.touches[0];
+    if (!on) { if (Math.abs(p.clientY - y0) > 12) { x0 = null; return; } if (p.clientX - x0 < 6) return; on = true; }
+    if (e.cancelable) e.preventDefault();
+    v = (p.clientX - last) / Math.max(1, e.timeStamp - t); last = p.clientX; t = e.timeStamp;
+    x = Math.min(1, Math.max(0, (p.clientX - x0) / el.clientWidth));
+    el.style.transform = `translateX(${x * 100}%)`;
+    if (under) { under.style.transform = `translateX(${-28 * (1 - x)}%)`; under.style.filter = `brightness(${0.6 + 0.4 * x})`; }
+  }, { passive: false });
+  const end = () => {
+    if (!on) return;
+    on = false; x0 = null; el.x = x;
+    if (x > 0.38 || v > 0.45) return done();
+    const ease = "cubic-bezier(.32,.72,0,1)";
+    el.animate([{ transform: `translateX(${x * 100}%)` }, { transform: "none" }], { duration: 260, easing: ease });
+    el.style.transform = "";
+    if (under) under.style.transform = under.style.filter = "";
+  };
+  el.addEventListener("touchend", end); el.addEventListener("touchcancel", end);
+}
+
+// ---- tabs -----------------------------------------------------------------------------------------------------------
+const pill = h("button.pill", { onClick: settings }, "TV is off");
+const home = screen("home", "For You", pill), find = screen("find", "Search"), list = screen("list", "Watchlist"), remote = screen("remote", "Remote");
+const screens = { home, find, list, remote };
+const field = h("input", { id: "q", type: "search", placeholder: "Movies and series", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Search movies and series" });
+const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); field.focus(); } }, icon("close", 20));
+const tabs = h("nav.tabs", { role: "tablist", "aria-label": "Main" }, [["home", "home", "For You"], ["find", "search", "Search"], ["list", "heart", "Watchlist"], ["remote", "remote", "Remote"]].map(([id, ico, label]) =>
+  h("button", { role: "tab", id: "to-" + id, "aria-selected": false, onClick: () => { if (here === id) { if (id === "find" && !find.scroll.scrollTop) field.focus(); screens[id].scroll.scrollTo({ top: 0, behavior: "smooth" }); } show(id, true); } }, icon(ico, 25, 1.9), label)));
+
+function show(id, tapped) {
+  if (covered()) closeAll();
+  if (tapped && here !== id) tick();
+  if (id === "remote" && here !== "remote") chosen = false;
+  here = id;
+  for (const [n, el] of Object.entries(screens)) { el.classList.toggle("here", n === id); el.inert = n !== id; $("to-" + n).setAttribute("aria-selected", n === id); }
+  if (id !== "find") field.blur();
+  drawPlay();
+  store.put("tab", id);
+}
+
+let drawing = 0;
+function refresh() {
+  if (drawing) return;
+  drawing = requestAnimationFrame(() => {
+    drawing = 0;
+    drawHome(); drawList(); drawSearch(); drawPlay();
+    document.querySelectorAll("[data-heart]").forEach((b) => b.look());
+    pill.className = "pill " + tv;
+    pill.textContent = { on: "TV is on", joining: "Joining", off: "TV is off", offline: "Offline" }[tv];
+  });
+}
+
+function settings() {
+  const s = sheet("Lune", { on: "Your TV is on and linked.", offline: "You're offline. What you save goes to the TV later.", joining: "Joining your TV." }[tv] || "Your TV is off. Open it on the TV and it joins by itself.",
+    h("div.lines", null, choice(name || "Your name", "Shown on the TV with what you save", () => { s.close(); setTimeout(askName, 60); }, { ico: "heart" }),
+      android && !native && choice("Get the Android app", "Lock screen buttons, widget and quick settings", () => { location.href = APK; }, { ico: "add" }),
+      choice("Unlink this phone", "It can no longer see or control the TV", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash" })),
+    h("p", { style: { "text-align": "center", "font-size": "13px", color: "var(--faint)", padding: "8px" } }, "Version " + VERSION));
+}
+function askName() {
+  const input = h("input", { value: name, placeholder: "Your name", maxlength: 24, autocomplete: "given-name", enterkeyhint: "done", "aria-label": "Your name" });
+  const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } s.close(); };
+  const s = sheet("Whose phone is this?", "The TV says who saved something.", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: save }, "Done")));
+  input.onkeydown = (e) => e.key === "Enter" && save();
+  setTimeout(() => input.focus(), 350);
+}
+function unlink() {
+  const s = sheet("Unlink this phone?", "To use it again, scan the code on the TV.", h("div.acts", null,
+    h("button.big", { onClick: async () => { s.close(); try { await line.ask({ c: "bye" }, 1500); } catch { /* the TV hears it next time */ } forget(); } }, "Unlink"),
+    h("button.big.second", { onClick: () => s.close() }, "Keep")));
+}
+async function forget() {
+  native?.unlinked?.();
+  await store.clear();
+  location.reload();
+}
+
+// Typing on the TV: when its keyboard is open, the phone offers its own.
+let typing = null;
+function keyboard(open) {
+  if (!open) { typing?.close(); typing = null; return; }
+  if (typing || here !== "remote") return;
+  const input = h("input", { placeholder: "Type here", autocomplete: "off", autocapitalize: "off", enterkeyhint: "done", "aria-label": "Text for the TV" });
+  const send = (done) => line.ask({ c: "text", t: input.value, done }).catch(() => {});
+  input.oninput = () => send(false);
+  input.onkeydown = (e) => { if (e.key === "Enter") { send(true); typing?.close(); typing = null; } };
+  typing = sheet("Type on the TV", "", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: () => { send(true); typing?.close(); typing = null; } }, "Done")));
+  setTimeout(() => input.focus(), 350);
+}
+
+// ---- the line -------------------------------------------------------------------------------------------------------------
+function join(link) {
+  line = new Line(link, name || (native?.model?.() || (ios ? "iPhone" : android ? "Android" : "Computer")));
+  line.addEventListener("state", (e) => { tv = e.detail; if (tv === "off" || tv === "offline") { play = {}; keyboard(0); } refresh(); });
+  line.addEventListener("mail", refresh);
+  line.addEventListener("unpaired", async () => { await store.clear(); native?.unlinked?.(); sessionStorage.setItem("why", "gone"); location.reload(); });
+  line.addEventListener("heard", ({ detail: d }) => {
+    if (d.lists) {
+      lists = d.lists;
+      store.put("lists", lists);
+      const when = d.kept || Date.now();
+      for (const [k, m] of Object.entries(mine)) {       // ours until the TV says the same, or long enough
+        const there = lists.hearts?.some((x) => same(x, m.it));
+        if (!!there === m.on || (!d.kept && when - m.t > 10 * 60e3 && !line.mail.length)) delete mine[k];
+      }
+      store.put("mine", mine);
+    }
+    if (d.play) { play = d.play; playAt = performance.now(); native?.playing?.(JSON.stringify(play)); }
+    if ("kb" in d) keyboard(d.kb);
+    refresh();
+  });
+  line.start();
+}
+
+export const parse = (text) => {
+  const m = /^(https?:\/\/[^/#?]+)\/#p=([\w-]{22})\.([\w-]{6})\.([\w-]{43})$/.exec(String(text).trim());
+  if (!m) return null;
+  if (!native && m[1] !== location.origin) return null;     // only the TV we belong to
+  return { host: m[1], room: m[2], phone: m[3], raw: unb64(m[4]), hash: `${m[2]}.${m[3]}.${m[4]}` };
+};
+async function pair(link) {
+  const keys = await keysFrom(link.raw), full = { host: link.host, room: link.room, phone: link.phone, keys };
+  const good = await new Promise((done) => {
+    const trial = new Line(full, name || (native?.model?.() || (ios ? "iPhone" : android ? "Android" : "Computer")));
+    const end = setTimeout(() => finish(false), 15000);
+    const finish = (ok) => { clearTimeout(end); trial.done = trial.over = true; trial.drop(); done(ok); };
+    trial.addEventListener("state", (e) => e.detail === "on" && finish(true));
+    // The TV may still be telling the relay about this phone: try for a while.
+    trial.addEventListener("unpaired", () => setTimeout(() => { if (trial.done) return; trial.over = false; trial.connect(); }, 700));
+    trial.connect();
+  });
+  if (!good) return false;
+  await store.put("link", full);
+  navigator.storage?.persist?.().catch(() => {});
+  native?.linked?.(JSON.stringify({ host: link.host, room: link.room, phone: link.phone, key: link.raw.reduce((s, b) => s + b.toString(16).padStart(2, "0"), "") }));
+  link.raw.fill(0);
+  return true;
+}
+
+// ---- before a phone is linked ---------------------------------------------------------------------------------------------
+async function scan() {
+  const video = h("video", { playsinline: true, muted: true, autoplay: true });
+  const box = h("div.camera", null, video, h("div.window"), h("p", null, "Point it at the code on the TV"), h("button.back", { "aria-label": "Close", onClick: () => at_.close() }, icon("close", 22, 2.4)));
+  let stream, over = false;
+  const at_ = layer(() => { over = true; stream?.getTracks().forEach((t) => t.stop()); box.remove(); });
+  root.append(box);
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", width: { ideal: 1280 } } }); }
+  catch { at_.close(); say(ios ? "Allow the camera: Settings, Apps, Safari, Camera" : "Allow the camera to scan the code"); return null; }
+  if (over) { stream.getTracks().forEach((t) => t.stop()); return null; }
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  const read = await reader();
+  const cv = document.createElement("canvas"), c = cv.getContext("2d", { willReadFrequently: true });
+  while (!over) {
+    await new Promise((r) => setTimeout(r, 90));
+    const w = video.videoWidth, hh = video.videoHeight;
+    if (!w) continue;
+    const side = Math.min(w, hh), size = Math.min(640, side);
+    cv.width = cv.height = size;
+    c.drawImage(video, (w - side) / 2, (hh - side) / 2, side, side, 0, 0, size, size);
+    const link = parse(await read(cv, c));
+    if (link) { tick("done"); at_.close(); return link; }
+  }
+  return null;
+}
+async function reader() {
+  if ("BarcodeDetector" in window) {
+    try { const d = new BarcodeDetector({ formats: ["qr_code"] }); return async (cv) => (await d.detect(cv).catch(() => []))[0]?.rawValue || ""; } catch { /* the other way */ }
+  }
+  const { default: jsQR } = await import("../lib/jsqr.js");
+  return async (cv, c) => { const d = c.getImageData(0, 0, cv.width, cv.height); return jsQR(d.data, d.width, d.height, { inversionAttempts: "dontInvert" })?.data || ""; };
+}
+
+let install = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); install = e; });
+const step = (n, ...what) => h("li", null, h("i", null, typeof n === "string" ? icon(n, 21) : String(n)), h("span", null, ...what));
+
+function welcome(link) {
+  const icon_ = h("img.icon", { src: "icons/icon-192.png", alt: "" });
+  const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x);
+  root.replaceChildren(page);
+  const linking = async (l) => {
+    put(h("h1", null, "Joining your TV"), h("p", null, "One moment."));
+    if (await pair(l)) { sessionStorage.setItem("new", "1"); return location.replace(location.pathname); }
+    ask1("That code is no longer good. Open Phones on the TV for a new one.");
+  };
+  const ask1 = (why) => put(h("h1", null, "Link your TV"), h("p", null, why || "Your lists, search and remote, on your phone."),
+    h("ol.steps", null, step("tv", "On the TV, open Options, then Phones"), step("add", "Choose Add a phone"), step("scan", "Scan the code it shows")),
+    h("div.foot", null, h("button.big", { onClick: async () => { const l = await scan(); if (l) linking(l); } }, icon("scan", 22), "Scan")));
+  if (ios && !installed) {
+    return put(h("h1", null, "Put Lune on your iPhone"), h("p", null, "It opens like any other app, without Safari around it."),
+      h("ol.steps", null, step("share", "Tap Share. On newer iPhones it's behind the three dots"), step("add", "Choose Add to Home Screen, then Add"), step("scan", "Open Lune from there and scan the code on the TV")));
+  }
+  if (link && android && !installed) {
+    const { hash } = link;
+    return put(h("h1", null, "Link your TV"), h("p", null, "Open it in the app, or go on here in the browser."), h("ol.steps"), h("div.foot", null,
+      h("a.big", { href: `intent://link/${hash}#Intent;scheme=lune;package=com.koubry.lune;S.browser_fallback_url=${encodeURIComponent(APK)};end` }, "Open in the app"),
+      h("button.big.second", { onClick: () => linking(link) }, "Use it here")));
+  }
+  if (link) return linking(link);
+  if (android && !installed) {
+    return put(h("h1", null, "Put Lune on your phone"), h("p", null, "The Android app also has lock screen buttons, a widget and a quick settings tile."), h("ol.steps"),
+      h("div.foot", null, h("a.big", { href: APK }, "Get the Android app"),
+        h("button.big.second", { onClick: async () => { if (install) { install.prompt(); await install.userChoice.catch(() => {}); } ask1(); } }, install ? "Install from the browser" : "Use it here")));
+  }
+  ask1(sessionStorage.getItem("why") === "gone" ? "This phone was unlinked on the TV." : "");
+  sessionStorage.removeItem("why");
+}
+
+// ---- start ---------------------------------------------------------------------------------------------------------------------
+function keyboardRoom() {
+  if (native) return;                     // the Android app says it itself: lune.room()
+  const vv = window.visualViewport;
+  const look = () => {
+    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop), open = kb > 120;
+    root.style.setProperty("--kb", open ? kb + "px" : "0px");
+    root.classList.toggle("typing", open && document.activeElement === field);
+    if (open && scrollY) scrollTo(0, 0);
+  };
+  vv?.addEventListener("resize", look); vv?.addEventListener("scroll", look);
+  field.addEventListener("focus", () => setTimeout(look, 50)); field.addEventListener("blur", () => { root.classList.remove("typing"); root.style.setProperty("--kb", "0px"); });
+}
+
+async function begin() {
+  const hash = location.hash;
+  if (hash) history.replaceState(null, "", location.pathname + location.search);
+  const fresh = parse(location.origin + "/" + hash);
+  const [old, l, m, r, lt, tab, n] = await Promise.all(["link", "lists", "mine", "recents", "later", "tab", "name"].map(store.get));
+  const splash = $("splash"), lift = () => requestAnimationFrame(() => { splash.classList.add("go"); setTimeout(() => splash.remove(), 300); native?.ready?.(); });
+  name = n || "";
+  const link = fresh && fresh.room !== old?.room ? null : old;         // another TV's code: start over
+  if (!link) { welcome(fresh); return lift(); }
+  lists = l || {}; mine = m || {}; recents = r || []; later = lt || [];
+  root.replaceChildren(home, find, list, remote, h("div.find.off"), mini, tabs);
+  const box = root.querySelector(".find");
+  box.append(h("label", null, icon("search", 21), field, clear));
+  buildRemote();
+  field.addEventListener("input", typed);
+  field.addEventListener("keydown", (e) => { if (e.key === "Enter") { field.blur(); remember(); } });
+  find.scroll.addEventListener("touchmove", () => document.activeElement === field && field.blur(), { passive: true });
+  const seeField = new MutationObserver(() => box.classList.toggle("off", !find.classList.contains("here")));
+  seeField.observe(find, { attributes: true, attributeFilter: ["class"] });
+  keyboardRoom();
+  const want = new URLSearchParams(location.search);
+  show(screens[want.get("tab")] ? want.get("tab") : want.has("q") ? "find" : screens[tab] ? tab : "home");
+  if (location.search) history.replaceState(null, "", location.pathname);
+  join(link);
+  drawHome(); drawList(); drawSearch();
+  if (want.get("q")) look(want.get("q"));
+  lift();
+  setInterval(() => play.t && !document.hidden && clock(), 500);
+  if (sessionStorage.getItem("new")) { sessionStorage.removeItem("new"); if (!name) setTimeout(askName, 500); }
+  if (!lists.series?.length || !lists.films?.length) {
+    const [a, b] = await Promise.allSettled([catalogue.popular("show"), catalogue.popular("movie")]);
+    popular = { show: a.value || [], movie: b.value || [] };
+    refresh();
+  }
+  // Pull down on For You: ask for everything again.
+  home.scroll.addEventListener("touchend", () => { if (home.scroll.scrollTop < -64) { tick(); line.again(); } }, { passive: true });
+}
+/** A title shared from another app: its name, or its page on IMDb. */
+function look(text) {
+  const t = String(text).replace(/https?:\/\/\S+/g, " ").replace(/[-|·(].*(imdb|netflix|prime video|justwatch|letterboxd|trakt).*$/i, "").replace(/\(\d{4}\)/, "").replace(/\s+/g, " ").trim();
+  show("find"); setText(t.slice(0, 80));
+}
+
+/** The Android app: the bars, the keyboard and a newer version. */
+function room(top, bottom, kb) {
+  const st = document.documentElement.style;
+  st.setProperty("--top", top + "px"); st.setProperty("--bottom", bottom + "px"); root.style.setProperty("--kb", kb + "px");
+  root.classList.toggle("typing", kb > 0 && document.activeElement === field);
+}
+function newer(version) {
+  if (covered()) return;
+  const s = sheet("Lune has an update", "Version " + version + ". It takes a few seconds.", h("div.acts", null,
+    h("button.big", { onClick: () => { s.close(); say("Downloading"); native.update(); } }, "Update"), h("button.big.second", { onClick: () => s.close() }, "Later")));
+}
+
+window.lune = { back, look, room, newer, say, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
+if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+addEventListener("hashchange", () => location.hash && location.reload());
+begin().catch((e) => { console.error(e); $("splash")?.remove(); });

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="find" android:enabled="true" android:icon="@drawable/ic_find" android:shortcutShortLabel="@string/find">
+        <intent android:action="com.koubry.lune.find" android:targetPackage="com.koubry.lune" android:targetClass="com.koubry.lune.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="list" android:enabled="true" android:icon="@drawable/ic_heart" android:shortcutShortLabel="@string/list">
+        <intent android:action="com.koubry.lune.list" android:targetPackage="com.koubry.lune" android:targetClass="com.koubry.lune.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="remote" android:enabled="true" android:icon="@drawable/ic_remote" android:shortcutShortLabel="@string/remote">
+        <intent android:action="com.koubry.lune.remote" android:targetPackage="com.koubry.lune" android:targetClass="com.koubry.lune.MainActivity" />
+    </shortcut>
+</shortcuts>
