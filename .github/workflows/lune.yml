@@ -50,7 +50,7 @@ jobs:
           sh phone/tools/pack.sh "1.$LUNE_NUMBER" out
           (cd out && zip -qr ../lune-cloudflare.zip .)
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: parts
           retention-days: 3
@@ -68,7 +68,7 @@ jobs:
     env:
       LUNE_NUMBER: ${{ github.run_number }}
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: { name: parts }
 
       - name: Sign the app
@@ -117,7 +117,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         if: env.CLOUDFLARE_API_TOKEN != ''
         with: { name: parts }
       - name: Online
