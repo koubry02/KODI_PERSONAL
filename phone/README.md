@@ -1,0 +1,34 @@
+# Lune, the phone app
+
+Search, Watchlist, Continue Watching and a remote for the TV, on iPhone and Android.
+
+```
+phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, resources/lib/phone.py)
+```
+
+| Folder | What |
+|---|---|
+| `app/` | the app itself, plain JavaScript, no build step. iPhone: Safari, Share, Add to Home Screen |
+| `relay/` | a Worker with one Durable Object per TV; it serves `app/` and carries sealed messages |
+| `android/` | the same app inside an Android app, with lock screen controls, widget, quick settings tile, share and updates |
+| `tools/draw.py` | draws the moon: icons, the opening picture for each iPhone, Android's icons |
+| `test/` | `seal.sh` (all sides understand each other), `faketv.py` (a TV made of paper), `line.py` (what must be refused) |
+
+## Safety
+
+- The TV shows a code; the phone's camera reads it. The key in it goes from screen to camera
+  and nowhere else. One key per phone. Unlink a phone on the TV and it is cut off at once.
+- Everything on the line is hidden and signed with that key (HKDF and HMAC, SHA-256). The relay
+  sees that a phone and the TV talk, not what they say, and it cannot make a message.
+- Each line starts with fresh numbers from both sides and every message counts up: a copy of an
+  old message does nothing.
+- The TV only knows a short list of things a phone may ask (`phone.py`). Titles are numbers,
+  never addresses.
+- Accounts (debrid, Trakt) stay on the TV. Nothing secret is in this repo.
+- Hearts saved while the TV is off wait on the relay, sealed, until it is on.
+
+## Putting it online
+
+By itself, with the secret `CLOUDFLARE_API_TOKEN` in the repo's Actions secrets, or by hand:
+unzip `lune-cloudflare.zip` from the releases page and run `npx wrangler deploy` in it.
+The address is in `relay/wrangler.jsonc`, `app/_headers` and the TV's `resources/config/phone.json`.

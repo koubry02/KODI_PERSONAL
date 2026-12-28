@@ -1,0 +1,95 @@
+# Lune, the phone app: builds the Android app and the zip for Cloudflare.
+#
+#   Lune.apk              Android, also offered by the app itself as an update
+#   lune-cloudflare.zip   the relay and the web app, ready for "npx wrangler deploy"
+#
+# Secrets (Settings, Secrets and variables, Actions), both optional:
+#   APK_PASSWORD           any long sentence of your own (20 letters or more). The
+#                          first build makes the app's signing key and keeps it in the
+#                          repo, locked with this. Without it every build has a new
+#                          signature, and an update means removing the app first.
+#   CLOUDFLARE_API_TOKEN   when it is there, each change also goes online by itself.
+name: Lune
+on:
+  push:
+    branches: [main]
+    paths: ["phone/**", ".github/workflows/lune.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: lune, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      LUNE_NUMBER: ${{ github.run_number }}
+      APK_PASSWORD: ${{ secrets.APK_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+
+      - name: Both sides understand each other
+        run: |
+          echo '{"type":"module"}' > phone/app/package.json
+          sh phone/test/seal.sh
+          rm phone/app/package.json
+
+      - name: The signing key
+        run: |
+          locked=phone/android/lune.key.enc
+          if [ -z "$APK_PASSWORD" ]; then
+            echo "::notice::No APK_PASSWORD yet: this build gets a signature of its own."; exit 0
+          fi
+          if [ ${#APK_PASSWORD} -lt 20 ]; then echo "::error::APK_PASSWORD must have 20 letters or more."; exit 1; fi
+          keys="$RUNNER_TEMP/lune.jks"
+          if [ -f "$locked" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 1000000 -in "$locked" -out "$keys" -pass env:APK_PASSWORD || { echo "::error::APK_PASSWORD is not the one the key was locked with."; exit 1; }
+          else
+            keytool -genkeypair -keystore "$keys" -alias lune -keyalg RSA -keysize 3072 -validity 20000 -dname "CN=Lune" -storepass:env APK_PASSWORD -keypass:env APK_PASSWORD
+            openssl enc -aes-256-cbc -pbkdf2 -iter 1000000 -salt -in "$keys" -out "$locked" -pass env:APK_PASSWORD
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$locked"
+            git commit -m "Lune: the app's signing key, locked [skip ci]"
+            git pull --rebase origin main && git push origin HEAD:main
+          fi
+          echo "LUNE_KEYS=$keys" >> "$GITHUB_ENV"
+          echo "LUNE_WORD=$APK_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: The Android app
+        run: |
+          set -o pipefail
+          cd phone/android
+          gradle --no-daemon assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.txt" || {
+            grep -E "error:|^e: |AAPT|What went wrong|FAILED|Could not" -A2 "$RUNNER_TEMP/gradle.txt" | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Lune.apk"
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs "$GITHUB_WORKSPACE/Lune.apk" | head -3
+
+      - name: The zip for Cloudflare
+        run: |
+          sh phone/tools/pack.sh "1.$LUNE_NUMBER" out
+          (cd out && zip -qr ../lune-cloudflare.zip .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lune
+          path: |
+            Lune.apk
+            lune-cloudflare.zip
+
+      - name: Put it on the releases page
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "lune-1.$LUNE_NUMBER" Lune.apk lune-cloudflare.zip --latest --title "Lune 1.$LUNE_NUMBER" \
+            --notes "Android: open Lune.apk on the phone. iPhone: tv.koubry.eu.org in Safari, Share, Add to Home Screen."
+
+      - name: Online
+        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No Cloudflare token: the zip is on the releases page."; exit 0; fi
+          cd out && npx --yes wrangler@4 deploy

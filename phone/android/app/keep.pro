@@ -1,0 +1,1 @@
+-keepclassmembers class com.koubry.lune.** { @android.webkit.JavascriptInterface <methods>; }

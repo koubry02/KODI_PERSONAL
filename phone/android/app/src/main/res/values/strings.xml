@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find">Search</string>
+    <string name="list">Watchlist</string>
+    <string name="remote">Remote</string>
+    <string name="widget_about">What plays on the TV, with pause and skip</string>
+</resources>
