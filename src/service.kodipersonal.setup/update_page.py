@@ -2,82 +2,61 @@
 # KODI_PERSONAL build: the page behind the word at the top right of Home
 # (resources/lib/updates.py): what an update brings, and what it is doing.
 # RunScript, not part of the service: the service is replaced by the update.
-import threading
 import time
 
 import xbmc
 import xbmcgui
 
-from resources.lib import ui, updates
+from resources.lib import ui, updates, updating
 
-LIMIT = 150             # seconds before it says that it takes longer
+LIMIT, AGAIN = 150, 45  # seconds before it gives up, and before it asks again
 
 
 def news_rows(news):
     return [{'label': title, 'line': '', 'detail': more} for title, more in news]
 
 
-class _Steps(ui._ListWindow):
-    """The steps, each with its mark; nothing to pick."""
-    def mark(self, place, state, value):
-        try:
-            item = self.list.getListItem(place)
-            item.setProperties({'icon': ui.status_icon(state), 'status': state, 'value': value})
-        except Exception:
-            pass
-
-    def onClick(self, control_id):
-        pass
-
-
 def install(version):
-    home = xbmcgui.Window(10000)
-    window = _Steps('kp_list.xml', ui.ADDON_PATH, 'Default', '1080i', spec={
-        'title': 'Updating to ' + version, 'layout': 'page', 'hints': [('b', 'Hide')], 'rows': [
-            {'label': 'Look for it', 'status': 'attention', 'value': 'Now'},
-            {'label': 'Download and install', 'status': 'todo'},
-            {'label': 'Put it in place', 'status': 'todo', 'detail': 'The screen goes dark for a moment'}]})
-
-    def work():
-        monitor, started, told = xbmc.Monitor(), time.time(), False
-        xbmc.executebuiltin('UpdateAddonRepos')
-        if monitor.waitForAbort(4):
+    """Under one screen from here to the new Home. The service is replaced on the
+    way; the new one takes the screen over (LaterPass, full_pass)."""
+    monitor, started = xbmc.Monitor(), time.time()
+    updating.show(1)
+    _allow(True)        # and off again by the new service, when it starts
+    xbmc.executebuiltin('UpdateAddonRepos')
+    if monitor.waitForAbort(4):
+        return
+    updating.show(2, first=False)
+    asked = time.time()
+    while True:
+        try:
+            if updates.numbers(updates.installed()[0]) >= updates.numbers(version):
+                break
+        except RuntimeError:        # switched off for the moment it is replaced
+            pass
+        if monitor.waitForAbort(1):
             return
-        window.mark(0, 'ready', 'Done')
-        window.mark(1, 'attention', 'Now')
-        while True:
-            try:
-                if updates.numbers(updates.installed()[0]) >= updates.numbers(version):
-                    break
-            except RuntimeError:        # switched off for the moment it is replaced
-                pass
-            if monitor.waitForAbort(1):
-                return
-            if time.time() - started > LIMIT and not told:
-                told = True
-                window.mark(1, 'attention', 'Takes longer, it goes on by itself')
-        window.mark(1, 'ready', 'Done')
-        window.mark(2, 'attention', 'Now')
-        monitor.waitForAbort(1.5)
-        window.close()
-        home.setProperty('kodipersonal.update_now', '1')        # LaterPass need not wait
-    thread = threading.Thread(target=work)
-    thread.daemon = True
-    thread.start()
-    ui.run_modal(window)
-    thread.join()
+        if time.time() - asked > AGAIN:         # the first answer can be an old copy
+            asked = time.time()
+            xbmc.executebuiltin('UpdateAddonRepos')
+        if time.time() - started > LIMIT:
+            updating.hide()
+            _allow(False)
+            xbmcgui.Dialog().notification('Update', 'It did not come through. Try again later',
+                                          xbmcgui.NOTIFICATION_INFO, 5000, False)
+            return
+    monitor.waitForAbort(1.5)
+    if updating.shown():            # hidden with B: it waits until nobody uses Kodi
+        updating.show(3, first=False)
+        xbmcgui.Window(10000).setProperty('kodipersonal.update_now', '1')
 
 
-def _installs():
-    """Kodi installs updates by itself in this session (resources/lib/freeze.py
-    keeps it on telling only while it does not know yet what must stay)."""
+def _allow(on):
+    """Kodi's own switch: 0 installs what is new, 2 leaves everything alone (the
+    rest is held by resources/lib/freeze.py)."""
     import json
-    try:
-        return json.loads(xbmc.executeJSONRPC(json.dumps({
-            'jsonrpc': '2.0', 'id': 1, 'method': 'Settings.GetSettingValue',
-            'params': {'setting': 'general.addonupdates'}})))['result']['value'] == 0
-    except Exception:
-        return True
+    xbmc.executeJSONRPC(json.dumps({
+        'jsonrpc': '2.0', 'id': 1, 'method': 'Settings.SetSettingValue',
+        'params': {'setting': 'general.addonupdates', 'value': 0 if on else 2}}))
 
 
 def main():
@@ -96,7 +75,7 @@ def main():
         if home.getProperty('KP.Update') == 'Update ready':
             version, fresh = updates.offered()
             if updates.numbers(version) > updates.numbers(here):
-                now = _installs()
+                now = home.getProperty('kodipersonal.update_wait') != '1'
                 first = {'label': 'Install now', 'detail': 'Takes about a minute'} if now else {
                     'label': 'Close Kodi', 'detail': 'Open it again after that, then this page installs it. '
                                                      'Something was added since the last start.'}

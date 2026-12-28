@@ -4,8 +4,9 @@
 #
 # Notice puts a word at the top right of Home (property KP.Update, drawn by
 # skinpatches/99zzzzzzzz_ui.json): "Update ready", "Updating" or "What's new".
-# A on it runs update_page.py. Kodi installs updates by itself once a day; this
-# looks every two hours, and the page has it done at once.
+# A on it runs update_page.py. Nothing installs by itself (owner, 2026-12-28:
+# "never interupt watching ... I trigger it manually"): this looks every two hours
+# and says it there, without a message on top; the page has it done.
 import re
 import threading
 import time
@@ -110,5 +111,3 @@ class Notice(object):
         if version != self.found:
             self.found = version
             self.log('Updates: {} is online, {} is here.'.format(version, self.version))
-            xbmcgui.Dialog().notification('Update ready', 'Version {}, at the top right of Home'.format(version),
-                                          xbmcgui.NOTIFICATION_INFO, 4000, False)

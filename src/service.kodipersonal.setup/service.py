@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.59'
+SERVICE_VERSION = '1.0.60'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -199,13 +199,6 @@ WEATHER_KODI_SETTINGS = (
 # change made by hand in its settings sticks.
 WEATHER_PREFS = (('loc1maps', 'false'), ('loc1alert', 'false'))
 WEATHER_PREFS_REVISION = 'weather-1'
-
-# Seconds to wait after a forced SkinVariables rebuild (which reloads the skin)
-# before re-asserting skin settings. AF3's startup actions re-set some TMDb
-# Helper bools on load (for example EnableCurrentWindowImages back to true), so
-# without a second pass a menu change would silently undo those settings until
-# the next boot.
-SKIN_RELOAD_SETTLE_SECONDS = 10
 
 # TMDb Helper episode play params hotfix. TMDb Helper's newer Trakt item mapper
 # (resources/tmdbhelper/lib/items/directories/mapper_standard.py, used by the
@@ -458,6 +451,9 @@ def check_jacktook_trakt(force_notice=False):
         return True
     log('Jacktook Trakt problem: {}. Nothing will be marked watched on Trakt. Fix: '
         'Jacktook settings > Trakt > Authorise.'.format('; '.join(problems)), xbmc.LOGWARNING)
+    from resources.lib import updating
+    if updating.shown():
+        return False            # said later, not over the update
     now = time.time()
     if force_notice or now - _last_jacktook_notice >= JACKTOOK_CHECK_INTERVAL:
         _last_jacktook_notice = now
@@ -949,8 +945,9 @@ def deploy_menu():
     # (including any Custom_Submenu subgroups), and reloads the
     # skin itself, so the new rows actually appear without a cold restart.
     if changed:
-        xbmc.executebuiltin('RunScript(script.skinvariables,action=buildtemplate,force=1)')
-        log('Menu changed; forced SkinVariables template rebuild and skin reload.')
+        from resources.lib import updating
+        updating.reload(updating.build_menu)
+        log('Menu changed; SkinVariables template rebuild and skin reload.')
     else:
         log('No menu changes; SkinVariables rebuild not needed.')
     return changed
@@ -973,8 +970,12 @@ def refresh_tabs(monitor):
     try:
         from resources.lib import tabs
         tabs.sync_addons(ADDON, log)    # before the tab shows, after it is gone
-        if tabs_outdated() and deploy_menu() and not monitor.waitForAbort(SKIN_RELOAD_SETTLE_SECONDS):
-            apply_skin_settings()
+        from resources.lib import updating
+        if tabs_outdated() and deploy_menu():
+            back = updating.wait_for_reload(monitor)
+            updating.hide()
+            if back:
+                apply_skin_settings()
     except Exception as exc:
         log('Tabs: could not refresh: {}'.format(exc), xbmc.LOGERROR)
 
@@ -1329,7 +1330,7 @@ def enforce_addon_update_policy():
     # Two Kodi policies decide whether this build can update itself. They are
     # easy to confuse and 0.7.9 confused them, which caused a regression:
     #   general.addonupdates  Updates: 0 install automatically, 1 notify only,
-    #                         2 never check. The build needs 0.
+    #                         2 never check. 2, see the end.
     #   addons.updatemode     Update official add-ons from: 0 official
     #                         repositories only, 1 any repositories. The build
     #                         needs 1.
@@ -1343,10 +1344,13 @@ def enforce_addon_update_policy():
     # addons.updatemode to 0 by mistake; this asserts the correct values, reading
     # first and writing only what differs. Guarded and logged.
     #
-    # Since 1.0.39 only the build's own add-ons update by themselves; every other
-    # add-on is held at its version by resources/lib/freeze.py. Kodi loads those
-    # rows at start only, so while new rows wait for a restart (or could not be
-    # written) updates are set to notify, and nothing slips through.
+    # Since 1.0.39 every add-on that is not ours is held at its version by
+    # resources/lib/freeze.py. Kodi loads those rows at start only, so while new
+    # rows wait for a restart nothing may install.
+    # Since 1.0.60 ours do not update by themselves either (owner, 2026-12-28:
+    # "never interupt watching ... I trigger it manually"). Kodi stays on 2, which
+    # also keeps its own messages away; updates.py looks and says it on Home, and
+    # update_page.py puts it on 0 for the moment he asks for it.
     home = xbmcgui.Window(10000)
     freeze_on = ADDON.getSetting('freeze_addon_updates') != 'false'
     safe = True
@@ -1362,11 +1366,10 @@ def enforce_addon_update_policy():
         safe = not freeze_on or home.getProperty('kodipersonal.freeze_pending') != '1'
     except Exception as exc:
         safe = not freeze_on
-        log('Update freeze: could not write the rules ({}); updates stay on notify.'.format(
-            exc), xbmc.LOGWARNING)
+        log('Update freeze: could not write the rules ({}); no updates.'.format(exc), xbmc.LOGWARNING)
+    home.setProperty('kodipersonal.update_wait', '' if safe else '1')
     _assert_kodi_settings((
-        ('general.addonupdates', 0 if safe else 1, 'Updates',
-         'install automatically' if safe else 'notify only'),
+        ('general.addonupdates', 2, 'Updates', 'only when asked for'),
         ('addons.updatemode', 1, 'Update official add-ons from', 'any repositories'),
     ), 'Update policy')
 
@@ -2089,7 +2092,9 @@ def apply_screensaver():
 AF3_LOADING_RELPATH = os.path.join('1080i', 'Custom_1198_Dialog_Startup.xml')
 AF3_LOADING_BACKUP = 'Custom_1198_Dialog_Startup.af3-original.xml'
 AF3_LOADING_ANY = '<!-- KODIPERSONAL loading screen'
-AF3_LOADING_MARKER = AF3_LOADING_ANY + ' v4 -->'
+AF3_LOADING_MARKER = AF3_LOADING_ANY + ' v5 -->'
+AF3_LOADING_TIMER = ('<onload condition="Skin.HasSetting(KP.Updating)">AlarmClock(kpupdating,Skin.Reset(KP.Updating),'
+                     '04:00,silent)</onload>\n    <onload>Skin.SetBool(KP.HasUpdating)</onload>')
 # Lune's moon comes up from behind a hill, on black, and then glows quietly.
 # branding/splash.png, which Kodi shows first, is the same with the moon still
 # low, so the two look like one. Drawn by phone/tools/draw.py.
@@ -2118,6 +2123,29 @@ AF3_LOADING_CONTROLS = """<controls>
             <left>680</left><top>260</top><width>560</width><height>700</height>
             <texture>""" + _BRANDING + """hill.png</texture>
         </control>
+        <control type="group"><!-- while the build updates (resources/lib/updating.py) -->
+            <visible>Skin.HasSetting(KP.Updating)</visible>
+            <animation effect="fade" start="0" end="100" time="400">Visible</animation>
+            <control type="label">
+                <left>0</left><top>800</top><width>1920</width><height>60</height>
+                <align>center</align><aligny>center</aligny><font>font_title_midi</font><textcolor>ffffffff</textcolor>
+                <label>Updating Lune</label>
+            </control>
+            <control type="label">
+                <left>0</left><top>862</top><width>1920</width><height>44</height>
+                <align>center</align><aligny>center</aligny><font>font_main</font><textcolor>b3ffffff</textcolor>
+                <label>$INFO[Skin.String(KP.UpdateText)]</label>
+            </control>
+            <control type="image">
+                <left>780</left><top>932</top><width>360</width><height>4</height>
+                <texture colordiffuse="33ffffff">common/white.png</texture>
+            </control>
+""" + ''.join("""            <control type="image">
+                <visible>String.IsEqual(Skin.String(KP.UpdateStep),{})</visible>
+                <left>780</left><top>932</top><width>{}</width><height>4</height>
+                <texture colordiffuse="ffffffff">common/white.png</texture>
+            </control>
+""".format(step, 360 * step // 4 - (18 if step == 4 else 0)) for step in (1, 2, 3, 4)) + """        </control>
     </controls>"""
 
 
@@ -2147,8 +2175,11 @@ def patch_af3_loading_screen():
                 fh.write(data)
     except Exception as exc:
         log('Loading screen: could not save AF3 original: {}'.format(exc), xbmc.LOGWARNING)
-    new_text = text[:match.start()] + AF3_LOADING_CONTROLS \
-        + text[match.end():]
+    head = re.sub(r'<visible>((?:(?!KP\.Updating|</visible>).)+)</visible>',
+                  r'<visible>[\1] | [Skin.HasSetting(KP.Updating) + !Player.HasMedia]</visible>', text[:match.start()], flags=re.S)
+    if AF3_LOADING_TIMER not in head:           # never for ever, whatever happens to us
+        head = re.sub(r'(<window[^>]*>)', lambda m: m.group(1) + '\n    ' + AF3_LOADING_TIMER, head, count=1)
+    new_text = head + AF3_LOADING_CONTROLS + text[match.end():]
     tmp = path + '.kodipersonal.tmp'
     try:
         with open(tmp, 'wb') as fh:
@@ -2162,7 +2193,7 @@ def patch_af3_loading_screen():
         except Exception:
             pass
         return False
-    log('Loading screen: the moon on black (from the next Kodi start).')
+    log('Loading screen: the moon on black (from the next skin load).')
     return True
 
 
@@ -2278,6 +2309,25 @@ BRANDING_TEXT = (
          "        return True\n"),
     )),
     ('plugin.video.jacktook', (
+        # Its progress box came up over our loading picture, which says the same
+        # (owner, 2026-12-28). Without that picture it stays.
+        (os.path.join('lib', 'utils', 'general', 'utils.py'),
+         'class DialogListener:\n'
+         '    def __init__(self):\n'
+         '        self._dialog = DialogProgressBG()\n',
+         'class _KpNoProgress:  # KODIPERSONAL no progress box\n'
+         '    def _nothing(self, *_args, **_kwargs):\n'
+         '        pass\n'
+         '\n'
+         '    create = update = close = _nothing\n'
+         '\n'
+         '\n'
+         'class DialogListener:\n'
+         '    def __init__(self):\n'
+         '        import xbmcgui  # KODIPERSONAL no progress box\n'
+         '\n'
+         '        covered = xbmcgui.Window(10000).getProperty("kodipersonal.cover_ready") == "1"\n'
+         '        self._dialog = _KpNoProgress() if covered else DialogProgressBG()\n'),
         # Plain words and calm colours in the source list.
         (os.path.join('lib', 'gui', 'source_select.py'), '[COLOR yellow]4k[/COLOR]', '4k'),
         (os.path.join('lib', 'gui', 'source_select.py'), '[COLOR blue]1080p[/COLOR]', '1080p'),
@@ -3862,7 +3912,6 @@ def run_setup():
     ok = all(results)
     if ok:
         ADDON.setSetting('last_applied_version', ADDON_VERSION)
-        notify('Settings applied.')
         log('Setup pass complete; recorded version {}.'.format(ADDON_VERSION))
     else:
         log('Setup pass incomplete; will retry on next start.', xbmc.LOGWARNING)
@@ -3937,7 +3986,10 @@ def heal_menu_after_skin_update(monitor):
         recorded or 'none', current))
     changed = deploy_menu()
     if changed:
-        if monitor.waitForAbort(SKIN_RELOAD_SETTLE_SECONDS):
+        from resources.lib import updating
+        back = updating.wait_for_reload(monitor)
+        updating.hide()
+        if not back:
             return
         log('Re-applying skin settings after the post-update skin reload.')
         apply_skin_settings()
@@ -4147,11 +4199,13 @@ def _maintenance_may_run():
 
 def full_pass(monitor, profile):
     """Every start step that only matters after an update. False on shutdown."""
+    from resources.lib import updating
     home = xbmcgui.Window(10000)
     home.setProperty('kodipersonal.pass', 'running')        # "Updating" on Home (updates.py)
     try:
         return _full_pass(monitor, profile)
     finally:
+        updating.hide()
         home.clearProperty('kodipersonal.pass')
 
 
@@ -4168,14 +4222,24 @@ def _full_pass(monitor, profile):
     apply_viewtypes()
     apply_advancedsettings(profile)
     clear_texture_cache_once()
-    menu_changed = deploy_menu()
 
-    # A menu change forces a SkinVariables rebuild, which reloads the skin, and
-    # AF3's startup actions then re-set some TMDb Helper skin bools. Re-assert our
-    # skin settings once the reload has settled so that change sticks.
-    if menu_changed:
-        if monitor.waitForAbort(SKIN_RELOAD_SETTLE_SECONDS):
+    # Everything that changes the skin's files comes before the menu, so that the
+    # skin loads once and with all of it (owner, 2026-12-28: it restarted twice,
+    # with Home in between). The Lune screen (updating.py) covers it.
+    from resources.lib import updating
+    apply_splash()
+    edited = [patch_af3_loading_screen(), patch_af3_search_back(), patch_af3_home_back(), bool(apply_skin_patches())]
+    loads = deploy_menu()
+    if not loads and any(edited) and xbmc.getSkinDir() == AF3_ID:
+        loads = True
+        updating.reload(lambda: xbmc.executebuiltin('ReloadSkin()'))
+
+    # AF3's startup actions re-set some TMDb Helper skin bools when the skin
+    # loads. Re-assert our skin settings once it is back so that change sticks.
+    if loads:
+        if not updating.wait_for_reload(monitor):
             return False
+        xbmcgui.Window(10000).setProperty('kodipersonal.pass', 'running')       # a reload empties Home's properties
         log('Re-applying skin settings after the skin reload.')
         apply_skin_settings()
 
@@ -4189,11 +4253,6 @@ def _full_pass(monitor, profile):
     apply_subtitle_settings()
     apply_subtitle_look()
     apply_screensaver()
-    apply_splash()
-    patch_af3_loading_screen()
-    patch_af3_search_back()
-    patch_af3_home_back()
-    apply_skin_patches()
     patch_jacktook_source_rules()
     apply_branding()
     apply_keymap()
@@ -4244,7 +4303,9 @@ class LaterPass(object):
         if kstate.has_media():
             self.quiet_since = None
             return False
-        if xbmcgui.Window(10000).getProperty('kodipersonal.update_now') == '1' and not kstate.dialog_open():
+        from resources.lib import updating
+        if xbmcgui.Window(10000).getProperty('kodipersonal.update_now') == '1' and \
+                (not kstate.dialog_open() or updating.shown()):
             self.waiting = False        # asked for on the update page
             return True
         self.quiet_since = self.quiet_since or time.time()
@@ -4308,6 +4369,9 @@ def main():
     # A normal start only checks settings, so the menus work after a second.
     full = full_pass_due()
     later = LaterPass(full)
+    if not later.waiting:
+        from resources.lib import updating
+        updating.hide()         # left over from a session that was cut off
     if later.waiting:
         full = False
         log('Start: updated while Kodi is in use; the full pass waits for a quiet moment.')
