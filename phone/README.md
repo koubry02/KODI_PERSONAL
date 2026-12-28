@@ -13,6 +13,7 @@ phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, res
 | `android/` | the same app inside an Android app, with lock screen controls, widget, quick settings tile, share and updates |
 | `safe/` | a second, tiny Worker that keeps the key the Android app is signed with. It opens only for the Lune build of this repo, which proves itself with GitHub's signed note; there is no password |
 | `tools/draw.py` | draws the moon: icons, the opening picture for each iPhone, Android's icons |
+| `test/iphone/` | the app on simulated iPhones, screen by screen: push to the branch `iphone-test` |
 | `test/` | `seal.sh` (all sides understand each other), `faketv.py` (a TV made of paper), `line.py` (what must be refused), `safe.mjs` (who the safe opens for) |
 
 ## Safety
@@ -27,6 +28,20 @@ phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, res
   never addresses.
 - Accounts (debrid, Trakt) stay on the TV. Nothing secret is in this repo.
 - Hearts saved while the TV is off wait on the relay, sealed, until it is on.
+
+## Notifications
+
+The TV works out which episodes come out in the next six weeks (`news.py`) and gives the relay a
+sealed note per phone with an hour on it. At that hour the relay passes it on through Apple
+(`relay/push.js`); Apple and the relay cannot read it. The Android app fetches the notes itself
+every few hours and shows them without Google. It also works while the TV is off.
+
+## New versions
+
+- Web app: taken in the background, shown the next time the app is out of sight.
+- Android: looked for every few hours, installed while the app is closed. Android asks once.
+- Links are kept: the phone, the TV and the relay each hold their own part (`test/` has old
+  against new). A new Android signature would be the one thing to break it.
 
 ## The Android signature
 

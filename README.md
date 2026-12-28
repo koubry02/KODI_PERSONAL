@@ -39,7 +39,7 @@ If the install stays at 0%, see
 
 | Tab | Rows |
 |---|---|
-| For You | Continue Watching, This Week, Up Next, Recently Watched, Watchlist, Popular right now |
+| For You | Continue Watching (with the next episode of each series), This Week, Recently Watched, Watchlist, Popular right now |
 | Watchlist | Series, Movies. Shows once a phone is linked |
 | Discover | Surprise me, Trending Series, Trending Movies, Recommended Shows, Recommended Movies, Hidden Gems, Action, Sci-Fi, Comedy, Drama, Thriller |
 | Movies | Trending, Sci-Fi, Top Rated, In cinemas, Coming soon |
@@ -74,11 +74,12 @@ If the install stays at 0%, see
 
 - Search a title and tap its heart: it is on the TV's Watchlist, at once or when the
   TV is switched on.
-- Continue Watching, Up Next and the Watchlist, also when the TV is off.
+- Continue Watching and the Watchlist, also when the TV is off.
+- A notification when a series you follow has a new episode.
 - Start anything on the TV, pause, skip, change subtitles and audio, move around.
 - iPhone: open `tv.koubry.eu.org` in Safari, Share, Add to Home Screen. Android: the
   app from the releases page, with lock screen buttons, a widget and a quick
-  settings tile.
+  settings tile. Both take new versions by themselves.
 - Link it on the TV: Options, Phones, Add a phone, then scan the code. Up to eight
   phones. How it is made and kept private: [phone/README.md](phone/README.md).
 
