@@ -24,10 +24,10 @@
           "builtin": "NotifyAll(service.kodipersonal.setup,open_setup)"
         },
         {
-          "label": "Phone remote",
+          "label": "Phones",
           "type": "action",
           "icon": "special://skin/extras/icons/mobile-screen.png",
-          "page": "remote"
+          "builtin": "NotifyAll(service.kodipersonal.setup,phones)"
         },
         {
           "label": "Settings",

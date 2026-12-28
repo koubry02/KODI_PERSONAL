@@ -1,8 +1,8 @@
-# KODI_PERSONAL (Xbox build)
+# Lune
 
 A self-updating Kodi build for **Xbox Series X**: one calm, fast screen for your
 Stremio sources, Trakt, YouTube and Live TV, made to be read from the couch and
-driven with a controller or a media remote.
+driven with a controller or a media remote. With an app for your phone.
 
 ![For You](docs/images/foryou.jpg)
 
@@ -27,7 +27,7 @@ Follow [docs/FIRST_RUN.md](docs/FIRST_RUN.md), about 30 minutes. In short:
    **Any repositories**.
 2. Add the source `https://koubry02.github.io/KODI_PERSONAL/` and install
    `repo.zip` from it.
-3. Install the parts from the **Updates** repository, one at a time, **Setup** last.
+3. Install the parts from the **Updates** repository, one at a time, **Lune** last.
 4. Restart Kodi twice, then follow the setup page that opens.
 
 If the install stays at 0%, see
@@ -40,6 +40,7 @@ If the install stays at 0%, see
 | Tab | Rows |
 |---|---|
 | For You | Continue Watching, This Week, Up Next, Recently Watched, Watchlist, Popular right now |
+| Watchlist | Series, Movies. Shows once a phone is linked |
 | Discover | Surprise me, Trending Series, Trending Movies, Recommended Shows, Recommended Movies, Hidden Gems, Action, Sci-Fi, Comedy, Drama, Thriller |
 | Movies | Trending, Sci-Fi, Top Rated, In cinemas, Coming soon |
 | Series | Trending, Sci-Fi and Fantasy, Top Rated |
@@ -66,6 +67,20 @@ If the install stays at 0%, see
 - Subtitles stay on or off as you left them, always in your own style.
 - Dolby Digital, Dolby Digital Plus and TrueHD (Atmos) go to the soundbar
   untouched, and the TV follows the film's frame rate.
+
+**On your phone: Lune**
+
+![Lune on the phone](docs/images/lune.jpg)
+
+- Search a title and tap its heart: it is on the TV's Watchlist, at once or when the
+  TV is switched on.
+- Continue Watching, Up Next and the Watchlist, also when the TV is off.
+- Start anything on the TV, pause, skip, change subtitles and audio, move around.
+- iPhone: open `tv.koubry.eu.org` in Safari, Share, Add to Home Screen. Android: the
+  app from the releases page, with lock screen buttons, a widget and a quick
+  settings tile.
+- Link it on the TV: Options, Phones, Add a phone, then scan the code. Up to eight
+  phones. How it is made and kept private: [phone/README.md](phone/README.md).
 
 **Buttons:** the controller and a media remote do the same things, and a bar at
 the bottom shows what each button does right now. Full list in

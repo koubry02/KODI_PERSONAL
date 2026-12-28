@@ -1,5 +1,15 @@
 [
     {
+        "label": "Watchlist",
+        "icon": "special://skin/extras/icons/heart.png",
+        "path": "",
+        "target": "",
+        "window": "1107",
+        "slot": "07",
+        "disabled": "",
+        "guid": "guid-9c158628"
+    },
+    {
         "label": "Discover",
         "icon": "special://skin/extras/icons/compass.png",
         "path": "",
@@ -48,16 +58,6 @@
         "slot": "06",
         "disabled": "",
         "guid": "guid-f5f775e8"
-    },
-    {
-        "label": "$LOCALIZE[31085] / PVR",
-        "icon": "special://skin/extras/icons/livetv.png",
-        "path": "",
-        "target": "",
-        "window": "1107",
-        "slot": "07",
-        "disabled": "True",
-        "guid": "guid-9c158628"
     },
     {
         "label": "$LOCALIZE[24001]",

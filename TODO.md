@@ -39,7 +39,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.57**, repository add-on **2.0.2**,
+- Service `service.kodipersonal.setup` **1.0.58**, repository add-on **2.0.2**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -59,6 +59,9 @@ the PDF.
   - other add-ons do not update by themselves (owner decision);
   - the word at the top right of Home (`updates.py`, `update_page.py`) says when there is an update;
     its page reads `<news>`, so keep the lines as `- Title: more`;
+  - Lune, the phone app: `phone/` (app, relay, Android) and `phone.py`, `hearts.py`, `phoneseal.py`,
+    `wsline.py`, `qr.py` on the TV. The relay runs on the owner's Cloudflare at `tv.koubry.eu.org`
+    (Worker `lune`). `phone/README.md` says how it is kept private. Tests: `phone/test/`;
   - `filefacts.py` reads the start of the playing file: Atmos, chapters, kinds of subtitles.
 
 ### Open now
@@ -68,10 +71,14 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.57 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.58 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
-- [ ] Owner's check of 1.0.57 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
+- [ ] Owner's check of 1.0.58 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
       learned from the show's other episodes), scenes after the credits, styled subtitles.
+- [ ] Lune on real phones (owner's iPhone and Galaxy, his wife's iPhone): feel, linking, hearts, remote,
+      Android's lock screen, widget and tile. Volume through the LG TV is an idea, not started.
+- [ ] The owner will rename the repo. GitHub forwards the update address; afterwards change it in the
+      repository add-on, `updates.py`, `Updater.java`, `main.js`, `docs/` and the install link (GitHub Pages does not forward).
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.
 

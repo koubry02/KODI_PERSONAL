@@ -10,7 +10,7 @@ Full guide: [FIRST_RUN.md](FIRST_RUN.md). Source address:
    it `kodipersonal`.
 3. Settings > Add-ons > Install from zip file > `kodipersonal` > `repo.zip`.
 4. Install from repository > Updates, one at a time, waiting for "installed":
-   Arctic Fuse 3, TMDbHelper, Jacktook, a4kSubtitles, then Setup.
+   Arctic Fuse 3, TMDbHelper, Jacktook, a4kSubtitles, then Lune.
 5. Settings > Interface > Skin > Arctic Fuse 3 (if not already).
 6. Quit and open Kodi twice.
 7. Accounts page: Stremio, debrid, Trakt, ratings, Live TV. Then Test everything.

@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.57'
+SERVICE_VERSION = '1.0.58'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2089,20 +2089,12 @@ def apply_screensaver():
 AF3_LOADING_RELPATH = os.path.join('1080i', 'Custom_1198_Dialog_Startup.xml')
 AF3_LOADING_BACKUP = 'Custom_1198_Dialog_Startup.af3-original.xml'
 AF3_LOADING_ANY = '<!-- KODIPERSONAL loading screen'
-AF3_LOADING_MARKER = AF3_LOADING_ANY + ' v3 -->'
-# Three bars that light up one after the other, on black. The dim ones are in
-# branding/splash.png too, which Kodi shows first, so the two look like one.
+AF3_LOADING_MARKER = AF3_LOADING_ANY + ' v4 -->'
+# Lune's moon comes up from behind a hill, on black, and then glows quietly.
+# branding/splash.png, which Kodi shows first, is the same with the moon still
+# low, so the two look like one. Drawn by phone/tools/draw.py.
 # (kp0-time keeps these times out of the skin-wide speed-up in skinpatch.py.)
-_BAR = """
-        <control type="image">
-            <left>{x}</left><top>480</top><width>64</width><height>120</height>
-            <texture>special://home/addons/service.kodipersonal.setup/resources/branding/bar.png</texture>
-            <animation type="Conditional" condition="true" loop="true">
-                <effect type="fade" start="16" end="92" delay="{up}" kp0-delay="{up}" time="130" kp0-time="130" tween="sine" easing="out" />
-                <effect type="fade" start="100" end="17" delay="{down}" kp0-delay="{down}" time="420" kp0-time="420" tween="sine" easing="inout" />
-                <effect type="fade" start="100" end="100" delay="960" kp0-delay="960" time="20" kp0-time="20" />
-            </animation>
-        </control>"""
+_BRANDING = 'special://home/addons/service.kodipersonal.setup/resources/branding/'
 AF3_LOADING_CONTROLS = """<controls>
         """ + AF3_LOADING_MARKER + """
         <control type="image">
@@ -2111,8 +2103,21 @@ AF3_LOADING_CONTROLS = """<controls>
             <width>100%</width>
             <height>100%</height>
             <texture colordiffuse="ff000000">common/white.png</texture>
-        </control>""" + ''.join(_BAR.format(x=876 + i * 52, up=i * 110, down=i * 110 + 130)
-                                for i in range(3)) + """
+        </control>
+        <control type="image">
+            <left>680</left><top>260</top><width>560</width><height>560</height>
+            <texture>""" + _BRANDING + """moon.png</texture>
+            <animation type="Conditional" condition="true">
+                <effect type="slide" start="0,76" end="0,0" time="1100" kp0-time="1100" tween="cubic" easing="out" />
+            </animation>
+            <animation type="Conditional" condition="true" pulse="true">
+                <effect type="fade" start="100" end="72" delay="1100" kp0-delay="1100" time="1300" kp0-time="1300" tween="sine" easing="inout" />
+            </animation>
+        </control>
+        <control type="image">
+            <left>680</left><top>260</top><width>560</width><height>700</height>
+            <texture>""" + _BRANDING + """hill.png</texture>
+        </control>
     </controls>"""
 
 
@@ -2157,7 +2162,7 @@ def patch_af3_loading_screen():
         except Exception:
             pass
         return False
-    log('Loading screen: three moving bars on black (from the next Kodi start).')
+    log('Loading screen: the moon on black (from the next Kodi start).')
     return True
 
 
@@ -4281,6 +4286,15 @@ def main():
     except Exception as exc:
         log('Rows: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
+    # Lune, the phone app (resources/lib/phone.py). Rests until a phone is linked.
+    phones = None
+    try:
+        from resources.lib import phone
+        phones = phone.Phones(log)
+        phones.start()
+    except Exception as exc:
+        log('Phone: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
     # Xbox controller button hints on Home (resources/lib/hints.py).
     hints = None
     try:
@@ -4444,6 +4458,15 @@ def main():
                 surprise.open()
             except Exception as exc:
                 log('Surprise me: failed: {}'.format(exc), xbmc.LOGERROR)
+        if phones is not None:
+            try:
+                if monitor.take('phones'):
+                    phone.page(phones)
+                if phones.changed and not kstate.has_media() and not kstate.dialog_open():
+                    phones.changed = False
+                    refresh_tabs(monitor)       # the Watchlist tab comes or goes
+            except Exception as exc:
+                log('Phone: the page failed: {}'.format(exc), xbmc.LOGERROR)
         if monitor.take('send_log'):
             try:
                 from resources.lib import sendlog

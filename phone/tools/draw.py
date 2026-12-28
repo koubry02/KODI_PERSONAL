@@ -41,6 +41,41 @@ PHONES = sorted({(1320, 2868, 3), (1290, 2796, 3), (1260, 2736, 3), (1206, 2622,
                  (1620, 2160, 2), (1668, 2388, 2), (2048, 2732, 2)})
 
 
+BRAND = os.path.join(HERE, '..', '..', 'src', 'service.kodipersonal.setup')
+
+
+def tv(draw):
+    """The TV: the moon rises when Kodi starts, and goes through its phases while something loads."""
+    folder = os.path.join(BRAND, 'resources', 'branding')
+    moon = draw(svg(GLOW + MOON, box='-40 -52 280 280'), 560)
+    hill = draw(svg(BLACK.replace('V290', 'V400'), box='-40 -52 280 350'), 560, 700)
+    moon.save(folder + '/moon.png')
+    hill.save(folder + '/hill.png')
+    first = Image.new('RGBA', (1920, 1080), 'black')            # what Kodi shows first: the moon still low
+    first.alpha_composite(moon, (680, 260 + 76))
+    first.alpha_composite(hill, (680, 260))
+    first.convert('RGB').save(folder + '/splash.png')
+    draw(ICON, 512, back='#000', out=os.path.join(BRAND, 'icon.png'))
+
+    import numpy as np
+    big, size, count = 4, 96, 30
+    n = size * big
+    y, x = (np.mgrid[0:n, 0:n] + .5) / n * 2 - 1
+    disc, frames = x * x + y * y < .92 ** 2, []
+    face = np.asarray(draw(svg(MOON, box='50 38 100 100'), n))[..., :3].astype(float)
+    for i in range(count):
+        turn = 2 * np.pi * i / count                            # 0: new moon, half way: full
+        edge = np.cos(turn) * np.sqrt(np.clip(.92 ** 2 - y * y, 0, 1))
+        lit = (x > edge) if turn < np.pi else (x < -edge)
+        alpha = np.where(disc, np.where(lit, 255., 30.), 0.)
+        frame = np.dstack([face, alpha])
+        frame[..., :3] *= alpha[..., None] / 255
+        small = frame.reshape(size, big, size, big, 4).mean((1, 3))
+        small[..., :3] /= np.maximum(small[..., 3:], 1) / 255
+        frames.append(Image.fromarray(np.clip(small, 0, 255).astype('uint8'), 'RGBA'))
+    frames[0].save(folder + '/moon.apng', save_all=True, append_images=frames[1:], duration=62, loop=0, disposal=1, blend=0)
+
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -82,6 +117,7 @@ def main():
             draw(FLAT, px, out=os.path.join(DROID, 'mipmap-' + name, 'ic_flat.png'))
             draw(MARK, px * 288 // 108, size=px * 288 * 7 // 1080, out=os.path.join(DROID, 'drawable-' + name, 'splash_moon.png'))
             draw(svg(FLAT.split('</defs>')[1][:-6], box='38 32 126 126'), px * 24 // 108, out=os.path.join(DROID, 'drawable-' + name, 'ic_note.png'))
+        tv(draw)
         b.close()
 
 

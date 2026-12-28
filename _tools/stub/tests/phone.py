@@ -1,0 +1,121 @@
+"""Lune, the TV's side: the QR code, the sealed line, the shared Watchlist and
+what a phone may ask (resources/lib/phone.py, hearts.py, qr.py, phoneseal.py).
+Run: python3 _tools/stub/tests/phone.py. The whole line: phone/test/line.py."""
+import os
+import sys
+import tempfile
+import time
+import types
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', '..', '..', 'src', 'service.kodipersonal.setup')]
+import stubs  # noqa: E402,F401
+sys.modules.setdefault('xbmcplugin', types.ModuleType('xbmcplugin'))
+import xbmc  # noqa: E402
+from resources.lib import hearts, kstate, phone, phoneseal, qr, watching  # noqa: E402
+
+FOLDER = tempfile.mkdtemp()
+hearts._file = lambda: os.path.join(FOLDER, 'hearts.json')
+phone._path = lambda name: os.path.join(FOLDER, name)
+
+
+def check(what, got, want=True):
+    print('ok' if got == want else 'WRONG', what, '' if got == want else '{} instead of {}'.format(got, want))
+    if got != want:
+        sys.exit(1)
+
+
+# the code on the TV
+try:
+    import qrcode
+    from qrcode.util import MODE_8BIT_BYTE, QRData
+    for text in ('a', 'https://tv.koubry.eu.org/#p=' + 'aZ-9_' * 15, 'x' * 150, 'y' * 210):
+        grid = qr.matrix(text)
+        same = False
+        for mask in range(8):
+            q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0, mask_pattern=mask)
+            q.add_data(QRData(text, mode=MODE_8BIT_BYTE))
+            q.make(fit=True)
+            same = same or [[bool(c) for c in row] for row in q.modules] == [[bool(c) for c in row] for row in grid]
+        check('QR code of {} letters is what the qrcode library draws'.format(len(text)), same)
+except ImportError:
+    print('--   no qrcode library here: its comparison is skipped')
+check('a picture', qr.png('abc', 60, 90)[:8], b'\x89PNG\r\n\x1a\n')
+
+# the line
+keys, other = phoneseal.Keys(os.urandom(32)), phoneseal.Keys(os.urandom(32))
+line = phoneseal.seal(keys, 'up:a:b', 3, {'c': 'pause', 't': 'é 月'})
+check('opened', phoneseal.open_(keys, 'up:a:b', line), (3, {'c': 'pause', 't': 'é 月'}))
+check('not for another moment', phoneseal.open_(keys, 'up:a:c', line), None)
+check('not with another number', phoneseal.open_(keys, 'up:a:b', '4' + line[1:]), None)
+check('not with another key', phoneseal.open_(other, 'up:a:b', line), None)
+check('nonsense', [phoneseal.open_(keys, 'x', t) for t in ('', '1.', 'x.y', '1.AAAA', None)], [None] * 5)
+
+
+# the Watchlist
+def show(n):
+    return {'type': 'tvshow', 'title': 'S%d' % n, 'file': 'plugin://x/?info=details&tmdb_type=tv&tmdb_id=%d' % n}
+
+
+def movie(n):
+    return {'type': 'movie', 'title': 'M%d' % n, 'file': 'plugin://x/?info=play&tmdb_type=movie&tmdb_id=%d' % n}
+
+
+def titles(files):
+    return files if files is None else [f['title'] for f in files]
+
+
+trakt = [show(1), movie(2), show(3)]
+check('nothing of ours: as Trakt says', hearts.merge(trakt) is trakt)
+check('Trakt away, nothing of ours', hearts.merge(None), None)
+hearts.set_heart(True, 'show:9', {'tmdb': 9}, show(9))
+time.sleep(0.01)
+hearts.set_heart(True, 'movie:8', {'tmdb': 8}, movie(8))
+check('ours first, the newest in front', titles(hearts.merge(trakt)), ['M8', 'S9', 'S1', 'M2', 'S3'])
+check('only series', titles(hearts.merge([show(1), show(3)], kind='show')), ['S9', 'S1', 'S3'])
+check('Trakt away: ours are there', titles(hearts.merge(None)), ['M8', 'S9'])
+hearts.set_heart(False, 'show:1', {'tmdb': 1}, None)
+check('taken off, though Trakt still has it', titles(hearts.merge(trakt)), ['M8', 'S9', 'M2', 'S3'])
+hearts.seen([show(9), show(3)])
+hearts.seen([show(3)])
+check('taken off on another device', titles(hearts.merge([show(3)])), ['M8', 'S3'])
+hearts.set_heart(True, 'show:1', {'tmdb': 1}, show(1))
+check('and back on', titles(hearts.merge([show(3)])), ['S1', 'M8', 'S3'])
+check('old ones go back to Trakt\'s place', titles(hearts.merge(trakt, now=time.time() + 30 * 86400)), ['S1', 'M2', 'S3', ][0:3]
+      if watching.linked() else titles(hearts.merge(trakt, now=time.time() + 30 * 86400)))
+
+# Trakt is told, once, and again when it did not listen
+told, answers = [], [OSError('away'), None, None, None, None, None]
+
+
+def tell(path, body):
+    answer = answers.pop(0)
+    if answer:
+        raise answer
+    told.append((path, body))
+
+
+real = watching.linked, watching.tell
+watching.linked, watching.tell = lambda: True, tell
+check('Trakt away', hearts.tell(lambda *a: None), False)
+check('later', hearts.tell(lambda *a: None), True)
+check('each once', len(told), 2)
+check('nothing left', (hearts.tell(lambda *a: None), len(told)), (True, 2))
+watching.linked, watching.tell = real
+
+# what a phone may ask
+ran = []
+xbmc.executebuiltin = lambda text, wait=False: ran.append(text)
+kstate.has_media = kstate.has_video = kstate.dialog_open = lambda: False
+quiet = lambda *a: None                                                         # noqa: E731
+check('a film', phone.watch({'k': 'movie', 'id': '603'}, quiet) and ran[-1],
+      'PlayMedia(plugin://plugin.video.themoviedb.helper/?info=play&tmdb_type=movie&tmdb_id=603)')
+check('an episode from the start', phone.watch({'k': 'show', 'im': 'tt0903747', 's': 1, 'e': 2, 'start': 1}, quiet) and ran[-1],
+      'PlayMedia(plugin://plugin.video.themoviedb.helper/?info=play&tmdb_type=tv&imdb_id=tt0903747&season=1&episode=2,noresume)')
+count = len(ran)
+for bad in ({}, {'k': 'movie'}, {'k': 'x', 'id': '1'}, {'k': 'movie', 'id': '1)&x'}, {'k': 'movie', 'im': 'tt1,noresume'},
+            {'k': 'show', 'id': '1'}, {'k': 'show', 'id': '1', 's': 'a', 'e': 1}, {'k': 'movie', 'id': '9' * 20}):
+    check('refused {}'.format(bad), phone.watch(bad, quiet), False)
+check('and nothing ran', len(ran), count)
+check('names are only names', phone._clean('  Sa[B]ra\n$INFO[x] ' + 'y' * 50), 'Sa B ra INFO x yyyyyyyyyyyyyyy')
+print('all fine')
