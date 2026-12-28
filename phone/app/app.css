@@ -245,7 +245,8 @@ img.in { opacity: 1 !important; }
 .start .foot { width: 100%; max-width: 360px; margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
 .start .big { flex: none; }
 .camera { position: absolute; z-index: 70; inset: 0; background: #000; }
-.camera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.camera video { opacity: 0; transition: opacity .25s; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.camera video.in { opacity: 1; }
 .camera .window { position: absolute; left: 50%; top: 44%; width: min(68vw, 280px); aspect-ratio: 1; border-radius: 34px; transform: translate(-50%, -50%); box-shadow: 0 0 0 200vmax rgba(0,0,0,.55); border: 3px solid #fff; }
 .camera p { position: absolute; left: 30px; right: 30px; top: calc(44% + min(34vw, 140px) + 26px); text-align: center; font-size: 17px; font-weight: 600; }
 
