@@ -27,7 +27,7 @@ final class Page: UIViewController, WKUIDelegate {
         web.isOpaque = false; web.backgroundColor = .black; view.backgroundColor = .black
         web.uiDelegate = self
         view.addSubview(web)
-        if let to = UserDefaults.standard.string(forKey: "go") { web.load(URLRequest(url: URL(string: to)!)); return }     // real fingers: touch/
+        if let to = ProcessInfo.processInfo.environment["GO"] { web.load(URLRequest(url: URL(string: to)!)); return }     // real fingers: touch/
         letPagesFocus()
         next()
     }

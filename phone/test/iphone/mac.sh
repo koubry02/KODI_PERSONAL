@@ -62,16 +62,9 @@ for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
   mkdir -p "$out/$name"
   xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
   xcrun simctl spawn "$udid" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
-  for test in testShell testHomeScreen; do
-    step $test
-    fresh_tv; echo pair > /tmp/faketv/in
-    for i in $(seq 40); do [ -s /tmp/faketv/link.txt ] && break; sleep .3; done
-    link=$(cat /tmp/faketv/link.txt)
-    # On the Home Screen there is no camera here: the app starts with the link.
-    if [ $test = testHomeScreen ]; then python3 -c 'import json,sys; p=sys.argv[1]; m=json.load(open(p)); m["start_url"]="/"+sys.argv[2][sys.argv[2].index("#"):]; json.dump(m,open(p,"w"))' "$work/app/app/manifest.webmanifest" "$link"; sleep 3; fi
-    TEST_RUNNER_LINK="$link" TEST_RUNNER_OUT="$out/$name" limit 900 xcodebuild test-without-building -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" -parallel-testing-enabled NO -only-testing:Touch/Touch/$test > "$out/$name/$test.txt" 2>&1 || echo "$test: not all fine"
-    tail -c 3000 "$out/$name/$test.txt"
-  done
+  test=taps; step $test; fresh_tv
+  TEST_RUNNER_MANIFEST="$work/app/app/manifest.webmanifest" TEST_RUNNER_OUT="$out/$name" limit 2700 xcodebuild test-without-building -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" -parallel-testing-enabled NO -only-testing:Touch/Touch > "$out/$name/$test.txt" 2>&1 || echo "$test: not all fine"
+  tail -c 3000 "$out/$name/$test.txt"
   cat "$out/$name/touch.txt" || true
   xcrun simctl shutdown "$udid"; kill "$(cat "$work/relay")" "$(cat "$work/tv")" || true; pkill workerd || true; sleep 2
   tail -5 "$work/tv.log" "$work/wr.log"
