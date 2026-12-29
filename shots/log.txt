@@ -1291,3 +1291,13 @@ cat: /Users/runner/work/_temp/s/shots/iPhone16ProMax/touch.txt: No such file or 
 + kill 3932 14641
 + pkill workerd
 + sleep 2
++ tail -5 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/tv.log /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/wr.log
+==> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/tv.log <==
+
+==> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/wr.log <==
+goroutine 868 [chan send]:
+github.com/evanw/esbuild/internal/bundler.ScanBundle.func2()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1429 +0x4c5
+created by github.com/evanw/esbuild/internal/bundler.ScanBundle in goroutine 56
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1427 +0xc8b
++ cat /Users/runner/work/_temp/s/shots/log.txt

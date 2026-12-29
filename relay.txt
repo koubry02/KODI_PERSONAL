@@ -1,13 +1,30 @@
+github.com/evanw/esbuild/internal/bundler.ScanBundle(_, {_, _, _, _, _, _}, {_, _}, 0x3d7cd71001e0, ...)
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1489 +0xccc
+github.com/evanw/esbuild/pkg/api.rebuildImpl({0x3d7cd71001e0, {0x3d7cd71a21b0, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x1, 0x0, ...}, ...}, ...)
+	github.com/evanw/esbuild/pkg/api/api_impl.go:1512 +0x338
+github.com/evanw/esbuild/pkg/api.(*internalContext).rebuild(_)
+	github.com/evanw/esbuild/pkg/api/api_impl.go:1026 +0x2fe
+github.com/evanw/esbuild/pkg/api.(*internalContext).Watch.func1()
+	github.com/evanw/esbuild/pkg/api/api_impl.go:1111 +0x25
+github.com/evanw/esbuild/pkg/api.(*watcher).start.func1()
+	github.com/evanw/esbuild/pkg/api/watcher.go:123 +0xc3
+created by github.com/evanw/esbuild/pkg/api.(*watcher).start in goroutine 42
+	github.com/evanw/esbuild/pkg/api/watcher.go:98 +0x65
 
- ⛅️ wrangler 4.177.0
-────────────────────
-Your Worker has access to the following bindings:
-Binding                           Resource            Mode
-env.ROOMS (Room)                  Durable Object      local
-env.GATE (60 requests/60s)        Rate Limit          local
-env.ASSETS                        Assets              local
+goroutine 866 [chan receive]:
+main.(*serviceType).sendRequest(0x3d7cd6efcff0, {0x1f51360, 0x3d7cd72de0c0})
+	github.com/evanw/esbuild/cmd/esbuild/service.go:192 +0x12b
+main.(*serviceType).convertPlugins.func2.2()
+	github.com/evanw/esbuild/cmd/esbuild/service.go:968 +0x117
+github.com/evanw/esbuild/pkg/api.(*pluginImpl).onStart-fm.(*pluginImpl).onStart.func1()
+	github.com/evanw/esbuild/pkg/api/api_impl.go:1888 +0x36
+github.com/evanw/esbuild/internal/bundler.ScanBundle.func1({{0x1b2c12c, 0x12}, {0x3d7cd71a2138, 0x1, 0x1}, {0x3d7cd717e870, 0x1, 0x1}, {0x3d7cd717e8d0, 0x1, ...}}, ...)
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1395 +0x5e
+created by github.com/evanw/esbuild/internal/bundler.ScanBundle in goroutine 56
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1394 +0x519
 
-⎔ Starting local server...
-[wrangler:info] ✨ Parsed 4 valid header rules.
-[wrangler:info] Ready on http://localhost:8787
-[wrangler:info] GET / 200 OK (119ms)
+goroutine 868 [chan send]:
+github.com/evanw/esbuild/internal/bundler.ScanBundle.func2()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1429 +0x4c5
+created by github.com/evanw/esbuild/internal/bundler.ScanBundle in goroutine 56
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1427 +0xc8b

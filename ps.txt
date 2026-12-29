@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 1959     1  94.9  54088   18:51 diskimagesiod
- 3994     1  38.8  19192   17:12 (SimMetalHost)
-    1     0  38.8  21456   21:34 launchd
- 4000     1  35.9  34664   17:11 (launchd_sim)
- 3995     1   9.2  15256   17:12 (SimMetalHost)
-  124     1   4.5   7060   21:22 launchservicesd
-  155     1   3.6  11080   21:21 runningboardd
-  392     1   3.2  19268   21:05 WindowManager
-   83     1   2.9  27612   21:22 logd
- 3996     1   2.8  15848   17:12 (SimMetalHost)
-  398     1   2.5   3056   21:05 pboard
-  318     1   2.2   4496   21:08 appleeventsd --server
-  151     1   1.8   4172   21:21 cfprefsd daemon
-17738     1   1.7  20736   01:54 duetexpertd
-  111     1   1.6  39740   21:22 mds
- 7:09  up 22 mins, 1 user, load averages: 238.32 343.41 300.12
+  277     1  43.3 286248   21:29 mds_stores
+  967   965  32.2  33172   20:15 provjobd294144168
+  111     1  14.7  45560   21:40 mds
+20460     1  11.9  17344   00:09 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20451     1  11.8  16768   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20456     1  11.6  16552   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20457     1  11.2  16796   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20461     1  11.0  15296   00:09 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20453     1  10.4  16584   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20455     1  10.4  16532   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20450     1  10.3  16920   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20452     1  10.0  16560   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+  114     1  10.0   5540   21:40 diskarbitrationd
+20458     1   9.4  16564   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+    1     0   5.9  21484   21:52 launchd
+ 7:10  up 22 mins, 1 user, load averages: 175.62 322.32 293.56
