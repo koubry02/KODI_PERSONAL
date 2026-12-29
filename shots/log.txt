@@ -1141,3 +1141,9 @@ Monitoring boot status for iPhone 16 Pro Max (65F2734E-F540-4CD5-A8F9-9A30942289
 ++ tr -cd A-Za-z0-9
 + name=iPhone16ProMax
 + xcrun simctl launch 65F2734E-F540-4CD5-A8F9-9A3094228942 com.koubry.lune.test
+com.koubry.lune.test: 8432
++ guard=8506
++ '[' -n 1 ']'
++ kill 8506
++ '[' -n 1 ']'
++ sleep 12
