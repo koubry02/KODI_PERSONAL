@@ -177,6 +177,9 @@ def refresh(row_id, path):
     if row_id == 'for-you-recently-watched':
         from resources.lib import history
         files = history.lay(files)          # marks Trakt has not heard yet
+    elif files:
+        from resources.lib import history
+        files = history.ticks(files)
     if 'info=trakt_watchlist' in path:
         from resources.lib import hearts
         if row_id.startswith('watchlist-') and files:

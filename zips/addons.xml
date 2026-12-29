@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.63" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.64" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -108,7 +108,11 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.63
+    <news>v1.0.64
+- Marked as watched: the tick is on the picture at once, everywhere it shows.
+- Search is fast again, with suggestions while you type. A fault had kept the slow one on for a week.
+- Search never opens the keyboard of Kodi. Lune on your phone can type there too.
+v1.0.63
 - A new address: Lune now looks for updates in its own place on GitHub.
 v1.0.62
 - Watch history is the same everywhere: what you finish or mark on the TV or a phone shows in Recently Watched on both, and on Trakt.

@@ -17,7 +17,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import hints, kstate
+from resources.lib import hints, kstate, marks
 
 _IC = 'special://skin/extras/icons/{}.png'
 TMDBH = 'plugin://plugin.video.themoviedb.helper/'
@@ -40,6 +40,7 @@ def look():
     tmdb = query.get('tmdb_id') or ((_info('UniqueID(tvshow.tmdb)') or _info('Property(tvshow.tmdb_id)'))
                                     if episode else '') or _info('UniqueID(tmdb)') or _info('Property(tmdb_id)')
     of = 'tvshow.' if episode else ''
+    said = marks.state(path)
     art = {name: _info('Art({}{})'.format(of, name)) for name in ('poster', 'fanart', 'landscape')}
     return {'where': where, 'kind': kind, 'path': path, 'tmdb': tmdb if tmdb.isdigit() else '',
             'art': {name: url for name, url in art.items() if url}, 'year': '' if episode else _info('Year'),
@@ -47,7 +48,7 @@ def look():
             'title': _info('Title') or _info('Label'), 'show': _info('TVShowTitle'),
             'season': _number(_info('Season')), 'episode': _number(_info('Episode')),
             'begun': _info('PercentPlayed') not in ('', '0'),
-            'watched': _info('PlayCount') not in ('', '0'),
+            'watched': said if said is not None else _info('PlayCount') not in ('', '0'),
             'watching': _info('Property(kp.watching)') == '1'}
 
 
@@ -212,8 +213,10 @@ class PageButton(object):
 
 
 def mark(card, watched, log):
-    """Here and on Trakt, then show it."""
+    """On the picture at once, then here and on Trakt."""
     from resources.lib import history
+    marks.put(watched, _key(card) or card['path'], *((card['season'], card['episode']) if card['kind'] == 'episode'
+                                                     else (None, None)), path=card['path'])
     details = {'jsonrpc': '2.0', 'id': 1, 'method': 'Files.SetFileDetails',
                'params': {'file': card['path'], 'media': 'video', 'playcount': int(watched),
                           'resume': {'position': 0}}}
@@ -223,7 +226,5 @@ def mark(card, watched, log):
         history.mark(watched, _key(card), card['season'], card['episode'], log, lambda: history.plain(
             _key(card), card['show'] or card['title'], card['season'], card['episode'], card['title'],
             {('tvshow.' + k if card['kind'] == 'episode' else k): v for k, v in card['art'].items()}, '', card['year']))
-    if kstate.window() == hints.VIDEOS and not kstate.dialog_open():
-        xbmc.executebuiltin('Container.Refresh')
     xbmcgui.Dialog().notification('Marked as watched' if watched else 'Marked as not watched', card['title'],
                                   xbmcgui.NOTIFICATION_INFO, 2500, False)

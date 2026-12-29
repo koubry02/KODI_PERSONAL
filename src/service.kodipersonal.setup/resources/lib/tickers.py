@@ -21,7 +21,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import filefacts, kstate, updates, watching
+from resources.lib import filefacts, kstate, marks, updates, watching
 
 
 def _blocking():
@@ -1078,7 +1078,8 @@ class PlayStartCover(object):
 
 
 WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,
-            SoundName, AudioAuto, NoFileNames, SubtitlesAuto, QuietPlayer, PlayStartCover, Credits, updates.Notice, watching.Watcher)
+            SoundName, AudioAuto, NoFileNames, SubtitlesAuto, QuietPlayer, PlayStartCover, Credits, updates.Notice, watching.Watcher,
+            marks.Watch)
 
 
 def build(addon, log, jsonrpc):
