@@ -50,10 +50,25 @@ def film(n): return {'title': MORE[n % 16] + ('' if n < 316 else ' ' + str(n // 
 def table(_self, path):
     time.sleep(.15)
     if path.startswith('sync/watched/'): return [{'plays': 9, 'last_watched_at': '2026-12-20T00:00:00Z', path.split('/')[2][:5].rstrip('s?'): film(300 + i)} for i in range(12)]
+    if path.endswith('type=person'): return [{'type': 'person', 'person': {'ids': {'trakt': int(path.split('/')[2].split('?')[0])}}}]
+    if path.startswith('people/'):
+        n, kind = int(path.split('/')[1]), path.split('/')[2][:5].rstrip('s?')
+        return {'cast': [{'characters': ['Self' if i == 3 else 'Mara'], kind: film(300 + (n * 5 + i * 7) % 90 + (n == 904) * 40)} for i in range(9 if n != 905 else 0)]}
     if '/related' in path: n = int(''.join(c for c in path.split('/')[1] if c.isdigit())); return [film(316 + (n * 31 + i * 7) % 160) for i in range(14)]
     return []
 match._file = lambda: HOME + '/match.json'
 match.Brain.linked, match.Brain.ask = staticmethod(lambda: True), table
+
+from resources.lib import people  # noqa: E402
+CAST = [('Ada Lind', 'Nora'), ('Teo Marsh', 'Captain Hale'), ('Ines Okoro', 'Dr. Vale'), ('Jon Aster', 'The Ferryman'), ('Mila Ferrant-Dubois', 'Young Nora'), ('Oskar Bell', 'Sam'), ('Rui Tavares', 'Harbour master'), ('Pia North', '')]
+def folder_of(path, real=rows._directory):
+    if 'info=cast' in path:
+        time.sleep(.4)
+        return [{'title': n, 'label': n, 'uniqueid': {'tmdb': str(901 + i)}, 'customproperties': {'character': r, 'tmdb_id': str(901 + i)}, 'art': {'thumb': ART + 'f%d.svg' % i if i != 3 else ''}} for i, (n, r) in enumerate(CAST)]
+    return real(path)
+rows._directory = folder_of
+if os.environ.get('LUNE_ART'):
+    people.face = lambda url: url
 
 NAMES = ['Slow Thunder', 'Low Tide', 'Glass Coast', 'A House of Wind', 'Ember Valley', 'North by Night', 'Salt Road', 'The Quiet Engine', 'Paper Suns', 'Night Ferry', 'Harbour Nine', 'The Far Orchard']
 def show(i, s=None, e=None, pc=0, date=''):
@@ -117,7 +132,7 @@ class Monitor(object):
     def waitForAbort(self, t=0): time.sleep(min(t, 0.5)); return False
 xbmc.Monitor = Monitor
 xbmc.sleep = lambda ms: time.sleep(ms / 1000.0)
-xbmcgui.Window(10000).setProperty('kodipersonal.skip', 'x|200'); xbmcgui.Window(10000).setProperty('kodipersonal.skip_label', 'Skip Intro')
+xbmcgui.Window(10000).setProperty('script.trakt.ids', '{"tmdb": 100, "imdb": "tt0000100"}'); xbmcgui.Window(10000).setProperty('kodipersonal.skip', 'x|200'); xbmcgui.Window(10000).setProperty('kodipersonal.skip_label', 'Skip Intro')
 
 news.News.due = lambda self: False
 def coming(seconds):

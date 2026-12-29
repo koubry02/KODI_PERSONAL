@@ -211,6 +211,8 @@ class Brain(object):
                     out[key] = {'k': key.partition(':')[0], 'key': key, 'id': key.partition(':')[2], 'im': '', 't': title,
                                 'y': f.get('year') or 0, 'g': slugs(f.get('genre') if isinstance(f.get('genre'), list) else []),
                                 'r': 0, 'lang': '', 'w': weight / (1 + place * .05)}
+                    if weight == .5:
+                        out[key]['want'] = 1            # wanted, not seen
         return list(out.values())
 
     def close_to(self, title):
@@ -736,6 +738,13 @@ class Match(object):
         self.shared = None
         self.lock = threading.RLock()
 
+    def mind(self):
+        """The memory: read the first time somebody needs it."""
+        with self.lock:
+            if self.brain is None:
+                self.brain = Brain(self.log)
+            return self.brain
+
     def name(self, phone):
         return dict(self.linked()).get(phone) or 'Phone'
 
@@ -779,8 +788,7 @@ class Match(object):
         kind = what.get('k') if what.get('k') in ('movie', 'show') else 'movie'
         mood = what.get('mood') if what.get('mood') in MOODS else ''
         with self.lock:
-            if self.brain is None:
-                self.brain = Brain(self.log)
+            self.mind()
         if do == 'in':
             return self._in(phone, kind, mood, bool(what.get('all')))
         if do == 'out':

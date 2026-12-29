@@ -4,6 +4,7 @@ import { Line } from "./line.js";
 import * as catalogue from "./catalogue.js";
 import * as news from "./news.js";
 import * as matching from "./match.js";
+import { cast as castRow } from "./people.js";
 import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed, toggle as toggle_ } from "./ui.js";
 
 const VERSION = "__VERSION__";
@@ -307,6 +308,7 @@ function switcher(names, at, pick) {
 
 // ---- Remote -------------------------------------------------------------------------------------------
 const ui = {};
+const newCast = (head) => castRow({ head, ask: (what, patience) => line.ask(what, patience), poster, swipeBack });
 let view = 0, chosen = false, dragging = false;
 const at = () => (play.t ? Math.min(play.of || 1e9, play.at + (play.on ? (performance.now() - playAt) / 1000 : 0)) : 0);
 const tool = (ico, label, go) => h("button.tool", { onClick: go }, h("i", null, icon(ico, 24, 1.9)), label);
@@ -333,12 +335,13 @@ function buildRemote() {
   ui.playing = h("div.playing", null, h("div.stage", null, ui.cover, ui.skip), h("div", null, ui.title, ui.sub, ui.bar, h("div.times", null, left, right)),
     h("div.control", null, h("button.round", { "aria-label": "Back 10 seconds", onClick: () => step(-10) }, h("b", null, "-10")), ui.pause, h("button.round", { "aria-label": "Forward 30 seconds", onClick: () => step(30) }, h("b", null, "+30"))),
     h("div.tools", null, ui.subs, ui.aud, ui.next, ui.stop));
+  ui.who = newCast("Cast");
   ui.none = empty("tv", "Nothing is playing");
   const xbox = (k, sign) => pad(k, h("i", null, sign), h("span"));
   ui.arrows = h("div.arrows", null, wheel(), h("div.pads", null, xbox("b", "B"), xbox("x", "X"), xbox("y", "Y")),
     h("div.under", null, xbox("view", icon("view", 21, 1.9)), xbox("menu", icon("menu", 21, 2.1))));
   ui.switch = switcher(["Playing", "Remote"], 0, (i) => { view = i; chosen = true; drawRemote(); });
-  remote.scroll.replaceChildren(ui.switch, ui.playing, ui.none, ui.arrows);
+  remote.scroll.replaceChildren(ui.switch, ui.playing, ui.who, ui.none, ui.arrows);
   remote.querySelector(".bar").remove();
 }
 const key_ = (k) => { tick(); if (tv === "on") line.ask({ c: "key", k }).catch(() => {}); else say("The TV is off"); };
@@ -384,6 +387,9 @@ function drawRemote() {
   ui.arrows.classList.toggle("off", !view);
   ui.arrows.classList.toggle("asleep", tv !== "on");
   drawPads();
+  // Only when the page is looked at: the TV is busy playing.
+  if (here === "remote") ui.who.show(play.t && !play.live && !play.trailer && tv === "on" ? play : null);
+  ui.who.classList.toggle("away_", !!view || !play.t);
   if (!play.t) return;
   const art = play.w || play.p || "";
   if (ui.cover.art !== art) { ui.cover.art = art; ui.cover.replaceChildren(picture(art) || ""); }
@@ -425,8 +431,8 @@ function drawPlay() { drawMini(); drawRemote(); }
 function openTitle(it, from) {
   remember();
   document.activeElement?.blur?.();
-  const hero = h("div.hero", null), about = h("div.about"), more = h("div"), bar = h("div.bar", null, h("b", null, it.t));
-  const scroll = h("div.scroll", null, hero, about, more);
+  const hero = h("div.hero", null), about = h("div.about"), more = h("div"), who = newCast("Cast"), bar = h("div.bar", null, h("b", null, it.t));
+  const scroll = h("div.scroll", null, hero, about, who, more);
   const el = h("main.screen.page", { "aria-label": it.t }, scroll, bar, h("button.back", { "aria-label": "Back", onClick: () => at_.close() }, icon("back", 24, 2.4)));
   scroll.addEventListener("scroll", () => {
     const y = scroll.scrollTop, img = hero.lastElementChild;
@@ -496,13 +502,15 @@ function openTitle(it, from) {
       ...(d?.score ? [h("span", null, "IMDb ", h("em", null, d.score))] : []));
   };
   lead(); sayFacts(null); ticks();
+  const whoIsIn = () => tv === "on" && it.id && who.show(it.s != null ? it : { k: it.k, id: it.id, t: it.t });
+  whoIsIn();
   const knows = () => askSeen(it).then(() => { if (el.isConnected) { ticks(); if (it.k === "show" && eps.some((e) => e.out)) lead(); } });
   catalogue.details({ ...it, s: undefined, e: undefined, et: undefined }).then((d) => {
     if (!d || !el.isConnected) return;
     if (!it.id && d.item.id) it.id = d.item.id;
     if (!it.im) it.im = d.item.im;
     if (!it.y) it.y = d.item.y;
-    heart.look();
+    heart.look(); whoIsIn();
     if (d.item.w && !(it.w && it.s == null)) art(d.item.w);
     sayFacts(d);
     text.textContent = d.text;

@@ -23,7 +23,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import files as disk, kstate, match, news, phoneseal
+from resources.lib import files as disk, kstate, match, news, people, phoneseal
 from resources.lib.note import note
 
 ADDON_ID = 'service.kodipersonal.setup'
@@ -425,6 +425,7 @@ class Phones(object):
         self.started = False
         self.match = match.Match(log, lambda: [(k, v.get('name') or 'Phone') for k, v in list(self.data['phones'].items())], self._tell_each)
         self.match.came_to = self._came_to
+        self.people = people.People(self.match.mind, log)
         self.tonight = None                 # what Match came to, to show on the TV
         self.tables = {}                    # phone: what Match has to do for it, one after the other
 
@@ -748,6 +749,9 @@ class Phones(object):
             elif do == 'seen':                  # asks Trakt: not in the way of the buttons
                 threading.Thread(target=self._seen, args=(to, session, what), name='kodipersonal-seen', daemon=True).start()
                 return
+            elif do in ('cast', 'known', 'person'):         # Who's that
+                threading.Thread(target=self._people, args=(to, session, what), name='kodipersonal-people', daemon=True).start()
+                return
             elif do == 'text':
                 done = xbmcgui.getCurrentWindowDialogId() == 10103
                 if done:
@@ -767,6 +771,24 @@ class Phones(object):
         if do in ('pause', 'play', 'seek', 'skip', 'next', 'stop'):
             xbmc.sleep(60)
             self.said = None
+
+    def _people(self, to, session, what):
+        do, kind, more = what['c'], what.get('k'), {}
+        number = _digits(what.get('id') or '')
+        try:
+            if do == 'known':
+                who = [p for p in (_digits(x) for x in (what.get('ids') or [])[:8]) if p]
+                with self.people.lock:              # one after the other: a film may be playing
+                    more = {'known': self.people.known_from(who, '{}:{}'.format(kind, number))}
+            elif do == 'person' and number:
+                with self.people.lock:
+                    mine, rest = self.people.page(number)
+                more = {'mine': mine, 'rest': rest}
+            elif do == 'cast' and number and kind in ('movie', 'show'):
+                more = {'cast': self.people.cast(kind, number, *(_digits(what.get(n) if what.get(n) is not None else '', 4) for n in 'se'))}
+        except Exception as exc:
+            self.log('Phone: who is that failed: {} {}'.format(type(exc).__name__, str(exc)[:120]), xbmc.LOGWARNING)
+        self._answer(to, session, what, bool(more), **more)
 
     def _seen(self, to, session, what):
         from resources.lib import history
