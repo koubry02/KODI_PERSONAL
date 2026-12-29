@@ -77,7 +77,9 @@ the PDF.
 - [ ] Owner's check of 1.0.58 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
       learned from the show's other episodes), scenes after the credits, styled subtitles.
 - [ ] Lune on real phones (owner's iPhone and Galaxy, his wife's iPhone): feel, linking, hearts, remote,
-      Android's lock screen, widget and tile. Volume through the LG TV is an idea, not started.
+      Android's lock screen, widget and tile. Volume: the only way is Microsoft's own service (xccs.xboxlive.com, command Audio/Volume),
+      with a sign-in through an app registered in Azure. Since 2025 that needs an Azure
+      sign-up (often a card), which only the owner can do. Waiting for his choice.
 - [x] Repo renamed to `koubry02/Lune` on 2026-12-29, all addresses changed (TV 1.0.63, repository 2.0.3, app 1.14). The TV uses
       `raw.../Lune/refs/heads/main/`: the short form had an old "not found" stuck in one GitHub cache. Never make a new KODI_PERSONAL repo.
 - [ ] Owner asked: his name instead of the assistant's in past commits (`Yassine Koubry

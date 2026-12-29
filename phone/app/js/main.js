@@ -802,7 +802,8 @@ const step = (n, ...what) => h("li", null, h("i", null, typeof n === "string" ? 
 
 function welcome(link) {
   const icon_ = h("img.icon", { src: "icons/icon-192.png", alt: "" });
-  const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x.filter(Boolean), h("button.quiet", { onClick: about }, "About"));
+  const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x.filter(Boolean),
+    h("div.under", null, h("button.quiet", { onClick: async () => (await import("./setup.js")).setup(async () => { const l = await scan(); if (l) linking(l); }) }, "Put Lune on the Xbox"), h("button.quiet", { onClick: about }, "About")));
   root.replaceChildren(page);
   const linking = async (l) => {
     put(h("h1", null, "Joining your TV"), h("div.wait"));
