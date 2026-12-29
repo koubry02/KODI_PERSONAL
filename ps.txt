@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  83.9 122016   08:52 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 7190  3651  26.0  30744   03:58 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3843     1  24.6   8040   08:50 diagnosticd
- 2234     1  23.9  53120   10:16 diskimagesiod
- 7062  3651  23.3 143300   05:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 9671  3651  23.2   4124   00:06 (mlhostd)
- 9665  3651  22.6   6740   00:07 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
- 3757  3651  19.4  82032   08:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
- 3841  3651  18.2  50164   08:50 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 9237  3651  13.5  50496   00:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileCal.app
- 7187  3651  11.4 115596   04:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileCal.app
- 3924  3651  10.9  66232   08:13 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/linkd
- 3846  3651  10.9 101324   08:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
- 3840  3651   8.8  17664   08:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/cfprefsd daemon
- 8432  3651   8.4  92440   01:15 Lune
- 7:36  up 14 mins, 1 user, load averages: 371.05 400.73 220.77
+ 3807  3651  77.8 108760   09:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 7190  3651  57.7  31492   04:22 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3843     1  32.8   8040   09:14 diagnosticd
+ 3841  3651  22.3  50404   09:14 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 9679  1271  20.8  61020   00:28 xcodebuild test-without-building -collect-test-diagnostics never -project /Us
+  993   991  16.2  33604   12:10 provjobd1910934113
+ 3846  3651  11.0 101336   09:13 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
+ 8432  3651   8.3  92344   01:39 Lune
+10431 10430   5.9   5516   00:00 (diskutil)
+  114     1   5.0   5572   13:53 diskarbitrationd
+ 3867  3651   3.5 127168   09:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
+ 3474  3308   3.3  17524   09:28 esbuild --service=0.28.2 --ping
+    1     0   3.0  21392   14:06 launchd
+ 9585  3651   2.9  39584   00:43 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
+ 3913  3651   1.7  48872   08:44 assetsubscriptiond
+ 7:36  up 14 mins, 1 user, load averages: 342.72 391.60 222.68
