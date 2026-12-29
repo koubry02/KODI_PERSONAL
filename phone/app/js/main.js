@@ -9,7 +9,7 @@ const VERSION = "__VERSION__";
 const APK = "https://github.com/koubry02/KODI_PERSONAL/releases/latest/download/Lune.apk";
 const $ = (id) => document.getElementById(id);
 
-let line = null, tv = "off", play = {}, playAt = 0, lists = {}, mine = {}, recents = [], later = [], popular = null;
+let line = null, tv = "off", play = {}, playAt = 0, lists = {}, mine = {}, seen = {}, recents = [], later = [], popular = null;
 let here = "home", name = "";
 
 // ---- titles --------------------------------------------------------------------
@@ -48,6 +48,43 @@ function heartButton(it, extra = "") {
   b.look = () => { const on = loved(it); b.classList.toggle("on", on); b.setAttribute("aria-label", (on ? "Remove from Watchlist: " : "Add to Watchlist: ") + it.t); b.setAttribute("aria-pressed", on); };
   b.look();
   return b;
+}
+
+// ---- what was watched: Trakt's, through the TV. seen: {key: {t, w: 0|1 or {season: [episodes]}}} ----
+const marks = () => Array.isArray(lists.history);           // this TV knows how
+const isSeen = (it, s, e) => { const w = seen[key(it)]?.w; return it.k === "movie" ? !!w : !!w?.[s]?.includes(e); };
+const pending = (it) => (line?.mail || []).some((m) => m.what.c === "watched" && same(m.what, it));
+function keepSeen(it, w) {
+  seen[key(it)] = { t: Date.now(), w };
+  const old = Object.keys(seen).sort((a, b) => seen[b].t - seen[a].t).slice(80);
+  for (const k of old) delete seen[k];
+  store.put("seen", seen);
+}
+async function askSeen(it) {
+  if (!marks() || tv !== "on" || !it.id) return;
+  const at = Date.now();
+  try {
+    const got = await line.ask({ c: "seen", k: it.k, id: it.id, im: it.im }, 15000);
+    if (got.ok && !pending(it) && !((seen[key(it)]?.by || 0) > at - 8000)) keepSeen(it, got.seen);
+  } catch { /* what we knew stays */ }
+}
+function setSeen(it, on, s, e) {
+  const clean = Object.fromEntries(["k", "id", "im", "t", "y", "p"].filter((f) => it[f]).map((f) => [f, it[f]]));
+  const that = it.k === "movie" ? {} : { s, e: e.e, et: e.t };
+  let w = seen[key(it)]?.w;
+  if (it.k === "movie") w = on ? 1 : 0;
+  else { w = { ...w, [s]: (w?.[s] || []).filter((n) => n !== e.e) }; if (on) w[s].push(e.e); }
+  keepSeen(it, w);
+  seen[key(it)].by = Date.now();
+  // The rows say it too, before the TV does.
+  const other = (x) => !(same(x, it) && (it.k === "movie" || (x.s === s && x.e === e.e)));
+  lists.history = [...(on ? [{ ...clean, ...that, w: it.k === "movie" ? it.w : e.p }] : []), ...lists.history.filter(other)];
+  if (on && lists.watching) lists.watching = lists.watching.filter(other);
+  store.put("lists", lists);
+  line?.post({ c: "watched", on: on ? 1 : 0, ...clean, ...that, w: it.k === "movie" ? it.w : e.p });
+  tick("done");
+  if (tv !== "on") say("Saved for the TV");
+  refresh();
 }
 
 // ---- telling the TV ---------------------------------------------------------------
@@ -98,6 +135,8 @@ function hold(it) {
     (it.k === "movie" || it.s != null) && choice(it.pc ? "Resume" : "Play on the TV", "", () => { s.close(); start(it); }, { ico: "play" }),
     it.pc ? choice("Play from the beginning", "", () => { s.close(); start(it, true); }, { ico: "again" }) : null,
     choice(loved(it) ? "Remove from Watchlist" : "Add to Watchlist", "", () => { s.close(); setHeart(it, !loved(it)); }, { ico: "heart" }),
+    marks() && it.id && (it.k === "movie" || it.s != null) && ((on) => choice(on ? "Mark as not watched" : "Mark as watched", "",
+      () => { s.close(); setSeen(it, !on, it.s, { e: it.e, t: it.et, p: it.w }); }, { ico: "check" }))(isSeen(it, it.s, it.e) || (lists.history || []).some((x) => same(x, it) && x.s === it.s && x.e === it.e)),
     choice("Details", "", () => { s.close(); setTimeout(() => openTitle(it), 80); }, { ico: "info" }),
     tv === "on" && (lists.watching || []).some((x) => same(x, it)) && choice("Remove from Continue Watching", "", () => { s.close(); unwatch(it); }, { ico: "close" }));
 }
@@ -145,6 +184,7 @@ function drawHome() {
     ["watching", lists.watching, (l) => row("Continue Watching", l, (it) => wide(it))],
     ["hearts", hearts().slice(0, 20), (l) => row("Watchlist", l, (it) => poster(it))],
     ["week", [lists.week, new Date().getDate()], ([l]) => row("This Week", l, (it) => wide(it, day(it.d)))],
+    ["history", lists.history || [], (l) => row("Recently Watched", l, (it) => wide(it))],
     ["series", (lists.series?.length ? lists.series : popular?.show) || [], (l) => row("Trending series", l, (it) => poster(it))],
     ["films", (lists.films?.length ? lists.films : popular?.movie) || [], (l) => row("Trending movies", l, (it) => poster(it))],
     ["wait", !some && !popular, (w) => w && h("div", null, ghosts(4), ghosts(4))],
@@ -382,8 +422,15 @@ function openTitle(it, from) {
   // What it says: at once what we know, the rest when it is there.
   const heart = heartButton(it);
   const button = h("button.big"), second = h("button.plain.off", null, "From the beginning"), trailer = h("a.plain.off", { target: "_blank", rel: "noopener" }, icon("film", 20), "Trailer");
+  const done = h("button.plain.off", { onClick: () => { setSeen(it, !isSeen(it)); ticks(); } }, icon("check", 20, 2.6), h("span"));
+  let eps = [], ticks = () => {
+    done.classList.toggle("off", !(it.k === "movie" && marks() && it.id && out));
+    done.lastChild.textContent = isSeen(it) ? "Watched" : "Mark as watched";
+    done.setAttribute("aria-pressed", isSeen(it));
+    for (const b of more.querySelectorAll(".seen")) b.setAttribute("aria-pressed", isSeen(it, +b.dataset.s, +b.dataset.e));
+  }, out = false;
   const facts = h("div.facts"), text = h("p.short", { onClick: () => text.classList.toggle("short") });
-  about.append(h("h1", null, it.t), facts, text, h("div.acts", null, button, heart), h("div.more", null, second, trailer));
+  about.append(h("h1", null, it.t), facts, text, h("div.acts", null, button, heart), h("div.more", null, second, done, trailer));
   const act = (label, what, off) => { button.replaceChildren(...(off ? [] : [icon("play", 20)]), label); button.disabled = !!off; button.onclick = () => what && start(what); };
   const known = (lists.watching || []).find((x) => same(x, it));
   const went = (x) => { second.classList.remove("off"); second.onclick = () => start(x, true); };
@@ -391,14 +438,19 @@ function openTitle(it, from) {
     const x = it.s != null ? it : known;
     if (it.k === "movie") { act(known?.pc ? "Resume" : "Play on the TV", it); if (known?.pc) went(it); }
     else if (x) { act(`${x.pc ? "Resume" : "Play"} ${code(x)}`, { ...it, ...x, im: it.im || x.im }); if (x.pc) went({ ...it, ...x }); }
-    else act("Play S1 E1", { ...it, s: 1, e: 1 });
+    else {                                     // where it goes on, or the beginning
+      const last = eps.reduce((n, e, i) => (isSeen(it, e.s, e.e) ? i : n), -1), next = eps[last + 1] || eps[0] || { s: 1, e: 1 };
+      if (eps.length && !next.out) act("Comes out " + day(next.d), null, true);
+      else act(`Play S${next.s} E${next.e}`, { ...it, s: next.s, e: next.e, et: next.t });
+    }
   };
   const sayFacts = (d) => {
     const seasons = d ? new Set(d.episodes.map((e) => e.s)).size : 0;
     facts.replaceChildren(...[it.y && String(it.y), seasons ? `${seasons} season${seasons > 1 ? "s" : ""}` : it.k === "movie" && d?.runtime, ...(d?.genres?.slice(0, 2) || [])].filter(Boolean).map((t) => h("span", null, t)),
       ...(d?.score ? [h("span", null, "IMDb ", h("em", null, d.score))] : []));
   };
-  lead(); sayFacts(null);
+  lead(); sayFacts(null); ticks();
+  const knows = () => askSeen(it).then(() => { if (el.isConnected) { ticks(); if (it.k === "show" && eps.some((e) => e.out)) lead(); } });
   catalogue.details({ ...it, s: undefined, e: undefined, et: undefined }).then((d) => {
     if (!d || !el.isConnected) return;
     if (!it.id && d.item.id) it.id = d.item.id;
@@ -409,7 +461,10 @@ function openTitle(it, from) {
     sayFacts(d);
     text.textContent = d.text;
     if (/^[\w-]{11}$/.test(d.trailer)) { trailer.href = "https://www.youtube.com/watch?v=" + d.trailer; trailer.classList.remove("off"); }
-    if (it.k === "movie") { if (!d.out) act(d.date ? "Comes out " + day(d.date) : "Not out yet", null, true); return; }
+    if (it.k === "movie") { out = !!d.out; if (!out) act(d.date ? "Comes out " + day(d.date) : "Not out yet", null, true); ticks(); knows(); return; }
+    eps = d.episodes;
+    if (eps.some((e) => e.out)) lead();
+    knows();
     if (d.episodes.length && !d.episodes.some((e) => e.out)) act("Starts " + day(d.episodes[0].d), null, true);
     episodes(d.episodes, it.s ?? known?.s);
   }).catch(() => { if (!text.textContent) text.textContent = navigator.onLine ? "" : "You're offline"; });
@@ -420,8 +475,9 @@ function openTitle(it, from) {
     const box2 = h("div"), chips = h("div.chips", null, seasons.map((n) => h("button", { "data-s": n, onClick: () => { tick(); pick(n, true); } }, "Season " + n)));
     const pick = (n, tapped) => {
       for (const c of chips.children) { const on = +c.dataset.s === n; c.setAttribute("aria-pressed", on); if (on) requestAnimationFrame(() => { chips.scrollLeft = c.offsetLeft - (chips.clientWidth - c.offsetWidth) / 2; }); }
-      box2.replaceChildren(...eps.filter((e) => e.s === n).map((e) => h("button.ep" + (e.out ? "" : ".later"), { onClick: () => (e.out ? start({ ...it, s: e.s, e: e.e, et: e.t }) : say(e.d ? "Comes out " + day(e.d) : "Not out yet")) },
-        h("span.pic", null, picture(e.p)), h("span", null, h("strong", null, `${e.e}. ${e.t || "Episode " + e.e}`), h("small", null, day(e.d))))));
+      box2.replaceChildren(...eps.filter((e) => e.s === n).map((e) => h("div.epline", null, h("button.ep" + (e.out ? "" : ".later"), { onClick: () => (e.out ? start({ ...it, s: e.s, e: e.e, et: e.t }) : say(e.d ? "Comes out " + day(e.d) : "Not out yet")) },
+        h("span.pic", null, picture(e.p)), h("span", null, h("strong", null, `${e.e}. ${e.t || "Episode " + e.e}`), h("small", null, day(e.d)))),
+        e.out && marks() && it.id && h("button.seen", { "data-s": e.s, "data-e": e.e, "aria-label": "Watched: episode " + e.e, "aria-pressed": isSeen(it, e.s, e.e), onClick: (x) => { setSeen(it, !isSeen(it, e.s, e.e), e.s, e); ticks(); if (isSeen(it, e.s, e.e)) { x.currentTarget.classList.remove("pop"); x.currentTarget.offsetWidth; x.currentTarget.classList.add("pop"); } } }, icon("check", 19, 2.8)))));
       if (tapped) { const y = chips.offsetTop - scroll.clientHeight * 0.12; if (scroll.scrollTop > y) scroll.scrollTo({ top: more.offsetTop - 90 }); }
     };
     more.replaceChildren(chips, box2);
@@ -734,12 +790,12 @@ async function begin() {
   const hash = location.hash;
   if (hash) history.replaceState(null, "", location.pathname + location.search);
   const fresh = parse(location.origin + "/" + hash);
-  const [old, l, m, r, lt, tab, n] = await Promise.all(["link", "lists", "mine", "recents", "later", "tab", "name"].map(store.get));
+  const [old, l, m, r, lt, tab, n, sn] = await Promise.all(["link", "lists", "mine", "recents", "later", "tab", "name", "seen"].map(store.get));
   const splash = $("splash"), lift = () => requestAnimationFrame(() => { splash.classList.add("go"); setTimeout(() => splash.remove(), 300); native?.ready?.(); });
   name = n || "";
   const link = fresh && fresh.room !== old?.room ? null : old;         // another TV's code: start over
   if (!link) { welcome(fresh); return lift(); }
-  lists = l || {}; mine = m || {}; recents = r || []; later = lt || [];
+  lists = l || {}; mine = m || {}; seen = sn || {}; recents = r || []; later = lt || [];
   root.replaceChildren(home, find, list, remote, h("div.find.off"), mini, tabs);
   const box = root.querySelector(".find");
   box.append(h("label", null, icon("search", 21), field, clear));

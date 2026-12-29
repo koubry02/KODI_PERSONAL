@@ -144,6 +144,13 @@ def plain(key, title, year=0, art=None, imdb='', plot=''):
             'customproperties': {'tmdb_type': kind, 'tmdb_id': tmdb}}
 
 
+def own(f):
+    """A copy for a row of ours: without what belonged to the row it came from."""
+    f = dict(f, customproperties={k: v for k, v in (f.get('customproperties') or {}).items() if not k.startswith('kp.')})
+    f.pop('resume', None)
+    return f
+
+
 def _known(key):
     """The same title in one of the other rows: with everything about it."""
     from resources.lib import rows
@@ -165,8 +172,7 @@ def add(key, card, log):
     phones and on Trakt. CARD: a function that makes the title, if no row has it."""
     if not key:
         return
-    f = dict(_known(key) or card())
-    f.pop('resume', None)
+    f = own(_known(key) or card())
     ids = {'tmdb': int(key.partition(':')[2])}
     imdb = str((f.get('uniqueid') or {}).get('imdb') or '')
     if imdb.startswith('tt'):
