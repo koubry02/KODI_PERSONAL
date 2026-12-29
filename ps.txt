@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4062  4000  74.9 123720   13:31 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
-  967   965  51.9  33200   16:22 provjobd294144168
- 4072     1  38.0   8196   13:29 diagnosticd
-14662  1181  26.1    380   00:02 head -16
-14665   967  22.9    476   00:02 (provjobd29414416)
-12813  4000  22.5  92752   01:11 Lune
-14660   967  21.7    364   00:02 (ps)
- 4070  4000  21.5  51176   13:30 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-14641     1  14.9  11560   00:03 Python /Users/runner/work/Lune/Lune/phone/test/iphone/../faketv.py http://loc
-14664  1181  13.5    664   00:02 cut -c1-110
-14661  1181   6.8   1308   00:02 ps -Ao pid,ppid,%cpu,rss,etime,command -r
- 3974  3964   5.1  17436   13:40 esbuild --service=0.28.2 --ping
- 4043  4000   4.5  15948   13:33 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/configd_sim -d
-12004  4000   4.3  41188   02:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 4102  4000   2.8  62376   13:17 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 7:06  up 18 mins, 1 user, load averages: 424.49 487.62 329.05
+ 4062  4000  96.7 124420   13:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 8045  4000  84.6 134812   10:17 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4072     1  60.9   7668   13:47 diagnosticd
+14763  1208  50.3  94468   00:17 xcodebuild test-without-building -collect-test-diagnostics never -project /Us
+ 4070  4000  10.8  51300   13:48 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+12813  4000   9.5  92644   01:29 Lune
+12004  4000   4.9  38292   02:18 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
+ 4019  4000   3.1   3792   13:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4073  4000   3.0  90120   13:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
+ 3974  3964   2.8  17440   13:58 esbuild --service=0.28.2 --ping
+  426     1   2.8  27320   17:46 iconservicesagent
+  277     1   2.6 255128   17:54 mds_stores
+ 4045  4000   2.5   9992   13:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/notifyd
+  171     1   1.9  32264   18:03 mobileassetd
+ 4039  4000   1.7 103144   13:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/remindd
+ 7:06  up 18 mins, 1 user, load averages: 352.18 467.33 325.47

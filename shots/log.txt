@@ -1251,3 +1251,6 @@ Detected file type 'PNG' from extension
 + LUNE_ART=http://localhost:9001/
 + python3 /Users/runner/work/Lune/Lune/phone/test/iphone/../faketv.py http://localhost:8787 /tmp/faketv
 + sleep 4
++ TEST_RUNNER_MANIFEST=/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/app/app/manifest.webmanifest
++ TEST_RUNNER_OUT=/Users/runner/work/_temp/s/shots/iPhone16ProMax
++ limit 2700 xcodebuild test-without-building -collect-test-diagnostics never -project /Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.xcodeproj -scheme Touch -destination id=65F2734E-F540-4CD5-A8F9-9A3094228942 -derivedDataPath /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/dd -parallel-testing-enabled NO -only-testing:Touch/Touch/testShell
