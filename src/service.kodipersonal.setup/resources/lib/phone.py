@@ -340,6 +340,37 @@ def tracks(menu):
     return out
 
 
+PAGES = ('youtube.com', 'youtu.be', 'boxd.it', 'netflix.com', 'primevideo.com', 'tv.apple.com', 'disneyplus.com', 'themoviedb.org')
+
+
+def title_of(url, log):
+    """What a page that was shared with the phone is called, or ''."""
+    import re
+    from html import unescape
+    from urllib.parse import quote, urlsplit
+    from urllib.request import Request, urlopen
+    url = str(url or '')[:500]
+    try:
+        parts = urlsplit(url)
+        host, port = (parts.hostname or '').lower(), parts.port
+    except ValueError:
+        return ''
+    if parts.scheme != 'https' or port or '@' in parts.netloc or not any(host == p or host.endswith('.' + p) for p in PAGES):
+        return ''
+    try:
+        tube = host.endswith('youtube.com') or host == 'youtu.be'
+        ask = 'https://www.youtube.com/oembed?format=json&url=' + quote(url, safe='') if tube else url
+        with urlopen(Request(ask, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en'}), timeout=10) as answer:
+            text = answer.read(300000).decode('utf-8', 'replace')
+        if tube:
+            return str(json.loads(text).get('title') or '')[:200]
+        got = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)', text) or re.search(r'<title[^>]*>([^<]+)', text)
+        return unescape(got.group(1)).strip()[:200] if got else ''
+    except Exception as exc:
+        log('Phone: the shared page did not answer ({}).'.format(type(exc).__name__))
+        return ''
+
+
 # ---- hearts ------------------------------------------------------------------------
 
 def heart(what, log):
@@ -751,6 +782,10 @@ class Phones(object):
                 return
             elif do in ('cast', 'known', 'person'):         # Who's that
                 threading.Thread(target=self._people, args=(to, session, what), name='kodipersonal-people', daemon=True).start()
+                return
+            elif do == 'page':                  # the name of a shared video or film
+                threading.Thread(target=lambda: self._answer(to, session, what, True, t=title_of(what.get('u'), self.log)),
+                                 name='kodipersonal-page', daemon=True).start()
                 return
             elif do == 'text':
                 done = xbmcgui.getCurrentWindowDialogId() == 10103

@@ -100,7 +100,10 @@ public final class MainActivity extends Activity {
         }
         CharSequence text = Intent.ACTION_SEND.equals(action) ? i.getCharSequenceExtra(Intent.EXTRA_TEXT)
                 : Intent.ACTION_PROCESS_TEXT.equals(action) ? i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT) : null;
-        if (text != null) return "?q=" + Uri.encode(text.toString().substring(0, Math.min(300, text.length())));
+        if (text != null) {                 // YouTube puts the name of the video in the subject
+            String said = (i.getStringExtra(Intent.EXTRA_SUBJECT) != null ? i.getStringExtra(Intent.EXTRA_SUBJECT) + " " : "") + text;
+            return "?q=" + Uri.encode(said.substring(0, Math.min(600, said.length())));
+        }
         if (action.equals("com.koubry.lune.title")) return "?open=" + Uri.encode(title(i));
         return action.startsWith("com.koubry.lune.") ? "?tab=" + action.substring(16) : "";
     }

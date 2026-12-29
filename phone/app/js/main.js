@@ -5,6 +5,7 @@ import * as catalogue from "./catalogue.js";
 import * as news from "./news.js";
 import * as matching from "./match.js";
 import { cast as castRow } from "./people.js";
+import { resolve, clean } from "./links.js";
 import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed, toggle as toggle_ } from "./ui.js";
 
 const VERSION = "__VERSION__";
@@ -236,7 +237,8 @@ const words = (t, ico, forget) => {
 function setText(t) { field.value = t; typed(); }
 function typed() {
   const q = field.value.trim();
-  clear.classList.toggle("off", !field.value);
+  if (/https?:\/\/\S+\.\S/.test(q)) return look(q);
+  clear.classList.toggle("off", !field.value); pasted.classList.toggle("off", !!field.value);
   clearTimeout(soon);
   if (q === asked) return drawSearch();
   asked = q;
@@ -335,7 +337,7 @@ function buildRemote() {
   ui.playing = h("div.playing", null, h("div.stage", null, ui.cover, ui.skip), h("div", null, ui.title, ui.sub, ui.bar, h("div.times", null, left, right)),
     h("div.control", null, h("button.round", { "aria-label": "Back 10 seconds", onClick: () => step(-10) }, h("b", null, "-10")), ui.pause, h("button.round", { "aria-label": "Forward 30 seconds", onClick: () => step(30) }, h("b", null, "+30"))),
     h("div.tools", null, ui.subs, ui.aud, ui.next, ui.stop));
-  ui.who = newCast("Cast");
+  ui.who = newCast();
   ui.none = empty("tv", "Nothing is playing");
   const xbox = (k, sign) => pad(k, h("i", null, sign), h("span"));
   ui.arrows = h("div.arrows", null, wheel(), h("div.pads", null, xbox("b", "B"), xbox("x", "X"), xbox("y", "Y")),
@@ -572,6 +574,7 @@ home.scroll.querySelector(".head").after(away);
 const screens = { home, find, list, remote };
 const field = h("input", { id: "q", type: "search", placeholder: "Movies and series", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Search movies and series" });
 const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); type(field); } }, icon("close", 20));
+const pasted = h("button.paste", { "aria-label": "Paste a title or a link", onClick: paste }, "Paste");
 const tabs = h("nav.tabs", { role: "tablist", "aria-label": "Main" }, [["home", "home", "For You"], ["find", "search", "Search"], ["list", "heart", "Watchlist"], ["remote", "remote", "Remote"]].map(([id, ico, label]) =>
   h("button", { role: "tab", id: "to-" + id, "aria-label": label, "aria-selected": false, onClick: () => { if (here === id) { if (id === "find" && !find.scroll.scrollTop) type(field); screens[id].scroll.scrollTo({ top: 0, behavior: "smooth" }); } show(id, true); } }, icon(ico, 27, 1.9))));
 tabs.prepend(h("i.patch"));
@@ -948,7 +951,7 @@ async function begin() {
   lists = l || {}; mine = m || {}; seen = sn || {}; recents = r || []; later = lt || [];
   root.replaceChildren(home, find, list, remote, h("div.find.off"), mini, tabs);
   const box = root.querySelector(".find");
-  box.append(h("label", null, icon("search", 21), field, clear));
+  box.append(h("label", null, icon("search", 21), field, clear, ios && navigator.clipboard?.readText && pasted));
   buildRemote();
   field.addEventListener("input", typed);
   field.addEventListener("keydown", (e) => { if (e.key === "Enter") { field.blur(); remember(); } });
@@ -957,11 +960,12 @@ async function begin() {
   seeField.observe(find, { attributes: true, attributeFilter: ["class"] });
   keyboardRoom();
   const want = new URLSearchParams(location.search);
-  show(screens[want.get("tab")] ? want.get("tab") : want.has("q") ? "find" : screens[tab] ? tab : "home");
+  show(screens[want.get("tab")] ? want.get("tab") : want.has("q") || want.has("url") ? "find" : screens[tab] ? tab : "home");
   if (location.search) history.replaceState(null, "", location.pathname);
   join(link);
   drawHome(); drawList(); drawSearch(); drawMatch(); drawUpdate();
-  if (want.get("q")) look(want.get("q"));
+  const shared = [want.get("title"), want.get("q"), want.get("url")].filter(Boolean).join(" ");
+  if (shared) look(shared);
   if (native && want.has("open")) try { openTitle({ ...JSON.parse(want.get("open")), s: undefined, e: undefined, et: undefined }); } catch { /* not a title */ }
   lift();
   news.on().then((x) => { newsOn = x; }).catch(() => {});
@@ -978,10 +982,25 @@ async function begin() {
   // Pull down on For You: ask for everything again.
   home.scroll.addEventListener("touchend", () => { if (home.scroll.scrollTop < -64) { tick(); line.again(); } }, { passive: true });
 }
-/** A title shared from another app: its name, or its page on IMDb. */
-function look(text) {
-  const t = String(text).replace(/https?:\/\/\S+/g, " ").replace(/[-|·(].*(imdb|netflix|prime video|justwatch|letterboxd|trakt).*$/i, "").replace(/\(\d{4}\)/, "").replace(/\s+/g, " ").trim();
-  show("find"); setText(t.slice(0, 80));
+/** A title shared from another app, or a link that was pasted: its page, or the search for its name. */
+let shares = 0;
+async function look(text) {
+  text = String(text).slice(0, 600);
+  const mine_ = ++shares, first = clean(text).slice(0, 80), link = /https?:\/\//.test(text);
+  closeAll(); show("find"); setText(first); field.blur();
+  if (!first) say("Looking it up");
+  const got = await resolve(text, async (url) => {               // only the page knows the name: the TV reads it
+    for (let i = 0; i < 40 && tv !== "on"; i++) await new Promise((r) => setTimeout(r, 200));
+    return (await line.ask({ c: "page", u: url }, 15000)).t;
+  });
+  if (mine_ !== shares || field.value.trim() !== first) return;   // something else by now
+  if (got.it) return openTitle(got.it);
+  if (got.q && got.q !== first) setText(got.q.slice(0, 80));
+  if (!got.q && link) say(tv === "on" ? "No title found in that link" : "The TV is needed for that link");
+}
+/** What was copied. The iPhone asks with its own little "Paste". */
+async function paste() {
+  try { const t = (await navigator.clipboard.readText()).trim(); if (t) look(t); else say("Nothing was copied"); } catch { /* not allowed, or changed their mind */ }
 }
 
 /** The Android app: the bars, the keyboard and a newer version. */

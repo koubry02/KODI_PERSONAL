@@ -144,6 +144,8 @@ img.in { opacity: 1 !important; }
 .typing .find { --lift: 0px; padding-bottom: 8px; }
 .find label { pointer-events: auto; height: 50px; border-radius: 25px; background: rgba(58,55,54,.8); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); display: flex; align-items: center; gap: 10px; padding: 0 4px 0 17px; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }
 .find input { flex: 1; min-width: 0; height: 50px; font-size: 18px; font-weight: 500; caret-color: #fff; -webkit-appearance: none; appearance: none; }
+.find .paste { flex: none; height: 38px; margin-right: 6px; padding: 0 15px; border-radius: 19px; background: rgba(255,255,255,.13); font-size: 15px; font-weight: 600; transition: background .15s; }
+.find .paste:active { background: var(--press); }
 .find input::placeholder { color: rgba(255,255,255,.6); }
 .find input::-webkit-search-cancel-button { display: none; }
 .hit { display: flex; align-items: center; gap: 4px; padding: 6px 16px 6px 20px; }
@@ -300,7 +302,7 @@ a.line-item > svg:last-child { color: var(--faint); }
 @keyframes turn { to { transform: rotate(1turn); } }
 .big span { overflow: hidden; text-overflow: ellipsis; }
 .lines { margin: 8px 16px; border-radius: 18px; background: rgba(255,255,255,.06); overflow: hidden; }
-.say { position: absolute; z-index: 80; left: 50%; top: calc(var(--top) + var(--edge) + 4px); max-width: calc(100% - 40px); padding: 12px 20px; border-radius: 24px; background: rgba(50,48,47,.97); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); font-size: 15px; line-height: 20px; font-weight: 600; text-align: center; transform: translate(-50%, -170px); transition: transform .42s var(--ease); pointer-events: none; }
+.say { position: absolute; z-index: 80; left: 50%; width: max-content; top: calc(var(--top) + var(--edge) + 4px); max-width: calc(100% - 40px); padding: 12px 20px; border-radius: 24px; background: rgba(50,48,47,.97); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); font-size: 15px; line-height: 20px; font-weight: 600; text-align: center; transform: translate(-50%, -170px); transition: transform .42s var(--ease); pointer-events: none; }
 .say.in { transform: translate(-50%, 0); }
 
 .start { z-index: 40; display: flex; flex-direction: column; align-items: center; padding: calc(var(--top) + 9vh) 28px calc(var(--bottom) + 22px); text-align: center; background: radial-gradient(120% 60% at 50% 12%, #232a44 0%, #0a0c14 55%, #000 100%); overflow-y: auto; }

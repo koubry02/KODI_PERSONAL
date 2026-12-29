@@ -54,4 +54,25 @@ brain.on, brain.down = True, True; who = people.People(lambda: brain, log)
 assert who.page('5')[1][0]['id'] == '50'                                                   # Trakt is down
 rows._directory = lambda path: None
 who = people.People(lambda: brain, log); assert who.page('5') == ([], []) and who.known_from(['5']) == {} and who.cast('movie', '1') == []
+# A shared page: only the places we know, and never something at home.
+from resources.lib import phone  # noqa: E402
+import urllib.request  # noqa: E402
+opened = []
+class Page(object):
+    def __init__(self, text): self.text = text
+    def __enter__(self): return self
+    def __exit__(self, *a): pass
+    def read(self, n): return self.text.encode()
+def get(request, timeout=0):
+    opened.append(request.full_url)
+    if 'oembed' in request.full_url: return Page('{"title": "Slow Thunder | Official Trailer"}')
+    if 'gone' in request.full_url: raise OSError('no')
+    return Page('<head><meta property="og:title" content="Salt &amp; Road"/><title>x</title>')
+urllib.request.urlopen = get
+for bad in ('http://youtu.be/x', 'https://192.168.1.1/', 'https://youtu.be@evil.test/x', 'https://notyoutube.com/', 'https://youtube.com.evil.test/', 'https://youtu.be:8080/', 'file:///etc/passwd', '', None, 'https://['):
+    try: assert phone.title_of(bad, log) == '', bad
+    except ValueError: raise AssertionError(bad)
+assert not opened
+assert phone.title_of('https://youtu.be/abc', log) == 'Slow Thunder | Official Trailer'
+assert phone.title_of('https://boxd.it/abc', log) == 'Salt & Road' and phone.title_of('https://boxd.it/gone', log) == ''
 print('ok')

@@ -7,7 +7,7 @@
 // tools/pack.sh puts seal.js, store.js and words.js in place of the next line.
 /* PARTS */
 const VERSION = "__VERSION__", SHELL = "shell-" + VERSION, PICTURES = "pictures", MOST = 400;
-const FILES = ["/", "/app.css", "/js/main.js", "/js/ui.js", "/js/line.js", "/js/seal.js", "/js/store.js", "/js/catalogue.js", "/js/news.js", "/js/words.js", "/js/setup.js", "/js/match.js", "/js/people.js", "/lib/jsqr.js",
+const FILES = ["/", "/app.css", "/js/main.js", "/js/ui.js", "/js/line.js", "/js/seal.js", "/js/store.js", "/js/catalogue.js", "/js/news.js", "/js/words.js", "/js/setup.js", "/js/match.js", "/js/people.js", "/js/links.js", "/lib/jsqr.js",
   "/fonts/figtree.woff2", "/fonts/figtree-ext.woff2", "/icons/splash.svg", "/icons/icon-192.png", "/manifest.webmanifest"];
 
 addEventListener("install", (e) => e.waitUntil((async () => {
