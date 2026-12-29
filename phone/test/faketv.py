@@ -155,7 +155,7 @@ for command in iter(sys.stdin.readline, ''):
     elif command.startswith('news'): coming(int(command.split()[1]))
     elif command == 'uninvite': phones.uninvite()
     elif command == 'unlink': phones.unlink(sorted(phones.data['phones'])[0])
-    elif command == 'drop': phones.line.sock.close()
+    elif command == 'drop' and phones.line: phones.line.sock.close()
     elif command == 'nothing': P['up'] = False
     elif command == 'add':
         entry = rows.load('for-you-watchlist'); entry['files'].append(movie(9)); rows.save('for-you-watchlist', entry)

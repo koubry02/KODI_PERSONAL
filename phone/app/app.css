@@ -432,6 +432,7 @@ a.line-item > svg:last-child { color: var(--faint); }
 /* ---- who's that ---- */
 .cast { flex: none; }
 .cast.away_ { display: none; }
+.faces .playing { flex: none; min-height: calc(100% - 178px); }
 .playing + .cast { margin-top: 26px; }
 .playing + .cast > h2 { margin: 0 24px 12px; } .playing + .cast .row { padding: 0 24px; scroll-padding: 24px; }
 /* a button centres what is in it: say where it starts */

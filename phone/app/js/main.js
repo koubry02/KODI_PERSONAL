@@ -390,7 +390,9 @@ function drawRemote() {
   ui.arrows.classList.toggle("asleep", tv !== "on");
   drawPads();
   // Only when the page is looked at: the TV is busy playing.
-  if (here === "remote") ui.who.show(play.t && !play.live && !play.trailer && tv === "on" ? play : null);
+  const known_ = play.t && play.id && !play.live && !play.trailer && tv === "on";
+  remote.scroll.classList.toggle("faces", !!known_);        // the room is there before the faces: nothing moves
+  if (here === "remote") ui.who.show(known_ ? play : null);
   ui.who.classList.toggle("away_", !!view || !play.t);
   if (!play.t) return;
   const art = play.w || play.p || "";
