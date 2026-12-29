@@ -1187,3 +1187,13 @@ WRONG shell: the name sheet is there
 + pkill workerd
 + true
 + sleep 2
++ tail -5 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/tv.log /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/wr.log
+==> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/tv.log <==
+
+==> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/wr.log <==
+[wrangler:info] GET /js/people.js 304 Not Modified (4230ms)
+[wrangler:info] GET /js/links.js 304 Not Modified (4227ms)
+[wrangler:info] GET /js/ui.js 304 Not Modified (3079ms)
+[wrangler:info] GET /icons/splash.svg 304 Not Modified (1773ms)
+[wrangler:info] GET /icons/icon-192.png 304 Not Modified (571ms)
++ cat /Users/runner/work/_temp/s/shots/log.txt
