@@ -12,7 +12,7 @@ jobs:
         env: { TOUCH_ONLY: "1" }
         run: |
           O="$RUNNER_TEMP/s"; mkdir -p "$O/shots"; cd "$O"; git init -q -b look-mac
-          back() { ps -Ao pid,ppid,%cpu,rss,etime,command -r | head -25 | cut -c1-150 > ps.txt; uptime >> ps.txt; git add -A; git -c user.name=bot -c user.email=bot@example.com commit -qm x; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-mac; }
+          back() { ps -Ao pid,ppid,%cpu,rss,etime,command -r | head -16 | sed 's#/[^ ]*/##' | cut -c1-110 > ps.txt; tail -20 /tmp/faketv/log.txt > tvlog.txt 2>/dev/null; cat $TMPDIR/tmp.*/wr.log 2>/dev/null | tail -30 > relay.txt; uptime >> ps.txt; git add -A; git -c user.name=bot -c user.email=bot@example.com commit -qm x; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-mac; }
           back > back.txt 2>&1
           (cd "$GITHUB_WORKSPACE"; sh -x phone/test/iphone/mac.sh "$O/shots" > "$O/out.txt" 2>&1; echo "done $?" > "$O/done.txt") &
           for i in $(seq 200); do sleep 15; back > back.txt 2>&1; [ -f done.txt ] && break; done; back
