@@ -382,7 +382,7 @@ a.line-item > svg:last-child { color: var(--faint); }
 .heat i { position: absolute; inset: 0; border-radius: 2px; background: #fff; transform: scaleX(.02); transform-origin: 0 50%; transition: transform .6s var(--ease); }
 .chips.moods { position: relative; top: auto; flex: none; margin: 4px 0 0; padding: 8px 16px 10px; gap: 6px; background: none; justify-content: safe center; touch-action: pan-x; }
 .moods button { height: 36px; padding: 0 13.5px; background: var(--fill); }
-.stack { position: relative; flex: 1; min-height: 0; margin: 2px 20px 0; --pull: 0; }
+.stack { position: relative; isolation: isolate; flex: 1; min-height: 0; margin: 2px 20px 0; --pull: 0; }
 .card { position: absolute; inset: 0; margin: auto; height: 100%; max-width: 100%; aspect-ratio: 2/3; max-height: 100%; border-radius: 28px; overflow: hidden; background: #1a1c22; box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 .5px rgba(255,255,255,.14); transition: transform .32s var(--ease), filter .3s; transform: translateY(calc((var(--at, 0) - min(var(--at, 0), 1) * var(--pull)) * 14px)) scale(calc(1 - (var(--at, 0) - min(var(--at, 0), 1) * var(--pull)) * .05)); filter: brightness(calc(1 - var(--at, 0) * .3)); touch-action: none; will-change: transform; }
 .card.held { transition: none; }
 .card img, .last img, .one_ img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

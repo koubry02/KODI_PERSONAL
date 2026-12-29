@@ -79,7 +79,7 @@ Does it stay at 0% or 77%? That is usually normal: see [If the install gets stuc
 
 ## The phone app
 
-![Four screens of the phone app: For You, a series, Search and the remote](docs/images/lune.jpg)
+![Four screens of the phone app: For You, Match, what plays with its cast, and the remote](docs/images/lune.jpg)
 
 A friend tells you about a series. Search it, tap the heart, and it is on the TV when you get home, even if the Xbox was off.
 
