@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4062  4000  41.2 130580   05:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 8099  4000  35.3 108436   01:42 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/PosterBoard.a
- 8120  4000  28.5   2152   01:26 (SafariWidgetExte)
- 8054  4000  25.3 145968   02:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4070  4000  21.7  47120   05:53 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4119  4000  20.9  36060   05:36 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
- 8118  4000  14.7   4212   01:26 (xpcproxy_sim)
- 8115  4000  12.9  36188   01:29 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/TVRemoteUISer
- 8109  4000  12.9   9836   01:36 (HealthMedication)
- 4072     1  12.1   8304   05:52 diagnosticd
- 4168  4000  11.2  35844   05:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
- 8095  4000   8.1  44380   01:44 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4075  4000   5.4  54740   05:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/securityd
- 3994     1   4.8  18708   06:00 SimMetalHost
- 4005  4000   4.3 300508   05:56 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
- 6:58  up 11 mins, 1 user, load averages: 640.20 341.42 162.03
+ 4062  4000  53.3 129544   07:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 4097  4000  36.3 103828   06:53 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
+ 8401  4000  27.0   3880   00:13 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app/Pl
+ 8390  4000  22.6   8388   00:18 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileCal.app
+ 4072     1  20.8   8304   07:04 diagnosticd
+ 8054  4000  17.6 137024   03:28 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 8406  4000  15.7   3464   00:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/PeopleViewSer
+ 8371  4000  15.1  17608   00:19 (RemindersWidgetE)
+ 8397  4000  13.8   5240   00:15 (MirroredWidgetEx)
+ 8400  4000  13.2   3856   00:13 (mlhostd)
+ 4070  4000  12.3  45856   07:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 8181  4000  10.3 113568   01:38 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileCal.app
+ 1959     1   4.7  53084   08:51 diskimagesiod
+ 4005  4000   3.5 358968   07:08 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
+ 4008  4000   3.1  35132   07:08 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
+ 6:59  up 12 mins, 1 user, load averages: 721.18 413.35 199.97
