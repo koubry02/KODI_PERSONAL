@@ -17,3 +17,20 @@
 + cd /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE
 + npm init -y
 + npm install --silent wrangler@4
+++ command -v xcodegen
+++ true
++ gen=
++ '[' -z '' ']'
++ curl -sSfL -o x.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
++ unzip -q x.zip -d xg
++ gen=/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/xg/xcodegen/bin/xcodegen
++ cd /Users/runner/work/Lune/Lune/phone/test/iphone/touch
++ mkdir -p build
++ /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/xg/xcodegen/bin/xcodegen generate --quiet
++ step 'building the taps'
+++ date +%H:%M:%S
++ echo '== 07:25:43 building the taps'
+== 07:25:43 building the taps
++ tail -30
+++ uname -m
++ limit 900 xcodebuild build-for-testing -quiet -project /Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.xcodeproj -scheme Touch -destination 'generic/platform=iOS Simulator' -derivedDataPath /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS=x86_64
