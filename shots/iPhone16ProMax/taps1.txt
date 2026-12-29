@@ -246,3 +246,47 @@ TOUCH the code has 98 letters
     t =   161.30s         Capturing element debug description
     t =   162.21s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
     t =   162.22s         Checking existence of `Any (First Match)`
+    t =   162.45s         Capturing element debug description
+    t =   163.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   163.20s         Checking existence of `Any (First Match)`
+    t =   163.34s         Capturing element debug description
+    t =   164.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   164.19s         Checking existence of `Any (First Match)`
+    t =   164.31s         Capturing element debug description
+    t =   165.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   165.20s         Checking existence of `Any (First Match)`
+    t =   165.38s         Capturing element debug description
+    t =   166.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   166.20s         Checking existence of `Any (First Match)`
+    t =   166.32s         Capturing element debug description
+    t =   167.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   167.20s         Checking existence of `Any (First Match)`
+    t =   167.38s         Capturing element debug description
+    t =   168.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   168.20s         Checking existence of `Any (First Match)`
+    t =   168.33s         Capturing element debug description
+    t =   169.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   169.20s         Checking existence of `Any (First Match)`
+    t =   169.34s         Capturing element debug description
+    t =   170.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   170.20s         Checking existence of `Any (First Match)`
+    t =   170.47s         Capturing element debug description
+    t =   171.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   171.20s         Checking existence of `Any (First Match)`
+    t =   171.30s         Capturing element debug description
+    t =   172.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   172.20s         Checking existence of `Any (First Match)`
+    t =   172.35s         Capturing element debug description
+    t =   173.21s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   173.21s         Checking existence of `Any (First Match)`
+    t =   173.35s         Capturing element debug description
+    t =   174.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   174.22s         Checking existence of `Any (First Match)`
+    t =   174.33s         Capturing element debug description
+    t =   175.20s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   175.20s         Checking existence of `Any (First Match)`
+    t =   175.33s         Capturing element debug description
+    t =   175.33s     Checking existence of `Any (First Match)`
+    t =   175.50s Collecting debug information to assist test failure triage
+    t =   175.50s     Requesting snapshot of accessibility hierarchy for app with pid 12399
+TOUCH WRONG shell: the name sheet is there
