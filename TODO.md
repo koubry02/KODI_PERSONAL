@@ -66,13 +66,32 @@ Made for one home today: Xbox Series X, 4K HDR10 TV without Dolby Vision, Atmos 
 - [ ] Three or four questions at setup, "Skip" on each, all of it in Options later. Today's choices are the defaults.
 - [ ] A home that is already set up keeps exactly what it has.
 
-## 6. The guide
+## 6. The phone puts Lune on the Xbox
+
+Now it is about 30 minutes of typing and menus with a controller. The phone app could do it when both are on the same Wi-Fi.
+
+What is in the way: a new Kodi answers nobody on the network. Remote control over HTTP is off, wants a password, and only a
+person at the TV can turn it on. So "by itself" starts after that one step.
+
+- [ ] The one step at the TV, with a picture: Settings > Services > Control > Allow remote control via HTTP, and a password.
+- [ ] The Android app finds the Kodi on the Wi-Fi, asks for that password, and does the rest: unknown sources, the address,
+      the zip, the add-ons one by one, the skin, the restarts, the link with this phone. It shows how far it is.
+- [ ] First find out what Kodi lets a phone do. It can change settings, press buttons and type; it has no "install this
+      zip" command, so the app would have to walk through Kodi's own menus. Try it on a clean Kodi, then on the Xbox.
+- [ ] An iPhone cannot do this from a web app (a secure page may not talk to a device at home). It keeps the guide in steps,
+      or a small helper on a computer does it.
+- [ ] After the install, turn the remote control off again unless somebody wants it: Lune's own phone app does not need it.
+- [ ] Never do anything to a Kodi that is in use without asking on the TV first.
+
+Done when: a clean Kodi has Lune after one switch at the TV and one tap on an Android phone.
+
+## 7. The guide
 
 - [ ] From nothing to a playing film, in plain steps with pictures. Each step says what you should see.
 - [ ] What you need and what it costs: Xbox, debrid (paid), Stremio or add-on addresses, Trakt, ratings key, Cloudflare (free, and its limits).
 - [ ] What to do when it goes wrong: no sources, no sound, the phone does not link, an update that fails.
 
-## 7. Safety
+## 8. Safety
 
 - [ ] Go back to the version before from the TV, when an update is bad.
 - [ ] Save and bring back the setup (accounts and settings) after a reset or on a second Xbox, locked with a code. Never in the repo.
