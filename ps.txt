@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4031  4000  32.5   4200   00:00 xpcproxy_sim com.apple.locationd
- 4041  4000  30.0   3996   00:00 xpcproxy_sim com.apple.rapportd
- 4043  4000  30.0   4168   00:00 xpcproxy_sim com.apple.configd_sim
- 4035  4000  30.0   4092   00:00 xpcproxy_sim com.apple.distnoted.xpc.daemon
- 4000     1  26.7  13672   00:03 launchd_sim launchd_bootstrap.plist
-  967   965  22.9  31456   02:49 provjobd294144168
- 4006  4000  18.8   6508   00:00 xpcproxy_sim com.apple.logd
- 4029  4000  18.7   3908   00:00 xpcproxy_sim com.apple.sharingd
- 4028  4000  18.7   4028   00:00 xpcproxy_sim com.apple.backboardd
- 4034  4000  15.2   3888   00:00 xpcproxy_sim com.apple.sleepd
- 4033  4000  14.8   3720   00:00 xpcproxy_sim com.apple.dasd
-  277     1  13.1 225720   04:03 mds_stores
- 4004  4000  12.9   4220   00:00 xpcproxy_sim com.apple.UserEventAgent-System
- 4023  4000  10.8   3956   00:00 xpcproxy_sim com.apple.identityservicesd
- 4024  4000  10.5   4076   00:00 xpcproxy_sim com.apple.syslogd
- 6:52  up 4 mins, 1 user, load averages: 22.47 27.46 14.60
+ 4062  4000  65.6 145264   01:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 4080  4000  52.0  46968   01:12 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
+ 4154  4000  51.8  89128   00:35 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4072     1  32.8   7712   01:14 diagnosticd
+ 4284  4283  25.8   5564   00:00 diskutil info disk2
+ 4061  4000  23.2  65240   01:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
+ 4037  4000  15.8  47084   01:18 CoreSimulatorBridge
+ 4136  4000  15.5  69152   00:49 assetsd
+ 4087  4000  12.5  26116   01:10 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanag
+ 4028  4000  11.3  69140   01:18 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+ 3990     1   7.8  33652   01:22 SimRenderServer
+ 3995     1   7.0  15432   01:22 SimMetalHost
+  232     1   5.6  10272   05:27 storagekitd
+  114     1   5.2   5564   05:32 diskarbitrationd
+ 3974  3964   3.7  16712   01:25 esbuild --service=0.28.2 --ping
+ 6:53  up 6 mins, 1 user, load averages: 270.33 98.30 42.26
