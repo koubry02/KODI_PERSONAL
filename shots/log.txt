@@ -1233,3 +1233,21 @@ phone/test/iphone/mac.sh: line 40: 12822 Terminated: 15          ( sleep 400; pk
 Detected file type 'PNG' from extension
 + mkdir -p /Users/runner/work/_temp/s/shots/iPhone16ProMax
 + xcrun simctl spawn 65F2734E-F540-4CD5-A8F9-9A3094228942 defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
++ xcrun simctl spawn 65F2734E-F540-4CD5-A8F9-9A3094228942 defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
++ test=taps
++ step taps
+++ date +%H:%M:%S
++ echo '== 07:06:09 taps'
+== 07:06:09 taps
++ fresh_tv
++ '[' '!' -f /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/tv ']'
+++ cat /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/tv
++ kill 3984
++ rm -rf /tmp/faketv/did.json /tmp/faketv/did.json.tmp /tmp/faketv/in /tmp/faketv/log.txt /tmp/faketv/rows /tmp/faketv/in
++ mkdir -p /tmp/faketv
++ mkfifo /tmp/faketv/in
++ exec
++ echo 14641
++ LUNE_ART=http://localhost:9001/
++ python3 /Users/runner/work/Lune/Lune/phone/test/iphone/../faketv.py http://localhost:8787 /tmp/faketv
++ sleep 4
