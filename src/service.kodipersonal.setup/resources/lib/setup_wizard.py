@@ -3,7 +3,10 @@
 
 Spec: docs/ai/SETUP_WIZARD.md. Replaces Arctic Fuse 3's own setup wizard.
 
-One list, one row per step, each with its status. Selecting a row runs that
+The first time it goes through the steps that matter, one page each: what it is
+for, what to do, and a code that opens the right page on the phone. After that
+(and from Options, Accounts) one list, one row per step, each with its status and
+whether it is needed at all. Selecting a row shows its page, then runs that
 step through the add-on's own flow (Jacktook's debrid and Trakt screens, TMDb
 Helper's Trakt screen, the YouTube add-on's sign-in) and comes back with the
 new status. Tokens, keys and links stay in the add-ons' own settings; logs only
@@ -169,13 +172,38 @@ def _run(builtin, start_timeout=12.0, finish_timeout=900.0, quiet_needed=3.0):
 
 # ---------------------------------------------------------------- steps
 
+# What the list says while a step is not done, by how much it matters.
+NEEDED, GOOD, OPTIONAL = 'To do', 'Recommended', 'Optional'
+
+
 class Step(object):
     key = ''
     label = ''
-    optional = False
+    need = GOOD
+    icon = ''
+    # Its page: one line on what it is for, what to do, the address for the
+    # phone, the word on the button.
+    why, lines, address, button = '', (), '', 'Continue'
+    phones = None       # phone.Phones, for the steps that are easier with one
 
     def __init__(self, log):
         self.log = log
+
+    def typed(self):
+        """How a long text gets onto the TV."""
+        return ('Open Lune on your phone: the text box shows there too, so you can paste.'
+                if self.phones is not None and self.phones.data['phones'] else
+                'Type it on the TV. With Lune on your phone you could paste it there.')
+
+    def steps(self):
+        return [line.replace('{typed}', self.typed()) for line in self.lines]
+
+    def ask(self, kicker=''):
+        """The page. True: do it now. False: later. None: B."""
+        from resources.lib import ui
+        pick = ui.guide(self.label, self.steps(), [self.button, 'Later'], kicker=kicker or self.need,
+                        text=self.why, icon=ui.icon(self.icon), address=self.address)
+        return None if pick < 0 else pick == 0
 
     def status(self):
         """Quick check from saved settings: (state, text). No network."""
@@ -189,8 +217,42 @@ class Step(object):
         raise NotImplementedError
 
 
+class PhoneStep(Step):
+    key, label, icon, need = 'phone', 'Your phone', 'phone', GOOD
+    why = 'Search and save titles from the sofa, use the phone as a remote, and paste long keys in the next steps.'
+    lines = ('Scan the code, or open [B]tv.koubry.eu.org[/B] on the phone.',
+             'iPhone: tap Share, then Add to Home Screen. Android: get the app from that page.',
+             'Open Lune on the phone. Then press the button below and scan the second code with it.')
+    button = 'Show the second code'
+
+    @property
+    def address(self):
+        from resources.lib import phone
+        return phone.address()
+
+    def status(self):
+        linked = len(self.phones.data['phones']) if self.phones is not None else 0
+        if linked:
+            return READY, '1 phone linked' if linked == 1 else '{} phones linked'.format(linked)
+        return TODO, 'Search, save titles and type on the TV from your phone'
+
+    def run(self):
+        from resources.lib import phone
+        if self.phones is None:
+            return
+        if self.phones.data['phones']:
+            phone.page(self.phones)
+        else:
+            phone.add_page(self.phones)
+
+
 class StremioStep(Step):
-    key, label = 'stremio', 'Sources (Stremio)'
+    key, label, icon, need = 'stremio', 'Stremio', 'sources', NEEDED
+    why = 'Films and series are found by the add-ons in your Stremio account, so Lune needs to log in to it.'
+    lines = ('No account yet? Make one at stremio.com and install an add-on that finds films, such as Torrentio.',
+             'Signed up with Google or Facebook? Use Forgot password on Stremio\u2019s login page once, to get a password.',
+             'Press the button and enter your email and password. {typed}')
+    address, button = 'https://www.stremio.com/', 'Log in'
 
     def status(self):
         if _addon(JACKTOOK) is None:
@@ -201,7 +263,7 @@ class StremioStep(Step):
             if addons:
                 return READY, '{} of {} add-ons on'.format(sum(a['on'] for a in addons), len(addons))
             return READY, 'Your Stremio add-ons' + (' (' + email + ')' if email else '')
-        return TODO, 'Log in to Stremio to use your add-ons, such as Torrentio'
+        return TODO, 'Finds your films and series, through add-ons such as Torrentio'
 
     def run(self):
         if _addon(JACKTOOK) is None:
@@ -245,47 +307,48 @@ class StremioStep(Step):
 
     def page(self):
         from resources.lib import ui
-        addons, focus = self._ask(), 0
-        if not addons:
-            addons = self._refresh()
-        while not xbmc.Monitor().abortRequested():
-            on = [a['key'] for a in addons if a['on']]
-            rows, acts = [], []
-            if len(on) < len(addons):
-                rows.append({'label': 'Turn all on', 'value': '{} of {} on'.format(len(on), len(addons))})
-                acts.append('all')
-            for addon in addons:
-                rows.append({'label': addon['name'], 'value': 'On' if addon['on'] else 'Off',
-                             'status': READY if addon['on'] else TODO, 'detail': addon['about']})
-                acts.append(addon)
-            rows.append({'label': 'Get them again from Stremio', 'detail': 'After you added or removed one there'})
-            acts.append('again')
-            pick = ui.select('Stremio add-ons', rows, preselect=min(focus, len(rows) - 1), subtitle=(
-                '' if len(on) <= self.ASKED_AT_ONCE else 'The first {} are asked for each film'.format(self.ASKED_AT_ONCE)))
-            if pick < 0:
-                return
-            act, focus = acts[pick], pick
-            if act == 'again':
-                addons = self._refresh()
-            elif act == 'all':
-                addons, focus = self._ask([]), 0
-                self.log('Setup: all Stremio add-ons on.')
-            else:
-                keys = [k for k in on if k != act['key']] if act['on'] else on + [act['key']]
-                if not keys:            # none would mean all of them
-                    xbmcgui.Dialog().notification('Stremio add-ons', 'At least one stays on',
-                                                  xbmcgui.NOTIFICATION_INFO, 3000, False)
-                    continue
-                every = len(keys) == len(addons)
-                had = acts[0] == 'all'
-                addons = self._ask([] if every else keys)
-                self.log('Setup: a Stremio add-on turned {}.'.format('off' if act['on'] else 'on'))
-                # The first row comes and goes; stay on the same add-on.
-                focus += (0 if every else 1) - (1 if had else 0)
+        self.addons = self._ask() or self._refresh()
+
+        def look():
+            on = sum(a['on'] for a in self.addons)
+            rows = [{'label': 'Turn all on', 'value': '{} of {}'.format(on, len(self.addons)), 'icon': ui.icon('check')}]
+            rows += [{'label': a['name'], 'value': 'On' if a['on'] else 'Off', 'toggle': True, 'detail': a['about'],
+                      'icon': ui.icon('sources')} for a in self.addons]
+            return rows + [{'label': 'Get them again from Stremio', 'detail': 'After you added or removed one there',
+                            'icon': ui.icon('sync')}]
+
+        def stay(pick):
+            if pick > len(self.addons):
+                return None
+            on = [a['key'] for a in self.addons if a['on']]
+            if pick == 0:
+                if len(on) < len(self.addons):
+                    self.addons = self._ask([]) or self.addons
+                    self.log('Setup: all Stremio add-ons on.')
+                return look()
+            act = self.addons[pick - 1]
+            keys = [k for k in on if k != act['key']] if act['on'] else on + [act['key']]
+            if not keys:                # none would mean all of them
+                xbmcgui.Dialog().notification('Stremio add-ons', 'At least one stays on',
+                                              xbmcgui.NOTIFICATION_INFO, 3000, False)
+                return look()
+            self.addons = self._ask([] if len(keys) == len(self.addons) else keys) or self.addons
+            self.log('Setup: a Stremio add-on turned {}.'.format('off' if act['on'] else 'on'))
+            return look()
+
+        while ui.select('Stremio add-ons', look(), stay=stay, hints=[('a', 'Change'), ('b', 'Back')], subtitle=(
+                'The first {} that are on are asked for each film'.format(self.ASKED_AT_ONCE)
+                if len(self.addons) > self.ASKED_AT_ONCE else '')) >= 0:
+            self.addons = self._refresh() or self.addons
 
 
 class DebridStep(Step):
-    key, label = 'debrid', 'Debrid'
+    key, label, icon, need = 'debrid', 'Debrid', 'cloud', GOOD
+    why = 'A paid service that streams the files your add-ons find, fast and without waiting. No debrid account? Choose Later.'
+    lines = ('Press the button and choose Real-Debrid, TorBox, AllDebrid or Premiumize.',
+             'The TV shows an address and a short code. Open the address on your phone and enter the code.',
+             'Your add-on needs the debrid key too. In Torrentio: Configure, choose your service, paste its key, install again.')
+    button = 'Choose a service'
 
     def _linked(self):
         return [d for d in DEBRID if _get(JACKTOOK, d[2])]
@@ -295,7 +358,7 @@ class DebridStep(Step):
             return ATTENTION, 'Still installing. Restart Kodi once.'
         linked = self._linked()
         if not linked:
-            return TODO, 'Link Real-Debrid or TorBox for instant sources and account checks'
+            return TODO, 'Streams what your add-ons find, fast. A paid account'
         return READY, ', '.join(d[0] for d in linked) + ' linked'
 
     def _test_one(self, name, token):
@@ -342,7 +405,12 @@ class DebridStep(Step):
 
 
 class TraktStep(Step):
-    key, label = 'trakt', 'Trakt'
+    key, label, icon, need = 'trakt', 'Trakt', 'sync', GOOD
+    why = 'Remembers what you watched and where you stopped, on the TV, your phone and other apps. Free.'
+    lines = ('No account yet? Make one at trakt.tv.',
+             'Press the button. The TV shows a code: enter it at [B]trakt.tv/activate[/B] and allow access.',
+             'A second code follows, enter it the same way. The first is for your lists and history, the second for your place in a film.')
+    address, button = 'https://trakt.tv/activate', 'Show the first code'
 
     def _tmdbh_linked(self):
         token = _json(_get(TMDBH_TRAKT, 'token').encode('utf-8')) or {}
@@ -357,7 +425,7 @@ class TraktStep(Step):
             user = _get(JACKTOOK, 'trakt_user')
             return READY, 'Linked' + (' as ' + user if user else '') + ' (lists and watch progress)'
         if not a and not b:
-            return TODO, 'Two short codes: lists and history, then watch progress'
+            return TODO, 'Remembers what you watched and where you stopped. Free'
         return ATTENTION, 'Lists and history linked' if a else 'Watch progress linked'
 
     def run(self):
@@ -374,14 +442,19 @@ class TraktStep(Step):
 class RatingsStep(Step):
     # MDBList has IMDb plus Rotten Tomatoes critics and audience. An OMDb key
     # from an earlier setup keeps working (no audience score).
-    key, label = 'ratings', 'Ratings (IMDb, Rotten Tomatoes)'
+    key, label, icon, need = 'ratings', 'Ratings', 'star', GOOD
+    why = 'IMDb and Rotten Tomatoes scores on films and series. They come from MDBList, with a free key.'
+    lines = ('Open [B]mdblist.com[/B] on your phone and sign in.',
+             'Go to Preferences, then API Access, and copy the key.',
+             'Press the button and enter the key. {typed}')
+    address, button = 'https://mdblist.com/preferences/', 'Enter the key'
 
     def status(self):
         if _get(SELF, 'mdblist_apikey'):
             return READY, 'MDBList key set'
         if _get(TMDBH, 'omdb_apikey'):
             return READY, 'OMDb key set. A free MDBList key adds audience scores'
-        return TODO, 'Free key: mdblist.com, Preferences, API'
+        return TODO, 'IMDb and Rotten Tomatoes scores. Free'
 
     def test(self):
         key = _get(SELF, 'mdblist_apikey')
@@ -401,7 +474,7 @@ class RatingsStep(Step):
         return ATTENTION, 'OMDb did not accept the key'
 
     def run(self):
-        key = xbmcgui.Dialog().input('MDBList key: free at mdblist.com, Preferences, API',
+        key = xbmcgui.Dialog().input('MDBList key',
                                      _get(SELF, 'mdblist_apikey')).strip()
         if key:
             _set(SELF, 'mdblist_apikey', key)
@@ -409,7 +482,31 @@ class RatingsStep(Step):
 
 
 class YouTubeStep(Step):
-    key, label = 'youtube', 'YouTube'
+    key, label, icon, need = 'youtube', 'YouTube', 'youtube', OPTIONAL
+    why = 'With YouTube Premium, use the YouTube app of the Xbox and skip this. Otherwise it takes about 10 minutes on a computer.'
+
+    def _page(self):
+        """Where the keys are pasted, on the home network."""
+        return 'http://{}:{}/youtube/api'.format(xbmc.getIPAddress() or xbmc.getInfoLabel('Network.IPAddress'),
+                                                 _get(YOUTUBE, 'kodion.http.port') or '50152')
+
+    def ask(self, kicker=''):
+        from resources.lib import tabs
+        if not self._keys_set() and tabs.switch_on(tabs.YOUTUBE_SLOT) and \
+                _get(YOUTUBE, 'kodion.http.listen') in ('', '127.0.0.1'):
+            _set(YOUTUBE, 'kodion.http.listen', '0.0.0.0')      # so that the phone reaches the page
+        if self._keys_set():
+            self.address, self.button = '', 'Sign in'
+            self.lines = ('The keys are set.', 'Press the button. The TV shows a code: enter it at [B]google.com/device[/B].')
+        else:
+            self.address, self.button = self._page(), 'The keys are pasted'
+            self.lines = (
+                'At [B]console.cloud.google.com[/B] make a project and turn on YouTube Data API v3 in its library.',
+                'Set up the consent screen as External and publish it. If it stays in testing, YouTube signs you out after a week.',
+                'Under Credentials create an API key, then an OAuth client ID of the type TVs and Limited Input devices.',
+                'On the same Wi-Fi open [B]{}[/B] and paste the key, the client ID and the secret.'.format(
+                    self._page().partition('://')[2]))
+        return super(YouTubeStep, self).ask(kicker)
 
     def _keys_set(self):
         names = ('youtube.api.key', 'youtube.api.id', 'youtube.api.secret')
@@ -438,7 +535,7 @@ class YouTubeStep(Step):
         if not _installed(YOUTUBE):
             return ATTENTION, 'Still installing. Restart Kodi once.'
         if not self._signed_in() and not self._keys_set():
-            return TODO, 'Sign in to get the YouTube tab (free Google keys first)'
+            return TODO, 'A YouTube tab. Needs your own free Google keys'
         if not self._signed_in():
             return TODO, 'Keys set. Sign in to get the YouTube tab'
         return READY, 'Signed in'
@@ -448,22 +545,18 @@ class YouTubeStep(Step):
         if not tabs.switch_on(tabs.YOUTUBE_SLOT) or _addon(YOUTUBE) is None:
             return
         if not self._keys_set():
-            ip = xbmc.getInfoLabel('Network.IPAddress')
-            port = _get(YOUTUBE, 'kodion.http.port') or '50152'
-            # Let the phone reach the add-on's key page on the home network.
-            if _get(YOUTUBE, 'kodion.http.listen') in ('', '127.0.0.1'):
-                _set(YOUTUBE, 'kodion.http.listen', '0.0.0.0')
-            xbmcgui.Dialog().ok(
-                'YouTube keys',
-                'Create an API key, client ID and secret in Google Cloud (YouTube Data API v3). '
-                'Then on your phone, on the same Wi-Fi, open:[CR][B]http://{}:{}/youtube/api[/B][CR]'
-                'and paste them there. Press OK when done.'.format(ip, port))
+            xbmcgui.Dialog().notification('YouTube', 'The keys are not there yet', xbmcgui.NOTIFICATION_INFO, 4000, False)
         if self._keys_set() and not self._signed_in():
             _run('RunPlugin(plugin://{}/sign/in/)'.format(YOUTUBE))
 
 
 class LiveTVStep(Step):
-    key, label = 'livetv', 'Live TV'
+    key, label, icon, need = 'livetv', 'Live TV', 'antenna', OPTIONAL
+    why = 'Your own TV channels, with a guide. You need a playlist link from your TV provider.'
+    lines = ('Find your playlist link (M3U). Providers send it by email or show it in your account. It starts with http.',
+             'A guide link (XMLTV) adds what is on now and next. You can leave it empty.',
+             'Press the button and enter the links. {typed}')
+    button = 'Enter the links'
 
     def _path(self):
         return xbmcvfs.translatePath(
@@ -508,7 +601,7 @@ class LiveTVStep(Step):
             return ATTENTION, 'Still installing. Restart Kodi once.'
         values = self._read()
         if not values.get('m3uUrl') and not values.get('m3uPath'):
-            return TODO, 'Add your playlist (M3U) link to get the Live TV tab'
+            return TODO, 'Your own channels, from a playlist link'
         return READY, 'Playlist set' + (', guide set' if values.get('epgUrl') else ', no guide')
 
     def test(self):
@@ -572,14 +665,18 @@ class LiveTVStep(Step):
 
 
 class SubtitlesStep(Step):
-    key, label, optional = 'subtitles', 'Subtitles', True
+    key, label, icon, need = 'subtitles', 'Subtitles', 'subs', OPTIONAL
+    why = 'Subtitles work already. With a free OpenSubtitles account Lune finds more of them.'
+    lines = ('Make an account at [B]opensubtitles.com[/B].',
+             'Press the button and enter your user name and password. {typed}')
+    address, button = 'https://www.opensubtitles.com/', 'Enter the account'
 
     def status(self):
         if _addon(A4K) is None:
             return ATTENTION, 'Still installing. Restart Kodi once.'
         if _get(A4K, 'opensubtitles.username'):
             return READY, 'French, English, Arabic; OpenSubtitles account set'
-        return READY, 'French, English, Arabic. Optional: OpenSubtitles account for more results'
+        return READY, 'French, English and Arabic. An OpenSubtitles account is optional'
 
     def run(self):
         if _addon(A4K) is None:
@@ -597,17 +694,19 @@ class SubtitlesStep(Step):
             self.log('Setup: OpenSubtitles account set.')
 
 
-STEPS = (StremioStep, DebridStep, TraktStep, RatingsStep, YouTubeStep, LiveTVStep, SubtitlesStep)
+STEPS = (PhoneStep, StremioStep, DebridStep, TraktStep, RatingsStep, SubtitlesStep, LiveTVStep, YouTubeStep)
 
 
 # ---------------------------------------------------------------- page
 
 class SetupPage(object):
-    def __init__(self, addon, log, media_dir):
+    def __init__(self, addon, log, media_dir, phones=None):
         self.addon = addon
         self.log = log
         self.media = media_dir
-        self.steps = [cls(log) for cls in STEPS]
+        self.steps = [cls(log) for cls in STEPS if cls is not PhoneStep or phones is not None]
+        for step in self.steps:
+            step.phones = phones
         self.results = {}
 
     def _icon(self, state):
@@ -645,18 +744,50 @@ class SetupPage(object):
         xbmcgui.Dialog().notification('Accounts', summary, xbmcgui.NOTIFICATION_INFO, 5000)
         self.log('Setup test summary: ' + summary)
 
-    def show(self):
-        """The one setup page. Returns when the user picks Done or goes back."""
+    def first(self):
+        """The first time: the steps that matter, one after the other. B leaves
+        for the list, where everything can still be done."""
         from resources.lib import ui
+        steps = [s for s in self.steps if s.need != OPTIONAL and self._status(s)[0] != READY]
+        if ui.guide('Welcome to Lune', (
+                'A few accounts to link, about ten minutes. Keep your phone next to you.',
+                'Each page says if you need it. Choose Later for anything you want to skip.',
+                'Live TV and YouTube are optional and come at the end.'), ['Start', 'Not now'],
+                icon=ui.icon('moon'), marks=[ui.icon(x) for x in ('phone', 'check', 'antenna')]) != 0:
+            return
+        for n, step in enumerate(steps, 1):
+            if xbmc.Monitor().abortRequested():
+                return
+            go = step.ask('{} of {}   \u00b7   {}'.format(n, len(steps), 'Needed' if step.need == NEEDED else step.need))
+            if go is None or ui.CLOSED_OUTSIDE:
+                return
+            if go:
+                self._do(step)
+
+    def _do(self, step):
+        self.results.pop(step.key, None)
+        try:
+            step.run()
+            self.results[step.key] = step.test()
+        except Exception as exc:
+            self.log('Setup: {} failed: {}'.format(step.key, exc), xbmc.LOGERROR)
+            self.results[step.key] = (ATTENTION, 'Something went wrong; try again')
+
+    def show(self):
+        """The list. Returns when the user picks Done or goes back."""
+        from resources.lib import ui
+        if self.addon.getSetting('setup_done') != 'true':
+            self.addon.setSetting('setup_done', 'true')     # by itself only once
+            self.first()
         focus = 0
         while not xbmc.Monitor().abortRequested():
             rows = []
             for step in self.steps:
                 state, text = self._status(step)
-                rows.append({'label': step.label, 'line': text, 'value': STATE_WORD[state],
-                             'status': state, 'detail': text})
-            rows.append({'label': 'Test everything', 'icon': 'kp/status_ready.png'})
-            rows.append({'label': 'Done'})
+                rows.append({'label': step.label, 'line': text, 'value': step.need if state == TODO else STATE_WORD[state],
+                             'status': state, 'detail': text if state == ATTENTION else step.why, 'icon': ui.icon(step.icon)})
+            rows.append({'label': 'Test everything', 'icon': ui.icon('test')})
+            rows.append({'label': 'Done', 'icon': ui.icon('check')})
             pick = ui.select('Accounts', rows, preselect=focus)
             focus = max(pick, 0)
             if pick < 0 or pick == len(self.steps) + 1:
@@ -665,14 +796,10 @@ class SetupPage(object):
                 self.test_all()
                 continue
             step = self.steps[pick]
-            self.results.pop(step.key, None)
-            try:
-                step.run()
-                self.results[step.key] = step.test()
-            except Exception as exc:
-                self.log('Setup: {} failed: {}'.format(step.key, exc), xbmc.LOGERROR)
-                self.results[step.key] = (ATTENTION, 'Something went wrong; try again')
-        self.addon.setSetting('setup_done', 'true')
+            if self._status(step)[0] == TODO or step.key == 'subtitles':
+                if not step.ask():
+                    continue
+            self._do(step)
 
 
 class SetupWizard(object):
@@ -684,6 +811,7 @@ class SetupWizard(object):
         self.addon = addon
         self.log = log
         self.media = media_dir
+        self.phones = None              # phone.Phones, set by service.py
         self.pending = addon.getSetting('setup_done') != 'true'
         self.born = time.time()
         self.requested = False
@@ -723,6 +851,6 @@ class SetupWizard(object):
         if self.pending and self._ready():
             self.pending = False
             self.requested = False
-            SetupPage(self.addon, self.log, self.media).show()
+            SetupPage(self.addon, self.log, self.media, self.phones).show()
             return True   # accounts may have changed: the tabs follow
         return False

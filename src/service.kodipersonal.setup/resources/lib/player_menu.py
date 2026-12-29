@@ -30,11 +30,11 @@ AFTER_EPISODE = 30          # seconds; the end of the episode is dealt with by t
 BETWEEN_EPISODES = 300      # seconds without a video before the timer is dropped
 # The sources add-on's next-episode card (its window file name).
 NEXT_CARD = 'playing_next.xml'
-_IC = 'special://skin/extras/icons/{}.png'
-ICONS = {'source': _IC.format('bars-staggered'), 'subtitles': _IC.format('closed-captioning'),
-         'audio': _IC.format('volume'), 'stopafter': _IC.format('circle-stop'),
+_IC = 'kp/i/{}.png'
+ICONS = {'source': _IC.format('sources'), 'subtitles': _IC.format('subs'),
+         'audio': _IC.format('sound'), 'stopafter': _IC.format('stop'),
          'sleep': _IC.format('moon'), 'listen': _IC.format('headphones'),
-         'screenoff': _IC.format('eye-slash'), 'picture': _IC.format('display'),
+         'screenoff': _IC.format('screenoff'), 'picture': _IC.format('picture'),
          'stream': _IC.format('film')}
 
 
@@ -115,7 +115,7 @@ class PlayerMenu(object):
         entries.append(('stream', 'Picture and sound', ''))
         entries.append(('picture', 'Picture settings', ''))
         from resources.lib import ui
-        rows = [{'label': label, 'value': label2, 'icon': ICONS.get(key, '')}
+        rows = [{'label': label, 'value': label2, 'icon': ICONS.get(key, ''), 'toggle': key in ('stopafter', 'listen')}
                 for key, label, label2 in entries]
         choice = ui.select('Playback', rows, subtitle=now['show'] or now['title'], layout='side', away=True,
                            hints=[('a', 'Select'), ('b', 'Back')])
@@ -215,9 +215,9 @@ class PlayerMenu(object):
         rows, todo = [], []
         delay = _info('Player.SubtitleDelay' if subs else 'Player.AudioDelay')
         if subs:
-            rows.append({'label': 'Look', 'icon': _IC.format('font')})
+            rows.append({'label': 'Look', 'icon': _IC.format('letters')})
             todo.append(('look', None))
-            rows.append({'label': 'Search online', 'icon': _IC.format('magnifying-glass')})
+            rows.append({'label': 'Search online', 'icon': _IC.format('search')})
             todo.append(('search', None))
         else:
             rows.append({'label': 'All audio settings', 'icon': _IC.format('sliders')})
@@ -275,13 +275,13 @@ class PlayerMenu(object):
         track = have.get('currentaudiostream') or {}
         # A Dolby or DTS sound that goes out untouched is unpacked by the soundbar.
         straight = _info('Player.Process(audiodecoder)').startswith('pt-')
-        rows.append({'label': 'Audio', 'icon': _IC.format('volume'), 'line': '  \u00b7  '.join(
+        rows.append({'label': 'Audio', 'icon': _IC.format('sound'), 'line': '  \u00b7  '.join(
             x for x in (self._sound(track), self._language(track) if track else '') if x) or 'None'})
         if track:
             rows.append({'label': 'Audio output', 'icon': _IC.format('headphones'),
                          'line': 'Original sound' if straight
                          else 'Unpacked by the console'})
-        rows.append({'label': 'Subtitles', 'icon': _IC.format('closed-captioning'),
+        rows.append({'label': 'Subtitles', 'icon': _IC.format('subs'),
                      'line': self._current(have, 'subtitle')})
         end, left = _info('Player.FinishTime'), _info('Player.TimeRemaining')
         if end:

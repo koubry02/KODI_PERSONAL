@@ -103,7 +103,12 @@ def _close_after_glow(window):
 
 
 def status_icon(state):
-    return 'kp/status_{}.png'.format(state) if state else ''
+    return {'ready': 'kp/i/check.png', 'attention': 'kp/status_attention.png'}.get(state, '')
+
+
+def icon(name):
+    """One of ours (_tools/draw_icons.py), the same hand as in the phone app."""
+    return 'kp/i/{}.png'.format(name)
 
 
 def _hints(window, hints):
@@ -128,25 +133,54 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
                 self.setProperty(key, spec[key])
         _hints(self, spec.get('hints') or [('a', 'Select'), ('b', 'Back')])
         cid = 200 if spec.get('layout') == 'side' else 100
+        if cid == 200:              # the sheet is as high as its rows need
+            high = min(1016, 294 + 90 * len(spec['rows']))
+            for part in (211, 212):
+                self.getControl(part).setHeight(high)
+            self.getControl(213).setPosition(0, high - 1016)
         self.list = self.getControl(cid)
-        items = []
-        for row in spec['rows']:
-            item = xbmcgui.ListItem(row.get('label', ''), row.get('line', ''), offscreen=True)
-            state = row.get('status', '')
-            item.setProperties({'icon': row.get('icon') or status_icon(state),
-                                'value': row.get('value', ''), 'status': state,
-                                'detail': row.get('detail', '')})
-            items.append(item)
+        self.fill(spec.get('preselect', 0))
+
+    @staticmethod
+    def _show(item, row):
+        item.setLabel(row.get('label', ''))
+        item.setLabel2(row.get('line', ''))
+        state, value = row.get('status', ''), row.get('value', '')
+        item.setProperties({'icon': row.get('icon') or status_icon(state), 'value': value, 'status': state,
+                            'switch': value.lower() if row.get('toggle') else '', 'detail': row.get('detail', '')})
+        return item
+
+    def fill(self, spot):
+        rows = self.spec['rows']
+        items = [self._show(xbmcgui.ListItem(offscreen=True), row) for row in rows]
+        if any(item.getProperty('icon') for item in items):     # the words stay in one line
+            for item in items:
+                if not item.getProperty('icon'):
+                    item.setProperty('icon', icon('blank'))
         self.list.reset()
         self.list.addItems(items)
-        if spec.get('preselect'):
-            self.list.selectItem(max(0, min(spec.get('preselect', 0), len(spec['rows']) - 1)))
+        if spot:
+            self.list.selectItem(max(0, min(spot, len(rows) - 1)))
         self.setFocus(self.list)
 
     def onClick(self, control_id):
-        if control_id in (100, 200):
-            self.choice = self.list.getSelectedPosition()
+        if control_id not in (100, 200):
+            return
+        pick, stay = self.list.getSelectedPosition(), self.spec.get('stay')
+        rows = stay(pick) if stay else None
+        if rows is None:
+            self.choice = pick
             _close_after_glow(self)
+            return
+        # A switch moves where it is; the menu stays open (it used to close and
+        # open again for every one).
+        same, self.spec['rows'] = len(rows) == len(self.spec['rows']), rows
+        if same:
+            for n, row in enumerate(rows):
+                if self._show(self.list.getListItem(n), row).getProperty('icon') == '':
+                    self.list.getListItem(n).setProperty('icon', icon('blank'))
+        else:
+            self.fill(pick)
 
     def onAction(self, action):
         self.presses += 1
@@ -163,12 +197,14 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
                 self.setFocus(self.list)
 
 
-def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glow='', away=False):
-    """rows: [{'label', 'line', 'value', 'status' ('ready'|'todo'|'attention'),
-    'detail', 'icon'}]. Returns the index picked, or -1."""
+def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glow='', away=False, stay=None):
+    """rows: [{'label', 'line', 'value', 'toggle' (On and Off as a
+    switch), 'status' ('ready'|'todo'|'attention'), 'detail', 'icon'}]. Returns the index
+    picked, or -1. STAY(index): does it with the menu open and returns the rows as
+    they are now, or None to close with this index."""
     window = _ListWindow('kp_list.xml', ADDON_PATH, 'Default', '1080i', spec={
         'title': title, 'subtitle': subtitle, 'rows': rows, 'preselect': preselect,
-        'layout': layout, 'hints': hints, 'glow': glow})
+        'layout': layout, 'hints': hints, 'glow': glow, 'stay': stay})
     run_modal(window, away)
     choice = window.choice
     del window
@@ -176,6 +212,8 @@ def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glo
 
 
 class _CardWindow(xbmcgui.WindowXMLDialog):
+    KEYS = ('kicker', 'title', 'meta', 'text', 'poster', 'fanart', 'glow')
+
     def __init__(self, *args, **kwargs):
         self.spec = kwargs.pop('spec')
         self.choice = -1
@@ -183,7 +221,7 @@ class _CardWindow(xbmcgui.WindowXMLDialog):
 
     def onInit(self):
         spec = self.spec
-        for key in ('kicker', 'title', 'meta', 'text', 'poster', 'fanart', 'glow'):
+        for key in self.KEYS:
             self.setProperty(key, spec.get(key) or '')
         buttons = spec.get('buttons') or []
         for i in range(3):
@@ -203,11 +241,49 @@ class _CardWindow(xbmcgui.WindowXMLDialog):
             _close_after_glow(self)
 
 
+class _GuideWindow(_CardWindow):
+    KEYS = ('kicker', 'title', 'text', 'icon', 'code', 'code_text', 'code_place',
+            'line1', 'line2', 'line3', 'line4', 'line5', 'mark1', 'mark2', 'mark3', 'mark4', 'mark5')
+
+
 def card(title, buttons, kicker='', meta='', text='', poster='', fanart='', glow='', hints=None, until=None):
     window = _CardWindow('kp_card.xml', ADDON_PATH, 'Default', '1080i', spec={
         'title': title, 'buttons': buttons, 'kicker': kicker, 'meta': meta, 'text': text,
         'poster': poster, 'fanart': fanart, 'glow': glow, 'hints': hints})
     run_modal(window, until=until)
+    choice = window.choice
+    del window
+    return choice
+
+
+def guide(title, lines, buttons, kicker='', text='', icon='', address='', marks=()):
+    """A step of the setup: LINES with a number (or the pictures MARKS), BUTTONS, and the web ADDRESS as a code
+    for the phone. Returns the button index or -1."""
+    import os
+    import time
+    import xbmcvfs
+    from resources.lib import files as disk, qr
+    spec = dict({'title': title, 'kicker': kicker, 'text': text, 'icon': icon, 'buttons': buttons},
+                **{'line{}'.format(n): x for n, x in enumerate(lines[:5], 1)})
+    spec.update({'mark{}'.format(n): x for n, x in enumerate(marks, 1)})
+    picture = ''
+    if address:
+        picture = os.path.join(xbmcvfs.translatePath(xbmcaddon.Addon(
+            'service.kodipersonal.setup').getAddonInfo('profile')), 'page_{}.png'.format(int(time.time())))
+        try:
+            disk.write(picture, qr.png(address, 440, 440, share=72))
+            spec.update(code=picture, code_text='Scan it with your phone', code_place=address.partition('://')[2].rstrip('/'))
+        except Exception:           # the address is in the lines too
+            picture = ''
+    window = _GuideWindow('kp_guide.xml', ADDON_PATH, 'Default', '1080i', spec=spec)
+    try:
+        run_modal(window)
+    finally:
+        if picture:
+            try:
+                os.remove(picture)
+            except OSError:
+                pass
     choice = window.choice
     del window
     return choice

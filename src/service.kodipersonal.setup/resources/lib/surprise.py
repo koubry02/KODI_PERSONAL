@@ -50,8 +50,8 @@ class Surprise(object):
         kinds = [('movie', 'A movie'), ('tv', 'A series')]
         from resources.lib import ui
         pick = ui.select('Surprise me', [
-            {'label': 'A movie', 'icon': 'special://skin/extras/icons/film.png'},
-            {'label': 'A series', 'icon': 'special://skin/extras/icons/tv.png'},
+            {'label': 'A movie', 'icon': 'kp/i/film.png'},
+            {'label': 'A series', 'icon': 'kp/i/tv.png'},
         ], layout='side')
         if pick < 0:
             return

@@ -12,7 +12,7 @@ OUT = os.path.join(HERE, '..', '..', 'src', 'service.kodipersonal.setup',
 
 TOKENS = {
     'bg': 'FF000000',             # page background, black like Home (glow on top)
-    'scrim': 'FF0F0F12',          # behind the side panel over video
+    'scrim': 'FF141418',          # the floating sheet over a page or a film
     'panel': '14FFFFFF',          # detail panel and unfocused rows
     'focus_fill': '24FFFFFF',     # focused row fill
     'focus_line': 'EBFFFFFF',     # focused row outline
@@ -24,7 +24,7 @@ TOKENS = {
     'font_body': 'font_main', 'font_small': 'font_mini',
     'margin': 80,                 # the same as Home and Kodi's own pages
     # Selected = a white line and a soft light, never a white block (2026-12-23).
-    'focus': '<texturefocus border="24">kp/focus.png</texturefocus>',
+    'focus': '<texturefocus border="28">kp/soft_focus.png</texturefocus>',
 }
 
 
@@ -59,31 +59,34 @@ def hints_group(top=990, left=None):
 
 
 def row_layout(width, focused, high):
+    """One line of a menu, a soft container of its own (2026-12-29: the menus of
+    Apple TV and Google Maps, still never a white block). The chosen one is
+    lighter, with a line around it."""
     t = TOKENS
-    box = ''
+    box = '''
+                <control type="image"><width>{w}</width><height>{high}</height>
+                    <texture border="28" colordiffuse="{fill}">kp/soft.png</texture></control>'''.format(
+        w=width, high=high, fill='33FFFFFF' if focused else '0EFFFFFF')
     if focused:
-        box = '''
+        box += '''
                 <control type="image"><width>{w}</width><height>{high}</height>
-                    <texture border="24" colordiffuse="{focus_fill}">kp/round.png</texture></control>
-                <control type="image"><width>{w}</width><height>{high}</height>
-                    <texture border="24" colordiffuse="{focus_line}">kp/round_line.png</texture></control>'''.format(w=width, high=high, **t)
+                    <texture border="28" colordiffuse="{focus_line}">kp/soft_line.png</texture></control>'''.format(w=width, high=high, **t)
     return '''{box}
-                <control type="image"><left>28</left><top>{y1}</top><width>44</width><height>44</height>
-                    <texture>$INFO[ListItem.Property(icon)]</texture>
-                    <visible>String.StartsWith(ListItem.Property(icon),kp)</visible></control>
-                <control type="image"><left>{x2}</left><top>{y2}</top><width>{big}</width><height>{big}</height>
-                    <texture colordiffuse="E6FFFFFF">$INFO[ListItem.Property(icon)]</texture>
-                    <visible>!String.IsEmpty(ListItem.Property(icon)) + !String.StartsWith(ListItem.Property(icon),kp)</visible></control>
+                <control type="image"><left>30</left><top>{y}</top><width>42</width><height>42</height>
+                    <texture{tone}>$INFO[ListItem.Property(icon)]</texture></control>
+                <control type="image"><right>28</right><top>{ys}</top><width>72</width><height>42</height>
+                    <texture>$INFO[ListItem.Property(switch),kp/switch_,.png]</texture>
+                    <visible>!String.IsEmpty(ListItem.Property(switch))</visible></control>
 {texts}{values}'''.format(
-        box=box, texts=row_texts(width, focused, high), y1=(high - 44) // 2,
-        big=min(64, high - 28), x2=50 - min(64, high - 28) // 2, y2=(high - min(64, high - 28)) // 2,
-        values=value_labels('ListItem', 'right', 28, 0, 360, high), **t)
+        box=box, texts=row_texts(width, focused, high), y=(high - 42) // 2, ys=(high - 42) // 2,
+        tone='' if focused else ' colordiffuse="CCFFFFFF"',
+        values=value_labels('ListItem', 'right', 30, 0, 360, high))
 
 
 def row_texts(width, focused, high):
     # Next to the icon, or from the edge of the row when it has none.
     out = []
-    for left, cond in ((96, '!String.IsEmpty(ListItem.Property(icon))'), (32, 'String.IsEmpty(ListItem.Property(icon))')):
+    for left, cond in ((100, '!String.IsEmpty(ListItem.Property(icon))'), (34, 'String.IsEmpty(ListItem.Property(icon))')):
         lw = width - left - (300 if width > 900 else 40)
         out.append('''
                 <control type="group"><visible>{cond}</visible>
@@ -112,7 +115,7 @@ def value_labels(src, align, x, y, w, h):
                 <control type="label"><{a}>{x}</{a}><top>{y}</top><width>{w}</width><height>{h}</height>
                     <align>{align}</align><aligny>center</aligny><font>{font}</font>
                     <textcolor>{c}</textcolor><label>$INFO[{s}.Property(value)]</label>
-                    <visible>{cond}</visible></control>'''.format(
+                    <visible>{cond} + String.IsEmpty({s}.Property(switch))</visible></control>'''.format(
             a='right' if align == 'right' else 'left', x=x, y=y, w=w, h=h, align=align,
             font=TOKENS['font_body'], c=colour, s=src, cond=cond))
     return ''.join(out)
@@ -188,8 +191,10 @@ def list_window():
                 <left>1290</left><top>230</top>
                 <visible>!String.IsEmpty(Container(100).ListItem.Property(detail))</visible>
                 <control type="image"><width>550</width><height>720</height>
-                    <texture border="24" colordiffuse="{panel}">kp/round.png</texture></control>
-                <control type="image"><left>40</left><top>40</top><width>72</width><height>72</height>
+                    <texture border="48" colordiffuse="{panel}">kp/sheet.png</texture></control>
+                <control type="image"><width>550</width><height>720</height>
+                    <texture border="48" colordiffuse="1FFFFFFF">kp/sheet_line.png</texture></control>
+                <control type="image"><left>40</left><top>44</top><width>64</width><height>64</height>
                     <texture>$INFO[Container(100).ListItem.Property(icon)]</texture></control>
                 <control type="label"><left>40</left><top>130</top><width>460</width><height>50</height>
                     <font>{font_row}</font><textcolor>{text}</textcolor>
@@ -201,11 +206,18 @@ def list_window():
             </control>
             {hints}
         </control>
-        <!-- side panel over what is playing: playback menu -->
+        <!-- a floating sheet over what is there: Options, More, the playback menu -->
+        <control type="image"><width>1920</width><height>1080</height>
+            <texture colordiffuse="66000000">kp/white.png</texture>
+            <visible>String.IsEqual(Window.Property(layout),side)</visible></control>
         <control type="group">
             <visible>String.IsEqual(Window.Property(layout),side)</visible>
-            <control type="image"><left>1180</left><width>740</width><height>1080</height>
-                <texture colordiffuse="{scrim}">kp/white.png</texture></control>
+            <animation effect="slide" start="80,0" end="0,0" time="220" tween="cubic" easing="out">WindowOpen</animation>
+            <animation effect="slide" start="0,0" end="50,0" time="90">WindowClose</animation>
+            <control type="image" id="211"><left>1184</left><top>32</top><width>704</width><height>1016</height>
+                <texture border="48" colordiffuse="{scrim}">kp/sheet.png</texture></control>
+            <control type="image" id="212"><left>1184</left><top>32</top><width>704</width><height>1016</height>
+                <texture border="48" colordiffuse="24FFFFFF">kp/sheet_line.png</texture></control>
             <control type="label"><left>1240</left><top>80</top><width>620</width><height>80</height>
                 <font>{font_title}</font><textcolor>{text}</textcolor>
                 <label>$INFO[Window.Property(title)]</label></control>
@@ -213,15 +225,98 @@ def list_window():
                 <font>{font_body}</font><textcolor>{text2}</textcolor>
                 <label>$INFO[Window.Property(subtitle)]</label></control>
             {side_list}
-            {side_hints}
+            <control type="group" id="213">{side_hints}</control>
         </control>
     </controls>
 </window>
 '''.format(full_list=list_control(100, m, 230, 1180, 740, 90, ''),
-           side_list=list_control(200, 1240, 230, 600, 740, 76, t['scrim']),
-           side_hints=hints_group(1000, 1240),
+           side_list=list_control(200, 1220, 222, 632, 748, 82, t['scrim']),
+           side_hints=hints_group(984, 1244),
            hints=hints_group(), m=m,
            detail_values=value_labels('Container(100).ListItem', 'left', 40, 180, 460, 40), **t)
+
+
+def guide_window():
+    """One step of the first setup: what it is for, what to do, and a code that
+    opens the right page on the phone (setup_wizard.py)."""
+    t = TOKENS
+    m = t['margin']
+    lines = []
+    for i in range(1, 6):
+        lines.append('''
+            <control type="group"><top>{y}</top><visible>!String.IsEmpty(Window.Property(line{i}))</visible>
+                <control type="image"><width>52</width><height>52</height><texture colordiffuse="24FFFFFF">kp/circle.png</texture></control>
+                <control type="label"><width>52</width><height>52</height><align>center</align><aligny>center</aligny>
+                    <font>{font_row}</font><textcolor>{text}</textcolor><label>$NUMBER[{i}]</label>
+                    <visible>String.IsEmpty(Window.Property(mark{i}))</visible></control>
+                <control type="image"><left>10</left><top>10</top><width>32</width><height>32</height>
+                    <texture>$INFO[Window.Property(mark{i})]</texture></control>
+                <control type="textbox"><left>82</left><top>6</top><width>950</width><height>84</height>
+                    <font>{font_body}</font><textcolor>E6FFFFFF</textcolor><label>$INFO[Window.Property(line{i})]</label></control>
+            </control>'''.format(i=i, y=(i - 1) * 98, **t))
+    buttons = []
+    for i in range(3):
+        buttons.append('''
+                <control type="button" id="{bid}">
+                    <width>380</width><height>78</height>
+                    <font>{font_row}</font><textcolor>{text}</textcolor>
+                    <align>center</align><aligny>center</aligny>
+                    <texturefocus border="28">kp/soft_focus.png</texturefocus><focusedcolor>{text}</focusedcolor>
+                    <texturenofocus border="28" colordiffuse="1FFFFFFF">kp/soft.png</texturenofocus>
+                    <label>$INFO[Window.Property(button{i})]</label>
+                    <visible allowhiddenfocus="true">!String.IsEmpty(Window.Property(button{i}))</visible>
+                </control>'''.format(bid=300 + i, i=i, **t))
+    return '''<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated by _tools/ui/build_windows.py: do not edit by hand. -->
+<window>
+    <defaultcontrol always="true">300</defaultcontrol>
+    <animation effect="fade" start="0" end="100" time="140">WindowOpen</animation>
+    <animation effect="fade" start="100" end="0" time="90">WindowClose</animation>
+    <controls>
+        <control type="image"><width>1920</width><height>1080</height>
+            <texture colordiffuse="{bg}">kp/white.png</texture></control>
+        <control type="image"><width>1920</width><height>1080</height>
+            <texture colordiffuse="FF2A3352">kp/glow.png</texture>
+            <animation effect="fade" start="70" end="70" time="0" condition="true">Conditional</animation></control>
+        <control type="group"><left>{m}</left><top>84</top>
+            <animation effect="slide" start="60,0" end="0,0" time="240" tween="cubic" easing="out">WindowOpen</animation>
+            <control type="image"><top>4</top><width>56</width><height>56</height>
+                <texture>$INFO[Window.Property(icon)]</texture></control>
+            <control type="label"><left>80</left><width>950</width><height>64</height><aligny>center</aligny>
+                <font>{font_small}</font><textcolor>{text2}</textcolor>
+                <label>$INFO[Window.Property(kicker)]</label></control>
+            <control type="label"><top>84</top><width>1060</width><height>84</height>
+                <font>{font_title}</font><textcolor>{text}</textcolor>
+                <label>$INFO[Window.Property(title)]</label></control>
+            <control type="textbox"><top>172</top><width>1040</width><height>88</height>
+                <font>{font_body}</font><textcolor>{text2}</textcolor>
+                <label>$INFO[Window.Property(text)]</label></control>
+            <control type="group"><top>276</top>{lines}
+            </control>
+        </control>
+        <control type="group"><left>1290</left><top>190</top>
+            <visible>!String.IsEmpty(Window.Property(code))</visible>
+            <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+            <control type="image"><width>550</width><height>600</height>
+                <texture border="48" colordiffuse="{panel}">kp/sheet.png</texture></control>
+            <control type="image"><width>550</width><height>600</height>
+                <texture border="48" colordiffuse="1FFFFFFF">kp/sheet_line.png</texture></control>
+            <control type="image"><left>75</left><top>56</top><width>400</width><height>400</height>
+                <aspectratio>keep</aspectratio><texture>$INFO[Window.Property(code)]</texture></control>
+            <control type="label"><left>20</left><top>480</top><width>510</width><height>40</height><align>center</align>
+                <font>{font_small}</font><textcolor>{text2}</textcolor>
+                <label>$INFO[Window.Property(code_text)]</label></control>
+            <control type="label"><left>20</left><top>522</top><width>510</width><height>44</height><align>center</align>
+                <font>{font_row}</font><textcolor>{text}</textcolor>
+                <label>$INFO[Window.Property(code_place)]</label></control>
+        </control>
+        <control type="grouplist" id="390"><left>{m}</left><top>876</top><width>1180</width><height>80</height>
+            <orientation>horizontal</orientation><itemgap>16</itemgap>{buttons}
+        </control>
+        {hints}
+    </controls>
+</window>
+'''.format(lines=''.join(lines), buttons=''.join(buttons), hints=hints_group(1000), m=m, **t)
 
 
 def card_window():
@@ -235,9 +330,9 @@ def card_window():
                     <font>{font_row}</font><textcolor>{text}</textcolor>
                     <align>center</align><aligny>center</aligny>
                     {focus}<focusedcolor>{text}</focusedcolor>
-                    <texturenofocus border="24" colordiffuse="1FFFFFFF">kp/round.png</texturenofocus>
+                    <texturenofocus border="28" colordiffuse="1FFFFFFF">kp/soft.png</texturenofocus>
                     <label>$INFO[Window.Property(button{i})]</label>
-                    <visible>!String.IsEmpty(Window.Property(button{i}))</visible>
+                    <visible allowhiddenfocus="true">!String.IsEmpty(Window.Property(button{i}))</visible>
                 </control>'''.format(bid=300 + i, i=i, **t))
     return '''<?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated by _tools/ui/build_windows.py: do not edit by hand. -->
@@ -631,7 +726,7 @@ VIEWER_WINDOWS = {
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for name, build in (('kp_list.xml', list_window), ('kp_card.xml', card_window),
+    for name, build in (('kp_list.xml', list_window), ('kp_card.xml', card_window), ('kp_guide.xml', guide_window),
                         ('kp_screenoff.xml', screen_off_window),
                         ('kp_screensaver.xml', screensaver_window),
                         ('kp_starting.xml', starting_window)):

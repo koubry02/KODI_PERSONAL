@@ -112,6 +112,12 @@ def handle(name, addon_id, log):
         hints.flash({'menu': 'menu', 'playermenu': 'menu', 'more': 'x'}.get(name, name))
     except Exception:
         pass
+    if name in ('y', 'more', 'menu', 'playermenu') and xbmcgui.getCurrentWindowDialogId() >= 13000:
+        # One of our menus is open. Menu closes it again; the others wait, or a
+        # second menu came up behind it or right after it.
+        if name in ('menu', 'playermenu'):
+            xbmc.executebuiltin('Action(Back)')
+        return True
     if name == 'y':
         # Y: back to what is playing, otherwise search.
         target = SCOPED_SEARCH.get(xbmcgui.getCurrentWindowId(), SEARCH_WINDOW)

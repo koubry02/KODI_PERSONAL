@@ -139,11 +139,11 @@ def matrix(text):
     return best[1]
 
 
-def png(text, width, height, corner=36):
+def png(text, width, height, corner=36, share=84):
     """A white card with round corners and the code in its middle, WIDTH x HEIGHT,
     the rest see-through (grey with alpha)."""
     grid = matrix(text)
-    step = (width * 84 // 100) // len(grid)
+    step = (width * share // 100) // len(grid)
     side = step * len(grid)
     card = side + 8 * step
     left, top = (width - side) // 2, (height - side) // 2

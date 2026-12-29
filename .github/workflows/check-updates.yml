@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Test the build itself
+        run: for t in _tools/stub/tests/*.py; do python3 "$t" || exit 1; done
       - name: Test the newest versions
         run: |
           set -o pipefail

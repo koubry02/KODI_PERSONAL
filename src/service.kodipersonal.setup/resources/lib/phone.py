@@ -839,13 +839,13 @@ def add_page(phones):
 def page(phones):
     """Options, Phones."""
     from resources.lib import ui
-    icon = 'special://skin/extras/icons/{}.png'
+    icon = 'kp/i/{}.png'
     spot = 0
     while True:
         listed = sorted(phones.data['phones'].items(), key=lambda p: p[1].get('added', 0))
         here = {s.phone for s in list(phones.sessions.values())}
-        rows = [{'label': 'Add a phone', 'icon': icon.format('plus')}]
-        rows += [{'label': p.get('name') or 'Phone', 'icon': icon.format('mobile-screen'),
+        rows = [{'label': 'Add a phone', 'icon': icon.format('add')}]
+        rows += [{'label': p.get('name') or 'Phone', 'icon': icon.format('phone'),
                   'value': 'Here now' if phone in here else '',
                   'detail': 'Linked on {}'.format(time.strftime('%d %b %Y', time.localtime(p.get('added', 0))))}
                  for phone, p in listed]

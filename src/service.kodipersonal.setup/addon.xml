@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.64"
+       version="1.0.65"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -59,7 +59,13 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.64
+    <news>v1.0.65
+- New menus: a floating sheet, larger lines, switches you can see, and the icons of the phone app.
+- Switches move in place: the menu no longer closes and opens for each one.
+- An easier first setup: one page per account, what it is for, what is needed and what is optional, with a code for your phone.
+- Your phone is part of the setup.
+- Menu closes an open menu, and never opens a second one on top.
+v1.0.64
 - Marked as watched: the tick is on the picture at once, everywhere it shows.
 - Search is fast again, with suggestions while you type. A fault had kept the slow one on for a week.
 - Search never opens the keyboard of Kodi. Lune on your phone can type there too.

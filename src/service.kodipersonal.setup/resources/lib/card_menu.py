@@ -19,7 +19,7 @@ import xbmcgui
 
 from resources.lib import hints, kstate, marks
 
-_IC = 'special://skin/extras/icons/{}.png'
+_IC = 'kp/i/{}.png'
 TMDBH = 'plugin://plugin.video.themoviedb.helper/'
 
 
@@ -88,31 +88,31 @@ def open(log):
         if press:
             keep(card, press == 'on', log)
             return
-    entries = [('details', 'Details', 'info2')]
+    entries = [('details', 'Details', 'info')]
     if page:                            # what is not a button there
         entries = [('start', 'Play from the beginning', 'play')] if card['begun'] else []
         if card['kind'] == 'episode' and card['tmdb']:
             entries.append(('episodes', 'All episodes', 'list'))
         if card['kind'] != 'tvshow':
-            entries.append(('watched', 'Mark as not watched' if card['watched'] else 'Mark as watched', 'eye'))
+            entries.append(('watched', 'Mark as not watched' if card['watched'] else 'Mark as watched', 'check'))
         if card['plot']:
-            entries.append(('story', 'Description', 'quote'))
+            entries.append(('story', 'Description', 'story'))
         if card['tmdb'] and xbmcgui.Window(10000).getProperty('TMDbHelper.SyncActions.IsAvailable'):
             entries.append(('lists', 'My lists', 'bookmark'))
         if not entries:
             return
     elif card['kind'] != 'tvshow':
         entries = [('start', 'Play from the beginning' if card['begun'] else 'Play', 'play'),
-                   ('source', 'Choose source', 'bars-staggered')]
+                   ('source', 'Choose source', 'sources')]
         if card['kind'] == 'episode' and card['tmdb'] and kstate.window() != hints.VIDEOS:
             entries.append(('episodes', 'All episodes', 'list'))
-        entries += [('watched', 'Mark as not watched' if card['watched'] else 'Mark as watched', 'eye'),
-                    ('details', 'Details', 'info2')]
+        entries += [('watched', 'Mark as not watched' if card['watched'] else 'Mark as watched', 'check'),
+                    ('details', 'Details', 'info')]
     if card['watching']:
-        entries.append(('remove', 'Remove from Continue Watching', 'xmark'))
+        entries.append(('remove', 'Remove from Continue Watching', 'close'))
     saved = None if page else saves(card)
     if saved is not None:
-        entries.append(('unsave', 'Remove from Watchlist', 'xmark') if saved else
+        entries.append(('unsave', 'Remove from Watchlist', 'close') if saved else
                        ('save', 'Add series to Watchlist' if card['kind'] == 'episode' else 'Add to Watchlist', 'bookmark'))
     from resources.lib import ui
     before = xbmcgui.getCurrentWindowDialogId()

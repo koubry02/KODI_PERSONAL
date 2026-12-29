@@ -73,27 +73,24 @@ add-on 5. After that:
 
 ## Set up your accounts (once)
 
-After the second restart the **Accounts** page opens by itself. Open it again any
-time with the **Menu** button > Accounts. Each line shows where it stands, and is
-tested when you come back.
+After the second restart the setup opens by itself. There is one page per account:
+what it is for, what to do, and a code that opens the right website on your phone.
+Choose **Later** for anything you want to skip.
 
-- **Sources (Stremio):** log in to Stremio. Your Stremio add-ons, such as Torrentio
-  with your debrid key, are then listed: turn them on one by one, or all at once.
-- **Debrid:** Real-Debrid, TorBox, AllDebrid or Premiumize. A code for your phone.
-- **Trakt:** two short codes, one for lists and history, one for watch progress.
-  Trakt allows a free account only a few apps, so do not authorise the official
-  Trakt add-on.
-- **Ratings (IMDb, Rotten Tomatoes):** a free key. Sign in at mdblist.com, open
-  Preferences, and copy the key under API Access. An OMDb key still works, without
-  the audience score.
-- **YouTube:** optional. It needs your own free Google API key, client ID and
-  secret (YouTube Data API v3 in Google Cloud), pasted from your phone at the
-  address the page shows, then a sign-in. With YouTube Premium, skip this and use
-  the official YouTube app on the Xbox.
-- **Live TV:** your playlist (M3U) link and guide (XMLTV) link.
-- **Subtitles:** ready as they are. An OpenSubtitles account is optional.
+| Step | Do you need it? | What it does |
+|---|---|---|
+| **Your phone** | Recommended | Search and save titles, remote control, and pasting long keys in the steps below |
+| **Stremio** | Needed | Finds films and series, through the add-ons in your account |
+| **Debrid** | Recommended | Streams what your add-ons find, fast. A paid account at Real-Debrid, TorBox, AllDebrid or Premiumize |
+| **Trakt** | Recommended | Remembers what you watched and where you stopped. Free, two short codes |
+| **Ratings** | Recommended | IMDb and Rotten Tomatoes scores, with a free key from mdblist.com |
+| **Subtitles** | Optional | They work already. An OpenSubtitles account finds more |
+| **Live TV** | Optional | Your own channels, from a playlist (M3U) link |
+| **YouTube** | Optional | Needs your own free Google keys. With YouTube Premium, use the YouTube app of the Xbox |
 
-Finish with **Test everything**. The lines you use should say Ready.
+Everything is also in **Options > Accounts**, to change later or test again. Trakt
+allows a free account only a few apps, so do not authorise the official Trakt
+add-on.
 
 A key is like a password: never post one in a chat or in this repo. If you did,
 make a new one on the same page and use that.
