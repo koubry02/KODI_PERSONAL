@@ -575,7 +575,7 @@ const away = h("p.away-line");              // says something only when the TV i
 home.scroll.querySelector(".head").after(away);
 const screens = { home, find, list, remote };
 const field = h("input", { id: "q", type: "search", placeholder: "Movies and series", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Search movies and series" });
-const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); type(field); } }, icon("close", 20));
+const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); if (document.activeElement !== field) type(field); } }, icon("close", 20));
 const pasted = h("button.paste", { "aria-label": "Paste a title or a link", onClick: paste }, "Paste");
 const tabs = h("nav.tabs", { role: "tablist", "aria-label": "Main" }, [["home", "home", "For You"], ["find", "search", "Search"], ["list", "heart", "Watchlist"], ["remote", "remote", "Remote"]].map(([id, ico, label]) =>
   h("button", { role: "tab", id: "to-" + id, "aria-label": label, "aria-selected": false, onClick: () => { if (here === id) { if (id === "find" && !find.scroll.scrollTop) type(field); screens[id].scroll.scrollTo({ top: 0, behavior: "smooth" }); } show(id, true); } }, icon(ico, 27, 1.9))));
@@ -639,7 +639,7 @@ function settings() {
 }
 const site = (label, ico, href) => h("a.line-item", { href, target: "_blank", rel: "noopener" }, icon(ico, 23), h("span", null, label), icon("out", 18));
 /** The version that waits, also when somebody chose Later. */
-let newerApp = false;           // the web app: taken in, shows with the next start
+let newerApp = false;           // the web app: taken in, shows at the next quiet moment
 const higher = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split(".").map(Number)); return (x[0] - y[0] || (x[1] || 0) - (y[1] || 0)) > 0; };
 let found_ = "";                              // a newer version of the Android app, from this start
 const kept_ = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
@@ -725,7 +725,7 @@ function askName(then) {
   const input = h("input", { value: name, placeholder: "Name", maxlength: 24, autocomplete: "given-name", enterkeyhint: "done", "aria-label": "Your name" });
   const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } input.blur(); s.close(); if (typeof then === "function") then(); };
   const s = sheet("What's your name?", "", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: save }, "Done")));
-  input.onkeydown = (e) => e.key === "Enter" && save();
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });       // never onkeydown = e => x && y: a false there stops the letter
   typeSoon(input);
 }
 function unlink() {
@@ -1022,18 +1022,27 @@ function newer(version) {
 
 window.lune = { back, look, room, newer, say, checked: (v) => checked?.(v), open: (it) => { closeAll(); setTimeout(() => openTitle({ ...it, s: undefined, e: undefined, et: undefined }), 60); }, newsState: async () => { newsOn = await news.on(); if (newsOn) say("Notifications are on"); }, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
 if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-// A newer version of the web app: taken in the background, shown the next time
-// the app is out of sight, so nothing changes under the finger.
+// A newer version of the web app comes by itself: looked for whenever the app is opened
+// and now and then after that, and shown at the first quiet moment, never under a finger,
+// over an open page or in the middle of a word.
 if ("serviceWorker" in navigator && !native) {
   const had = !!navigator.serviceWorker.controller;
-  let looked = Date.now();
-  navigator.serviceWorker.addEventListener("controllerchange", () => { newerApp = had; if (had && document.hidden) location.reload(); });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { if (newerApp && !covered()) location.reload(); return; }
-    if (Date.now() - looked < 3600e3) return;
+  let looked = Date.now(), touched = 0, turn = 0;
+  const quiet = () => document.hidden ? !covered() : root.contains(tabs) && !covered() && Date.now() - touched > 1500 && !document.activeElement?.matches?.("input") && !field.value;
+  const turnOver = () => {
+    if (!newerApp || !quiet()) return;
+    clearInterval(turn); newerApp = false;
+    location.reload();
+  };
+  const seek = (after) => {
+    if (document.hidden || newerApp || Date.now() - looked < after) return;
     looked = Date.now();
     navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => {});
-  });
+  };
+  for (const e of ["touchstart", "touchend", "pointerdown", "keydown"]) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!had) return; newerApp = true; clearInterval(turn); turn = setInterval(turnOver, 1000); turnOver(); });
+  document.addEventListener("visibilitychange", () => { turnOver(); seek(60e3); });
+  setInterval(() => seek(15 * 60e3), 60e3);
 }
 addEventListener("hashchange", () => location.hash && location.reload());
 begin().catch((e) => { console.error(e); $("splash")?.remove(); });
