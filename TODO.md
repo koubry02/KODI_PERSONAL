@@ -76,8 +76,12 @@ person at the TV can turn it on. So "by itself" starts after that one step.
 - [ ] The one step at the TV, with a picture: Settings > Services > Control > Allow remote control via HTTP, and a password.
 - [ ] The Android app finds the Kodi on the Wi-Fi, asks for that password, and does the rest: unknown sources, the address,
       the zip, the add-ons one by one, the skin, the restarts, the link with this phone. It shows how far it is.
-- [ ] First find out what Kodi lets a phone do. It can change settings, press buttons and type; it has no "install this
-      zip" command, so the app would have to walk through Kodi's own menus. Try it on a clean Kodi, then on the Xbox.
+- [ ] First try it on a clean Kodi, then on the Xbox. Kodi has two ways in:
+  - **JSON-RPC** (web, port 8080, with a password): settings, buttons, typing, turning an add-on on. No "install".
+    Somebody has installed an outside repo with it, by walking through the menus: https://forum.kodi.tv/showthread.php?tid=365526
+  - **Event server** (port 9777, "Allow remote control from applications on other systems"): runs Kodi's own commands,
+    `InstallAddon(id)` among them. To find out: does it take our repo without the menus, and does it work on the Xbox?
+    It asks for no password, so it is on during the install only.
 - [ ] An iPhone cannot do this from a web app (a secure page may not talk to a device at home). It keeps the guide in steps,
       or a small helper on a computer does it.
 - [ ] After the install, turn the remote control off again unless somebody wants it: Lune's own phone app does not need it.
