@@ -51,6 +51,7 @@ updates and the app has to be removed and installed again. So do not delete the 
 
 ## Putting it online
 
-By itself, with the secret `CLOUDFLARE_API_TOKEN` in the repo's Actions secrets, or by hand:
+By itself, with the secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers") and
+`CLOUDFLARE_ACCOUNT_ID` in the repo's Actions secrets, or by hand:
 unzip `lune-cloudflare.zip` from the releases page and run `npx wrangler deploy` in it.
 The address is in `relay/wrangler.jsonc`, `app/_headers` and the TV's `resources/config/phone.json`.
