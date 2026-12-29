@@ -6,7 +6,7 @@ import * as news from "./news.js";
 import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed, toggle as toggle_ } from "./ui.js";
 
 const VERSION = "__VERSION__";
-const APK = "https://github.com/koubry02/KODI_PERSONAL/releases/latest/download/Lune.apk";
+const REPO = "https://github.com/koubry02/Lune", APK = REPO + "/releases/latest/download/Lune.apk";
 const $ = (id) => document.getElementById(id);
 
 let line = null, tv = "off", play = {}, playAt = 0, lists = {}, mine = {}, seen = {}, recents = [], later = [], popular = null;
@@ -575,9 +575,14 @@ function settings() {
       choice("Name", "", () => { s.close(); setTimeout(askName, 60); }, { ico: "person", value: name || "Add" }),
       news.can() && installed && toggle_("New episode notifications", newsOn, turnNews, "bell"),
       android && !native && choice("Get the Android app", "", () => { location.href = APK; }, { ico: "add" })),
-    h("div.lines", null, choice("Unlink this phone", "", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash", danger: true })),
-    h("p.version", null, "Lune " + VERSION));
+    h("div.lines", null, choice("About", "", () => { s.close(); setTimeout(about, 60); }, { ico: "info", value: VERSION })),
+    h("div.lines", null, choice("Unlink this phone", "", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash", danger: true })));
 }
+const site = (label, ico, href) => h("a.line-item", { href, target: "_blank", rel: "noopener" }, icon(ico, 23), h("span", null, label), icon("out", 18));
+const about = () => sheet("", "",
+  h("div.credits", null, h("img", { src: "icons/icon-192.png", alt: "" }), h("h2", null, "Lune"), h("small", null, "Version " + VERSION),
+    h("p", null, "A Kodi build for Xbox and the app for your phone. Made at home, with a lot of help from AI.")),
+  h("div.lines", null, site("Lune on GitHub", "code", REPO), site("Report a problem", "flag", REPO + "/issues")));
 
 // ---- notifications ----
 let voice = "", newsOn = false;
@@ -738,7 +743,7 @@ const step = (n, ...what) => h("li", null, h("i", null, typeof n === "string" ? 
 
 function welcome(link) {
   const icon_ = h("img.icon", { src: "icons/icon-192.png", alt: "" });
-  const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x.filter(Boolean));
+  const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x.filter(Boolean), h("button.quiet", { onClick: about }, "About"));
   root.replaceChildren(page);
   const linking = async (l) => {
     put(h("h1", null, "Joining your TV"), h("div.wait"));

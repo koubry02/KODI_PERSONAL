@@ -272,7 +272,14 @@ img.in { opacity: 1 !important; }
 .line-item em { flex: none; max-width: 45%; font-style: normal; font-weight: 400; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .danger { color: #ff6b61; }
 .big.danger { background: rgba(255,107,97,.16); color: #ff6b61; }
-.version { text-align: center; font-size: 13px; line-height: 18px; color: var(--faint); padding: 8px; }
+.credits { text-align: center; padding: 6px 30px 14px; }
+.credits img { position: static; opacity: 1; display: block; margin: 4px auto 0; width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 0 0 .5px rgba(255,255,255,.18); }
+.credits h2 { padding: 10px 0 0; font-size: 24px; line-height: 30px; }
+.credits small { font-size: 14px; line-height: 20px; color: var(--soft); }
+.credits p { margin: 10px auto 0; max-width: 300px; font-size: 16px; line-height: 23px; color: var(--soft); }
+a.line-item { color: inherit; text-decoration: none; }
+a.line-item > svg:last-child { color: var(--faint); }
+.quiet { margin-top: 10px; padding: 8px 20px; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--soft); }
 .wait { width: 26px; height: 26px; margin-top: 22px; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: turn .8s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
 .big span { overflow: hidden; text-overflow: ellipsis; }

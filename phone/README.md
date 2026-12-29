@@ -1,6 +1,8 @@
 # Lune, the phone app
 
-Search, Watchlist, Continue Watching and a remote for the TV, on iPhone and Android.
+Search, Watchlist, Continue Watching, what you have watched, and a remote for the TV, on
+iPhone and Android. How to get it and link it is in the [main README](../README.md#the-phone-app);
+this page is about how it is made.
 
 ```
 phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, resources/lib/phone.py)
@@ -27,7 +29,7 @@ phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, res
 - The TV only knows a short list of things a phone may ask (`phone.py`). Titles are numbers,
   never addresses.
 - Accounts (debrid, Trakt) stay on the TV. Nothing secret is in this repo.
-- Hearts saved while the TV is off wait on the relay, sealed, until it is on.
+- Hearts and watched ticks saved while the TV is off wait on the relay, sealed, until it is on.
 
 ## Notifications
 
@@ -39,7 +41,8 @@ every few hours and shows them without Google. It also works while the TV is off
 ## New versions
 
 - Web app: taken in the background, shown the next time the app is out of sight.
-- Android: looked for every few hours, installed while the app is closed. Android asks once.
+- Android: the app looks when it is opened and says when there is one. It downloads and
+  installs only after a tap on Update.
 - Links are kept: the phone, the TV and the relay each hold their own part (`test/` has old
   against new). A new Android signature would be the one thing to break it.
 

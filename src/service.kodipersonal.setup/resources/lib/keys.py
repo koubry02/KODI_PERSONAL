@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Buttons whose meaning depends on what is playing (docs/CONTROLS.md).
+"""Buttons whose meaning depends on what is playing (docs/ai/CONTROLS.md).
 
 The keymap (resources/config/keymap.xml) sends these with
 NotifyAll(service.kodipersonal.setup,key.NAME). ServiceMonitor.onNotification

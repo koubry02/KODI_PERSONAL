@@ -41,6 +41,7 @@ const ICONS = {
   next: '<path d="M5.5 5.2v13.6a.9.9 0 0 0 1.4.7l9.6-6.8a.9.9 0 0 0 0-1.4L6.900 4.500a.9.9 0 0 0-1.400.7z" fill="currentColor" stroke="none"/><path d="M19 5v14"/>',
   bell: '<path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>',
   add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+  code: '<path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5 20 12l-4.5 4.5"/>', flag: '<path d="M6 21V4.5M6 5c4-2 7 2 12 0v8.5c-5 2-8-2-12 0"/>', out: '<path d="M9 6.5h8.5V15M17 7 7 17"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', film: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
   again: '<path d="M5 12a7 7 0 1 0 2.3-5.2L5 9"/><path d="M5 4.5V9h4.5"/>',

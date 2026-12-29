@@ -1,7 +1,7 @@
 # Owner notes, 2026-11-29 to 2026-12-01
 
 > Kept for history, as written then. Most of it has shipped or was replaced by a
-> later decision. The live list is [TODO.md](../TODO.md).
+> later decision. The live list is [HANDOFF.md](HANDOFF.md).
 
 
 ## Next: everything automatic (owner, 2026-11-29)

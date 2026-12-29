@@ -1,7 +1,7 @@
 # KODI_PERSONAL: complete build specification
 
 > Kept for history. It does not describe the build as it is now: see
-> [README.md](../README.md) and [TODO.md](../TODO.md).
+> [README.md](../../README.md) and [HANDOFF.md](HANDOFF.md).
 
 > Note for the koubry02 Xbox fork: this spec describes the upstream Android build
 > (Red Light, Premiumize, provider pages). The Xbox build swaps the source layer
