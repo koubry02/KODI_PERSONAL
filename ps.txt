@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4062  4000 104.4 112256   02:26 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 4080  4000  53.2  46852   02:22 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
- 4072     1  49.4   8356   02:24 diagnosticd
- 4070  4000  18.4  44904   02:25 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4037  4000  17.7  47504   02:28 CoreSimulatorBridge
- 4087  4000  16.0  26468   02:20 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanag
- 5908  4000  13.3  87552   00:12 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4028  4000  11.6  69216   02:28 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
- 1959     1  11.3  51036   04:11 diskimagesiod
- 3990     1   7.5  33704   02:32 SimRenderServer
- 3995     1   6.9  15428   02:32 SimMetalHost
-   88     1   5.6   7964   06:42 fseventsd
- 3974  3964   3.6  17356   02:35 esbuild --service=0.28.2 --ping
- 4006  4000   2.9  30340   02:28 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
- 4045  4000   2.4  10480   02:28 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/notifyd
- 6:55  up 7 mins, 1 user, load averages: 233.39 129.87 59.07
+ 4062  4000  92.6 113184   02:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 4080  4000  35.4  46808   02:43 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
+ 6555  4000  27.3   6260   00:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4070  4000  27.1  44976   02:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 6566  4000  26.4   6288   00:04 (mlhostd)
+ 1959     1  23.2  51016   04:32 diskimagesiod
+ 4072     1  20.1   8356   02:45 diagnosticd
+  967   965  19.2  32328   05:38 provjobd294144168
+ 4037  4000  15.3  47508   02:49 CoreSimulatorBridge
+ 4028  4000  11.3  69232   02:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+ 3990     1   7.8  33704   02:53 SimRenderServer
+ 3995     1   6.8  15432   02:53 SimMetalHost
+ 3974  3964   5.1  17372   02:56 esbuild --service=0.28.2 --ping
+ 4087  4000   4.2  26476   02:41 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanag
+ 4006  4000   2.6  30524   02:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+ 6:55  up 7 mins, 1 user, load averages: 218.66 133.04 61.84
