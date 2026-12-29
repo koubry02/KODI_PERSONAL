@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  71.2 128396   07:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 3867  3651  49.8 123180   07:41 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
- 8517  3651  45.6   7172   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
- 3843     1  39.1   7956   07:49 diagnosticd
- 3913  3651  36.3  48944   07:19 assetsubscriptiond
- 3841  3651  21.0  50152   07:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 7190  3651   9.5  26632   02:57 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 8432  3651   8.4  90184   00:14 Lune
- 3846  3651   6.7  96392   07:48 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
-  993   991   4.4  33100   10:45 provjobd1910934113
- 3748  3651   4.4  38708   07:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
- 8104  3651   4.4  52772   00:30 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
- 3747  3651   4.2 346988   07:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
- 3903  3651   4.2  40148   07:27 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 8516  3651   3.7  43852   00:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
- 7:35  up 13 mins, 1 user, load averages: 728.22 452.45 225.69
+ 3807  3651  83.9 122016   08:52 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 7190  3651  26.0  30744   03:58 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3843     1  24.6   8040   08:50 diagnosticd
+ 2234     1  23.9  53120   10:16 diskimagesiod
+ 7062  3651  23.3 143300   05:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 9671  3651  23.2   4124   00:06 (mlhostd)
+ 9665  3651  22.6   6740   00:07 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 3757  3651  19.4  82032   08:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 3841  3651  18.2  50164   08:50 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 9237  3651  13.5  50496   00:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileCal.app
+ 7187  3651  11.4 115596   04:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileCal.app
+ 3924  3651  10.9  66232   08:13 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/linkd
+ 3846  3651  10.9 101324   08:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
+ 3840  3651   8.8  17664   08:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/cfprefsd daemon
+ 8432  3651   8.4  92440   01:15 Lune
+ 7:36  up 14 mins, 1 user, load averages: 371.05 400.73 220.77

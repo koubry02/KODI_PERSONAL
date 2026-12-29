@@ -1147,3 +1147,29 @@ com.koubry.lune.test: 8432
 + kill 8506
 + '[' -n 1 ']'
 + sleep 12
+phone/test/iphone/mac.sh: line 40:  8506 Terminated: 15          ( sleep 400; pkill -f screens.py )
++ xcrun simctl io 65F2734E-F540-4CD5-A8F9-9A3094228942 screenshot /Users/runner/work/_temp/s/shots/iPhone16ProMax/30-safari.png
+Detected file type 'PNG' from extension
++ mkdir -p /Users/runner/work/_temp/s/shots/iPhone16ProMax
++ xcrun simctl spawn 65F2734E-F540-4CD5-A8F9-9A3094228942 defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
++ xcrun simctl spawn 65F2734E-F540-4CD5-A8F9-9A3094228942 defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
++ for try in 1 2 3
++ step 'taps, try 1'
+++ date +%H:%M:%S
++ echo '== 07:35:57 taps, try 1'
+== 07:35:57 taps, try 1
++ fresh_tv
++ '[' '!' -f /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/tv ']'
+++ cat /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/tv
++ kill 3579
++ rm -rf /tmp/faketv/did.json /tmp/faketv/in /tmp/faketv/log.txt /tmp/faketv/rows /tmp/faketv/in
++ mkdir -p /tmp/faketv
++ mkfifo /tmp/faketv/in
++ exec
++ echo 9657
++ LUNE_ART=http://localhost:9001/
++ python3 /Users/runner/work/Lune/Lune/phone/test/iphone/../faketv.py http://localhost:8787 /tmp/faketv
++ sleep 4
++ TEST_RUNNER_MANIFEST=/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/app/app/manifest.webmanifest
++ TEST_RUNNER_OUT=/Users/runner/work/_temp/s/shots/iPhone16ProMax
++ limit 2700 xcodebuild test-without-building -collect-test-diagnostics never -project /Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.xcodeproj -scheme Touch -destination id=65F2734E-F540-4CD5-A8F9-9A3094228942 -derivedDataPath /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/dd -parallel-testing-enabled NO -only-testing:Touch/Touch/testShell
