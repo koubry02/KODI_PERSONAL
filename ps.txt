@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3224     1  55.9  34144   00:00 npm         
-  186     1  12.7  18432   04:15 coreaudiod
-  114     1  10.5   5536   04:19 diskarbitrationd
-  124     1  10.2   6684   04:19 launchservicesd
-    1     0   8.9  20632   04:32 launchd
-   89     1   8.8   9520   04:19 mediaremoted
- 3237  3236   5.8   4040   00:00 diskutil info disk6
-  194     1   3.1   6760   04:15 authd
- 2174     1   3.0  16476   01:10 com.apple.CoreSimulator.CoreSimulatorService
-  144     1   2.1   2700   04:19 notifyd
- 2347     1   2.0  10920   01:00 SimulatorTrampoline
- 3241  1229   2.0   1036   00:00 ps -Ao pid,ppid,%cpu,rss,etime,command -r
-  152     1   1.9   4184   04:18 cfprefsd daemon
-  993   991   1.8  32272   02:36 provjobd1910934113
-  155     1   1.5  10436   04:18 runningboardd
- 7:26  up 5 mins, 1 user, load averages: 14.24 31.43 17.46
+ 3747  3651  48.7   6560   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
+ 2234     1  42.4  32636   01:24 diskimagesiod
+ 3776  3651  41.1   4256   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3777  3651  35.0   4304   00:02 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/distnoted daemon
+ 3766  3651  27.8   4996   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/syslogd
+ 3775  3651  24.5   3752   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/dasd
+ 3770  3651  18.4   3988   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+ 3771  3651  18.1   3324   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/sharingd
+ 3765  3651  17.9   4068   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3748  3651  14.8   3568   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+ 3763  3651  14.7   4372   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3786  3651  12.6   3708   00:02 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/notifyd
+ 3746  3651  12.1   6760   00:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/UserEventAgent
+ 3779  3651   8.6   3932   00:02 CoreSimulatorBridge
+ 3785  3651   8.5   3952   00:02 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/configd_sim -d
+ 7:27  up 5 mins, 1 user, load averages: 12.50 30.22 17.27

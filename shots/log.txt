@@ -111,3 +111,35 @@ for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
 + for i in '$(seq 60)'
 + curl -s -o /dev/null http://localhost:8787/
 + sleep 1
++ for i in '$(seq 60)'
++ curl -s -o /dev/null http://localhost:8787/
++ sleep 1
++ for i in '$(seq 60)'
++ curl -s -o /dev/null http://localhost:8787/
++ sleep 1
++ for i in '$(seq 60)'
++ curl -s -o /dev/null http://localhost:8787/
++ sleep 1
++ for i in '$(seq 60)'
++ curl -s -o /dev/null http://localhost:8787/
++ sleep 1
++ for i in '$(seq 60)'
++ curl -s -o /dev/null http://localhost:8787/
++ sleep 1
++ for i in '$(seq 60)'
++ curl -s -o /dev/null http://localhost:8787/
++ sleep 1
++ for i in '$(seq 60)'
++ curl -s -o /dev/null http://localhost:8787/
++ break
++ exec
++ echo 3579
++ LUNE_ART=http://localhost:9001/
++ python3 /Users/runner/work/Lune/Lune/phone/test/iphone/../faketv.py http://localhost:8787 /tmp/faketv
++ step 'starting iPhone 16 Pro Max 65F2734E-F540-4CD5-A8F9-9A3094228942'
+++ date +%H:%M:%S
++ echo '== 07:27:05 starting iPhone 16 Pro Max 65F2734E-F540-4CD5-A8F9-9A3094228942'
+== 07:27:05 starting iPhone 16 Pro Max 65F2734E-F540-4CD5-A8F9-9A3094228942
++ xcrun simctl boot 65F2734E-F540-4CD5-A8F9-9A3094228942
++ limit 600 xcrun simctl bootstatus 65F2734E-F540-4CD5-A8F9-9A3094228942 -b
++ perl -e 'alarm shift; exec @ARGV' 600 xcrun simctl bootstatus 65F2734E-F540-4CD5-A8F9-9A3094228942 -b

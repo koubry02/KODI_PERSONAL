@@ -1,0 +1,13 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Your Worker has access to the following bindings:
+Binding                           Resource            Mode
+env.ROOMS (Room)                  Durable Object      local
+env.GATE (60 requests/60s)        Rate Limit          local
+env.ASSETS                        Assets              local
+
+⎔ Starting local server...
+[wrangler:info] ✨ Parsed 4 valid header rules.
+[wrangler:info] Ready on http://localhost:8787
+[wrangler:info] GET / 200 OK (1165ms)
