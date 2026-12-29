@@ -82,34 +82,10 @@ the PDF.
       sign-up (often a card), which only the owner can do. Waiting for his choice.
 - [x] Repo renamed to `koubry02/Lune` on 2026-12-29, all addresses changed (TV 1.0.63, repository 2.0.3, app 1.14). The TV uses
       `raw.../Lune/refs/heads/main/`: the short form had an old "not found" stuck in one GitHub cache. Never make a new KODI_PERSONAL repo.
-- [ ] Owner asked: his name instead of the assistant's in past commits (`Yassine Koubry
-      <66688891+koubry02@users.noreply.github.com>`, no co-author lines). New commits already do this. The past needs
-      a full clone, a backup bundle, a rewrite and a forced push of `main` and the `lune-*` tags; upstream commits stay as they are.
-- [ ] TODO (owner, 2026-12-29): copy every add-on Lune needs into this repo, so it installs as one package
-      without outside sources and nothing can be lost. Keep each licence and credit; check that every
-      licence allows it. Jacktook stays (owner's decision, 2026-12-29: no fetcher of our own).
-- [ ] TODO, later (owner, 2026-12-29): make Lune fit other people's TVs and tastes, by settings and a short setup.
-      Today it is made for one home (Xbox, 4K HDR10 TV without Dolby Vision, Atmos soundbar). What is fixed, and where:
-  - Picture: 4K first, HDR10 preferred, Dolby Vision-only files last (`kp_source_rules.py`). Ask: 4K or 1080p, HDR10 or none, Dolby Vision yes or no.
-  - Sound: Dolby passed through untouched, DTS decoded (`config/playback_settings.json`, profile `xbox`). Ask: TV speakers, soundbar
-    or receiver, and which formats it takes; a short sound test instead of names of formats.
-  - Size and speed: a 4K film 15 to 80 GB, an episode 1 to 15 GB (`SIZE_RULES`). Ask or measure the connection: slow, normal, fast.
-  - Languages: sound in the original or English, subtitles in French, English and Arabic, app in English.
-  - Services: Real-Debrid before TorBox, Trakt shared by the whole home, one relay on the owner's own domain.
-  - Setup: three or four questions with the defaults of today, "Skip" everywhere, all of it to be changed later in Options.
-  - Rule: a home that is already set up keeps exactly what it has.
-- [ ] TODO, later (owner, 2026-12-29): everybody hosts their own Lune, all of it, with instructions. Nothing of theirs runs
-      through the owner's domain, Cloudflare account, signing key or repo.
-  - One place for the address: today the domain and the repo are written in several files; make them one setting that the TV
-    build, the web app, the relay and the Android app all read.
-  - The way: fork the repo, put in a Cloudflare token and the address (their own domain or the free workers.dev one), press Run
-    once. GitHub then builds the relay, the web app, the Android app and the zip for the Xbox, all pointing at each other.
-  - Android: a signing key of their own, made by the first run and kept for later updates.
-  - Updates: their fork takes new versions from this repo when they want them, and keeps their settings.
-  - A guide in plain steps with pictures, that somebody who never used GitHub or Cloudflare can follow; every step says what
-    you should see. Test it from nothing, on a fresh account.
-  - Say what it costs (free plans, and their limits) and that debrid and Trakt accounts are their own.
-  - Also without Cloudflare (a small computer at home, Docker): look into it after the first way works.
+- [x] His name on all past commits of `main` (2026-12-29). Old branches and tags still have the old ones.
+- Plans and what is next: [TODO.md](../../TODO.md), the live list. Keep it there, in plain words.
+  Where the fixed choices of section 5 live: `kp_source_rules.py` (`SIZE_RULES`, order), `config/playback_settings.json`
+  (profile `xbox`), `tickers.py` (languages), `config/phone.json`, `updates.py`, `phone/relay/`, `Updater.java` (addresses).
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.
 

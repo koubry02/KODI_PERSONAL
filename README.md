@@ -144,7 +144,7 @@ That means:
 
 ## Change it or build on it
 
-[Changing the build](docs/CHANGING_THE_BUILD.md) shows where the tabs, rows and settings are and how to publish your own version. The phone app has [its own page](phone/README.md).
+[Changing the build](docs/CHANGING_THE_BUILD.md) shows where the tabs, rows and settings are and how to publish your own version. The phone app has [its own page](phone/README.md). What comes next is in the [to-do list](TODO.md).
 
 ## Thanks
 
