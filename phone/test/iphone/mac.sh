@@ -62,9 +62,12 @@ for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
   mkdir -p "$out/$name"
   xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
   xcrun simctl spawn "$udid" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
-  test=taps; step $test; fresh_tv
-  TEST_RUNNER_MANIFEST="$work/app/app/manifest.webmanifest" TEST_RUNNER_OUT="$out/$name" limit 2700 xcodebuild test-without-building -collect-test-diagnostics never -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" -parallel-testing-enabled NO -only-testing:Touch/Touch/${ONLY:-testShell} > "$out/$name/$test.txt" 2>&1 || echo "$test: not all fine"
-  tail -c 3000 "$out/$name/$test.txt"
+  # A machine that is still busy with the start of the iPhone may miss the first try.
+  for try in 1 2 3; do
+    step "taps, try $try"; fresh_tv
+    TEST_RUNNER_MANIFEST="$work/app/app/manifest.webmanifest" TEST_RUNNER_OUT="$out/$name" limit 2700 xcodebuild test-without-building -collect-test-diagnostics never -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" -parallel-testing-enabled NO -only-testing:Touch/Touch/${ONLY:-testShell} > "$out/$name/taps$try.txt" 2>&1 || echo "not all fine"
+    grep -q "failed to initialize\|failed to launch" "$out/$name/taps$try.txt" || break
+  done
   cat "$out/$name/touch.txt" || true
   xcrun simctl shutdown "$udid"; kill "$(cat "$work/relay")" "$(cat "$work/tv")" || true; pkill workerd || true; sleep 2
   tail -5 "$work/tv.log" "$work/wr.log"
