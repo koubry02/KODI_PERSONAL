@@ -1,0 +1,11 @@
++ set -e
++++ dirname phone/test/iphone/mac.sh
+++ cd phone/test/iphone
+++ pwd
++ here=/Users/runner/work/Lune/Lune/phone/test/iphone
++ out=/Users/runner/work/_temp/s/shots
++ shift
++ mkdir -p /Users/runner/work/_temp/s/shots
+++ mktemp -d
++ work=/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE
++ exec

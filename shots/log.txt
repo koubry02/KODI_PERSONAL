@@ -1,0 +1,19 @@
++ trap 'cat "$out/log.txt" >&9 || true' EXIT
++ sh /Users/runner/work/Lune/Lune/phone/test/iphone/prepare.sh /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/app
+++ sort -V
+++ ls -d /Applications/Xcode_16.0.0.app /Applications/Xcode_16.0.app /Applications/Xcode_16.1.0.app /Applications/Xcode_16.1.app /Applications/Xcode_16.2.0.app /Applications/Xcode_16.2.app /Applications/Xcode_16.3.0.app /Applications/Xcode_16.3.app /Applications/Xcode_16.4.0.app /Applications/Xcode_16.4.app /Applications/Xcode_16.app /Applications/Xcode_26.0.1.app /Applications/Xcode_26.0.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.1.app /Applications/Xcode_26.2.0.app /Applications/Xcode_26.2.app /Applications/Xcode_26.3.0.app /Applications/Xcode_26.3.app
+++ tail -1
++ new=/Applications/Xcode_26.3.0.app
++ '[' -z /Applications/Xcode_26.3.0.app ']'
++ export DEVELOPER_DIR=/Applications/Xcode_26.3.0.app/Contents/Developer
++ DEVELOPER_DIR=/Applications/Xcode_26.3.0.app/Contents/Developer
+++ uname -m
+++ xcodebuild -version
+++ tr '\n' ' '
++ step 'x86_64 Xcode 26.3 Build version 17C529 '
+++ date +%H:%M:%S
++ echo '== 07:24:46 x86_64 Xcode 26.3 Build version 17C529 '
+== 07:24:46 x86_64 Xcode 26.3 Build version 17C529 
++ cd /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE
++ npm init -y
++ npm install --silent wrangler@4
