@@ -98,6 +98,18 @@ the PDF.
   - Services: Real-Debrid before TorBox, Trakt shared by the whole home, one relay on the owner's own domain.
   - Setup: three or four questions with the defaults of today, "Skip" everywhere, all of it to be changed later in Options.
   - Rule: a home that is already set up keeps exactly what it has.
+- [ ] TODO, later (owner, 2026-12-29): everybody hosts their own Lune, all of it, with instructions. Nothing of theirs runs
+      through the owner's domain, Cloudflare account, signing key or repo.
+  - One place for the address: today the domain and the repo are written in several files; make them one setting that the TV
+    build, the web app, the relay and the Android app all read.
+  - The way: fork the repo, put in a Cloudflare token and the address (their own domain or the free workers.dev one), press Run
+    once. GitHub then builds the relay, the web app, the Android app and the zip for the Xbox, all pointing at each other.
+  - Android: a signing key of their own, made by the first run and kept for later updates.
+  - Updates: their fork takes new versions from this repo when they want them, and keeps their settings.
+  - A guide in plain steps with pictures, that somebody who never used GitHub or Cloudflare can follow; every step says what
+    you should see. Test it from nothing, on a fresh account.
+  - Say what it costs (free plans, and their limits) and that debrid and Trakt accounts are their own.
+  - Also without Cloudflare (a small computer at home, Docker): look into it after the first way works.
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.
 
