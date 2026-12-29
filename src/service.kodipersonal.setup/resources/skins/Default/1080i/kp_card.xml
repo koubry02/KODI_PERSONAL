@@ -15,8 +15,10 @@
             <visible>!String.IsEmpty(Window.Property(glow))</visible></control>
         <control type="image"><left>80</left><top>170</top><width>440</width><height>660</height>
             <aspectratio>keep</aspectratio>
+            <animation effect="zoom" start="93" end="100" center="auto" time="340" tween="cubic" easing="out">WindowOpen</animation>
             <texture background="true">$INFO[Window.Property(poster)]</texture></control>
         <control type="group"><left>640</left><top>170</top>
+            <animation type="WindowOpen"><effect type="fade" start="0" end="100" delay="40" time="186" /><effect type="slide" start="0,30" end="0,0" delay="40" time="280" tween="cubic" easing="out" /></animation>
             <animation effect="slide" end="-560,0" time="0" condition="String.IsEmpty(Window.Property(poster))">Conditional</animation>
             <control type="label"><width>1170</width><height>40</height>
                 <font>font_mini</font><textcolor>99FFFFFF</textcolor>

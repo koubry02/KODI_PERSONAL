@@ -17,6 +17,8 @@ import xbmc
 import xbmcgui
 import xbmcaddon
 
+from resources.lib.note import note
+
 ADDON = xbmcaddon.Addon()
 LOG_PREFIX = "[KODIPERSONAL.DEPS]"
 
@@ -163,9 +165,6 @@ def verify_dependencies(auto_install=True, notify_on_failure=True):
     log("Dependency problems remain. {}".format(summary), xbmc.LOGWARNING)
 
     if notify_on_failure and critical_failed:
-        xbmcgui.Dialog().notification(
-            "KodiPersonal: missing add-ons",
-            ", ".join(critical_failed[:3]),
-            xbmcgui.NOTIFICATION_ERROR, 8000)
+        note("Something is missing", ", ".join(critical_failed[:3]), 'info', 8000)
 
     return not critical_failed

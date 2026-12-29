@@ -15,6 +15,8 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
+from resources.lib.note import note
+
 YOUTUBE = 'plugin.video.youtube'
 OWN = 'service.kodipersonal.setup'
 HELPER = 'Window(Home).Property(TMDbHelper.ListItem.{})'
@@ -26,7 +28,7 @@ def log(text, level=xbmc.LOGINFO):
 
 
 def say(text):
-    xbmcgui.Dialog().notification('Trailer', text, xbmcgui.NOTIFICATION_INFO, 4000, False)
+    note('Trailer', text, 'film', 4000)
 
 
 def rpc(method, **params):

@@ -30,6 +30,16 @@
           "builtin": "NotifyAll(service.kodipersonal.setup,phones)"
         },
         {
+          "label": "Button sounds",
+          "type": "switch",
+          "bind": [
+            {
+              "sounds": true
+            }
+          ],
+          "icon": "kp/i/sound.png"
+        },
+        {
           "label": "Settings",
           "type": "action",
           "icon": "kp/i/gear.png",
@@ -268,6 +278,31 @@
             }
           ],
           "icon": "kp/i/bell.png"
+        },
+        {
+          "label": "Button sounds",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "lookandfeel.soundskin"
+            }
+          ],
+          "values": [
+            {
+              "label": "Atmos",
+              "value": "resource.uisounds.lune.around"
+            },
+            {
+              "label": "Stereo",
+              "value": "resource.uisounds.lune"
+            },
+            {
+              "label": "Off",
+              "value": ""
+            }
+          ],
+          "icon": "kp/i/sound.png",
+          "hook": "sounds"
         }
       ]
     },

@@ -21,6 +21,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import filefacts, kstate
+from resources.lib.note import note
 
 JACKTOOK = 'plugin://plugin.video.jacktook/'
 SLEEP_ALARM = 'kodipersonal_sleep'
@@ -330,8 +331,7 @@ class PlayerMenu(object):
         except Exception as exc:
             self.log('Playback menu: listen only failed: {}'.format(exc))
             return
-        xbmcgui.Dialog().notification('YouTube', 'Listen only on: the next video plays as audio'
-                                      if value == 'true' else 'Listen only off', xbmcgui.NOTIFICATION_INFO, 3000)
+        note('Listen only', 'The next video plays as sound' if value == 'true' else 'Off', 'youtube', 3000)
 
     @staticmethod
     def _episode_key(now):
@@ -341,12 +341,10 @@ class PlayerMenu(object):
         key = self._episode_key(now)
         if self.home.getProperty(STOP_AFTER_PROPERTY) == key:
             self.home.clearProperty(STOP_AFTER_PROPERTY)
-            xbmcgui.Dialog().notification('Playback', 'The next episode will play',
-                                          xbmcgui.NOTIFICATION_INFO, 2500)
+            note('Playback', 'The next episode will play', 'playback', 2500)
         else:
             self.home.setProperty(STOP_AFTER_PROPERTY, key)
-            xbmcgui.Dialog().notification('Playback', 'Stops after this episode',
-                                          xbmcgui.NOTIFICATION_INFO, 2500)
+            note('Playback', 'Stops after this episode', 'playback', 2500)
 
     def _sleep_timer(self):
         minutes = [15, 30, 60, 90]
@@ -360,14 +358,13 @@ class PlayerMenu(object):
         xbmc.executebuiltin('CancelAlarm({},true)'.format(SLEEP_ALARM))
         if choice >= len(minutes):
             self.home.clearProperty(SLEEP_PROPERTY)
-            xbmcgui.Dialog().notification('Sleep timer', 'Off', xbmcgui.NOTIFICATION_INFO, 2500)
+            note('Sleep timer', 'Off', 'clock', 2500)
             return
         mins = minutes[choice]
         xbmc.executebuiltin('AlarmClock({},PlayerControl(Stop),{},true)'.format(SLEEP_ALARM, mins))
         until = time.strftime('%H:%M', time.localtime(time.time() + mins * 60))
         self.home.setProperty(SLEEP_PROPERTY, until)
-        xbmcgui.Dialog().notification('Sleep timer', 'Stops at {}'.format(until),
-                                      xbmcgui.NOTIFICATION_INFO, 2500)
+        note('Sleep timer', 'Stops at {}'.format(until), 'clock', 2500)
 
     # ---- every second from the idle loop -----------------------------------
 

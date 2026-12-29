@@ -117,6 +117,30 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <setting id="surprise_any" type="boolean">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sounds_last" type="string">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sounds_upmix" type="boolean">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sounds_chosen" type="boolean">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+          <visible>false</visible>
+        </setting>
         <setting id="full_pass_stamp" type="string">
           <level>0</level>
           <default></default>

@@ -18,6 +18,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import hints, kstate, marks
+from resources.lib.note import note
 
 _IC = 'kp/i/{}.png'
 TMDBH = 'plugin://plugin.video.themoviedb.helper/'
@@ -177,8 +178,7 @@ def keep(card, on, log):
                                                     card['art'], imdb, '' if card['kind'] == 'episode' else card['plot']), log)
     else:
         hearts.remove(_key(card), log)
-    xbmcgui.Dialog().notification('On your Watchlist' if on else 'Off your Watchlist', title,
-                                  xbmcgui.NOTIFICATION_INFO, 2500, False)
+    note('On your Watchlist' if on else 'Off your Watchlist', title, 'check' if on else 'bookmark', 2500)
 
 
 class PageButton(object):
@@ -226,5 +226,4 @@ def mark(card, watched, log):
         history.mark(watched, _key(card), card['season'], card['episode'], log, lambda: history.plain(
             _key(card), card['show'] or card['title'], card['season'], card['episode'], card['title'],
             {('tvshow.' + k if card['kind'] == 'episode' else k): v for k, v in card['art'].items()}, '', card['year']))
-    xbmcgui.Dialog().notification('Marked as watched' if watched else 'Marked as not watched', card['title'],
-                                  xbmcgui.NOTIFICATION_INFO, 2500, False)
+    note('Marked as watched' if watched else 'Marked as not watched', card['title'], 'check', 2500)

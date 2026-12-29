@@ -12,6 +12,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import kstate
+from resources.lib.note import note
 
 SEARCH_WINDOW = 'ActivateWindow(1105)'   # Arctic Fuse 3 search (Custom_1105_Search.xml)
 # Y in YouTube and Live TV searches there; everywhere else the search above
@@ -44,7 +45,7 @@ def _stop_with_notice(log):
     message = '{} is in Continue Watching'.format(title)
     if position:
         message += ', at {}'.format(position)
-    xbmcgui.Dialog().notification('Stopped', message + '.', xbmcgui.NOTIFICATION_INFO, 4000)
+    note('Stopped', message, 'stop', 4000)
 
 
 def _go_home():
@@ -118,6 +119,12 @@ def handle(name, addon_id, log):
         if name in ('menu', 'playermenu'):
             xbmc.executebuiltin('Action(Back)')
         return True
+    if not kstate.has_media():      # Kodi has no sound for these: they are ours
+        heard = {'y': 'select', 'more': 'menu', 'menu': 'menu', 'view': 'back',
+                 'tabprev': 'left', 'tabnext': 'right'}.get(name)
+        if heard:
+            from resources.lib import sounds
+            sounds.play(heard)
     if name == 'y':
         # Y: back to what is playing, otherwise search.
         target = SCOPED_SEARCH.get(xbmcgui.getCurrentWindowId(), SEARCH_WINDOW)
@@ -161,8 +168,7 @@ def handle(name, addon_id, log):
             xbmc.executebuiltin('PlayerControl(Stop)')
         else:
             home.setProperty('kodipersonal.stop_asked', str(time.time()))
-            xbmcgui.Dialog().notification('Press B again to stop', 'Your place is saved',
-                                          xbmcgui.NOTIFICATION_INFO, int(STOP_SECONDS * 1000), False)
+            note('Press B again to stop', 'Your place is saved', 'stop', int(STOP_SECONDS * 1000))
     elif name == 'playermenu':
         # Menu while watching: the playback menu (Change source, Subtitles,
         # Audio, Stop after this episode, Sleep timer), run by the idle loop.

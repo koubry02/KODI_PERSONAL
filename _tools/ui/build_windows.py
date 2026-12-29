@@ -58,7 +58,33 @@ def hints_group(top=990, left=None):
     return ''.join(parts)
 
 
-def row_layout(width, focused, high):
+def glide(cid, pitch):
+    """The light of the chosen row travels there from the row before it. While a
+    list scrolls the two movements cancel out, so the light stands still; for
+    that, scrolltime has the same time and curve."""
+    move = ('<animation effect="slide" start="0,{}" end="0,0" time="{}" tween="cubic" easing="out" reversible="false" '
+            'condition="Container({}).{}">Focus</animation>')
+    return move.format(-pitch, GLIDE, cid, 'OnNext') + move.format(pitch, GLIDE, cid, 'OnPrevious')
+
+
+GLIDE = 150
+
+
+def rise(delay, far=26, time=240):
+    """Things come up into place, one group a beat after the other."""
+    return ('<animation type="WindowOpen"><effect type="fade" start="0" end="100" delay="{0}" time="{2}" />'
+            '<effect type="slide" start="0,{1}" end="0,0" delay="{0}" time="{3}" tween="cubic" easing="out" /></animation>').format(
+                delay, far, time * 2 // 3, time)
+
+
+def row_ground(width, high):
+    """The row itself, which stays where it is while the light arrives."""
+    return '''
+                <control type="image"><width>{w}</width><height>{high}</height>
+                    <texture border="28" colordiffuse="0EFFFFFF">kp/soft.png</texture></control>'''.format(w=width, high=high)
+
+
+def row_layout(width, focused, high, cid):
     """One line of a menu, a soft container of its own (2026-12-29: the menus of
     Apple TV and Google Maps, still never a white block). The chosen one is
     lighter, with a line around it."""
@@ -66,11 +92,13 @@ def row_layout(width, focused, high):
     box = '''
                 <control type="image"><width>{w}</width><height>{high}</height>
                     <texture border="28" colordiffuse="{fill}">kp/soft.png</texture></control>'''.format(
-        w=width, high=high, fill='33FFFFFF' if focused else '0EFFFFFF')
+        w=width, high=high, fill='26FFFFFF' if focused else '0EFFFFFF')
     if focused:
-        box += '''
+        box = row_ground(width, high) + '''
+                <control type="group">{glide}{box}
                 <control type="image"><width>{w}</width><height>{high}</height>
-                    <texture border="28" colordiffuse="{focus_line}">kp/soft_line.png</texture></control>'''.format(w=width, high=high, **t)
+                    <texture border="28" colordiffuse="{focus_line}">kp/soft_line.png</texture></control></control>'''.format(
+            glide=glide(cid, high + 8), box=box, w=width, high=high, **t)
     return '''{box}
                 <control type="image"><left>30</left><top>{y}</top><width>42</width><height>42</height>
                     <texture{tone}>$INFO[ListItem.Property(icon)]</texture></control>
@@ -151,13 +179,13 @@ def list_control(cid, left, top, width, height, high, ground):
         <control type="list" id="{cid}">
             <left>{left}</left><top>{top}</top><width>{width}</width><height>{height}</height>
             <onleft>{cid}</onleft><onright>{cid}</onright>
-            <scrolltime tween="quadratic">120</scrolltime>
+            <scrolltime tween="cubic" easing="out">{glide}</scrolltime>
             <itemlayout height="{pitch}" width="{width}">{off}
             </itemlayout>
             <focusedlayout height="{pitch}" width="{width}">{on}
             </focusedlayout>
-        </control>'''.format(cid=cid, left=left, top=top, width=width, height=height, pitch=pitch,
-                             off=row_layout(width, False, high), on=row_layout(width, True, high)) + \
+        </control>'''.format(cid=cid, left=left, top=top, width=width, height=height, pitch=pitch, glide=GLIDE,
+                             off=row_layout(width, False, high, cid), on=row_layout(width, True, high, cid)) + \
         list_edges(cid, left, top, width, height, ground)
 
 
@@ -180,14 +208,14 @@ def list_window():
                 <texture colordiffuse="$INFO[Window(Home).Property(kodipersonal.glow)]">kp/glow.png</texture>
                 <visible>!String.IsEmpty(Window(Home).Property(kodipersonal.glow))</visible>
                 <animation effect="fade" start="60" end="60" time="0" condition="true">Conditional</animation></control>
-            <control type="label"><left>{m}</left><top>80</top><width>1100</width><height>80</height>
+            <control type="label">{rise0}<left>{m}</left><top>80</top><width>1100</width><height>80</height>
                 <font>{font_title}</font><textcolor>{text}</textcolor>
                 <label>$INFO[Window.Property(title)]</label></control>
             <control type="label"><left>{m}</left><top>160</top><width>1100</width><height>40</height>
                 <font>{font_body}</font><textcolor>{text2}</textcolor>
                 <label>$INFO[Window.Property(subtitle)]</label></control>
-            {full_list}
-            <control type="group">
+            <control type="group">{rise1}{full_list}</control>
+            <control type="group">{rise2}
                 <left>1290</left><top>230</top>
                 <visible>!String.IsEmpty(Container(100).ListItem.Property(detail))</visible>
                 <control type="image"><width>550</width><height>720</height>
@@ -212,8 +240,8 @@ def list_window():
             <visible>String.IsEqual(Window.Property(layout),side)</visible></control>
         <control type="group">
             <visible>String.IsEqual(Window.Property(layout),side)</visible>
-            <animation effect="slide" start="80,0" end="0,0" time="220" tween="cubic" easing="out">WindowOpen</animation>
-            <animation effect="slide" start="0,0" end="50,0" time="90">WindowClose</animation>
+            <animation type="WindowOpen"><effect type="slide" start="90,0" end="0,0" time="260" tween="cubic" easing="out" /><effect type="zoom" start="94" end="100" center="1888,32" time="260" tween="cubic" easing="out" /></animation>
+            <animation type="WindowClose"><effect type="slide" start="0,0" end="46,0" time="110" tween="cubic" easing="in" /><effect type="zoom" start="100" end="97" center="1888,32" time="110" /></animation>
             <control type="image" id="211"><left>1184</left><top>32</top><width>704</width><height>1016</height>
                 <texture border="48" colordiffuse="{scrim}">kp/sheet.png</texture></control>
             <control type="image" id="212"><left>1184</left><top>32</top><width>704</width><height>1016</height>
@@ -224,7 +252,7 @@ def list_window():
             <control type="label"><left>1240</left><top>160</top><width>620</width><height>40</height>
                 <font>{font_body}</font><textcolor>{text2}</textcolor>
                 <label>$INFO[Window.Property(subtitle)]</label></control>
-            {side_list}
+            <control type="group">{rise1}{side_list}</control>
             <control type="group" id="213">{side_hints}</control>
         </control>
     </controls>
@@ -232,7 +260,7 @@ def list_window():
 '''.format(full_list=list_control(100, m, 230, 1180, 740, 90, ''),
            side_list=list_control(200, 1220, 222, 632, 748, 82, t['scrim']),
            side_hints=hints_group(984, 1244),
-           hints=hints_group(), m=m,
+           hints=hints_group(), m=m, rise0=rise(0, 18), rise1=rise(30), rise2=rise(80, 34, 280),
            detail_values=value_labels('Container(100).ListItem', 'left', 40, 180, 460, 40), **t)
 
 
@@ -279,7 +307,7 @@ def guide_window():
             <texture colordiffuse="FF2A3352">kp/glow.png</texture>
             <animation effect="fade" start="70" end="70" time="0" condition="true">Conditional</animation></control>
         <control type="group"><left>{m}</left><top>84</top>
-            <animation effect="slide" start="60,0" end="0,0" time="240" tween="cubic" easing="out">WindowOpen</animation>
+            {rise0}
             <control type="image"><top>4</top><width>56</width><height>56</height>
                 <texture>$INFO[Window.Property(icon)]</texture></control>
             <control type="label"><left>80</left><width>950</width><height>64</height><aligny>center</aligny>
@@ -291,12 +319,12 @@ def guide_window():
             <control type="textbox"><top>172</top><width>1040</width><height>88</height>
                 <font>{font_body}</font><textcolor>{text2}</textcolor>
                 <label>$INFO[Window.Property(text)]</label></control>
-            <control type="group"><top>276</top>{lines}
+            <control type="group">{rise1}<top>276</top>{lines}
             </control>
         </control>
         <control type="group"><left>1290</left><top>190</top>
             <visible>!String.IsEmpty(Window.Property(code))</visible>
-            <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+            <animation type="Visible"><effect type="fade" start="0" end="100" time="200" /><effect type="zoom" start="94" end="100" center="1565,490" time="280" tween="cubic" easing="out" /></animation>
             <control type="image"><width>550</width><height>600</height>
                 <texture border="48" colordiffuse="{panel}">kp/sheet.png</texture></control>
             <control type="image"><width>550</width><height>600</height>
@@ -316,7 +344,7 @@ def guide_window():
         {hints}
     </controls>
 </window>
-'''.format(lines=''.join(lines), buttons=''.join(buttons), hints=hints_group(1000), m=m, **t)
+'''.format(lines=''.join(lines), buttons=''.join(buttons), hints=hints_group(1000), m=m, rise0=rise(0, 22), rise1=rise(50), **t)
 
 
 def card_window():
@@ -351,8 +379,10 @@ def card_window():
             <visible>!String.IsEmpty(Window.Property(glow))</visible></control>
         <control type="image"><left>{m}</left><top>170</top><width>440</width><height>660</height>
             <aspectratio>keep</aspectratio>
+            <animation effect="zoom" start="93" end="100" center="auto" time="340" tween="cubic" easing="out">WindowOpen</animation>
             <texture background="true">$INFO[Window.Property(poster)]</texture></control>
         <control type="group"><left>640</left><top>170</top>
+            {rise1}
             <animation effect="slide" end="-560,0" time="0" condition="String.IsEmpty(Window.Property(poster))">Conditional</animation>
             <control type="label"><width>1170</width><height>40</height>
                 <font>{font_small}</font><textcolor>{text2}</textcolor>
@@ -373,7 +403,7 @@ def card_window():
         {hints}
     </controls>
 </window>
-'''.format(buttons=''.join(buttons), hints=hints_group(), m=m, **t)
+'''.format(buttons=''.join(buttons), hints=hints_group(), m=m, rise1=rise(40, 30, 280), **t)
 
 
 def screen_off_window():
@@ -554,7 +584,7 @@ def resume_window():
     return HEAD + '<window>\n    <defaultcontrol always="true">1002</defaultcontrol>\n' + OPEN_CLOSE + """    <controls>
         <control type="image"><width>1920</width><height>1080</height><texture colordiffuse="B3000000">white.png</texture></control>
         <control type="group"><left>600</left><top>350</top>
-            """ + box(720, 360, 'FF17171B') + label(56, 36, 608, 80, 'Keep watching?', 'font_main_bold') + """
+            """ + rise(0, 40, 280) + box(720, 360, 'FF17171B') + label(56, 36, 608, 80, 'Keep watching?', 'font_main_bold') + """
             <control type="grouplist"><left>56</left><top>140</top><width>608</width><height>180</height><itemgap>16</itemgap>
                 """ + pill(1002, 608) + pill(1003, 608) + """
             </control>
@@ -594,7 +624,7 @@ def next_window():
     <defaultcontrol always="true">3001</defaultcontrol>
 """ + OPEN_CLOSE + """    <controls>
         <control type="group"><left>1000</left><top>690</top>
-            """ + box(840, 320, 'F517171B') + """
+            """ + rise(0, 60, 320) + box(840, 320, 'F517171B') + """
             <control type="image"><left>32</left><top>32</top><width>164</width><height>246</height><aspectratio>scale</aspectratio>
                 <texture background="true" diffuse="diffuse/poster-w5000.png">$INFO[Window.Property(next.poster)]</texture></control>
             """ + label(228, 28, 580, 36, 'Next episode', 'font_mini', '99FFFFFF') \

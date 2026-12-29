@@ -29,6 +29,7 @@ import xbmcgui
 import xbmcvfs
 
 from resources.lib import kstate
+from resources.lib.note import note
 
 READY, TODO, ATTENTION = 'ready', 'todo', 'attention'
 STATE_WORD = {READY: 'Ready', TODO: 'To do', ATTENTION: 'Check'}
@@ -329,8 +330,7 @@ class StremioStep(Step):
             act = self.addons[pick - 1]
             keys = [k for k in on if k != act['key']] if act['on'] else on + [act['key']]
             if not keys:                # none would mean all of them
-                xbmcgui.Dialog().notification('Stremio add-ons', 'At least one stays on',
-                                              xbmcgui.NOTIFICATION_INFO, 3000, False)
+                note('Stremio add-ons', 'At least one stays on', 'sources', 3000)
                 return look()
             self.addons = self._ask([] if len(keys) == len(self.addons) else keys) or self.addons
             self.log('Setup: a Stremio add-on turned {}.'.format('off' if act['on'] else 'on'))
@@ -430,11 +430,10 @@ class TraktStep(Step):
 
     def run(self):
         if not self._tmdbh_linked():
-            xbmcgui.Dialog().notification('Trakt 1 of 2', 'Lists and history', xbmcgui.NOTIFICATION_INFO, 4000)
+            note('Trakt 1 of 2', 'Lists and history', 'sync', 4000)
             _run('RunScript({},action=authenticate)'.format(TMDBH_TRAKT))
         if not self._jacktook_linked():
-            xbmcgui.Dialog().notification('Trakt 2 of 2', 'Watch progress and resume points',
-                                          xbmcgui.NOTIFICATION_INFO, 4000)
+            note('Trakt 2 of 2', 'Watch progress and resume points', 'sync', 4000)
             _set(JACKTOOK, 'trakt_enabled', 'true')
             _run('RunPlugin(plugin://{}/?action=trakt_auth)'.format(JACKTOOK))
 
@@ -545,7 +544,7 @@ class YouTubeStep(Step):
         if not tabs.switch_on(tabs.YOUTUBE_SLOT) or _addon(YOUTUBE) is None:
             return
         if not self._keys_set():
-            xbmcgui.Dialog().notification('YouTube', 'The keys are not there yet', xbmcgui.NOTIFICATION_INFO, 4000, False)
+            note('YouTube', 'The keys are not there yet', 'youtube', 4000)
         if self._keys_set() and not self._signed_in():
             _run('RunPlugin(plugin://{}/sign/in/)'.format(YOUTUBE))
 
@@ -654,8 +653,7 @@ class LiveTVStep(Step):
                 m3u, self.log, lambda k, d: progress.update(
                     min(95, (k + d) // 500), 'Getting your channels... {} found'.format(k)))
             progress.close()
-            xbmcgui.Dialog().notification('Live TV', '{} channels ready'.format(kept),
-                                          xbmcgui.NOTIFICATION_INFO, 4000)
+            note('Live TV', '{} channels ready'.format(kept), 'antenna', 4000)
         except Exception as exc:
             progress.close()
             self.log('Setup: live-only playlist failed ({}); using the link as is.'.format(exc))
@@ -741,7 +739,7 @@ class SetupPage(object):
         # Results show on the page itself (each line's status); one short summary here.
         counts = [sum(1 for r in self.results.values() if r[0] == st) for st in (READY, TODO, ATTENTION)]
         summary = '{} ready, {} to do, {} to check'.format(*counts)
-        xbmcgui.Dialog().notification('Accounts', summary, xbmcgui.NOTIFICATION_INFO, 5000)
+        note('Accounts', summary, 'person', 5000)
         self.log('Setup test summary: ' + summary)
 
     def first(self):
