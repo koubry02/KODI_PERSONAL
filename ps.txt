@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3747  3651  44.5 379340   10:42 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
- 3807  3651  42.0 117680   10:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
-11825  3651  35.3   4224   00:01 (xpcproxy_sim)
-11616  3651  33.9 194768   00:21 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/News.app/Plug
- 3947  3651  32.0  51836   09:45 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
- 7172  3651  30.1 132092   06:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/Family.app/Fa
- 3843     1  21.4   8596   10:37 diagnosticd
-11595  3651  20.8 143472   00:24 Touch-Runner
- 7062  3651  17.7 215276   07:26 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-  993   991  17.2  33640   13:33 provjobd1910934113
- 3841  3651  16.4  49656   10:37 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3643     1   7.9  19760   10:46 SimMetalHost
- 8432  3651   3.6 141400   03:02 Lune
- 2234     1   3.3  53120   12:03 diskimagesiod
- 8514  3651   3.1 129016   02:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
- 7:37  up 16 mins, 1 user, load averages: 363.91 375.53 231.94
+ 3807  3651  55.7 117864   11:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 7062  3651  52.3 223084   07:50 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+12245  3651  40.4   5808   00:04 (mlhostd)
+ 3843     1  39.6   8580   11:01 diagnosticd
+ 7210  3651  33.6 123568   05:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 3841  3651  20.6  49068   11:01 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+12274   993  12.3     84   00:03 (provjobd19109341)
+ 3643     1   8.3  19404   11:10 SimMetalHost
+ 3538  3308   8.2 124180   11:14 workerd serve --binary --experimental --socket-addr=entry=127.0.0.1:0 --exter
+ 3781  3651   4.8  98508   11:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/remindd
+  993   991   3.7  33616   13:57 provjobd1910934113
+ 7190  3651   3.6  19040   06:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 9309  3651   3.6  54108   02:48 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3750  3651   3.1  37128   11:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
+ 3885  3651   2.9 137832   10:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 7:38  up 16 mins, 1 user, load averages: 435.27 391.36 241.80
