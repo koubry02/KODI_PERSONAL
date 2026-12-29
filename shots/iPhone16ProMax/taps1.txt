@@ -2,3 +2,6 @@
 Command line invocation:
     /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -collect-test-diagnostics never -project /Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.xcodeproj -scheme Touch -destination id=65F2734E-F540-4CD5-A8F9-9A3094228942 -derivedDataPath /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/dd -parallel-testing-enabled NO "-only-testing:Touch/Touch/testShell"
 
+2026-12-29 07:37:37.137518+0000 Touch-Runner[11595:39877] [Default] Running tests...
+2026-12-29 07:37:37.378489+0000 Touch-Runner[11595:40177] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-29 07:37:37.420180+0000 Touch-Runner[11595:40177] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics

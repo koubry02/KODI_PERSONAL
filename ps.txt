@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  78.7  77072   10:08 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 7062  3651  47.6 188900   06:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 7190  3651  41.0  22120   05:14 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3843     1  26.1   8596   10:06 diagnosticd
-11473  3651  22.2   3992   00:12 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
-11510  3651  20.7   5884   00:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/News.app/Plug
-10121  3651  19.2  48896   00:57 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
-10059  3651  18.5  82904   00:59 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3841  3651  16.2  49664   10:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3846  3651  12.9  91204   10:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
-  993   991   7.2  33592   13:02 provjobd1910934113
-11414  3651   5.1  33192   00:21 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 8432  3651   4.0  92336   02:31 Lune
- 3759  3651   3.9  39488   10:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3860  3651   3.7  57332   10:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 7:37  up 15 mins, 1 user, load averages: 240.82 358.57 220.23
+ 3747  3651  44.5 379340   10:42 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
+ 3807  3651  42.0 117680   10:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+11825  3651  35.3   4224   00:01 (xpcproxy_sim)
+11616  3651  33.9 194768   00:21 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/News.app/Plug
+ 3947  3651  32.0  51836   09:45 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
+ 7172  3651  30.1 132092   06:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/Family.app/Fa
+ 3843     1  21.4   8596   10:37 diagnosticd
+11595  3651  20.8 143472   00:24 Touch-Runner
+ 7062  3651  17.7 215276   07:26 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+  993   991  17.2  33640   13:33 provjobd1910934113
+ 3841  3651  16.4  49656   10:37 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3643     1   7.9  19760   10:46 SimMetalHost
+ 8432  3651   3.6 141400   03:02 Lune
+ 2234     1   3.3  53120   12:03 diskimagesiod
+ 8514  3651   3.1 129016   02:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
+ 7:37  up 16 mins, 1 user, load averages: 363.91 375.53 231.94
