@@ -1,18 +1,3 @@
-Your Worker has access to the following bindings:
-Binding                           Resource            Mode
-env.ROOMS (Room)                  Durable Object      local
-env.GATE (60 requests/60s)        Rate Limit          local
-env.ASSETS                        Assets              local
-
-⎔ Starting local server...
-[wrangler:info] ✨ Parsed 4 valid header rules.
-[wrangler:info] Ready on http://localhost:8787
-[wrangler:info] GET / 200 OK (1165ms)
-[wrangler:info] GET /live 101 Switching Protocols (13599ms)
-[wrangler:info] GET /live 101 Switching Protocols (3608ms)
-[wrangler:info] GET /live 101 Switching Protocols (28ms)
-[wrangler:info] GET / 200 OK (1222ms)
-[wrangler:info] GET /manifest.webmanifest 200 OK (1138ms)
 [wrangler:info] GET /app.css 200 OK (1711ms)
 [wrangler:info] GET /js/main.js 200 OK (1714ms)
 [wrangler:info] GET /fonts/figtree.woff2 200 OK (1731ms)
@@ -28,3 +13,18 @@ env.ASSETS                        Assets              local
 [wrangler:info] GET /js/ui.js 200 OK (2076ms)
 [wrangler:info] GET /icons/icon-192.png 200 OK (3408ms)
 [wrangler:info] GET /live 101 Switching Protocols (4217ms)
+[wrangler:info] GET / 304 Not Modified (8424ms)
+[wrangler:info] GET /app.css 304 Not Modified (5581ms)
+[wrangler:info] GET /js/main.js 304 Not Modified (5576ms)
+[wrangler:info] GET /manifest.webmanifest 304 Not Modified (5599ms)
+[wrangler:info] GET /js/seal.js 304 Not Modified (13500ms)
+[wrangler:info] GET /js/store.js 304 Not Modified (13491ms)
+[wrangler:info] GET /js/news.js 304 Not Modified (14522ms)
+[wrangler:info] GET /js/match.js 304 Not Modified (15767ms)
+[wrangler:info] GET /js/line.js 304 Not Modified (15785ms)
+[wrangler:info] GET /js/catalogue.js 304 Not Modified (17269ms)
+[wrangler:info] GET /js/people.js 304 Not Modified (4230ms)
+[wrangler:info] GET /js/links.js 304 Not Modified (4227ms)
+[wrangler:info] GET /js/ui.js 304 Not Modified (3079ms)
+[wrangler:info] GET /icons/splash.svg 304 Not Modified (1773ms)
+[wrangler:info] GET /icons/icon-192.png 304 Not Modified (571ms)

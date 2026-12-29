@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  60.1 115408   11:57 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
-12526  3651  52.1 137920   00:15 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
- 3843     1  48.4   7836   11:55 diagnosticd
- 3841  3651  24.8  49448   11:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 9309  3651  11.9  53084   03:42 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-12732 12731   9.3   4060   00:02 diskutil info disk2s1
- 3538  3308   9.2 133736   12:08 workerd serve --binary --experimental --socket-addr=entry=127.0.0.1:0 --exter
-12534  3651   8.0  58984   00:14 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
-  993   991   6.3  33508   14:51 provjobd1910934113
- 3867  3651   6.3 121596   11:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
-  463     1   6.2  29984   16:10 chronod
- 3530  3308   5.2  67196   12:08 workerd serve --binary --experimental --socket-addr=entry=localhost:8787 --ex
- 3913  3651   4.4  49452   11:25 assetsubscriptiond
- 3757  3651   4.3 105884   12:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
-  487     1   4.1  37912   16:06 WeatherWidget
- 7:39  up 17 mins, 1 user, load averages: 575.83 441.15 271.51
+ 3807  3651  69.6 116088   12:56 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 9309  3651  44.8  53084   04:41 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3843     1  38.6   7628   12:54 diagnosticd
+  227     1  26.4  10400   17:29 storagekitd
+ 3841  3651  24.0  51064   12:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 9679  1271  17.4 114228   04:08 xcodebuild test-without-building -collect-test-diagnostics never -project /Us
+11595  3651  15.2 146552   02:41 Touch-Runner
+ 3757  3651  14.9 106096   12:59 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+12399  3651   8.5 162476   01:26 Lune
+  114     1   7.4   5536   17:33 diskarbitrationd
+ 9763  3651   4.6   8564   03:59 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+10059  3651   4.6  81380   03:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+12526  3651   4.0 166412   01:14 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
+ 3781  3651   3.8  98632   12:58 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/remindd
+ 3474  3308   2.9  17284   13:08 esbuild --service=0.28.2 --ping
+ 7:40  up 18 mins, 1 user, load averages: 608.28 469.82 290.88
