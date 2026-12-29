@@ -1,5 +1,8 @@
 # Install Lune on the Xbox
 
+The same steps are in Lune on your phone, one at a time: open **https://tv.koubry.eu.org**
+and choose **Put Lune on the Xbox**.
+
 You do this once. It takes about 30 minutes, mostly waiting. There is also a
 [short version](FIRST_RUN_CARD.md) to keep next to you.
 
