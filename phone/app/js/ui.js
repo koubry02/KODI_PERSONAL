@@ -42,6 +42,8 @@ const ICONS = {
   bell: '<path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>',
   add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
   code: '<path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5 20 12l-4.5 4.5"/>', flag: '<path d="M6 21V4.5M6 5c4-2 7 2 12 0v8.5c-5 2-8-2-12 0"/>', out: '<path d="M9 6.5h8.5V15M17 7 7 17"/>',
+  get: '<path d="M12 4v10.5M7.7 10.7 12 15l4.3-4.3M5 19.5h14"/>',
+  view: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.6"/><path d="M15.5 5.6A1.6 1.6 0 0 0 14 4.5H6.100a1.6 1.6 0 0 0-1.6 1.6V14a1.6 1.6 0 0 0 1.1 1.5"/>', menu: '<path d="M5 7.2h14M5 12h14M5 16.8h14"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', film: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
   again: '<path d="M5 12a7 7 0 1 0 2.3-5.2L5 9"/><path d="M5 4.5V9h4.5"/>',
@@ -147,13 +149,19 @@ export function toggle(label, on, work, ico) {
 
 let quiet;
 export function say(text) {
-  document.querySelector(".say")?.remove();
+  const there = document.querySelector(".say.in");
   clearTimeout(quiet);
+  const leave = (box) => { quiet = setTimeout(() => { box.classList.remove("in"); setTimeout(() => box.remove(), 420); }, 2600); };
+  if (there) {                          // one pill: it stays, and only its words change
+    if (there.textContent !== text) there.textContent = text;
+    return leave(there);
+  }
+  document.querySelectorAll(".say").forEach((x) => x.remove());
   const box = h("div.say", { role: "status" }, text);
   root.append(box);
   box.offsetHeight;                     // eslint-disable-line no-unused-expressions
   box.classList.add("in");
-  quiet = setTimeout(() => { box.classList.remove("in"); setTimeout(() => box.remove(), 420); }, 2600);
+  leave(box);
 }
 
 /** Tap, and hold for more, without a hold also counting as a tap. */

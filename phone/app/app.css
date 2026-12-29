@@ -232,7 +232,7 @@ img.in { opacity: 1 !important; }
 .tool { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--soft); transition: transform .15s var(--ease); }
 .tool i { width: 54px; height: 54px; border-radius: 50%; background: var(--fill); color: #fff; display: flex; align-items: center; justify-content: center; transition: background .15s; }
 .tool:active { transform: scale(.94); } .tool:active i { background: var(--press); }
-.asleep .wheel, .asleep .under { opacity: .35; }
+.asleep .wheel, .asleep .under, .asleep .pads { opacity: .35; }
 .skip { position: absolute; right: 12px; bottom: 12px; height: 40px; background: #fff; color: #000; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
 .stage { position: relative; }
 .arrows { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 10px 24px 0; }
@@ -242,10 +242,21 @@ img.in { opacity: 1 !important; }
 .wheel button.held svg { transform: scale(1.25); }
 .wheel [data-k=up] { left: 33%; top: 0; } .wheel [data-k=down] { left: 33%; bottom: 0; }
 .wheel [data-k=left] { left: 0; top: 33%; } .wheel [data-k=right] { right: 0; top: 33%; }
-.wheel [data-k=ok] { left: 32%; top: 32%; width: 36%; height: 36%; border-radius: 50%; background: #fff; color: #000; font-size: 20px; font-weight: 700; opacity: 1; transition: transform .1s, opacity .1s; }
+.wheel [data-k=ok] { left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%; background: #fff; color: #000; font-size: 19px; line-height: 23px; font-weight: 700; opacity: 1; transition: transform .1s, opacity .1s; }
 .wheel [data-k=ok].held { transform: scale(.93); opacity: .85; }
-.arrows .under { width: 100%; }
-.arrows .under .plain { height: 56px; border-radius: 18px; font-size: 16px; }
+.arrows .under { width: 100%; max-width: 360px; grid-template-columns: 1fr 1fr; }
+/* the buttons of the Xbox, with what they do on the TV right now */
+.pads { width: 100%; max-width: 340px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pad { -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: opacity .2s; }
+.pads .pad { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 102px; }
+.pads .pad i { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); font-style: normal; font-size: 23px; font-weight: 700; transition: transform .16s var(--ease), background .15s; }
+.pad[data-k=b] i { color: #ff6b61; } .pad[data-k=x] i { color: #66b3ff; } .pad[data-k=y] i { color: #ffcb47; }
+.pads .pad span { font-size: 13px; line-height: 16px; font-weight: 600; color: var(--soft); text-align: center; text-wrap: balance; }
+.pads .pad:active i { transform: scale(.92); background: var(--press); }
+.under .pad { height: 54px; border-radius: 27px; background: var(--fill); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600; transition: background .15s, transform .15s var(--ease); }
+.under .pad i { display: flex; opacity: .75; }
+.under .pad:active { background: var(--press); transform: scale(.97); }
+.pad.dim { opacity: .3; }
 
 /* ---- sheets, messages, link page ---- */
 .veil { position: absolute; z-index: 60; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .3s; }

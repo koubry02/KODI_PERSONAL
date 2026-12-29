@@ -143,6 +143,27 @@ def wanted_items(playing_behind, window_id=None):
     return tuple(items)
 
 
+def for_phones(skip=''):
+    """{button: what it does right now}, for the buttons on a phone (phone.py)."""
+    from resources.lib import kstate, ui
+    window, dialog = xbmcgui.getCurrentWindowId(), blocking_dialog()
+    if dialog == 12901:                     # the player's controls
+        return {'a': 'Select', 'b': 'Close', 'x': 'Subtitles', 'y': skip or 'Info', 'view': 'Home', 'menu': 'More'}
+    out = {'a': 'Select', 'b': 'Back', 'view': 'Home', 'menu': 'Options'}
+    if dialog:
+        if dialog >= 13000:
+            out.update(ui.HINTS, menu='Close')
+        return out
+    if window == kstate.FULLSCREEN_VIDEO:
+        return {'a': 'Controls', 'b': 'Stop', 'x': 'Subtitles', 'y': skip or 'Info', 'view': 'Home', 'menu': 'More'}
+    bar = ACTIVE
+    if bar is not None and bar.says and bar.says[0] == window:
+        out.update(dict(bar.says[1]))
+    else:
+        out['y'] = 'Search'
+    return out
+
+
 ACTIVE = None   # the running bar, for flash() from keys.py
 FLASH_SECONDS = 0.3
 
@@ -164,6 +185,7 @@ class ButtonHints(object):
         self.log = log
         self.home = xbmcgui.Window(HOME_WINDOW)
         self.fresh = 0          # when "Play from beginning" was last selected
+        self.says = None        # (window, its buttons), for the phones
         global ACTIVE
         ACTIVE = self
 
@@ -287,6 +309,7 @@ class ButtonHints(object):
                           or xbmc.getInfoLabel('ListItem.Label'))
                 from resources.lib.keys import background_playing
                 items = wanted_items(background_playing(), window_id)
+                self.says = (xbmcgui.getCurrentWindowId(), items)
                 for n in range(SLOTS):
                     key, text = items[n] if n < len(items) else ('', '')
                     self._set('{}.key'.format(n + 1), key)

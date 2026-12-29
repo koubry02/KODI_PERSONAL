@@ -27,7 +27,7 @@ slide = lambda t, x: js("const b=document.querySelector('.tabs'),r=b.getBounding
 slide('pointerdown', .62); slide('pointermove', .7); slide('pointermove', .77); wait(.3); shot('12b-sliding'); slide('pointermove', .88); slide('pointerup', .88); wait(.3)
 ok('slid to the remote', js("return String(document.querySelector('#remote').classList.contains('here'))") == 'true'); wait(.6); shot('13-remote')
 tap('#remote .tool', 0); until("document.querySelector('.sheet.in')"); wait(.6); shot('14-subtitles'); tap('.veil'); wait(.6)
-tap('#remote .switch button', 1); wait(.6); shot('15-arrows')
+tap('#remote .switch button', 1); wait(.6); shot('15-remote-buttons')
 before = len(did()['did']); js("const e=document.querySelector('[data-k=up]'),o={bubbles:true,cancelable:true,pointerId:1}; e.dispatchEvent(new PointerEvent('pointerdown',o)); e.dispatchEvent(new PointerEvent('pointerup',o))"); wait(.4)
 ok('an arrow reaches the TV', len(did()['did']) > before)
 tap('#to-home'); wait(.6); tap('#home .gear'); wait(.8); shot('16-settings'); tap('.sheet .lines:nth-child(2) button'); wait(.9); shot('16b-about')

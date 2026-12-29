@@ -89,6 +89,9 @@ phone._rpc = rpc
 xbmc.ENGLISH_NAME = 2
 xbmc.convertLanguage = lambda c, f: {'eng': 'English', 'fre': 'French', 'ara': 'Arabic'}.get(c, '')
 from resources.lib import player_menu  # noqa: E402
+from resources.lib import hints  # noqa: E402
+hints.for_phones = lambda skip='': ({'a': 'Controls', 'b': 'Stop', 'x': 'Subtitles', 'y': skip or 'Info', 'view': 'Home', 'menu': 'More'} if P['up'] else
+                                   {'a': 'Open', 'b': 'Top', 'x': 'Remove from Watchlist', 'y': 'Search', 'view': 'Home', 'menu': 'Options'})
 player_menu.PlayerMenu._rpc = staticmethod(rpc)
 def builtin(text, wait=False):
     DONE.append(text)

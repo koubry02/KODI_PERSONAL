@@ -261,7 +261,7 @@ function drawList() {
   fill(list, [
     ["switch", 0, () => switcher(["All", "Series", "Movies"], kind, (i) => { kind = i; drawList(); })],
     ["grid", [shown, [...waiting]], () => shown.length ? h("div.grid", null, shown.map((it) => poster(it, waiting.has(key(it)) ? "Waiting" : "")))
-      : empty("heart", kind ? ["", "No series yet", "No movies yet"][kind] : "Nothing saved yet", "", h("div", { style: { "margin-top": "18px" } }, h("button.plain", { onClick: () => { show("find"); field.focus(); } }, icon("search", 19), "Search")))],
+      : empty("heart", kind ? ["", "No series yet", "No movies yet"][kind] : "Nothing saved yet", "", h("div", { style: { "margin-top": "18px" } }, h("button.plain", { onClick: () => { show("find"); type(field); } }, icon("search", 19), "Search")))],
   ]);
 }
 function switcher(names, at, pick) {
@@ -304,14 +304,29 @@ function buildRemote() {
     h("div.control", null, h("button.round", { "aria-label": "Back 10 seconds", onClick: () => step(-10) }, h("b", null, "-10")), ui.pause, h("button.round", { "aria-label": "Forward 30 seconds", onClick: () => step(30) }, h("b", null, "+30"))),
     h("div.tools", null, ui.subs, ui.aud, ui.next, ui.stop));
   ui.none = empty("tv", "Nothing is playing");
-  ui.arrows = h("div.arrows", null, wheel(), h("div.under", null, [["back", "Back"], ["home", "Home"], ["menu", "Menu"]].map(([k, n]) => h("button.plain", { onClick: () => key_(k) }, n))));
-  ui.switch = switcher(["Playing", "Arrows"], 0, (i) => { view = i; chosen = true; drawRemote(); });
+  const xbox = (k, sign) => pad(k, h("i", null, sign), h("span"));
+  ui.arrows = h("div.arrows", null, wheel(), h("div.pads", null, xbox("b", "B"), xbox("x", "X"), xbox("y", "Y")),
+    h("div.under", null, xbox("view", icon("view", 21, 1.9)), xbox("menu", icon("menu", 21, 2.1))));
+  ui.switch = switcher(["Playing", "Remote"], 0, (i) => { view = i; chosen = true; drawRemote(); });
   remote.scroll.replaceChildren(ui.switch, ui.playing, ui.none, ui.arrows);
   remote.querySelector(".bar").remove();
 }
 const key_ = (k) => { tick(); if (tv === "on") line.ask({ c: "key", k }).catch(() => {}); else say("The TV is off"); };
+/** A button of the Xbox, with what it does on the TV right now. */
+const pad = (k, ...inside) => h("button.pad", { "data-k": k, onClick: () => key_(k) }, ...inside);
+const NAMES = { a: "Select", b: "Back", x: "More", y: "Search", view: "Home", menu: "Options" };
+let does = null;
+function drawPads() {
+  for (const el of ui.arrows.querySelectorAll("[data-k]")) {
+    const k = el.dataset.k === "ok" ? "a" : el.dataset.k, name = does && tv === "on" ? does[k] || "" : NAMES[k], to = el.querySelector("span");
+    if (!to) continue;
+    if (to.textContent !== name) to.textContent = name;
+    el.classList.toggle("dim", !name);
+    el.setAttribute("aria-label", (name || "Nothing") + ", " + k + " button");
+  }
+}
 function wheel() {
-  const el = h("div.wheel", null, ["up", "down", "left", "right"].map((k) => h("button", { "data-k": k, "aria-label": k }, icon(k, 32, 2.4))), h("button", { "data-k": "ok" }, "OK"));
+  const el = h("div.wheel", null, ["up", "down", "left", "right"].map((k) => h("button", { "data-k": k, "aria-label": k }, icon(k, 32, 2.4))), h("button", { "data-k": "ok" }, h("span", null, "Select")));
   let timer, b;
   const stop = () => { clearInterval(timer); clearTimeout(timer); b?.classList.remove("held"); b = null; };
   el.addEventListener("pointerdown", (e) => {            // at the touch, not at the release
@@ -338,6 +353,7 @@ function drawRemote() {
   ui.none.classList.toggle("off", !!view || !!play.t);
   ui.arrows.classList.toggle("off", !view);
   ui.arrows.classList.toggle("asleep", tv !== "on");
+  drawPads();
   if (!play.t) return;
   const art = play.w || play.p || "";
   if (ui.cover.art !== art) { ui.cover.art = art; ui.cover.replaceChildren(picture(art) || ""); }
@@ -517,9 +533,9 @@ const away = h("p.away-line");              // says something only when the TV i
 home.scroll.querySelector(".head").after(away);
 const screens = { home, find, list, remote };
 const field = h("input", { id: "q", type: "search", placeholder: "Movies and series", autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Search movies and series" });
-const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); field.focus(); } }, icon("close", 20));
+const clear = h("button.off", { "aria-label": "Clear", style: { padding: "11px" }, onPointerdown: (e) => e.preventDefault(), onClick: () => { setText(""); type(field); } }, icon("close", 20));
 const tabs = h("nav.tabs", { role: "tablist", "aria-label": "Main" }, [["home", "home", "For You"], ["find", "search", "Search"], ["list", "heart", "Watchlist"], ["remote", "remote", "Remote"]].map(([id, ico, label]) =>
-  h("button", { role: "tab", id: "to-" + id, "aria-label": label, "aria-selected": false, onClick: () => { if (here === id) { if (id === "find" && !find.scroll.scrollTop) field.focus(); screens[id].scroll.scrollTo({ top: 0, behavior: "smooth" }); } show(id, true); } }, icon(ico, 27, 1.9))));
+  h("button", { role: "tab", id: "to-" + id, "aria-label": label, "aria-selected": false, onClick: () => { if (here === id) { if (id === "find" && !find.scroll.scrollTop) type(field); screens[id].scroll.scrollTo({ top: 0, behavior: "smooth" }); } show(id, true); } }, icon(ico, 27, 1.9))));
 tabs.prepend(h("i.patch"));
 /** A finger that slides along the bar takes the patch with it; the tab it is on when it lets go opens. */
 {
@@ -572,16 +588,52 @@ function refresh() {
 
 function settings() {
   const s = sheet("Settings", "", h("div.lines", null,
-      choice("Name", "", () => { s.close(); setTimeout(askName, 60); }, { ico: "person", value: name || "Add" }),
+      choice("Name", "", () => { s.close(); ios ? askName() : setTimeout(askName, 60); }, { ico: "person", value: name || "Add" }),
       news.can() && installed && toggle_("New episode notifications", newsOn, turnNews, "bell"),
       android && !native && choice("Get the Android app", "", () => { location.href = APK; }, { ico: "add" })),
-    h("div.lines", null, choice("About", "", () => { s.close(); setTimeout(about, 60); }, { ico: "info", value: VERSION })),
+    h("div.lines", null, choice("About", "", () => { s.close(); setTimeout(about, 60); }, { ico: "info", value: ready() ? "Update ready" : VERSION })),
     h("div.lines", null, choice("Unlink this phone", "", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash", danger: true })));
 }
 const site = (label, ico, href) => h("a.line-item", { href, target: "_blank", rel: "noopener" }, icon(ico, 23), h("span", null, label), icon("out", 18));
+/** The version that waits, also when somebody chose Later. */
+let newerApp = false;           // the web app: taken in, shows with the next start
+const higher = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split(".").map(Number)); return (x[0] - y[0] || (x[1] || 0) - (y[1] || 0)) > 0; };
+function ready() {
+  if (!native) return newerApp ? "new" : "";
+  let v = ""; try { v = (localStorage.getItem("later") || "").split(" ")[0]; } catch { /* asks again */ }
+  return v && higher(v, VERSION) ? v : "";
+}
+let checked = null;             // the Android app answers here
+async function check() {
+  if (native) {
+    if (!native.check) return ready();
+    const v = await new Promise((done) => { checked = done; setTimeout(() => done(null), 20000); native.check(); });
+    checked = null;
+    if (v) try { localStorage.setItem("later", v + " " + Date.now()); } catch { /* asks again */ }
+    return v;
+  }
+  const reg = await navigator.serviceWorker?.getRegistration();
+  if (!reg) return "";
+  await reg.update();
+  if (!newerApp && (reg.installing || reg.waiting)) await new Promise((done) => { navigator.serviceWorker.addEventListener("controllerchange", () => setTimeout(done), { once: true }); setTimeout(done, 20000); });
+  return ready();
+}
+function updateRow() {
+  const row = h("div");
+  const draw = (label, value, go, ico = "again") => row.replaceChildren(choice(label, "", go || (() => {}), { ico, value }));
+  const offer = (v) => draw(v === "new" ? "Update now" : "Update to " + v, "", () => { if (!native) return location.reload(); say("Downloading"); native.update(); }, "get");
+  const ask = async () => {
+    draw("Checking", "");
+    try { const v = await check(); v ? offer(v) : v == null ? draw("You're offline. Try again", "", ask) : draw("Lune is up to date", "", ask, "check"); }
+    catch { draw("You're offline. Try again", "", ask); }
+  };
+  ready() ? offer(ready()) : draw("Check for update", "", ask);
+  return row;
+}
 const about = () => sheet("", "",
   h("div.credits", null, h("img", { src: "icons/icon-192.png", alt: "" }), h("h2", null, "Lune"), h("small", null, "Version " + VERSION),
     h("p", null, "A Kodi build for Xbox and the app for your phone. Made at home, with a lot of help from AI.")),
+  h("div.lines", null, updateRow()),
   h("div.lines", null, site("Lune on GitHub", "code", REPO), site("Report a problem", "flag", REPO + "/issues")));
 
 // ---- notifications ----
@@ -594,14 +646,14 @@ async function turnNews(on) {
   if (why) say(why === "refused" ? (ios ? "Allow them: Settings, Notifications, Lune" : "Allow notifications for Lune in the phone's settings") : why === "offline" ? "You're offline" : "That didn't work. Try again later");
   return (newsOn = await news.on());
 }
-/** Once, after the first series somebody saves: that is when it makes sense. */
-async function offerNews(it) {
+/** Once: right after the first link, or after the first series somebody saves. */
+async function offerNews() {
   if (!news.can() || news.refused() || newsOn || (await store.get("offered")) || !installed) return;
   store.put("offered", true);
   setTimeout(() => {
     if (covered()) return store.put("offered", false);
-    const s = sheet("Notify you of new episodes?", "", h("div.acts", null,
-      h("button.big", { onClick: () => { s.close(); turnNews(true); } }, "Notify me"), h("button.big.second", { onClick: () => s.close() }, "Not now")));
+    const s = sheet("Know when a new episode is out", "Lune tells you when a series you follow has a new episode, also when the TV is off. It sends nothing else.", h("div.acts", null,
+      h("button.big", { onClick: () => { s.close(); turnNews(true); } }, "Allow notifications"), h("button.big.second", { onClick: () => s.close() }, "Not now")));
   }, 900);
 }
 /** A tapped notification: its series. */
@@ -613,10 +665,16 @@ async function opened() {
 }
 
 /** The box is ready to type in once its sheet has arrived. */
-const typeSoon = (input) => setTimeout(() => input.isConnected && input.focus({ preventScroll: true }), 420);
-function askName() {
+const typeSoon = (input) => {
+  if (!ios) return void setTimeout(() => input.isConnected && input.focus({ preventScroll: true }), 420);
+  easyTap(input);
+  // The keyboard of an iPhone only comes with a tap, and only at once. Without
+  // one the box would look ready and stay deaf: leave it for the finger.
+  if (navigator.userActivation?.isActive) type(input);
+};
+function askName(then) {
   const input = h("input", { value: name, placeholder: "Name", maxlength: 24, autocomplete: "given-name", enterkeyhint: "done", "aria-label": "Your name" });
-  const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } input.blur(); s.close(); };
+  const save = () => { const t = input.value.trim(); if (t) { name = t; line.name = t; store.put("name", t); line.ask({ c: "name", t }).catch(() => {}); } input.blur(); s.close(); if (typeof then === "function") then(); };
   const s = sheet("What's your name?", "", h("div.field", null, input), h("div.acts", null, h("button.big", { onClick: save }, "Done")));
   input.onkeydown = (e) => e.key === "Enter" && save();
   typeSoon(input);
@@ -671,6 +729,7 @@ function join(link) {
       store.put("mine", mine);
     }
     if (d.play) { play = d.play; playAt = performance.now(); native?.playing?.(JSON.stringify(play)); }
+    if (d.bar) does = d.bar;
     if ("kb" in d) keyboard(d.kb);
     refresh();
   });
@@ -774,11 +833,42 @@ function welcome(link) {
 }
 
 // ---- start ---------------------------------------------------------------------------------------------------------------------
+/** Start typing in BOX. An iPhone pushes the whole page up to show a box that it
+ *  finds low on the screen, and iOS 26 does not always put it back (WebKit bug
+ *  297779). So for that one moment the box is somewhere at the top, and we make the
+ *  room for the keyboard ourselves, at the height it had the last time. */
+let keys_ = 0; try { keys_ = +localStorage.getItem("keys") || 0; } catch { /* learns it again */ }
+function type(box) {
+  if (!ios) return box.focus({ preventScroll: true });
+  box.style.transform = "translateY(-2000px)";
+  box.focus({ preventScroll: true });
+  requestAnimationFrame(() => { box.style.transform = ""; });
+  if (keys_ && installed) { root.style.setProperty("--kb", keys_ + "px"); if (box === field) root.classList.add("typing"); }
+}
+/** The same for a tap on the box itself, or on what is around it (AREA). */
+function easyTap(box, area = box) {
+  let from = null;
+  area.addEventListener("touchstart", (e) => { from = e.touches[0]; }, { passive: true });
+  area.addEventListener("touchend", (e) => {
+    const to = e.changedTouches[0], away = !from || Math.hypot(to.clientX - from.clientX, to.clientY - from.clientY) > 12;
+    if (away || e.target.closest("button")) return;
+    if (document.activeElement === box) {
+      if (innerHeight - (window.visualViewport?.height || innerHeight) > 120) return;       // typing: the finger moves the cursor
+      box.blur();                                             // it has the cursor but no keyboard
+    }
+    e.preventDefault();
+    type(box);
+  });
+}
 function keyboardRoom() {
   if (native) return;                     // the Android app says it itself: lune.room()
   const vv = window.visualViewport;
+  let wait;
   const look = () => {
-    const kb = Math.max(0, innerHeight - vv.height), open = kb > 120;
+    const kb = Math.max(0, innerHeight - vv.height), open = kb > 120, box = document.activeElement?.matches?.("input") && document.activeElement;
+    clearTimeout(wait);
+    if (!open && box && ios) return void (wait = setTimeout(() => { if (innerHeight - vv.height <= 120) { root.style.setProperty("--kb", "0px"); root.classList.remove("typing"); } }, 900));      // on its way, or a real keyboard
+    if (open && ios && installed && Math.abs(kb - keys_) > 1) { clearTimeout(look.keep); look.keep = setTimeout(() => { if (Math.abs(innerHeight - vv.height - kb) < 1) { keys_ = kb; try { localStorage.setItem("keys", kb); } catch { /* fine */ } } }, 500); }
     // An iPhone pushes the page up under the keyboard: go along with it, so nothing moves.
     root.style.transform = open && vv.offsetTop > 0 ? `translateY(${vv.offsetTop}px)` : "";
     root.style.setProperty("--kb", open ? kb + "px" : "0px");
@@ -786,7 +876,16 @@ function keyboardRoom() {
     if (open && scrollY) scrollTo(0, 0);
   };
   vv?.addEventListener("resize", look); vv?.addEventListener("scroll", look);
-  field.addEventListener("focus", () => setTimeout(look, 50)); field.addEventListener("blur", () => { root.classList.remove("typing"); root.style.setProperty("--kb", "0px"); });
+  field.addEventListener("focus", () => setTimeout(look, 50));
+  document.addEventListener("focusout", () => { root.classList.remove("typing"); root.style.setProperty("--kb", "0px"); setTimeout(() => { if (document.activeElement?.matches?.("input")) return; root.style.transform = ""; if (scrollY || vv.offsetTop > 0) scrollTo(0, 0); }, 350); });
+  if (!ios) return;
+  easyTap(field, root.querySelector(".find label"));
+  // With the keyboard up, a swipe over something that cannot scroll drags the page along (WebKit bug 332417).
+  root.addEventListener("touchmove", (e) => {
+    if (innerHeight - vv.height <= 120 || !e.cancelable) return;
+    for (let el = e.target; el && el !== root; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+    e.preventDefault();
+  }, { passive: false });
 }
 
 async function begin() {
@@ -824,7 +923,7 @@ async function begin() {
   document.addEventListener("visibilitychange", () => document.hidden || opened());
   navigator.serviceWorker?.addEventListener("message", (e) => e.data === "open" && opened());
   setInterval(() => play.t && !document.hidden && clock(), 500);
-  if (sessionStorage.getItem("new")) { sessionStorage.removeItem("new"); if (!name) setTimeout(askName, 500); }
+  if (sessionStorage.getItem("new")) { sessionStorage.removeItem("new"); if (!name) setTimeout(() => askName(offerNews), 500); else setTimeout(offerNews, 500); }
   if (!lists.series?.length || !lists.films?.length) {
     const [a, b] = await Promise.allSettled([catalogue.popular("show"), catalogue.popular("movie")]);
     popular = { show: a.value || [], movie: b.value || [] };
@@ -854,13 +953,13 @@ function newer(version) {
     h("button.big.second", { onClick: () => { try { localStorage.setItem("later", version + " " + Date.now()); } catch { /* fine */ } s.close(); } }, "Later")));
 }
 
-window.lune = { back, look, room, newer, say, open: (it) => { closeAll(); setTimeout(() => openTitle({ ...it, s: undefined, e: undefined, et: undefined }), 60); }, newsState: async () => { newsOn = await news.on(); if (newsOn) say("Notifications are on"); }, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
+window.lune = { back, look, room, newer, say, checked: (v) => checked?.(v), open: (it) => { closeAll(); setTimeout(() => openTitle({ ...it, s: undefined, e: undefined, et: undefined }), 60); }, newsState: async () => { newsOn = await news.on(); if (newsOn) say("Notifications are on"); }, show: (id) => screens[id] && root.contains(tabs) && show(id), control: (what) => line && ask(what), wake: () => line?.wake() };
 if ("serviceWorker" in navigator && !native && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 // A newer version of the web app: taken in the background, shown the next time
 // the app is out of sight, so nothing changes under the finger.
 if ("serviceWorker" in navigator && !native) {
   const had = !!navigator.serviceWorker.controller;
-  let newerApp = false, looked = Date.now();
+  let looked = Date.now();
   navigator.serviceWorker.addEventListener("controllerchange", () => { newerApp = had; if (had && document.hidden) location.reload(); });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { if (newerApp && !covered()) location.reload(); return; }
