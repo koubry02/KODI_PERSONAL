@@ -1,4 +1,4 @@
-# Offline test harness for the setup service
+# Test the TV build without Kodi
 
 `stubs.py` fakes the `xbmc`, `xbmcaddon`, `xbmcgui` and `xbmcvfs` modules well
 enough to import `service.py` and run individual steps on a normal Linux box.

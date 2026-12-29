@@ -1,24 +1,25 @@
-# First run: set up the build on the Xbox
+# Install Lune on the Xbox
 
-The do-it-once guide for Kodi on Xbox Series X. About 30 minutes, mostly waiting.
-Short version: [FIRST_RUN_CARD.md](FIRST_RUN_CARD.md).
+You do this once. It takes about 30 minutes, mostly waiting. There is also a
+[short version](FIRST_RUN_CARD.md) to keep next to you.
+
+Made and tested on a Series X. The steps are the same on a Series S or an Xbox
+One, but nobody has tried Lune there yet.
 
 ## Before you start
 
 - Kodi from the Xbox Store, version 21 or newer.
 - Xbox Settings > General > TV & display options > Video modes: turn on **Allow
-  24 Hz**, **Allow 50 Hz** and **HDR10**.
+  24 Hz**, **Allow 50 Hz** and **HDR10** (the ones your Xbox and TV have).
 - Xbox Settings > General > Volume & audio output: HDMI audio **Bitstream out**,
   format **Dolby Atmos for home theater**.
 - Have ready: your Stremio login, your debrid login, your Trakt login, a ratings
   key (below), and your Live TV links if you use them.
 
-**Phone as a remote and keyboard (recommended).** In Kodi: Settings > Services >
-Control > turn on **Allow remote control via HTTP** and set a password. Install
-**Kore** on Android (or Official Kodi Remote on iPhone), on the same Wi-Fi, and add
-the address and login. Now you can paste long keys from the phone. After the
-install, the same switch is in Options > **Phones** > Other remote apps, and Lune, our own
-phone app, is linked there too.
+**Long keys are easier from a phone.** In Kodi: Settings > Services > Control >
+turn on **Allow remote control via HTTP** and set a password. Install **Kore** on
+Android or **Official Kodi Remote** on iPhone, on the same Wi-Fi, and add the
+address and login. After the install, Lune's own phone app can type on the TV too.
 
 ## Install
 
@@ -28,10 +29,10 @@ phone app, is linked there too.
 2. Settings > File manager > **Add source** > `<None>`, and type exactly, with the
    slash at the end:
    ```
-   https://koubry02.github.io/KODI_PERSONAL/
+   https://koubry02.github.io/Lune/
    ```
-   Name it `kodipersonal`, OK.
-3. Settings > Add-ons > **Install from zip file** > `kodipersonal` > `repo.zip`.
+   Name it `lune`, OK.
+3. Settings > Add-ons > **Install from zip file** > `lune` > `repo.zip`.
 4. Settings > Add-ons > **Install from repository** > **Updates**. Install these
    **one at a time**. Wait for the "installed" message before the next one:
 
@@ -72,12 +73,12 @@ add-on 5. After that:
 
 ## Set up your accounts (once)
 
-After the second restart the **setup page** opens by itself. Open it again any
-time with the **Menu** button > Setup. Each line shows where it stands, and comes
-back tested.
+After the second restart the **Accounts** page opens by itself. Open it again any
+time with the **Menu** button > Accounts. Each line shows where it stands, and is
+tested when you come back.
 
 - **Sources (Stremio):** log in to Stremio. Your Stremio add-ons, such as Torrentio
-  with your debrid key, are then used here.
+  with your debrid key, are then listed: turn them on one by one, or all at once.
 - **Debrid:** Real-Debrid, TorBox, AllDebrid or Premiumize. A code for your phone.
 - **Trakt:** two short codes, one for lists and history, one for watch progress.
   Trakt allows a free account only a few apps, so do not authorise the official
@@ -99,7 +100,8 @@ make a new one on the same page and use that.
 
 ## Check it worked
 
-- Tabs: For You, Discover, Movies, Series, YouTube, Live TV.
+- Tabs: For You, Discover, Movies, Series. YouTube, Live TV and Watchlist appear
+  once their account, playlist or phone is linked.
 - Play a movie: the best ready source starts by itself. If none is ready, the list
   opens.
 - A TrueHD Atmos source shows Atmos on the soundbar, and a 24p film switches the
@@ -110,24 +112,24 @@ make a new one on the same page and use that.
 The sliders icon in the top bar, or the Menu button:
 
 - **Surprise me:** a well-rated movie or series you have not watched.
-- **Setup:** link and test your accounts again.
-- **Picture icon:** start the screensaver.
-- **Playback:** subtitle language, find missing subtitles, next episode and its
-  countdown, "Still watching?", next show when caught up, skip intro, YouTube
-  autoplay, pause when minimised, new episodes notice.
+- **Playback:** subtitles and how they look, next episode, "Still watching?", skip
+  intro and more.
+- **Accounts:** link and test your accounts again.
 - **Phones:** link Lune on your phone, unlink a phone, or use another remote app.
 - **Settings, Send log, Exit.**
+
+The picture icon next to the sliders starts the screensaver.
 
 While something plays, Menu opens the playback menu instead: Change source,
 Subtitles, Audio, Stop after this episode, Sleep timer.
 
 ## If something is off
 
-- **No sources:** Setup > Sources (Stremio) again, and check that Torrentio in your
+- **No sources:** Accounts > Sources (Stremio) again, and check that Torrentio in your
   Stremio account has your debrid key.
-- **Nothing reaches Trakt:** Setup > Trakt again. In trakt.tv > Settings >
+- **Nothing reaches Trakt:** Accounts > Trakt again. In trakt.tv > Settings >
   Connected Apps, remove apps you do not use.
 - **No Atmos:** check the Xbox audio setting above, and on an LG TV set Digital
   Sound Out to Pass Through with eARC on.
-- **Look or menu wrong:** restart Kodi once more; the build reapplies itself.
+- **Look or menu wrong:** restart Kodi once more. Lune puts itself back.
 - **Anything else:** Options > **Send log** shows a short link to the log.

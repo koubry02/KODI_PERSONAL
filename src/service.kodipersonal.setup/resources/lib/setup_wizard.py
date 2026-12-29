@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Setup page: link and test everything from one place.
 
-Spec: docs/SETUP_WIZARD.md. Replaces Arctic Fuse 3's own setup wizard.
+Spec: docs/ai/SETUP_WIZARD.md. Replaces Arctic Fuse 3's own setup wizard.
 
 One list, one row per step, each with its status. Selecting a row runs that
 step through the add-on's own flow (Jacktook's debrid and Trakt screens, TMDb

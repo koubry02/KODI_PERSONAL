@@ -180,7 +180,7 @@ METRIC_KODI_SETTINGS = (
     ('locale.temperatureunit', 'c', 'Temperature unit', 'Celsius'),
     ('locale.speedunit', 'kmh', 'Speed unit', 'km/h'),
 )
-# Faster startup (TODO phase 1c): Kodi work at start that this streaming build
+# Faster startup (HANDOFF phase 1c): Kodi work at start that this streaming build
 # never uses. No local library scans, no UPnP or AirPlay. The web server and
 # Zeroconf are left alone (the phone remote needs them).
 STARTUP_KODI_SETTINGS = (
@@ -1378,7 +1378,7 @@ def apply_startup_settings():
     _assert_kodi_settings(STARTUP_KODI_SETTINGS, 'Startup setting')
 
 
-# Startup timing (TODO phase 1c): every step of the service's start is timed and
+# Startup timing (HANDOFF phase 1c): every step of the service's start is timed and
 # logged as "Startup timing: <step> <seconds>", plus the moment Home is first
 # idle, so a Kodi log shows where the start time goes.
 STARTUP_TIMED_STEPS = (
@@ -1444,7 +1444,7 @@ def mend_settings():
 
 def log_addon_inventory():
     """Once per service version: log every installed add-on (id, version,
-    enabled) so the startup clean-up (TODO phase 1c) can pick what to remove
+    enabled) so the startup clean-up (HANDOFF phase 1c) can pick what to remove
     from real data."""
     if ADDON.getSetting('inventory_logged') == SERVICE_VERSION:
         return
@@ -2203,7 +2203,7 @@ AF3_SEARCH_EDIT = '<control type="edit" id="100">'
 
 
 def patch_af3_search_back():
-    """B closes Search from the search field (docs/CONTROLS.md).
+    """B closes Search from the search field (docs/ai/CONTROLS.md).
 
     AF3's search is SkinVariables' multisearch window, which never closes on
     Back (window.py: the skin closes it by clicking button 109); only Right on
@@ -2245,7 +2245,7 @@ def patch_af3_search_back():
     return True
 
 
-# No add-on names on screen (owner rule, TODO section 3 and phase 1d). Small
+# No add-on names on screen (owner rule, HANDOFF section 3 and phase 1d). Small
 # text swaps in the add-ons whose own screens show up during normal use, plus
 # neutral images for Jacktook's logo fallbacks. Each swap replaces every
 # occurrence, so once applied there is nothing left to match and the pass is a
@@ -3618,7 +3618,7 @@ def apply_branding():
             log('Branding: could not replace {}: {}'.format(relpath, exc), xbmc.LOGWARNING)
     return changed
 
-# Source rules (resources/lib/kp_source_rules.py, TODO Phase 4). Jacktook picks
+# Source rules (resources/lib/kp_source_rules.py, HANDOFF Phase 4). Jacktook picks
 # the first source in its list when it auto-plays, so the build re-orders the
 # list with the owner's rules (usable, cached, 4K, same release group, size,
 # HDR10, Atmos, Real-Debrid then TorBox, bigger, seeds) and lets auto-play
@@ -3840,7 +3840,7 @@ def patch_af3_home_back():
     """B on the tab bar: on another tab it goes to For You; on For You it does
     nothing. AF3 sent it to the side menu (control 303) or the now-playing
     button; the side menu now opens only from the gear icon and the Menu button
-    (docs/CONTROLS.md). Applies from the next skin load."""
+    (docs/ai/CONTROLS.md). Applies from the next skin load."""
     af3_path = resolve_af3_path()
     if not af3_path:
         return False
@@ -3893,7 +3893,7 @@ KEYMAP_NAME = 'kodipersonal.xml'
 
 def apply_keymap():
     """Install the build's controls (resources/config/keymap.xml, see
-    docs/CONTROLS.md) as special://profile/keymaps/kodipersonal.xml. Read first,
+    docs/ai/CONTROLS.md) as special://profile/keymaps/kodipersonal.xml. Read first,
     written only when different; Kodi reloads its keymaps after a change."""
     data = _read_bytes(os.path.join(CONFIG_DIR, 'keymap.xml'))
     if not data:
@@ -4455,7 +4455,7 @@ def main():
     except Exception as exc:
         log('Xbox check: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
-    # Setup page (resources/lib/setup_wizard.py, docs/SETUP_WIZARD.md): links
+    # Setup page (resources/lib/setup_wizard.py, docs/ai/SETUP_WIZARD.md): links
     # and tests debrid, Trakt, ratings, YouTube, Live TV and subtitles. Shows
     # once on first start, from the Menu button and from the settings, and keeps
     # Arctic Fuse 3's own setup wizard from opening.

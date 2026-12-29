@@ -1,7 +1,7 @@
 # Phase 2 scope: Arctic Fuse 3 fork sizing audit
 
 > Kept for history. It does not describe the build as it is now: see
-> [README.md](../README.md) and [TODO.md](../TODO.md).
+> [README.md](../../README.md) and [HANDOFF.md](HANDOFF.md).
 
 Read-only audit of upstream `skin.arctic.fuse.3` to size a possible Phase 2 fork.
 No changes were made to AF3. All references are to upstream

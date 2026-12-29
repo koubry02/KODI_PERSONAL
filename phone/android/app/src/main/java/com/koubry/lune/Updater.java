@@ -22,7 +22,7 @@ import org.json.JSONObject;
  * carries the same signature.
  */
 final class Updater {
-    private static final String LATEST = "https://api.github.com/repos/koubry02/KODI_PERSONAL/releases/latest";
+    private static final String LATEST = "https://api.github.com/repos/koubry02/Lune/releases/latest";
     static volatile String url = "";
 
     /** The newer version's name, or "". Not on the main thread. */

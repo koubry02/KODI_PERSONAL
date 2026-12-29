@@ -19,7 +19,7 @@ lines(64,H-320,['Same layout on every tab: the selected title large on the left,
  'Button hints without a pill, hidden after 8 seconds. French and English subtitles.'],size=20,width=1000)
 footer2(); c.showPage()
 shot('Top bar','topbar_spec.jpg','Same on every tab. Left: the tabs, the current one underlined. Right: what is playing (only when something is), search, Aerial, Settings, then the clock and tonight\'s weather. Press up from any row to reach the tabs.')
-page(); title('Controller and remote','Same buttons on the Xbox controller and the media remote. Full table in docs/CONTROLS.md.')
+page(); title('Controller and remote','Same buttons on the Xbox controller and the media remote. Full table in docs/ai/CONTROLS.md.')
 cols=[('Browsing',[('OK / A','Open'),('B / Back','Back; first row: For You'),('X','Options for this item'),('Y','Search this tab (Now playing if something plays)'),('View','Start Aerial'),('Menu','Options'),('Play/Pause','Play this title now'),('Rewind / FF','Page along the row'),('Channel up / down','Previous / next row'),('View (while playing)','Stop background play')]),
  ('Watching',[('OK / A','Show controls'),('Play/Pause','Pause'),('Left / Right','10 s back / forward'),('Up / Down','Chapter or big step'),('Rewind / FF','10 s back / 30 s forward'),('Channel up / down','Next / previous episode'),('X','Subtitles and more'),('Y','Skip intro, Play next, or info'),('B / Back','Stop'),('View','Mini player')]),
  ('Live TV',[('Up / Down','Change channel'),('Channel up / down','Change channel'),('OK / A','Channel list'),('Left','Groups'),('Right','Guide'),('Y','Last channel'),('X','Remind, favourite, record'),('Play/Pause','Pause (timeshift)'),('B / Back','Stop'),('View','Mini player'),('In guide: Y','Jump to now')])]

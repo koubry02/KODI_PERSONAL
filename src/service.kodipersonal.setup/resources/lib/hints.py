@@ -2,7 +2,7 @@
 # Button bar: what the controller or remote buttons do right now.
 #
 # Design: docs/design/kodi_xbox_screens.pdf (no pill, coloured glyphs and
-# labels, a soft fade behind them) and docs/CONTROLS.md (what each button does).
+# labels, a soft fade behind them) and docs/ai/CONTROLS.md (what each button does).
 # The bar shows on Home and on the Arctic Fuse 3 hub windows (the main tabs),
 # hides after a few seconds without input and comes back on the next press.
 #

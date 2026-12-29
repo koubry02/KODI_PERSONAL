@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Xbox check: a one-off report plus a button test page.
 
-Phase 1 of TODO.md. The report answers the questions that decide what the
+Phase 1 of docs/ai/HANDOFF.md. The report answers the questions that decide what the
 build can do on this Xbox (is PIL available for poster colours, which add-on
 versions are installed). The button test (resources/lib/buttontest.py) is a
 full-screen page that asks for one button at a time and ticks it off, so we

@@ -1,5 +1,7 @@
 # Setup wizard
 
+On screen it is called **Accounts** now.
+
 Decided with the owner on 2026-11-29: one simple setup page that links and
 tests everything. It replaces Arctic Fuse 3's own setup wizard.
 
@@ -49,4 +51,4 @@ A window of its own, in the build's style: the steps on the left with a status
 icon and word (Ready, To do, Check), and the selected step explained on the
 right.
 
-![Setup](images/setup.jpg)
+![Accounts](../images/accounts.jpg)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # KODI_PERSONAL build: next show when a show is caught up.
 #
-# One next-episode flow (TODO phase 1d)
+# One next-episode flow (HANDOFF phase 1d)
 #   Jacktook owns the next episode of the SAME show: its countdown card near the
 #   end, the source found while you watch, and "Still watching?" after a few
 #   in a row. This module never plays or prompts for that case, so there is

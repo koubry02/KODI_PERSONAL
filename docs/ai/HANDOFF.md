@@ -16,9 +16,9 @@ press Play, and it plays from the owner's debrid service, with Trakt history,
 subtitles, YouTube and Live TV, all in one calm, minimal UI driven by the Xbox
 controller.
 
-- Repo: https://github.com/koubry02/KODI_PERSONAL (public, fork of
+- Repo: https://github.com/koubry02/Lune (public, fork of
   AANOTHERWORLD/KODI_PERSONAL).
-- Kodi source URL on the Xbox: `https://koubry02.github.io/KODI_PERSONAL/`.
+- Kodi source URL on the Xbox: `https://koubry02.github.io/Lune/`.
 - Stack: Arctic Fuse 3 (AF3) skin, TMDb Helper (metadata, lists, players),
   Trakt (one shared account, also linked to Stremio), Jacktook (source layer,
   runs Stremio add-ons such as Torrentio with debrid), a4kSubtitles, YouTube
@@ -78,8 +78,11 @@ the PDF.
       learned from the show's other episodes), scenes after the credits, styled subtitles.
 - [ ] Lune on real phones (owner's iPhone and Galaxy, his wife's iPhone): feel, linking, hearts, remote,
       Android's lock screen, widget and tile. Volume through the LG TV is an idea, not started.
-- [ ] The owner will rename the repo. GitHub forwards the update address; afterwards change it in the
-      repository add-on, `updates.py`, `Updater.java`, `main.js`, `docs/` and the install link (GitHub Pages does not forward).
+- [ ] Repo renamed to `koubry02/Lune` on 2026-12-29. Done: docs, app. Still the old address (GitHub
+      forwards it, so it works): repository add-on, `updates.py`, `generate_repo.py`, `index.html`. Change with TV 1.0.63.
+- [ ] Owner asked: his name instead of the assistant's in past commits (`Yassine Koubry
+      <66688891+koubry02@users.noreply.github.com>`, no co-author lines). New commits already do this. The past needs
+      a full clone, a backup bundle, a rewrite and a forced push of `main` and the `lune-*` tags; upstream commits stay as they are.
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.
 
