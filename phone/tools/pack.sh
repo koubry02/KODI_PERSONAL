@@ -11,4 +11,4 @@ sed 's#"\.\./app"#"./app"#' "$here/relay/wrangler.jsonc" > "$out/wrangler.jsonc"
 sed -e "/^\/\* PARTS \*\/$/{r $out/parts" -e 'd;}' "$out/app/sw.js" > "$out/sw" && mv "$out/sw" "$out/app/sw.js" && rm "$out/parts"
 node --check "$out/app/sw.js"
 # The files' own print, so phones only fetch the app again when it changed.
-sed -i "s/__VERSION__/$version/g" "$out/app/js/main.js" "$out/app/sw.js"
+for f in "$out/app/js/main.js" "$out/app/sw.js"; do sed "s/__VERSION__/$version/g" "$f" > "$out/v" && cat "$out/v" > "$f"; done; rm "$out/v"      # sed -i differs on a Mac
