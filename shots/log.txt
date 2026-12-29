@@ -1228,3 +1228,8 @@ com.koubry.lune.test: 12813
 + kill 12822
 + '[' -n 1 ']'
 + sleep 12
+phone/test/iphone/mac.sh: line 40: 12822 Terminated: 15          ( sleep 400; pkill -f screens.py )
++ xcrun simctl io 65F2734E-F540-4CD5-A8F9-9A3094228942 screenshot /Users/runner/work/_temp/s/shots/iPhone16ProMax/30-safari.png
+Detected file type 'PNG' from extension
++ mkdir -p /Users/runner/work/_temp/s/shots/iPhone16ProMax
++ xcrun simctl spawn 65F2734E-F540-4CD5-A8F9-9A3094228942 defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
