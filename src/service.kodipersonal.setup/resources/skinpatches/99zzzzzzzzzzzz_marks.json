@@ -1,0 +1,40 @@
+{
+ "_comment": "The tick on a picture at once when something is marked as watched (owner, 2026-12-29; resources/lib/marks.py).",
+ "edits": [
+  {
+   "name": "just marked: the skin asks us first",
+   "file": "1080i/Includes_Expressions.xml",
+   "marker": "KODIPERSONAL marks v1",
+   "find": "    <expression name=\"Exp_HasWatchedProgress\">",
+   "replace": "    <!-- KODIPERSONAL marks v1: resources/lib/marks.py -->\n    <expression name=\"Exp_KP_JustOn\">[!String.IsEmpty(Window(Home).Property(KP.Marks)) + !String.IsEmpty(ListItem.FileNameAndPath) + [String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.1)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.2)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.3)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.4)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.5)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.6)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.7)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.8)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.9)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.10)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.11)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.On.12))]]</expression>\n    <expression name=\"Exp_KP_JustOff\">[!String.IsEmpty(Window(Home).Property(KP.Marks)) + !String.IsEmpty(ListItem.FileNameAndPath) + [String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.1)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.2)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.3)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.4)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.5)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.6)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.7)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.8)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.9)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.10)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.11)) | String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property(KP.Off.12))]]</expression>\n    <expression name=\"Exp_HasWatchedProgress\">!$EXP[Exp_KP_JustOn] + !$EXP[Exp_KP_JustOff] + "
+  },
+  {
+   "name": "just marked: the tick",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL marks tick v1",
+   "find": "                <param name=\"watched\">!Skin.HasSetting(Indicator.DisableWatched) + [String.IsEqual(ListItem.Overlay,OverlayWatched.png) | ",
+   "replace": "                <!-- KODIPERSONAL marks tick v1 --><param name=\"watched\">!$EXP[Exp_KP_JustOff] + !Skin.HasSetting(Indicator.DisableWatched) + [$EXP[Exp_KP_JustOn] | String.IsEqual(ListItem.Overlay,OverlayWatched.png) | "
+  },
+  {
+   "name": "just marked: no half-watched mark",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL marks progress v1",
+   "find": "                <param name=\"progress\">!Skin.HasSetting(Indicator.DisableProgress) + ",
+   "replace": "                <!-- KODIPERSONAL marks progress v1 --><param name=\"progress\">!$EXP[Exp_KP_JustOn] + !$EXP[Exp_KP_JustOff] + !Skin.HasSetting(Indicator.DisableProgress) + "
+  },
+  {
+   "name": "just marked: the tick in lists",
+   "file": "1080i/Includes_Images.xml",
+   "marker": "KODIPERSONAL marks list v1",
+   "find": "        <value condition=\"!Skin.HasSetting(Indicator.DisableWatched) + [String.IsEqual(ListItem.Overlay,OverlayWatched.png) | ",
+   "replace": "        <!-- KODIPERSONAL marks list v1 --><value condition=\"$EXP[Exp_KP_JustOff]\">indicator/dot.png</value>\n        <value condition=\"$EXP[Exp_KP_JustOn]\">indicator/checkmark-fo.png</value>\n        <value condition=\"!Skin.HasSetting(Indicator.DisableWatched) + [String.IsEqual(ListItem.Overlay,OverlayWatched.png) | "
+  },
+  {
+   "name": "a tick that can be read from the couch",
+   "file": "1080i/Includes_Objects.xml",
+   "marker": "KODIPERSONAL marks picture v1",
+   "find": "                    <control type=\"image\">\n                        <texture colordiffuse=\"$VAR[ColorWatchedProgress]\" diffuse=\"indicator/circle-diffuse.png\" flipx=\"true\" flipy=\"true\">progress/circle/p100.png</texture>\n                        <aspectratio align=\"center\" aligny=\"center\">keep</aspectratio>\n                    </control>\n                    <control type=\"image\">\n                        <bordersize>20</bordersize>\n                        <texture colordiffuse=\"$VAR[ColorWatchedProgress]\">indicator/checkmark.png</texture>\n                    </control>\n                    <include content=\"Object_Indicator_Visible\">\n                        <param name=\"include_type\">Watched</param>\n",
+   "replace": "                    <!-- KODIPERSONAL marks picture v1 --><control type=\"image\">\n                        <texture>special://home/addons/service.kodipersonal.setup/resources/skins/Default/media/kp/tick.png</texture>\n                        <aspectratio align=\"center\" aligny=\"center\">keep</aspectratio>\n                    </control>\n                    <include content=\"Object_Indicator_Visible\">\n                        <param name=\"include_type\">Watched</param>\n"
+  }
+ ]
+}

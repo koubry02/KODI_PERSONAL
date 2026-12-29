@@ -633,7 +633,7 @@ class Phones(object):
     def _state(self, playing):
         """What plays, when it is not what the phones already think."""
         now = playing.look()
-        kb = 1 if xbmcgui.getCurrentWindowDialogId() == 10103 else 0
+        kb = 1 if xbmcgui.getCurrentWindowDialogId() == 10103 or self._searching() else 0
         steady = {k: v for k, v in now.items() if k != 'at'}
         old, at, when, kb_old = self.said or (None, 0, 0, 0)
         guess = at + (time.time() - when if (old or {}).get('on') else 0)
@@ -641,6 +641,12 @@ class Phones(object):
             return
         self.said = (steady, now.get('at', 0), time.time(), kb)
         self._all({'play': now, 'kb': kb})
+
+    @staticmethod
+    def _searching():
+        """Our search is on screen (quicksearch.py): it takes text from a phone too."""
+        return bool(xbmcgui.Window(10000).getProperty('KP.Search')) and xbmcgui.getCurrentWindowId() >= 13000 and \
+            xbmcgui.getCurrentWindowDialogId() in kstate.NO_DIALOG
 
     def _do(self, playing, to, session, what):
         do, more = what.get('c'), {}
@@ -663,6 +669,10 @@ class Phones(object):
                 done = xbmcgui.getCurrentWindowDialogId() == 10103
                 if done:
                     _rpc('Input.SendText', text=str(what.get('t') or '')[:200], done=bool(what.get('done')))
+                elif self._searching():
+                    done = True
+                    _rpc('JSONRPC.NotifyAll', sender='service.kodipersonal.setup', message='search.text',
+                         data=str(what.get('t') or '')[:200])
             elif do == 'name':
                 done = self.rename(session.phone, str(what.get('t') or ''))
             elif do == 'bye':

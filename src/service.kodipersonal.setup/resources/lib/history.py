@@ -101,6 +101,37 @@ def _draw(on, key, season, episode, f):
     xbmcgui.Window(10000).setProperty('KP.Row.' + ROW, str(int(time.time() * 10)))
 
 
+def _everywhere(on, key, season, episode):
+    """The tick on its card in every other row too."""
+    from resources.lib import marks, rows
+    for row_id, path in rows.sources().items():
+        if row_id == ROW:
+            continue
+        entry = rows.load(row_id)
+        there = [f for f in (entry or {}).get('files', []) if f.get('type') in ('movie', 'episode')
+                 and _is(f, key, season, episode) and bool(f.get('playcount')) != bool(on)]
+        if not there:
+            continue
+        for f in there:
+            f['playcount'] = 1 if on else 0
+            f.pop('resume', None)
+        rows.save(row_id, entry)
+        rows.prepare(row_id, path, entry)
+        if any(marks.state(f.get('file')) is None for f in there):     # else the tick is there already: no blink
+            xbmcgui.Window(10000).setProperty('KP.Row.' + row_id, str(int(time.time() * 10)))
+
+
+def ticks(files):
+    """For rows.refresh: Trakt's own list may not know the newest marks yet."""
+    fresh = waiting()
+    for f in files or []:
+        if f.get('type') in ('movie', 'episode'):
+            for m in fresh:
+                if _is(f, m['key'], m['s'], m['e']):
+                    f['playcount'] = 1 if m['on'] else 0
+    return files
+
+
 def _keep(m):
     with LOCK:
         _save([x for x in waiting() if (x['key'], x['s'], x['e']) != (m['key'], m['s'], m['e'])] + [m])
@@ -108,11 +139,13 @@ def _keep(m):
 
 def played(key, f):
     """Watched to the end here: in the row now. Trakt hears it from the player."""
-    from resources.lib import hearts
+    from resources.lib import hearts, marks
     f, now = dict(hearts.own(f), playcount=1), int(time.time())
     season, episode = (None, None) if key.startswith('movie:') else (f.get('season'), f.get('episode'))
     _keep({'on': True, 'key': key, 's': season, 'e': episode, 'ids': {}, 'at': now, 'f': f, 'told': now})
+    marks.put(True, key, season, episode)
     _draw(True, key, season, episode, f)
+    _everywhere(True, key, season, episode)
 
 
 def _finish(key, season, episode, log):
@@ -127,7 +160,8 @@ def mark(on, key, season, episode, log, f=None, imdb=''):
     """Watched or not, by hand. F: makes the title when no row has it."""
     movie = key.startswith('movie:')
     season, episode = (None, None) if movie else (int(season), int(episode))
-    from resources.lib import hearts
+    from resources.lib import hearts, marks
+    marks.put(on, key, season, episode)
     title = hearts.own(_known(key, season, episode) or (f() if f else {}))
     title['playcount'] = 1 if on else 0
     ids = {'tmdb': int(key.partition(':')[2])}
@@ -137,6 +171,7 @@ def mark(on, key, season, episode, log, f=None, imdb=''):
            'f': title if on and title.get('file') else None})
     if title.get('file') or not on:
         _draw(on, key, season, episode, title)
+    _everywhere(on, key, season, episode)
     if on:
         _finish(key, season, episode, log)
     log('History: {} {}.'.format(key if movie else '{} S{} E{}'.format(key, season, episode), 'watched' if on else 'not watched'))

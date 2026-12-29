@@ -1,0 +1,26 @@
+{
+ "_comment": "Search is typed on our letters only: the keyboard of Kodi never opens there (owner, 2026-12-29).",
+ "edits": [
+  {
+   "name": "up from the letters stays",
+   "file": "1080i/Includes_Search.xml",
+   "marker": "KODIPERSONAL search up v1",
+   "find": "                <onup>ClearProperty(RefocusMenu)</onup>\n                <onup>3001</onup>\n",
+   "replace": "                <!-- KODIPERSONAL search up v1: the field is only for reading, pressing it opened the keyboard of Kodi --><onup>noop</onup>\n"
+  },
+  {
+   "name": "never on the text field",
+   "file": "1080i/Includes_Search.xml",
+   "marker": "KODIPERSONAL search field v1",
+   "find": "<focusedcolor>$VAR[ColorSelected]</focusedcolor>\n                <!-- KODIPERSONAL search hint v1 -->",
+   "replace": "<focusedcolor>$VAR[ColorSelected]</focusedcolor>\n                <!-- KODIPERSONAL search field v1 --><onfocus>SetFocus(101)</onfocus>\n                <!-- KODIPERSONAL search hint v1 -->"
+  },
+  {
+   "name": "to the letters, not the field",
+   "file": "1080i/Includes_Search.xml",
+   "marker": "KODIPERSONAL search letters first v1",
+   "find": "<onfocus condition=\"String.IsEmpty(Window.Property(RefocusMenu))\">SetFocus(100)</onfocus>",
+   "replace": "<!-- KODIPERSONAL search letters first v1 --><onfocus condition=\"String.IsEmpty(Window.Property(RefocusMenu))\">SetFocus(101)</onfocus>"
+  }
+ ]
+}

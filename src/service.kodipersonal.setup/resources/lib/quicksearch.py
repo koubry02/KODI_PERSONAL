@@ -57,6 +57,11 @@ def _load(name):
     return sys.modules[full]
 
 
+# Ours, each after the ones it needs itself. One missing here, and the whole
+# fast search stayed off from 1.0.52 to 1.0.63 (_tools/stub/tests/search_load.py).
+OURS = ('files', 'kstate', 'plottext', 'rowdraw', 'ratings', 'rows')
+
+
 # --- catalogue -------------------------------------------------------------
 
 # What install() relies on in script.skinvariables, also read by
@@ -282,11 +287,9 @@ def install():
     from resources.lib.filterdir.items import FilterDirItem
     from resources.lib.multisearch import controller, filters, keyboard, results, sources, window, workers
 
-    rows, ratings = None, None
-    ratings = _load('ratings')
-    _load('plottext')
-    _load('rowdraw')
-    rows = _load('rows')
+    for name in OURS:
+        _load(name)
+    ratings, rows = _load('ratings'), _load('rows')
     store = ratings.Store(xbmcvfs.translatePath(DATA))
     clock = threading.Lock()
 
@@ -440,8 +443,24 @@ def install():
     else:       # the skin has its own small letters: 14 in a row
         KEYS = window.KEYBOARD_KEYS
 
+    class Typed(xbmc.Monitor):
+        """Text typed on a phone (phone.py), while Search is open."""
+        def __init__(self, search_window):
+            super().__init__()
+            self.window = search_window
+
+        def onNotification(self, sender, method, data):
+            if sender != 'service.kodipersonal.setup' or not method.endswith('search.text'):
+                return
+            try:
+                text = json.loads(data)
+                self.window.kp_jump = False
+                self.window.set_text(str(text))
+            except Exception as exc:
+                log('typed text not taken: {!r}'.format(exc))
+
     class Window(window.MultiSearchWindow):
-        kp_names, kp_saved, kp_shown = (), None, ()
+        kp_names, kp_saved, kp_shown, kp_typed = (), None, (), None
         kp_timer, kp_pool, kp_jump = None, None, False
 
         @property
@@ -456,6 +475,8 @@ def install():
             first = self.kp_pool is None
             if first:
                 self.kp_pool = ThreadPoolExecutor(max_workers=5)
+                self.kp_typed = Typed(self)
+                xbmcgui.Window(10000).setProperty('KP.Search', '1')
                 self.kp_pool.submit(self._warm)
             super().onInit()
             if first:       # ready to type at once
@@ -587,7 +608,8 @@ def install():
             super().open_result(control_id)
 
         def stop(self):
-            pool, self.kp_pool = self.kp_pool, None
+            xbmcgui.Window(10000).clearProperty('KP.Search')
+            pool, self.kp_pool, self.kp_typed = self.kp_pool, None, None
             if self.kp_timer:
                 self.kp_timer.cancel()
             if pool:
