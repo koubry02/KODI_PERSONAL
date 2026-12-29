@@ -39,7 +39,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.62**, repository add-on **2.0.2**,
+- Service `service.kodipersonal.setup` **1.0.63**, repository add-on **2.0.3**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -78,11 +78,14 @@ the PDF.
       learned from the show's other episodes), scenes after the credits, styled subtitles.
 - [ ] Lune on real phones (owner's iPhone and Galaxy, his wife's iPhone): feel, linking, hearts, remote,
       Android's lock screen, widget and tile. Volume through the LG TV is an idea, not started.
-- [ ] Repo renamed to `koubry02/Lune` on 2026-12-29. Done: docs, app. Still the old address (GitHub
-      forwards it, so it works): repository add-on, `updates.py`, `generate_repo.py`, `index.html`. Change with TV 1.0.63.
+- [x] Repo renamed to `koubry02/Lune` on 2026-12-29, all addresses changed (TV 1.0.63, repository 2.0.3, app 1.14). The TV uses
+      `raw.../Lune/refs/heads/main/`: the short form had an old "not found" stuck in one GitHub cache. Never make a new KODI_PERSONAL repo.
 - [ ] Owner asked: his name instead of the assistant's in past commits (`Yassine Koubry
       <66688891+koubry02@users.noreply.github.com>`, no co-author lines). New commits already do this. The past needs
       a full clone, a backup bundle, a rewrite and a forced push of `main` and the `lune-*` tags; upstream commits stay as they are.
+- [ ] TODO (owner, 2026-12-29): copy every add-on Lune needs into this repo, so it installs as one package
+      without outside sources and nothing can be lost. Keep each licence and credit; check that every
+      licence allows it. Jacktook stays (owner's decision, 2026-12-29: no fetcher of our own).
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.
 
