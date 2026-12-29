@@ -239,6 +239,13 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void news(String list) {
             try { News.take(getApplicationContext(), new org.json.JSONArray(list)); } catch (org.json.JSONException e) { /* the page made it */ }
         }
+        /** "Check for update" in About. Null when nobody could be asked. */
+        @JavascriptInterface public void check() {
+            new Thread(() -> {
+                String name = Updater.ask();
+                web.post(() -> js("checked(" + (name == null ? "null" : JSONObject.quote(name)) + ")"));
+            }, "lune-check").start();
+        }
         @JavascriptInterface public void update() {
             new Thread(() -> {
                 try { Updater.install(MainActivity.this); } catch (IOException | RuntimeException e) { web.post(() -> js("say('The download did not work. Try again later.')")); }

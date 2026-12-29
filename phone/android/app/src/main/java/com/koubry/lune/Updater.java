@@ -26,7 +26,10 @@ final class Updater {
     static volatile String url = "";
 
     /** The newer version's name, or "". Not on the main thread. */
-    static String look() {
+    static String look() { String name = ask(); return name == null ? "" : name; }
+
+    /** The same, and null when GitHub did not answer. */
+    static String ask() {
         try {
             JSONObject release = new JSONObject(new String(read(LATEST), java.nio.charset.StandardCharsets.UTF_8));
             String tag = release.getString("tag_name");
@@ -35,7 +38,7 @@ final class Updater {
             for (int i = 0; i < files.length(); i++) {
                 if (files.getJSONObject(i).getString("name").equals("Lune.apk")) { url = files.getJSONObject(i).getString("browser_download_url"); return tag.substring(5); }
             }
-        } catch (Exception e) { /* next time */ }
+        } catch (Exception e) { return null; }
         return "";
     }
 
@@ -63,6 +66,7 @@ final class Updater {
 
     /** Hand it to Android, which asks when it has to. */
     static void install(Context c) throws IOException {
+        if (url.isEmpty()) look();          // put off with Later, before the app was closed
         PackageInstaller box = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams how = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         how.setAppPackageName(c.getPackageName());

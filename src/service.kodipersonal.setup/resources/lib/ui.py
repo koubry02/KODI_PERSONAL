@@ -29,6 +29,7 @@ ACTION_KEY = {7: 'a', 100: 'a', 9: 'b', 10: 'b', 92: 'b', 117: 'x', 11: 'y'}
 PRESS_MS = 70  # how long the glow shows before a press closes the window
 
 
+HINTS = {}                 # what the buttons do in the open window (hints.for_phones)
 CLOSED_OUTSIDE = False     # the last window was closed by Kodi (Home button), not by B
 
 
@@ -112,6 +113,8 @@ def icon(name):
 
 
 def _hints(window, hints):
+    HINTS.clear()
+    HINTS.update(hints[:4])
     for i, (key, label) in enumerate(hints[:4], 1):
         window.setProperty('hint{}.key'.format(i), key)
         window.setProperty('hint{}.label'.format(i), label)

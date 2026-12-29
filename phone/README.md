@@ -43,6 +43,7 @@ every few hours and shows them without Google. It also works while the TV is off
 - Web app: taken in the background, shown the next time the app is out of sight.
 - Android: the app looks when it is opened and says when there is one. It downloads and
   installs only after a tap on Update.
+- **Settings > About** has "Check for update". An update put off with Later stays there.
 - Links are kept: the phone, the TV and the relay each hold their own part (`test/` has old
   against new). A new Android signature would be the one thing to break it.
 

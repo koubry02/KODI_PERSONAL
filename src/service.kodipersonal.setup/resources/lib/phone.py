@@ -35,6 +35,7 @@ LISTS = (('watching', 'for-you-continue-watching'), ('week', 'for-you-this-week'
          ('hearts', 'for-you-watchlist'), ('hearts', 'watchlist-series'), ('hearts', 'watchlist-movies'),
          ('series', 'series-trending'), ('films', 'movies-trending'), ('history', 'for-you-recently-watched'))
 KEYS = {'up': 'Up', 'down': 'Down', 'left': 'Left', 'right': 'Right', 'ok': 'Select'}
+XBOX = {'a': 'ok', 'b': 'back', 'view': 'home'}     # the buttons that have another name here
 
 
 def _path(name):
@@ -246,6 +247,7 @@ def press(key, log):
     """The buttons do what the controller's do (resources/config/keymap.xml)."""
     from resources.lib import keys
     film = kstate.fullscreen_video() and not kstate.dialog_open()
+    key = XBOX.get(key, key)
     if key == 'back':
         if film:
             keys.handle('playerback', ADDON_ID, log)
@@ -256,6 +258,15 @@ def press(key, log):
     elif key == 'menu':
         name = 'playermenu' if film else 'menu'
         asked = keys.handle(name, ADDON_ID, log)
+        if isinstance(asked, str):
+            xbmc.executebuiltin('NotifyAll({},{})'.format(ADDON_ID, asked))
+    elif key in ('x', 'y'):
+        if key == 'y' and xbmcgui.Window(10000).getProperty('kodipersonal.skip') and kstate.fullscreen_video():
+            asked = 'skip_intro'
+        elif key == 'y' and (film or xbmcgui.getCurrentWindowDialogId() == 12901):
+            asked = 'player_info'
+        else:
+            asked = keys.handle('more' if key == 'x' else 'y', ADDON_ID, log)
         if isinstance(asked, str):
             xbmc.executebuiltin('NotifyAll({},{})'.format(ADDON_ID, asked))
     elif key in KEYS:
@@ -634,13 +645,15 @@ class Phones(object):
         """What plays, when it is not what the phones already think."""
         now = playing.look()
         kb = 1 if xbmcgui.getCurrentWindowDialogId() == 10103 or self._searching() else 0
+        from resources.lib import hints
+        bar = hints.for_phones(now.get('skip') or '')
         steady = {k: v for k, v in now.items() if k != 'at'}
-        old, at, when, kb_old = self.said or (None, 0, 0, 0)
+        old, at, when, kb_old, bar_old = self.said or (None, 0, 0, 0, None)
         guess = at + (time.time() - when if (old or {}).get('on') else 0)
-        if steady == old and kb == kb_old and abs(now.get('at', 0) - guess) < 2.5:
+        if steady == old and kb == kb_old and bar == bar_old and abs(now.get('at', 0) - guess) < 2.5:
             return
-        self.said = (steady, now.get('at', 0), time.time(), kb)
-        self._all({'play': now, 'kb': kb})
+        self.said = (steady, now.get('at', 0), time.time(), kb, bar)
+        self._all({'play': now, 'kb': kb, 'bar': bar})
 
     @staticmethod
     def _searching():
