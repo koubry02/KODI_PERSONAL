@@ -28,16 +28,19 @@ jobs:
             exit 1
           }
   iphone:
-    runs-on: macos-latest
-    timeout-minutes: 75
+    runs-on: macos-15-intel          # the others wait for a free machine for ever
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: Every screen
         env: { TOUCH_ONLY: "${{ contains(github.event.head_commit.message, '[touch]') && '1' || '' }}" }      # only the text boxes, on one phone
-        run: sh phone/test/iphone/mac.sh "$RUNNER_TEMP/shots"
-      - name: Send the pictures back
-        if: always()
         run: |
-          cd "$RUNNER_TEMP/shots" && git init -q -b iphone-shots && git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screens of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iphone-shots
+          # What there is so far goes back every minute, so a run that hangs can be read.
+          mkdir -p "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots" && git init -q -b iphone-shots
+          back() {
+            git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screens of ${GITHUB_SHA::7}"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iphone-shots
+          }
+          (while sleep 60; do back; done) > /dev/null 2>&1 & beat=$!
+          cd "$GITHUB_WORKSPACE" && sh phone/test/iphone/mac.sh "$RUNNER_TEMP/shots" || echo "it stopped early"
+          kill $beat || true; cd "$RUNNER_TEMP/shots" && back

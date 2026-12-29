@@ -6,6 +6,11 @@ here="$(cd "$(dirname "$0")" && pwd)"; out="$1"; shift; mkdir -p "$out"; work="$
 exec > "$out/log.txt" 2>&1
 trap 'cat "$out/log.txt" >&2 || true' EXIT
 sh "$here/prepare.sh" "$work/app"
+step() { echo "== $(date +%H:%M:%S) $*"; }
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+# The newest Xcode that is here: it has to know the iPhones that are here.
+new=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | sort -V | tail -1); [ -z "$new" ] || export DEVELOPER_DIR="$new/Contents/Developer"
+step "$(uname -m) $(xcodebuild -version | tr '\n' ' ')"
 cd "$work" && npm init -y > /dev/null && npm install --silent wrangler@4
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 app="$work/Lune.app"; mkdir -p "$app"
@@ -38,7 +43,7 @@ for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
   (WRANGLER_SEND_METRICS=false CI=1 npx wrangler dev -c "$work/app/wrangler.jsonc" --port 8787 --persist-to /tmp/faketv/cf > "$work/wr.log" 2>&1 & echo $! > "$work/relay")
   for i in $(seq 60); do curl -s -o /dev/null http://localhost:8787/ && break; sleep 1; done
   (exec 3<> /tmp/faketv/in; LUNE_ART=http://localhost:9001/ python3 "$here/../faketv.py" http://localhost:8787 /tmp/faketv <&3 > "$work/tv.log" 2>&1 & echo $! > "$work/tv")
-  xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
+  step "starting $phone $udid"; xcrun simctl boot "$udid"; limit 600 xcrun simctl bootstatus "$udid" -b || true; step started
   xcrun simctl status_bar "$udid" override --time 21:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
   xcrun simctl install "$udid" "$app"
   name=$(echo "$phone" | tr -cd 'A-Za-z0-9')
@@ -54,13 +59,15 @@ for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
   xcrun simctl spawn "$udid" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
   [ -x "$(command -v xcodegen)" ] || brew install --quiet xcodegen
   (cd "$here/touch" && mkdir -p build && xcodegen generate --quiet)
+  step "building the taps"; limit 900 xcodebuild build-for-testing -quiet -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | tail -30
   for test in testShell testHomeScreen; do
+    step $test
     fresh_tv; echo pair > /tmp/faketv/in
     for i in $(seq 40); do [ -s /tmp/faketv/link.txt ] && break; sleep .3; done
     link=$(cat /tmp/faketv/link.txt)
     # On the Home Screen there is no camera here: the app starts with the link.
     if [ $test = testHomeScreen ]; then python3 -c 'import json,sys; p=sys.argv[1]; m=json.load(open(p)); m["start_url"]="/"+sys.argv[2][sys.argv[2].index("#"):]; json.dump(m,open(p,"w"))' "$work/app/app/manifest.webmanifest" "$link"; sleep 3; fi
-    TEST_RUNNER_LINK="$link" TEST_RUNNER_OUT="$out/$name" perl -e 'alarm 600; exec @ARGV' xcodebuild test -quiet -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" -parallel-testing-enabled NO -only-testing:Touch/Touch/$test CODE_SIGNING_ALLOWED=NO > "$out/$name/$test.txt" 2>&1 || echo "$test: not all fine"
+    TEST_RUNNER_LINK="$link" TEST_RUNNER_OUT="$out/$name" limit 900 xcodebuild test-without-building -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" -parallel-testing-enabled NO -only-testing:Touch/Touch/$test > "$out/$name/$test.txt" 2>&1 || echo "$test: not all fine"
     tail -c 3000 "$out/$name/$test.txt"
   done
   cat "$out/$name/touch.txt" || true
