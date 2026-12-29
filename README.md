@@ -26,6 +26,8 @@
 - **One home page.** Continue Watching, this week's episodes, your Watchlist and what you watched last.
 - **Search with every letter.** Results change as you type.
 - **A phone app** for iPhone and Android: search, save to the TV's Watchlist, mark as watched, remote control.
+- **Match**: swipe on the phone until you find something to watch, alone or together. It opens on the TV.
+- **Who's that**: the phone shows the cast of what plays, and what you have seen them in.
 - **The next episode follows by itself**, with Skip Intro and a note when there is a scene after the credits.
 - **Your subtitles, your way.** The same language and look everywhere, on or off as you left them.
 - **Easy on the eyes at night.** Black pages, large text, no white loading screens.

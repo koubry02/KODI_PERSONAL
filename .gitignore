@@ -19,3 +19,5 @@ guisettings.xml
 *.pem
 secrets.*
 _device/
+phone/test/iphone/touch/*.xcodeproj/
+phone/test/iphone/touch/build/

@@ -1,0 +1,27 @@
+name: Touch
+options: { bundleIdPrefix: com.koubry.lune, deploymentTarget: { iOS: "17.0" } }
+settings: { SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-", CODE_SIGNING_REQUIRED: "NO", GENERATE_INFOPLIST_FILE: "NO" }
+targets:
+  Lune:
+    type: application
+    platform: iOS
+    sources: [{ path: ../Shell.swift }]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: com.koubry.lune.test, TARGETED_DEVICE_FAMILY: "1" }
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: Shell
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
+        NSCameraUsageDescription: The code on the TV
+  Touch:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [{ path: Touch.swift }]
+    dependencies: [{ target: Lune }]
+    settings: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.koubry.lune.touch, TEST_TARGET_NAME: Lune }
+schemes:
+  Touch:
+    build: { targets: { Lune: all, Touch: [test] } }
+    test: { targets: [Touch] }

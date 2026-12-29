@@ -46,6 +46,10 @@ every few hours and shows them without Google. It also works while the TV is off
 - **Match** (on the Watchlist): swipe through titles that fit you, alone or with everybody whose phone is
   linked. The page is `js/match.js`; choosing the cards, narrowing down and ending within a minute or two
   is the TV's work (`resources/lib/match.py`, tested by `_tools/stub/tests/match.py`).
+- **Who's that**, under what plays and on every title's page: faces, roles and what of your own history you
+  know them from (`js/people.js`, `resources/lib/people.py`, `_tools/stub/tests/people.py`).
+- **Shared links** (IMDb, TMDb, Trakt, Letterboxd, JustWatch, YouTube): `js/links.js` finds the title. Android has
+  Lune in its share menu; an iPhone gives web apps no place there, so Search has **Paste**.
 - Before a TV is linked, **Put Lune on the Xbox** walks through the install, one step to a page (`js/setup.js`).
   When the steps in docs/FIRST_RUN.md change, change them there too.
 - **Settings > About** has "Check for update". An update put off with Later stays there.

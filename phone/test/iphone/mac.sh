@@ -20,7 +20,13 @@ xcrun -sdk iphonesimulator swiftc -parse-as-library -O -target "$(uname -m)-appl
 codesign -f -s - "$app"
 python3 "$here/pretend.py" 9001 > /dev/null 2>&1 &
 xcrun simctl list devices available | grep iPhone || true
+[ $# -gt 0 ] || [ -z "$TOUCH_ONLY" ] || set -- "iPhone 16 Pro Max"
 [ $# -gt 0 ] || set -- "iPhone 16 Pro" "iPhone SE (3rd generation)"
+fresh_tv() {
+  [ ! -f "$work/tv" ] || kill "$(cat "$work/tv")" || true
+  rm -rf /tmp/faketv/[!c]* /tmp/faketv/in; mkdir -p /tmp/faketv; mkfifo /tmp/faketv/in
+  (exec 3<> /tmp/faketv/in; LUNE_ART=http://localhost:9001/ python3 "$here/../faketv.py" http://localhost:8787 /tmp/faketv <&3 > "$work/tv.log" 2>&1 & echo $! > "$work/tv"); sleep 4
+}
 for phone in "$@"; do
   udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
 for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
@@ -38,10 +44,26 @@ for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
   name=$(echo "$phone" | tr -cd 'A-Za-z0-9')
   xcrun simctl launch "$udid" com.koubry.lune.test
   (sleep 400; pkill -f screens.py) & guard=$!
-  python3 "$here/screens.py" mac "$out/$name" || echo "the walk stopped"
+  [ -n "$TOUCH_ONLY" ] || python3 "$here/screens.py" mac "$out/$name" || echo "the walk stopped"
   kill $guard || true
   # The first page as Safari shows it, before it is on the Home Screen.
-  xcrun simctl openurl "$udid" "http://localhost:8787/?safari" && sleep 12 && xcrun simctl io "$udid" screenshot "$out/$name/30-safari.png" || true
+  [ -n "$TOUCH_ONLY" ] || xcrun simctl openurl "$udid" "http://localhost:8787/?safari" && sleep 12 && xcrun simctl io "$udid" screenshot "$out/$name/30-safari.png" || true
+  # Real fingers on every text box: in the shell, then as the app on the Home Screen.
+  mkdir -p "$out/$name"
+  xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+  xcrun simctl spawn "$udid" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
+  [ -x "$(command -v xcodegen)" ] || brew install --quiet xcodegen
+  (cd "$here/touch" && mkdir -p build && xcodegen generate --quiet)
+  for test in testShell testHomeScreen; do
+    fresh_tv; echo pair > /tmp/faketv/in
+    for i in $(seq 40); do [ -s /tmp/faketv/link.txt ] && break; sleep .3; done
+    link=$(cat /tmp/faketv/link.txt)
+    # On the Home Screen there is no camera here: the app starts with the link.
+    if [ $test = testHomeScreen ]; then python3 -c 'import json,sys; p=sys.argv[1]; m=json.load(open(p)); m["start_url"]="/"+sys.argv[2][sys.argv[2].index("#"):]; json.dump(m,open(p,"w"))' "$work/app/app/manifest.webmanifest" "$link"; sleep 3; fi
+    TEST_RUNNER_LINK="$link" TEST_RUNNER_OUT="$out/$name" perl -e 'alarm 600; exec @ARGV' xcodebuild test -quiet -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" -parallel-testing-enabled NO -only-testing:Touch/Touch/$test CODE_SIGNING_ALLOWED=NO > "$out/$name/$test.txt" 2>&1 || echo "$test: not all fine"
+    tail -c 3000 "$out/$name/$test.txt"
+  done
+  cat "$out/$name/touch.txt" || true
   xcrun simctl shutdown "$udid"; kill "$(cat "$work/relay")" "$(cat "$work/tv")" || true; pkill workerd || true; sleep 2
   tail -5 "$work/tv.log" "$work/wr.log"
 done

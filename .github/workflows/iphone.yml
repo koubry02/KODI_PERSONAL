@@ -29,10 +29,11 @@ jobs:
           }
   iphone:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - name: Every screen
+        env: { TOUCH_ONLY: "${{ contains(github.event.head_commit.message, '[touch]') && '1' || '' }}" }      # only the text boxes, on one phone
         run: sh phone/test/iphone/mac.sh "$RUNNER_TEMP/shots"
       - name: Send the pictures back
         if: always()
