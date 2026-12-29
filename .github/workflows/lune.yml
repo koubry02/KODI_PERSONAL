@@ -6,7 +6,8 @@
 # No secrets are needed. The key the app is signed with is made on the first build
 # and kept in a safe on the owner's Cloudflare (phone/safe/worker.js), which only
 # opens for this file on the main branch of this repo.
-# Optional secret CLOUDFLARE_API_TOKEN: each change also goes online by itself.
+# Optional secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID: each change also
+# goes online by itself.
 name: Lune
 on:
   push:
@@ -119,6 +120,7 @@ jobs:
     timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/download-artifact@v7
         if: env.CLOUDFLARE_API_TOKEN != ''
