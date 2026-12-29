@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4062  4000  60.9 124240   01:52 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 5437  4000  55.5   3768   00:02 mlhostd
- 4072     1  42.5   7812   01:50 diagnosticd
- 5444  5443  34.6   5732   00:01 (diskutil)
-  171     1  29.7  31524   06:06 mobileassetd
- 4136  4000  26.9  75028   01:25 assetsd
- 4028  4000  22.9  69180   01:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
- 4037  4000  21.9  47520   01:54 CoreSimulatorBridge
- 3990     1  16.0  33680   01:58 SimRenderServer
- 3995     1  15.5  15448   01:58 SimMetalHost
- 4154  4000  11.4  86932   01:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-  232     1   9.2  10272   06:03 storagekitd
- 3974  3964   7.5  17292   02:01 esbuild --service=0.28.2 --ping
- 4023  4000   6.5  64112   01:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 1181   995   5.7   1212   04:30 bash /Users/runner/work/_temp/cdadcae4-ca51-4dc1-affb-6109ea20a574.sh
- 6:54  up 6 mins, 1 user, load averages: 322.99 131.44 56.65
+  426     1  81.0  31516   06:06 iconservicesagent
+ 4062  4000  43.7 115632   02:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 4072     1  39.5   8556   02:07 diagnosticd
+ 4016  4000  36.7  60524   02:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 4154  4000  35.8  87044   01:28 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4136  4000  29.5  77868   01:42 assetsd
+ 4028  4000  10.8  69168   02:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+ 4037  4000   9.8  47508   02:11 CoreSimulatorBridge
+ 4007  4000   9.1  98200   02:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3990     1   7.4  33696   02:15 SimRenderServer
+ 3995     1   6.6  15452   02:15 SimMetalHost
+  417     1   4.8  11452   06:06 secinitd
+ 4086  4000   3.5  66820   02:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/profiled
+ 4120  4000   3.2  38912   01:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
+ 3974  3964   2.7  17332   02:18 esbuild --service=0.28.2 --ping
+ 6:54  up 7 mins, 1 user, load averages: 258.16 129.08 57.54
