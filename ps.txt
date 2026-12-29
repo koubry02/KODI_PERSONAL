@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
-  163     1  68.2  12148   03:39 trustd
- 3459  2164  64.8 208776   00:06 swift-frontend -frontend -c -primary-file /Users/runner/work/Lune/Lune/phone/
- 3241  2164  63.9 312712   00:12 swift-frontend -frontend -c -primary-file /Users/runner/work/Lune/Lune/phone/
-  277     1  41.2 154960   03:30 mds_stores
- 3391     1  13.3  15460   00:09 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3451     1  12.8  16760   00:07 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3445     1  12.4  15100   00:08 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-   93     1  12.4   9968   03:41 accessoryupdaterd 120
- 3450     1  12.4  15692   00:07 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3447     1  12.1  15552   00:07 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3452     1  11.0  15184   00:07 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3438     1  10.6  16896   00:08 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3395     1  10.6  15600   00:09 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3397     1   6.9  15612   00:08 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3444     1   6.3  15152   00:08 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 6:52  up 4 mins, 1 user, load averages: 21.63 28.18 14.32
+ 3698  3686  62.5 154112   00:06 swift-frontend -frontend -c -primary-file /Users/runner/work/Lune/Lune/phone/
+  277     1  50.2 176576   03:46 mds_stores
+  967   965  41.2  31400   02:32 provjobd294144168
+ 3395     1  16.4  18948   00:25 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3445     1  15.8  17792   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3450     1  15.7  17388   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3438     1  15.0  17516   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3447     1  14.5  20408   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3452     1  14.2  17784   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3397     1  13.6  17912   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3451     1  13.3  17552   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 3391     1  11.6  18032   00:25 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+  111     1   9.4  41644   03:57 mds
+ 3444     1   8.3  17636   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+  451     1   1.9  22496   03:36 identityservicesd
+ 6:52  up 4 mins, 1 user, load averages: 19.58 27.42 14.29

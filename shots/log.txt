@@ -34,3 +34,10 @@
 + tail -30
 ++ uname -m
 + limit 900 xcodebuild build-for-testing -quiet -project /Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.xcodeproj -scheme Touch -destination 'generic/platform=iOS Simulator' -derivedDataPath /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS=x86_64
++ perl -e 'alarm shift; exec @ARGV' 900 xcodebuild build-for-testing -quiet -project /Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.xcodeproj -scheme Touch -destination 'generic/platform=iOS Simulator' -derivedDataPath /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS=x86_64
++ defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
++ app=/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/Lune.app
++ mkdir -p /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/Lune.app
++ cat
+++ uname -m
++ xcrun -sdk iphonesimulator swiftc -parse-as-library -O -target x86_64-apple-ios17.0-simulator /Users/runner/work/Lune/Lune/phone/test/iphone/Shell.swift -o /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.syrWa5Vjsd/Lune.app/Lune
