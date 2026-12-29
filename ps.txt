@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4062  4000  88.6 117248   16:20 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 4070  4000  49.6  47000   16:19 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4072     1  48.9   7860   16:18 diagnosticd
-  967   965  34.9  33176   19:11 provjobd294144168
-12813  4000   7.5 141916   04:00 Lune
-12004  4000   6.7  51604   04:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
-18829     1   3.9   4116   00:01 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3974  3964   3.0  17504   16:29 esbuild --service=0.28.2 --ping
- 4075  4000   2.9  51440   16:17 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/securityd
- 1959     1   2.5  54068   18:05 diskimagesiod
- 4023  4000   2.4  60100   16:22 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-  277     1   2.2 256560   20:25 mds_stores
- 4006  4000   2.2  37244   16:22 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
-  175     1   2.1  10580   20:34 airportd
-  723     1   1.9  14800   19:37 siriknowledged
- 7:09  up 21 mins, 1 user, load averages: 285.98 371.17 307.23
+ 1959     1  94.9  54088   18:51 diskimagesiod
+ 3994     1  38.8  19192   17:12 (SimMetalHost)
+    1     0  38.8  21456   21:34 launchd
+ 4000     1  35.9  34664   17:11 (launchd_sim)
+ 3995     1   9.2  15256   17:12 (SimMetalHost)
+  124     1   4.5   7060   21:22 launchservicesd
+  155     1   3.6  11080   21:21 runningboardd
+  392     1   3.2  19268   21:05 WindowManager
+   83     1   2.9  27612   21:22 logd
+ 3996     1   2.8  15848   17:12 (SimMetalHost)
+  398     1   2.5   3056   21:05 pboard
+  318     1   2.2   4496   21:08 appleeventsd --server
+  151     1   1.8   4172   21:21 cfprefsd daemon
+17738     1   1.7  20736   01:54 duetexpertd
+  111     1   1.6  39740   21:22 mds
+ 7:09  up 22 mins, 1 user, load averages: 238.32 343.41 300.12
