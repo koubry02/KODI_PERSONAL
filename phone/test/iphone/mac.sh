@@ -12,6 +12,11 @@ limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 new=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | sort -V | tail -1); [ -z "$new" ] || export DEVELOPER_DIR="$new/Contents/Developer"
 step "$(uname -m) $(xcodebuild -version | tr '\n' ' ')"
 cd "$work" && npm init -y > /dev/null && npm install --silent wrangler@4
+# The project of the taps (brew would build this tool from its source on an Intel Mac).
+gen=$(command -v xcodegen || true)
+if [ -z "$gen" ]; then curl -sSfL -o x.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip && unzip -q x.zip -d xg && gen="$work/xg/xcodegen/bin/xcodegen"; fi
+(cd "$here/touch" && mkdir -p build && "$gen" generate --quiet)
+step "building the taps"; limit 900 xcodebuild build-for-testing -quiet -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "generic/platform=iOS Simulator" -derivedDataPath "$work/dd" CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS="$(uname -m)" 2>&1 | tail -30
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 app="$work/Lune.app"; mkdir -p "$app"
 cat > "$app/Info.plist" <<'P'
@@ -57,9 +62,6 @@ for os, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
   mkdir -p "$out/$name"
   xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
   xcrun simctl spawn "$udid" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
-  [ -x "$(command -v xcodegen)" ] || brew install --quiet xcodegen
-  (cd "$here/touch" && mkdir -p build && xcodegen generate --quiet)
-  step "building the taps"; limit 900 xcodebuild build-for-testing -quiet -project "$here/touch/Touch.xcodeproj" -scheme Touch -destination "id=$udid" -derivedDataPath "$work/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | tail -30
   for test in testShell testHomeScreen; do
     step $test
     fresh_tv; echo pair > /tmp/faketv/in
