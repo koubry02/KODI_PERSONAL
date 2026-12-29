@@ -33,7 +33,7 @@ LISTS_EVERY, KEEP_EVERY = 3, 45     # look for changed rows; copies for phones t
 MOST_PHONES = 8
 LISTS = (('watching', 'for-you-continue-watching'), ('week', 'for-you-this-week'),
          ('hearts', 'for-you-watchlist'), ('hearts', 'watchlist-series'), ('hearts', 'watchlist-movies'),
-         ('series', 'series-trending'), ('films', 'movies-trending'))
+         ('series', 'series-trending'), ('films', 'movies-trending'), ('history', 'for-you-recently-watched'))
 KEYS = {'up': 'Up', 'down': 'Down', 'left': 'Left', 'right': 'Right', 'ok': 'Select'}
 
 
@@ -120,7 +120,7 @@ def lists():
     for name, row_id in LISTS:
         part = out.setdefault(name, [])
         have = {(x['k'], x['id']) for x in part}
-        for f in (rows.load(row_id) or {}).get('files', [])[:40 if name == 'hearts' else 20]:
+        for f in (rows.load(row_id) or {}).get('files', [])[:100 if name == 'hearts' else 20]:
             item = short(f)
             if item and (name != 'hearts' or (item['k'], item['id']) not in have):
                 part.append(item)
@@ -354,6 +354,22 @@ def heart(what, log):
     return True, (f or {}).get('title') or str(what.get('t') or '')
 
 
+def watched(what, log):
+    """Marked as watched, or not, on a phone. (done, its name)."""
+    from resources.lib import history
+    kind, tmdb, imdb = {'movie': 'movie', 'show': 'show'}.get(what.get('k')), _digits(what.get('id') or ''), _imdb(what.get('im'))
+    season, episode = (_digits(what.get(n) if what.get(n) is not None else '', 4) for n in 's e'.split())
+    if not kind or not tmdb or (kind == 'show' and not (season and episode)):
+        return True, ''
+    key, title = '{}:{}'.format(kind, tmdb), str(what.get('t') or '')[:120]
+    art = {('tvshow.poster' if kind == 'show' else 'poster'): str(what.get('p') or ''), 'thumb': str(what.get('w') or '')}
+    art = {k: v for k, v in art.items() if v.startswith('https://')}
+    history.mark(bool(what.get('on')), key, int(season or 0), int(episode or 0), log, lambda: history.plain(
+        key, title, int(season or 0), int(episode or 0), str(what.get('et') or '')[:120], art, imdb or '',
+        _digits(what.get('y') or '', 4)), imdb or '')
+    return True, title
+
+
 # ---- the line ----------------------------------------------------------------------
 
 class Session(object):
@@ -571,8 +587,8 @@ class Phones(object):
                     kept, kept_at = stamps, now
                     self._keep_copies()
                 if now >= trakt_at:
-                    from resources.lib import hearts
-                    trakt_at = now + (3600 if hearts.tell(self.log) else 300)
+                    from resources.lib import hearts, history
+                    trakt_at = now + (3600 if all([hearts.tell(self.log), history.tell(self.log)]) else 300)
                 self._announce()
             except Exception as exc:
                 self.log('Phone: {} failed: {}'.format(job or 'work', type(exc).__name__ + ' ' + str(exc)[:120]),
@@ -640,6 +656,9 @@ class Phones(object):
                 done = kind in ('movie', 'show') and bool(number)
                 if done:
                     watching.remove('{}:{}'.format(kind, number), self.log)
+            elif do == 'seen':                  # asks Trakt: not in the way of the buttons
+                threading.Thread(target=self._seen, args=(to, session, what), name='kodipersonal-seen', daemon=True).start()
+                return
             elif do == 'text':
                 done = xbmcgui.getCurrentWindowDialogId() == 10103
                 if done:
@@ -656,6 +675,12 @@ class Phones(object):
             xbmc.sleep(60)
             self.said = None
 
+    def _seen(self, to, session, what):
+        from resources.lib import history
+        kind = what.get('k') if what.get('k') in ('movie', 'show') else None
+        got = kind and history.seen(kind, _digits(what.get('id') or ''), _imdb(what.get('im')) or '')
+        self._answer(to, session, what, got is not None, **({'seen': got} if got is not None else {}))
+
     def _mail(self, msg):
         phone, number = str(msg.get('phone')), msg['mail']
         entry, keys = self.data['phones'].get(phone), self._keys(phone)
@@ -664,6 +689,8 @@ class Phones(object):
             done, title = (True, '')
             if got[1].get('c') == 'heart':
                 done, title = heart(got[1], self.log)
+            elif got[1].get('c') == 'watched':
+                watched(got[1], self.log)
             tries = msg['tries'] = msg.get('tries', 0) + 1
             if not done and tries < 6:
                 threading.Timer(20 * tries, self.todo.put, (('mail', msg),)).start()

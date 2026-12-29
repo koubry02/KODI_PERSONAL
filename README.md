@@ -76,6 +76,7 @@ If the install stays at 0%, see
   TV is switched on.
 - Continue Watching and the Watchlist, also when the TV is off.
 - A notification when a series you follow has a new episode.
+- The same watch history: tick an episode or a film on the phone and the TV and Trakt have it.
 - Start anything on the TV, pause, skip, change subtitles and audio, move around.
 - iPhone: open `tv.koubry.eu.org` in Safari, Share, Add to Home Screen. Android: the
   app from the releases page, with lock screen buttons, a widget and a quick

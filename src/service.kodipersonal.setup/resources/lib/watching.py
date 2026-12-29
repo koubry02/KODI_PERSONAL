@@ -97,6 +97,12 @@ def note(key, f, position, total):
             data['hidden'].pop(key, None)
             data['done'].pop(key, None)
         save(data)
+    if total and position / float(total) >= FINISHED:
+        from resources.lib import history
+        try:
+            history.played(key, {k: v for k, v in f.items() if not k.startswith('_')})
+        except Exception as exc:
+            xbmc.log('[KODIPERSONAL] History: not shown yet ({}).'.format(type(exc).__name__), xbmc.LOGINFO)
 
 
 def _finished(data, key, season, episode):

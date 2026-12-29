@@ -213,22 +213,16 @@ class PageButton(object):
 
 def mark(card, watched, log):
     """Here and on Trakt, then show it."""
-    from resources.lib import watching
+    from resources.lib import history
     details = {'jsonrpc': '2.0', 'id': 1, 'method': 'Files.SetFileDetails',
                'params': {'file': card['path'], 'media': 'video', 'playcount': int(watched),
                           'resume': {'position': 0}}}
     xbmc.executeJSONRPC(json.dumps(details))
-    if card['tmdb'] and watching.linked():
-        try:
-            ids = {'ids': {'tmdb': int(card['tmdb'])}}
-            body = {'movies': [ids]} if card['kind'] == 'movie' else {'shows': [dict(ids, seasons=[
-                {'number': card['season'], 'episodes': [{'number': card['episode']}]}])]}
-            watching.tell('sync/history' if watched else 'sync/history/remove', body)
-        except Exception as exc:
-            log('Card menu: Trakt did not take it ({}).'.format(type(exc).__name__), xbmc.LOGWARNING)
-    if watched and card['watching'] and card['tmdb']:
-        watching.finish(_key(card), card['season'], card['episode'], log)
-    xbmcgui.Window(10000).setProperty('TMDbHelper.Widgets.Reload', str(int(time.time())))
+    if card['tmdb']:
+        # In "Recently Watched", on the phones and on Trakt.
+        history.mark(watched, _key(card), card['season'], card['episode'], log, lambda: history.plain(
+            _key(card), card['show'] or card['title'], card['season'], card['episode'], card['title'],
+            {('tvshow.' + k if card['kind'] == 'episode' else k): v for k, v in card['art'].items()}, '', card['year']))
     if kstate.window() == hints.VIDEOS and not kstate.dialog_open():
         xbmc.executebuiltin('Container.Refresh')
     xbmcgui.Dialog().notification('Marked as watched' if watched else 'Marked as not watched', card['title'],

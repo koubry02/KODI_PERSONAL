@@ -139,11 +139,11 @@ check('known at once', 'show:44' in hearts.listed())
 card.update(kind='episode', title='The Lighthouse', show='Low Tide', tmdb='45', season=1, episode=2, year='', imdb='', plot='')
 card_menu.open(lambda *a: None)
 check('an episode saves its series', (shown[-1][-1], hearts.load()['on']['show:45']['f']['title']), ('Add series to Watchlist', 'Low Tide'))
-hearts._known = lambda key: {'title': 'From a row', 'file': 'x', 'resume': {'position': 9}, 'uniqueid': {'tmdb': '46', 'imdb': 'tt46'}}
+hearts._known = lambda key: {'title': 'From a row', 'file': 'x', 'resume': {'position': 9}, 'customproperties': {'kp.watching': '1', 'tmdb_id': '46'}, 'uniqueid': {'tmdb': '46', 'imdb': 'tt46'}}
 card.update(kind='movie', tmdb='46', show='')
 card_menu.open(lambda *a: None)
 f = hearts.load()['on']['movie:46']['f']
-check('a title we have in a row comes from there, without its place', (f['title'], 'resume' in f), ('From a row', False))
+check('a title we have in a row comes from there, without its place', (f['title'], 'resume' in f, f['customproperties']), ('From a row', False, {'tmdb_id': '46'}))
 card['tmdb'] = ''
 card_menu.open(lambda *a: None)
 check('a title without a number: nothing to save', shown[-1][-1], 'Details')

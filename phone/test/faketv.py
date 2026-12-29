@@ -9,7 +9,7 @@ sys.path[:0] = [os.path.join(HERE, '..', '..', '_tools', 'stub'), os.path.join(H
 import stubs  # noqa: E402,F401
 sys.modules.setdefault('xbmcplugin', types.ModuleType('xbmcplugin'))
 import xbmc, xbmcgui, xbmcvfs  # noqa: E401,E402
-from resources.lib import files, hearts, news, kstate, phone, quicksearch, rows, watching  # noqa: E402
+from resources.lib import files, hearts, history, news, kstate, phone, quicksearch, rows, watching  # noqa: E402
 
 RELAY, HOME = sys.argv[1], sys.argv[2]
 ART = os.environ.get('LUNE_ART') or 'https://img.test/'        # drawn posters: phone/test/iphone/pretend.py
@@ -23,6 +23,16 @@ hearts._file = lambda: HOME + '/hearts.json'
 watching.linked = lambda: False
 watching._file = lambda: HOME + '/watching.json'
 watching.forget_on_trakt = lambda key: 0
+history._file = lambda: HOME + '/history.json'
+def trakt(path, *_more):          # season 1 of everything was watched, no film
+    if path.startswith('search/'): kind = path.split('type=')[1]; return [{'type': kind, kind: {'ids': {'trakt': 1}}}]
+    if path.startswith('shows/'): return {'seasons': [{'number': 1, 'episodes': [{'number': n, 'completed': n < 5} for n in range(1, 9)]}]}
+    return []
+def seen(*what, real=history.seen):
+    watching.linked, watching._ask = lambda: True, trakt
+    try: return real(*what)
+    finally: watching.linked = lambda: False
+history.seen = seen
 rows.prepare = lambda *a: None
 xbmcvfs.translatePath = lambda p: HOME if 'addon_data' in p else p
 LOG = open(HOME + '/log.txt', 'a', buffering=1)
@@ -43,7 +53,7 @@ def movie(i):
             'art': {'poster': (ART + 'p%d.svg') % i, 'fanart': (ART + 'w%d.svg') % i}}
 day = lambda n: time.strftime('%Y-%m-%d', time.localtime(time.time() + n * 86400))
 for name, got in {'for-you-continue-watching': [show(0, 2, 1, 38), show(1, 1, 5, 71), show(2, 1, 4), show(3, 2, 2), show(6, 1, 1)], 'for-you-this-week': [show(2, 2, 1, 0, day(0)), show(4, 1, 7, 0, day(1)), show(5, 3, 2, 0, day(3))],
-                  'for-you-watchlist': [show(3), movie(4), show(5)], 'watchlist-series': [show(3), show(5)], 'watchlist-movies': [movie(4)], 'series-trending': [show(i) for i in range(11, 1, -1)], 'movies-trending': [movie(i) for i in range(2, 12)]}.items():
+                  'for-you-watchlist': [show(3), movie(4), show(5)], 'watchlist-series': [show(3), show(5)], 'watchlist-movies': [movie(4)], 'for-you-recently-watched': [show(6, 1, 4), movie(8), show(7, 2, 3)], 'series-trending': [show(i) for i in range(11, 1, -1)], 'movies-trending': [movie(i) for i in range(2, 12)]}.items():
     if not os.path.exists(HOME + '/rows/' + name + '.json'): rows.save(name, {'time': 0, 'files': got})
 
 P = {'on': 1, 'at': 1182.0, 'of': 3120, 'since': time.time(), 'up': True, 'sub': 0, 'aud': 0}

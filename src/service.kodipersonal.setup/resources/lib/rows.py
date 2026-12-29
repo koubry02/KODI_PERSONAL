@@ -108,6 +108,20 @@ def _directory(path):
     return resp['result'].get('files') or []
 
 
+def _all_pages(path, files, page=20, most=5):
+    """The whole Watchlist, not only its first page."""
+    from resources.lib import ratings as r
+    out, have = list(files), {r.title_key(f) for f in files}
+    for number in range(2, most + 1):
+        if len(files) < page:
+            break
+        files = [f for f in _directory('{}&page={}'.format(path, number)) or []
+                 if f.get('file') and r.title_key(f) and r.title_key(f) not in have]
+        have.update(r.title_key(f) for f in files)
+        out += files
+    return out
+
+
 def _surprise(tmdb_type):
     import random
     found, seen = [], set()
@@ -160,8 +174,13 @@ def refresh(row_id, path):
                  and not str(f.get('label', '')).lower().startswith('next page')]
     if is_trakt(path) and not files:
         files = [] if _really_empty(path, old or {}) else None
+    if row_id == 'for-you-recently-watched':
+        from resources.lib import history
+        files = history.lay(files)          # marks Trakt has not heard yet
     if 'info=trakt_watchlist' in path:
         from resources.lib import hearts
+        if row_id.startswith('watchlist-') and files:
+            files = _all_pages(path, files)
         if row_id in hearts.ROWS:           # what a phone just saved or removed
             files = hearts.lay(row_id, files)
     if files is None or (not files and old and old['files'] and not is_trakt(path)):
@@ -293,12 +312,15 @@ def prepare(row_id, path, entry):
     """Write the copy rowdraw.py draws. Returns what it holds."""
     store = ratings.Store(folder())
     records = []
-    for f in entry.get('files', [])[:LIMIT]:
+    for f in entry.get('files', [])[:LIMIT if not row_id.startswith('watchlist-') else 5 * LIMIT]:
         try:
             key = ratings.title_key(f)
             records.append(record(f, store.get(key), store.get('home:' + key).get('date')))
         except Exception as exc:
             xbmc.log('[KODIPERSONAL] Row {}: item skipped ({}).'.format(row_id, exc), xbmc.LOGWARNING)
+    if row_id != 'for-you-continue-watching':
+        for r in records:                       # a card copied from there is an ordinary one here
+            r[2].pop('kp.watching', None)
     if 'info=trakt_watchlist' in path:
         for r in records:
             r[2]['kp.watchlist'] = '1'          # card_menu.py: "Remove from Watchlist"

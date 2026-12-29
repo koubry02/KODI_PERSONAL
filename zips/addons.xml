@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.61" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.62" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -108,7 +108,10 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.61
+    <news>v1.0.62
+- Watch history is the same everywhere: what you finish or mark on the TV or a phone shows in Recently Watched on both, and on Trakt.
+- The whole Watchlist, on the TV and the phones, not only the first 20.
+v1.0.61
 - Watchlist from the TV: press X on a film or series and it is on it, press again and it is off. The phones and Trakt get it too.
 - The page of a title: a Watchlist button, and More shows only what is useful.
 - Stremio add-ons in Accounts: turn each on or off, or all on at once.
