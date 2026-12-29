@@ -11,3 +11,4 @@ edit 's#/^https:\\/\\//.test(url || "")#/^http/.test(url || "")#' "$out/app/js/u
 edit 's#^export const installed = #export const installed = !location.search.includes("safari") \&\& (true || #;' "$out/app/js/ui.js"
 edit 's#\(export const installed = .*\);$#\1);#' "$out/app/js/ui.js"
 edit "s#img-src 'self' https:#img-src 'self' http://localhost:9001 https:#;s#connect-src 'self'#connect-src 'self' http://localhost:9001 ws://localhost:8787#" "$out/app/_headers"
+edit 's/finish(false), 15000/finish(false), 120000/' "$out/app/js/main.js"        # a borrowed Mac can be very slow
