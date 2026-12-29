@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 1356  1271 129.4 300348   00:07 npm install wrangler@4    
-  161     1  81.2  12208   02:17 trustd
-   93     1  17.2  10240   02:18 accessoryupdaterd 120
-  993   991   1.6  30996   00:35 provjobd1910934113
-  892     1   1.5  14232   00:52 promotedcontentd
- 1005   999   1.1  75736   00:30 Runner.Worker spawnclient 143 146
-  447     1   1.1  19892   01:56 cloudd --system
-   83     1   0.5  21340   02:19 logd
-  442     1   0.3   5104   01:56 useractivityd
-  772     1   0.3   4448   01:15 maild
-  604     1   0.2   6860   01:33 AssetCacheLocatorService -a
-  341     1   0.1  21056   02:02 knowledge-agent
-  746     1   0.1  20840   01:18 siriknowledged
-   88     1   0.1   7220   02:18 fseventsd
-   85     1   0.1  14360   02:19 UserEventAgent (System)
- 7:24  up 3 mins, 1 user, load averages: 56.67 43.20 18.95
+ 1356  1271  88.6 261084   00:24 npm install wrangler@4    
+  261     1  85.9  63156   02:27 Software Update.app/Contents/Resources/softwareupdated
+  993   991  33.2  31244   00:52 provjobd1910934113
+  161     1  19.2  12324   02:34 trustd
+ 1505     1  16.2   5572   00:02 SiriSuggestionsBookkeepingService
+   93     1   8.6  10220   02:35 accessoryupdaterd 120
+ 1514     1   6.9   3252   00:00 SoftwareUpdateSubscriber
+   83     1   6.6  22328   02:36 logd
+ 1513     1   4.6   6456   00:01 DiskManagementSubscriber
+  460     1   3.1   5148   02:12 ndoagent
+   88     1   2.1   7296   02:35 fseventsd
+ 1509     1   1.7   6476   00:02 PasscodeSettingsSubscriber
+  137     1   1.2    660   02:35 dirhelper
+    1     0   1.1  20452   02:48 launchd
+ 1430     1   1.0  18608   00:11 siriinferenced
+ 7:25  up 3 mins, 1 user, load averages: 47.59 41.85 18.90
