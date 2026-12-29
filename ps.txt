@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3698  3686  62.5 154112   00:06 swift-frontend -frontend -c -primary-file /Users/runner/work/Lune/Lune/phone/
-  277     1  50.2 176576   03:46 mds_stores
-  967   965  41.2  31400   02:32 provjobd294144168
- 3395     1  16.4  18948   00:25 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3445     1  15.8  17792   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3450     1  15.7  17388   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3438     1  15.0  17516   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3447     1  14.5  20408   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3452     1  14.2  17784   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3397     1  13.6  17912   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3451     1  13.3  17552   00:23 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
- 3391     1  11.6  18032   00:25 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-  111     1   9.4  41644   03:57 mds
- 3444     1   8.3  17636   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-  451     1   1.9  22496   03:36 identityservicesd
- 6:52  up 4 mins, 1 user, load averages: 19.58 27.42 14.29
+ 4031  4000  32.5   4200   00:00 xpcproxy_sim com.apple.locationd
+ 4041  4000  30.0   3996   00:00 xpcproxy_sim com.apple.rapportd
+ 4043  4000  30.0   4168   00:00 xpcproxy_sim com.apple.configd_sim
+ 4035  4000  30.0   4092   00:00 xpcproxy_sim com.apple.distnoted.xpc.daemon
+ 4000     1  26.7  13672   00:03 launchd_sim launchd_bootstrap.plist
+  967   965  22.9  31456   02:49 provjobd294144168
+ 4006  4000  18.8   6508   00:00 xpcproxy_sim com.apple.logd
+ 4029  4000  18.7   3908   00:00 xpcproxy_sim com.apple.sharingd
+ 4028  4000  18.7   4028   00:00 xpcproxy_sim com.apple.backboardd
+ 4034  4000  15.2   3888   00:00 xpcproxy_sim com.apple.sleepd
+ 4033  4000  14.8   3720   00:00 xpcproxy_sim com.apple.dasd
+  277     1  13.1 225720   04:03 mds_stores
+ 4004  4000  12.9   4220   00:00 xpcproxy_sim com.apple.UserEventAgent-System
+ 4023  4000  10.8   3956   00:00 xpcproxy_sim com.apple.identityservicesd
+ 4024  4000  10.5   4076   00:00 xpcproxy_sim com.apple.syslogd
+ 6:52  up 4 mins, 1 user, load averages: 22.47 27.46 14.60
