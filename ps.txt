@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 8449  4000  64.3 114956   00:47 (CalendarWidgetEx)
- 4062  4000  48.9 129280   07:56 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 8473  4000  47.8  42040   00:42 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4070  4000  43.2  47368   07:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 8401  4000  26.5 125008   01:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/Health.app/Pl
- 8054  4000  16.7 193960   04:18 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4072     1  15.7   8360   07:54 diagnosticd
- 8341  4000  15.1 142056   01:14 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileSafari.
- 3994     1  11.4  20840   08:02 SimMetalHost
- 4073  4000   9.2 102260   07:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
- 4120  4000   5.8  38908   07:38 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 4097  4000   4.7 122800   07:43 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
- 5831  4000   4.5  53936   05:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4158  4000   3.6  44288   07:14 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4006  4000   2.9  38124   07:58 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
- 7:00  up 13 mins, 1 user, load averages: 788.94 488.87 242.75
+ 4062  4000  75.6 129180   08:44 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 8984  4000  71.6 105684   00:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileCal.app
+ 8473  4000  68.5  43472   01:30 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4072     1  53.0   8532   08:42 diagnosticd
+ 4070  4000  34.5  48340   08:43 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 5831  4000  24.1  53980   06:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+  967   965   9.7  32880   11:35 provjobd294144168
+ 8045  4000   7.0 109348   05:12 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4016  4000   6.2 111416   08:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 4158  4000   4.3  44300   08:02 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3974  3964   3.3  17412   08:53 esbuild --service=0.28.2 --ping
+ 4120  4000   3.3  38900   08:26 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
+ 4097  4000   3.2 122948   08:31 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
+ 4075  4000   2.8  52740   08:41 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/securityd
+   88     1   2.2   8584   13:00 fseventsd
+ 7:01  up 13 mins, 1 user, load averages: 801.86 525.36 265.97
