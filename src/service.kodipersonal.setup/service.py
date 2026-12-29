@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.64'
+SERVICE_VERSION = '1.0.65'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -4463,6 +4463,7 @@ def main():
     try:
         from resources.lib.setup_wizard import SetupWizard
         setup = SetupWizard(ADDON, log, os.path.join(ADDON_PATH, 'resources', 'setup'))
+        setup.phones = phones
         setup.suppress_af3_wizard()
     except Exception as exc:
         log('Setup page: could not start ({}).'.format(exc), xbmc.LOGERROR)

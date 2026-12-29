@@ -71,7 +71,7 @@ It takes about 30 minutes, mostly waiting. The [full guide](docs/FIRST_RUN.md) g
    ```
 3. Settings > Add-ons > **Install from zip file** and choose `repo.zip` there.
 4. **Install from repository** > **Updates**. Install the parts one at a time, **Lune** last.
-5. Restart Kodi twice. The Accounts page opens and takes you through the rest.
+5. Restart Kodi twice. The setup then opens by itself and takes you through your accounts, one page each.
 
 Does it stay at 0% or 77%? That is usually normal: see [If the install gets stuck](docs/FIRST_RUN.md#if-the-install-gets-stuck).
 

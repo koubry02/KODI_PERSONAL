@@ -1,6 +1,8 @@
 # Setup wizard
 
-On screen it is called **Accounts** now.
+On screen it is called **Accounts** now. Since 1.0.65 the first time goes through one
+page per step (`ui.guide`, `Step.why/lines/address/need` in `setup_wizard.py`); the
+list comes after it.
 
 Decided with the owner on 2026-11-29: one simple setup page that links and
 tests everything. It replaces Arctic Fuse 3's own setup wizard.

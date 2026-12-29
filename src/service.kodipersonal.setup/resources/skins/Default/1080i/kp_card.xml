@@ -36,28 +36,28 @@
                     <width>300</width><height>72</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor>
                     <align>center</align><aligny>center</aligny>
-                    <texturefocus border="24">kp/focus.png</texturefocus><focusedcolor>FFFFFFFF</focusedcolor>
-                    <texturenofocus border="24" colordiffuse="1FFFFFFF">kp/round.png</texturenofocus>
+                    <texturefocus border="28">kp/soft_focus.png</texturefocus><focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturenofocus border="28" colordiffuse="1FFFFFFF">kp/soft.png</texturenofocus>
                     <label>$INFO[Window.Property(button0)]</label>
-                    <visible>!String.IsEmpty(Window.Property(button0))</visible>
+                    <visible allowhiddenfocus="true">!String.IsEmpty(Window.Property(button0))</visible>
                 </control>
                 <control type="button" id="301">
                     <width>300</width><height>72</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor>
                     <align>center</align><aligny>center</aligny>
-                    <texturefocus border="24">kp/focus.png</texturefocus><focusedcolor>FFFFFFFF</focusedcolor>
-                    <texturenofocus border="24" colordiffuse="1FFFFFFF">kp/round.png</texturenofocus>
+                    <texturefocus border="28">kp/soft_focus.png</texturefocus><focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturenofocus border="28" colordiffuse="1FFFFFFF">kp/soft.png</texturenofocus>
                     <label>$INFO[Window.Property(button1)]</label>
-                    <visible>!String.IsEmpty(Window.Property(button1))</visible>
+                    <visible allowhiddenfocus="true">!String.IsEmpty(Window.Property(button1))</visible>
                 </control>
                 <control type="button" id="302">
                     <width>300</width><height>72</height>
                     <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor>
                     <align>center</align><aligny>center</aligny>
-                    <texturefocus border="24">kp/focus.png</texturefocus><focusedcolor>FFFFFFFF</focusedcolor>
-                    <texturenofocus border="24" colordiffuse="1FFFFFFF">kp/round.png</texturenofocus>
+                    <texturefocus border="28">kp/soft_focus.png</texturefocus><focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturenofocus border="28" colordiffuse="1FFFFFFF">kp/soft.png</texturenofocus>
                     <label>$INFO[Window.Property(button2)]</label>
-                    <visible>!String.IsEmpty(Window.Property(button2))</visible>
+                    <visible allowhiddenfocus="true">!String.IsEmpty(Window.Property(button2))</visible>
                 </control>
             </control>
         </control>

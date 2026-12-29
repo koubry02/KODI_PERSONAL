@@ -144,10 +144,10 @@ class Options(object):
             self.log('Options: no page {}'.format(page_id), xbmc.LOGWARNING)
             return
         focus = 0
-        while True:
-            rows = [r for r in page['rows']
-                    if not r.get('requires') or self._installed(r['requires'])]
-            from resources.lib import ui
+        from resources.lib import ui
+        rows = [r for r in page['rows'] if not r.get('requires') or self._installed(r['requires'])]
+
+        def look():
             items = []
             for row in rows:
                 _, value = self._state(row)
@@ -157,8 +157,17 @@ class Options(object):
                     items.append({'label': row['label'], 'line': value, 'detail': value, 'icon': row.get('icon', '')})
                 else:
                     items.append({'label': row['label'], 'value': value, 'icon': row.get('icon', ''),
-                                  'detail': row.get('help', '')})
-            pick = ui.select(page['title'], items, subtitle=page.get('subtitle', ''),
+                                  'toggle': row.get('type', 'switch') == 'switch', 'detail': row.get('help', '')})
+            return items
+
+        def stay(pick):
+            if rows[pick].get('type', 'switch') != 'switch' or rows[pick].get('page'):
+                return None
+            self._change(rows[pick])
+            return look()
+
+        while True:
+            pick = ui.select(page['title'], look(), subtitle=page.get('subtitle', ''), stay=stay,
                              preselect=focus, layout=page.get('layout', 'page'),
                              hints=[('a', 'Open' if page.get('layout') else 'Change'), ('b', 'Back')])
             if pick < 0:

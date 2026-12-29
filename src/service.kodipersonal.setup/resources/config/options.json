@@ -8,43 +8,43 @@
         {
           "label": "Surprise me",
           "type": "action",
-          "icon": "special://skin/extras/icons/wand-magic-sparkles.png",
+          "icon": "kp/i/surprise.png",
           "builtin": "NotifyAll(service.kodipersonal.setup,surprise)"
         },
         {
           "label": "Playback",
           "type": "action",
-          "icon": "special://skin/extras/icons/circle-play.png",
+          "icon": "kp/i/playback.png",
           "page": "playback"
         },
         {
           "label": "Accounts",
           "type": "action",
-          "icon": "special://skin/extras/icons/circle-user.png",
+          "icon": "kp/i/person.png",
           "builtin": "NotifyAll(service.kodipersonal.setup,open_setup)"
         },
         {
           "label": "Phones",
           "type": "action",
-          "icon": "special://skin/extras/icons/mobile-screen.png",
+          "icon": "kp/i/phone.png",
           "builtin": "NotifyAll(service.kodipersonal.setup,phones)"
         },
         {
           "label": "Settings",
           "type": "action",
-          "icon": "special://skin/extras/icons/gear.png",
+          "icon": "kp/i/gear.png",
           "builtin": "ActivateWindow(settings)"
         },
         {
           "label": "Send log",
           "type": "action",
-          "icon": "special://skin/extras/icons/paper-plane.png",
+          "icon": "kp/i/send.png",
           "builtin": "NotifyAll(service.kodipersonal.setup,send_log)"
         },
         {
           "label": "Exit",
           "type": "action",
-          "icon": "special://skin/extras/icons/power.png",
+          "icon": "kp/i/power.png",
           "builtin": "Quit()"
         }
       ]
@@ -82,13 +82,13 @@
               "value": "none"
             }
           ],
-          "icon": "special://skin/extras/icons/closed-captioning.png"
+          "icon": "kp/i/subs.png"
         },
         {
           "label": "Subtitle look",
           "type": "action",
           "page": "subtitle_look",
-          "icon": "special://skin/extras/icons/font.png"
+          "icon": "kp/i/letters.png"
         },
         {
           "label": "Download missing subtitles",
@@ -100,7 +100,7 @@
               "off": false
             }
           ],
-          "icon": "special://skin/extras/icons/magnifying-glass.png"
+          "icon": "kp/i/search.png"
         },
         {
           "label": "Auto next episode",
@@ -113,7 +113,7 @@
               "off": "false"
             }
           ],
-          "icon": "special://skin/extras/icons/forward-step.png"
+          "icon": "kp/i/next.png"
         },
         {
           "label": "Countdown",
@@ -142,7 +142,7 @@
               "value": "20"
             }
           ],
-          "icon": "special://skin/extras/icons/clock.png"
+          "icon": "kp/i/clock.png"
         },
         {
           "label": "Still watching?",
@@ -171,7 +171,7 @@
               "value": "0"
             }
           ],
-          "icon": "special://skin/extras/icons/circle-question.png"
+          "icon": "kp/i/question.png"
         },
         {
           "label": "Prepare the next episode early",
@@ -184,7 +184,7 @@
               "off": "false"
             }
           ],
-          "icon": "special://skin/extras/icons/bolt.png"
+          "icon": "kp/i/bolt.png"
         },
         {
           "label": "Play the next show after the last episode",
@@ -194,7 +194,7 @@
               "own": "autoplay_enabled"
             }
           ],
-          "icon": "special://skin/extras/icons/repeat.png"
+          "icon": "kp/i/repeat.png"
         },
         {
           "label": "Skip intro button",
@@ -207,7 +207,7 @@
               "off": "false"
             }
           ],
-          "icon": "special://skin/extras/icons/forward.png"
+          "icon": "kp/i/skip.png"
         },
         {
           "label": "Skip intros automatically",
@@ -220,7 +220,7 @@
               "off": "false"
             }
           ],
-          "icon": "special://skin/extras/icons/forward-fast.png"
+          "icon": "kp/i/skip.png"
         },
         {
           "label": "YouTube autoplay",
@@ -230,7 +230,7 @@
               "own": "youtube_autoplay"
             }
           ],
-          "icon": "special://skin/extras/icons/youtube.png"
+          "icon": "kp/i/youtube.png"
         },
         {
           "label": "Film motion at 24 Hz",
@@ -245,7 +245,7 @@
               "off": 0
             }
           ],
-          "icon": "special://skin/extras/icons/film.png",
+          "icon": "kp/i/film.png",
           "help": "Smoother slow camera moves. One more black flash when a film starts, slower menus over it."
         },
         {
@@ -256,7 +256,7 @@
               "own": "pause_when_minimised"
             }
           ],
-          "icon": "special://skin/extras/icons/pause.png",
+          "icon": "kp/i/pause.png",
           "help": "Films and series only. YouTube and Live TV keep playing."
         },
         {
@@ -267,7 +267,7 @@
               "own": "new_episode_notice"
             }
           ],
-          "icon": "special://skin/extras/icons/bell.png"
+          "icon": "kp/i/bell.png"
         }
       ]
     },
@@ -289,25 +289,25 @@
               "on": true
             }
           ],
-          "icon": "special://skin/extras/icons/mobile-screen.png"
+          "icon": "kp/i/phone.png"
         },
         {
           "label": "Address",
           "type": "info",
           "source": "web_address",
-          "icon": "special://skin/extras/icons/wifi.png"
+          "icon": "kp/i/wifi.png"
         },
         {
           "label": "Login",
           "type": "info",
           "source": "web_login",
-          "icon": "special://skin/extras/icons/key.png"
+          "icon": "kp/i/key.png"
         },
         {
           "label": "On your phone",
           "type": "info",
           "text": "Install Kore (Android) or Official Kodi Remote (iPhone), add a media center with this address and login",
-          "icon": "special://skin/extras/icons/download.png"
+          "icon": "kp/i/download.png"
         }
       ]
     },
@@ -341,7 +341,7 @@
               "value": 56
             }
           ],
-          "icon": "special://skin/extras/icons/text-height.png"
+          "icon": "kp/i/size.png"
         },
         {
           "label": "Colour",
@@ -369,7 +369,7 @@
               "value": "FFB8E1FF"
             }
           ],
-          "icon": "special://skin/extras/icons/palette.png"
+          "icon": "kp/i/colour.png"
         },
         {
           "label": "Edge",
@@ -397,7 +397,7 @@
               "value": 45
             }
           ],
-          "icon": "special://skin/extras/icons/circle-half-stroke.png"
+          "icon": "kp/i/edge.png"
         },
         {
           "label": "Background",
@@ -421,7 +421,7 @@
               "value": 3
             }
           ],
-          "icon": "special://skin/extras/icons/square.png"
+          "icon": "kp/i/square.png"
         },
         {
           "label": "Height",
@@ -449,7 +449,7 @@
               "value": 14.0
             }
           ],
-          "icon": "special://skin/extras/icons/arrows-up-down.png"
+          "icon": "kp/i/updown.png"
         },
         {
           "label": "Letters",
@@ -469,7 +469,7 @@
               "value": "DEFAULT"
             }
           ],
-          "icon": "special://skin/extras/icons/font.png"
+          "icon": "kp/i/letters.png"
         },
         {
           "label": "Always use this look",
@@ -486,7 +486,7 @@
               "off": 0
             }
           ],
-          "icon": "special://skin/extras/icons/wand-magic-sparkles.png"
+          "icon": "kp/i/surprise.png"
         }
       ]
     }
