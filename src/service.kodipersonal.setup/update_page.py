@@ -8,6 +8,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import ui, updates, updating
+from resources.lib.note import note
 
 LIMIT, AGAIN = 150, 45  # seconds before it gives up, and before it asks again
 
@@ -41,8 +42,7 @@ def install(version):
         if time.time() - started > LIMIT:
             updating.hide()
             _allow(False)
-            xbmcgui.Dialog().notification('Update', 'It did not come through. Try again later',
-                                          xbmcgui.NOTIFICATION_INFO, 5000, False)
+            note('Update', 'It did not come through. Try again later', 'download', 5000)
             return
     monitor.waitForAbort(1.5)
     if updating.shown():            # hidden with B: it waits until nobody uses Kodi

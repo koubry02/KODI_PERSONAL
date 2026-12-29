@@ -10,9 +10,11 @@
 #   {"addon": "<add-on id>", "id": "<setting>", "on": "true", "off": "false"}
 #   {"kodi": "<Kodi setting id>", "on": true, "off": false}
 #   {"own": "<this add-on's setting>"}            (on/off default true/false)
+#   {"sounds": true}                              the button sounds, on and off
 # "off" may be left out to leave that setting alone when switching off.
 # A row with "requires": "<add-on id>" only shows when that add-on is installed.
-# A switch may name "hook": a function in HOOKS run after switching on.
+# A switch may name "hook": a function in HOOKS run after switching on; for a
+# choice it runs after every pick.
 # B closes the page; A changes the focused row; the list stays open so several
 # things can be changed in one visit.
 
@@ -38,6 +40,9 @@ class Options(object):
     # ---- settings anywhere --------------------------------------------------
 
     def _get(self, b):
+        if 'sounds' in b:
+            from resources.lib import sounds
+            return 'true' if sounds.chosen() else 'false'
         if 'kodi' in b:
             resp = self.jsonrpc('Settings.GetSettingValue', {'setting': b['kodi']}) or {}
             return (resp.get('result') or {}).get('value')
@@ -49,6 +54,11 @@ class Options(object):
             return None
 
     def _set(self, b, value):
+        if 'sounds' in b:
+            from resources.lib import sounds
+            sounds.switch(value == 'true')
+            kstate.write_settings()
+            return
         if 'kodi' in b:
             self.jsonrpc('Settings.SetSettingValue', {'setting': b['kodi'], 'value': value})
             kstate.write_settings()     # now: the Xbox may be switched off on this page
@@ -70,7 +80,7 @@ class Options(object):
             return b['off']
         if 'kodi' in b:
             return None
-        return 'false' if ('own' in b or 'on' not in b) else None
+        return 'false' if ('own' in b or 'sounds' in b or 'on' not in b) else None
 
     def _same(self, a, b):
         return str(a).lower() == str(b).lower()
@@ -122,6 +132,8 @@ class Options(object):
             if pick >= 0:
                 for b in row['bind']:
                     self._set(b, row['values'][pick]['value'])
+                if row.get('hook') in HOOKS:
+                    HOOKS[row['hook']](self)
                 self.log('Options: {} = {}'.format(row['label'], labels[pick]))
         elif kind == 'action' and row.get('builtin'):
             xbmc.executebuiltin(row['builtin'])
@@ -216,4 +228,9 @@ def _ensure_web_password(opts):
         opts.log('Options: phone remote password created (shown on the page, not logged).')
 
 
-HOOKS = {'ensure_web_password': _ensure_web_password}
+def _sounds(opts):
+    from resources.lib import sounds
+    sounds.choose(sounds.chosen())          # Atmos also needs all the speakers open
+
+
+HOOKS = {'ensure_web_password': _ensure_web_password, 'sounds': _sounds}

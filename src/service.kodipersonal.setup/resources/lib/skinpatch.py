@@ -32,7 +32,7 @@ SPEED = 0.4
 _TAG = re.compile(r'<(?:animation|effect)\b[^>]*>')
 _TIME = re.compile(r'(?<![\w-])(time|delay)="(\d+)"(?! kp0-)')
 _ELEMENT = re.compile(r'<(scrolltime|fadetime)((?:(?! kp0)[^>])*)>(\d+)</')
-_UNDO = re.compile(r'(?<![\w-])(time|delay)="\d+" kp0-\1="(\d+)"')
+_UNDO = re.compile(r'(?<![\w-])(time|delay)="(\d+)" kp0-\1="(\d+)"')
 _UNDO_ELEMENT = re.compile(r'<(scrolltime|fadetime)([^>]*) kp0="(\d+)">\d+</')
 
 
@@ -56,8 +56,11 @@ def quick(text):
 
 
 def slow(text):
-    """The text with the skin's own times back."""
-    return _UNDO_ELEMENT.sub(r'<\1\2>\3</', _UNDO.sub(r'\1="\2"', text))
+    """The text with the skin's own times back. A first value of 0, or one that
+    is the same, says "this time is meant": it stays."""
+    def undo(m):
+        return m.group(0) if m.group(3) in ('0', m.group(2)) else '{}="{}"'.format(m.group(1), m.group(3))
+    return _UNDO_ELEMENT.sub(r'<\1\2>\3</', _UNDO.sub(undo, text))
 
 
 def quicken(skin_path, log):

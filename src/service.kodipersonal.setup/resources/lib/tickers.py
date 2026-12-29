@@ -22,6 +22,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import filefacts, kstate, marks, updates, watching
+from resources.lib.note import note
 
 
 def _blocking():
@@ -128,8 +129,7 @@ class NewEpisodesNotice(object):
         self.log('New episodes notice: {} new ({}).'.format(len(new), ', '.join(new) or 'none'))
         if new:
             more = ' +{}'.format(len(new) - 2) if len(new) > 2 else ''
-            xbmcgui.Dialog().notification('New episodes', ', '.join(new[:2]) + more,
-                                          xbmcgui.NOTIFICATION_INFO, 8000)
+            note('New episodes', ', '.join(new[:2]) + more, 'bell', 8000, True)
 
 
 class YouTubeAutoplay(object):
@@ -1089,6 +1089,11 @@ def build(addon, log, jsonrpc):
             out.append(cls(addon, log, jsonrpc))
         except Exception as exc:
             log('Watchers: could not start {} ({}).'.format(cls.__name__, exc), xbmc.LOGERROR)
+    try:
+        from resources.lib import sounds
+        out.append(sounds.Room(log, addon))
+    except Exception as exc:
+        log('Watchers: could not start the sounds ({}).'.format(exc), xbmc.LOGERROR)
     return out
 
 

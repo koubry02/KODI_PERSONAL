@@ -24,6 +24,7 @@ import xbmcgui
 import xbmcvfs
 
 from resources.lib import files as disk, kstate, news, phoneseal
+from resources.lib.note import note
 
 ADDON_ID = 'service.kodipersonal.setup'
 DATA = 'special://profile/addon_data/{}/'.format(ADDON_ID)
@@ -740,9 +741,9 @@ class Phones(object):
         titles, self.new = self.new, []
         title, who, poster = titles[-1]
         icon = poster if poster.startswith('https://') else xbmcaddon.Addon(ADDON_ID).getAddonInfo('icon')
-        xbmcgui.Dialog().notification('New from {}'.format(who) if who else 'New from your phone',
-                                      title if len(titles) == 1 else '{} titles are on your Watchlist'.format(len(titles)),
-                                      icon or xbmcgui.NOTIFICATION_INFO, 6000, False)
+        note('New from {}'.format(who) if who else 'New from your phone',
+             title if len(titles) == 1 else '{} titles are on your Watchlist'.format(len(titles)),
+             icon or 'phone', 6000)
 
     # -- linking --
 
@@ -844,8 +845,7 @@ def add_page(phones):
     if not phones.paired.is_set():
         return False
     newest = max(phones.data['phones'].values(), key=lambda p: p.get('added', 0), default={})
-    xbmcgui.Dialog().notification('Lune', '{} is linked'.format(newest.get('name') or 'The phone'),
-                                  xbmcgui.NOTIFICATION_INFO, 4000, False)
+    note('Lune', '{} is linked'.format(newest.get('name') or 'The phone'), 'phone', 4000)
     return True
 
 

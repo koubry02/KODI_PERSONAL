@@ -20,6 +20,8 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+from resources.lib.note import note
+
 A4K = 'service.subtitles.a4ksubtitles'
 TRIES = 3               # files to try before giving up
 
@@ -174,8 +176,7 @@ def main(language, better=False):
             return
         if playing() == film and chosen() == language and not better:
             log('none in {}.'.format(language))
-            xbmcgui.Dialog().notification('Subtitles', 'None in {} for this video'.format(language),
-                                          xbmcgui.NOTIFICATION_INFO, 4000, False)
+            note('Subtitles', 'None in {} for this video'.format(language), 'subs', 4000)
     finally:
         if home.getProperty('kodipersonal.subsearch') == film:
             home.clearProperty('kodipersonal.subsearch')

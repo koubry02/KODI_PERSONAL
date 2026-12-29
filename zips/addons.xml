@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.66" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.67" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -108,7 +108,12 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.66
+    <news>v1.0.67
+- New sounds: soft, and in Atmos they go around the room. Switch them off in Options; Playback has Atmos or Stereo.
+- Surprise me: now from what you like. Tick No preference for anything at all.
+- Messages: a small card with a picture.
+- Menus: the light glides from row to row.
+v1.0.66
 - Lune on your phone has the buttons of the Xbox, and says what each one does right now.
 v1.0.65
 - New menus: a floating sheet, larger lines, switches you can see, and the icons of the phone app.

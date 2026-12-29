@@ -14,17 +14,17 @@
                 <texture colordiffuse="$INFO[Window(Home).Property(kodipersonal.glow)]">kp/glow.png</texture>
                 <visible>!String.IsEmpty(Window(Home).Property(kodipersonal.glow))</visible>
                 <animation effect="fade" start="60" end="60" time="0" condition="true">Conditional</animation></control>
-            <control type="label"><left>80</left><top>80</top><width>1100</width><height>80</height>
+            <control type="label"><animation type="WindowOpen"><effect type="fade" start="0" end="100" delay="0" time="160" /><effect type="slide" start="0,18" end="0,0" delay="0" time="240" tween="cubic" easing="out" /></animation><left>80</left><top>80</top><width>1100</width><height>80</height>
                 <font>font_title_midi</font><textcolor>FFFFFFFF</textcolor>
                 <label>$INFO[Window.Property(title)]</label></control>
             <control type="label"><left>80</left><top>160</top><width>1100</width><height>40</height>
                 <font>font_main</font><textcolor>99FFFFFF</textcolor>
                 <label>$INFO[Window.Property(subtitle)]</label></control>
-            
+            <control type="group"><animation type="WindowOpen"><effect type="fade" start="0" end="100" delay="30" time="160" /><effect type="slide" start="0,26" end="0,0" delay="30" time="240" tween="cubic" easing="out" /></animation>
         <control type="list" id="100">
             <left>80</left><top>230</top><width>1180</width><height>740</height>
             <onleft>100</onleft><onright>100</onright>
-            <scrolltime tween="quadratic">120</scrolltime>
+            <scrolltime tween="cubic" easing="out">150</scrolltime>
             <itemlayout height="98" width="1180">
                 <control type="image"><width>1180</width><height>90</height>
                     <texture border="28" colordiffuse="0EFFFFFF">kp/soft.png</texture></control>
@@ -73,9 +73,12 @@
             </itemlayout>
             <focusedlayout height="98" width="1180">
                 <control type="image"><width>1180</width><height>90</height>
-                    <texture border="28" colordiffuse="33FFFFFF">kp/soft.png</texture></control>
+                    <texture border="28" colordiffuse="0EFFFFFF">kp/soft.png</texture></control>
+                <control type="group"><animation effect="slide" start="0,-98" end="0,0" time="150" tween="cubic" easing="out" reversible="false" condition="Container(100).OnNext">Focus</animation><animation effect="slide" start="0,98" end="0,0" time="150" tween="cubic" easing="out" reversible="false" condition="Container(100).OnPrevious">Focus</animation>
                 <control type="image"><width>1180</width><height>90</height>
-                    <texture border="28" colordiffuse="EBFFFFFF">kp/soft_line.png</texture></control>
+                    <texture border="28" colordiffuse="26FFFFFF">kp/soft.png</texture></control>
+                <control type="image"><width>1180</width><height>90</height>
+                    <texture border="28" colordiffuse="EBFFFFFF">kp/soft_line.png</texture></control></control>
                 <control type="image"><left>30</left><top>24</top><width>42</width><height>42</height>
                     <texture>$INFO[ListItem.Property(icon)]</texture></control>
                 <control type="image"><right>28</right><top>24</top><width>72</width><height>42</height>
@@ -135,8 +138,8 @@
 
             <control type="image"><left>570</left><top>-12</top><width>40</width><height>40</height>
                 <texture colordiffuse="FFFFFFFF">special://skin/extras/icons/chevron-up.png</texture></control>
-        </control>
-            <control type="group">
+        </control></control>
+            <control type="group"><animation type="WindowOpen"><effect type="fade" start="0" end="100" delay="80" time="186" /><effect type="slide" start="0,34" end="0,0" delay="80" time="280" tween="cubic" easing="out" /></animation>
                 <left>1290</left><top>230</top>
                 <visible>!String.IsEmpty(Container(100).ListItem.Property(detail))</visible>
                 <control type="image"><width>550</width><height>720</height>
@@ -257,8 +260,8 @@
             <visible>String.IsEqual(Window.Property(layout),side)</visible></control>
         <control type="group">
             <visible>String.IsEqual(Window.Property(layout),side)</visible>
-            <animation effect="slide" start="80,0" end="0,0" time="220" tween="cubic" easing="out">WindowOpen</animation>
-            <animation effect="slide" start="0,0" end="50,0" time="90">WindowClose</animation>
+            <animation type="WindowOpen"><effect type="slide" start="90,0" end="0,0" time="260" tween="cubic" easing="out" /><effect type="zoom" start="94" end="100" center="1888,32" time="260" tween="cubic" easing="out" /></animation>
+            <animation type="WindowClose"><effect type="slide" start="0,0" end="46,0" time="110" tween="cubic" easing="in" /><effect type="zoom" start="100" end="97" center="1888,32" time="110" /></animation>
             <control type="image" id="211"><left>1184</left><top>32</top><width>704</width><height>1016</height>
                 <texture border="48" colordiffuse="FF141418">kp/sheet.png</texture></control>
             <control type="image" id="212"><left>1184</left><top>32</top><width>704</width><height>1016</height>
@@ -269,11 +272,11 @@
             <control type="label"><left>1240</left><top>160</top><width>620</width><height>40</height>
                 <font>font_main</font><textcolor>99FFFFFF</textcolor>
                 <label>$INFO[Window.Property(subtitle)]</label></control>
-            
+            <control type="group"><animation type="WindowOpen"><effect type="fade" start="0" end="100" delay="30" time="160" /><effect type="slide" start="0,26" end="0,0" delay="30" time="240" tween="cubic" easing="out" /></animation>
         <control type="list" id="200">
             <left>1220</left><top>222</top><width>632</width><height>748</height>
             <onleft>200</onleft><onright>200</onright>
-            <scrolltime tween="quadratic">120</scrolltime>
+            <scrolltime tween="cubic" easing="out">150</scrolltime>
             <itemlayout height="90" width="632">
                 <control type="image"><width>632</width><height>82</height>
                     <texture border="28" colordiffuse="0EFFFFFF">kp/soft.png</texture></control>
@@ -322,9 +325,12 @@
             </itemlayout>
             <focusedlayout height="90" width="632">
                 <control type="image"><width>632</width><height>82</height>
-                    <texture border="28" colordiffuse="33FFFFFF">kp/soft.png</texture></control>
+                    <texture border="28" colordiffuse="0EFFFFFF">kp/soft.png</texture></control>
+                <control type="group"><animation effect="slide" start="0,-90" end="0,0" time="150" tween="cubic" easing="out" reversible="false" condition="Container(200).OnNext">Focus</animation><animation effect="slide" start="0,90" end="0,0" time="150" tween="cubic" easing="out" reversible="false" condition="Container(200).OnPrevious">Focus</animation>
                 <control type="image"><width>632</width><height>82</height>
-                    <texture border="28" colordiffuse="EBFFFFFF">kp/soft_line.png</texture></control>
+                    <texture border="28" colordiffuse="26FFFFFF">kp/soft.png</texture></control>
+                <control type="image"><width>632</width><height>82</height>
+                    <texture border="28" colordiffuse="EBFFFFFF">kp/soft_line.png</texture></control></control>
                 <control type="image"><left>30</left><top>20</top><width>42</width><height>42</height>
                     <texture>$INFO[ListItem.Property(icon)]</texture></control>
                 <control type="image"><right>28</right><top>20</top><width>72</width><height>42</height>
@@ -386,7 +392,7 @@
                 <texture colordiffuse="FF141418" flipy="true">kp/edge.png</texture></control>
             <control type="image"><left>296</left><top>0</top><width>40</width><height>40</height>
                 <texture colordiffuse="FFFFFFFF">special://skin/extras/icons/chevron-up.png</texture></control>
-        </control>
+        </control></control>
             <control type="group" id="213">
         <control type="group">
             <visible>!String.IsEmpty(Window.Property(hint1.key))</visible>

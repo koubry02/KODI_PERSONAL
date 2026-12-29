@@ -40,3 +40,18 @@ pill('pill.png',2,34); pill('pill_focus.png',3,245,(38,38,44,242))
 im=Image.new('L',(16*8,32),0); ImageDraw.Draw(im).rounded_rectangle((0,0,127,31),16,fill=255); a=im.resize((16,4),Image.LANCZOS); o=Image.new('RGBA',(16,4),(255,255,255,0)); o.putalpha(a); o.save(M+'tabline.png')
 yy=np.linspace(0,1,320)[:,None].repeat(64,1); save(np.clip(248*s(yy/0.55)+rng.uniform(-.6,.6,yy.shape),0,255),'shade_osd.png')
 yy=np.linspace(0,1,90)[:,None].repeat(64,1); a=np.clip(255*s(yy/0.8),0,255); o=Image.fromarray(a.astype('uint8')).convert('L'); im=Image.new('RGBA',o.size,(255,255,255,0)); im.putalpha(o); im.save(M+'edge.png')   # a list that goes on
+# the card of a message, in two halves: the left one holds the picture, the right one grows with the words
+def note():
+    W,H,P,R=192,160,28,34; s=8
+    sh=Image.new('L',(W,H),0); ImageDraw.Draw(sh).rounded_rectangle((P+2,P+8,W-P-3,H-P+7),R,fill=150); sh=sh.filter(ImageFilter.GaussianBlur(9))
+    base=Image.new('RGBA',(W,H),(0,0,0,0)); base.putalpha(sh)
+    a=Image.new('L',(W*s,H*s),0); ImageDraw.Draw(a).rounded_rectangle((P*s,P*s,(W-P)*s-1,(H-P)*s-1),R*s,fill=255)
+    l=int(1.5*s); b=Image.new('L',(W*s,H*s),0); ImageDraw.Draw(b).rounded_rectangle((P*s+l,P*s+l,(W-P)*s-1-l,(H-P)*s-1-l),R*s-l,fill=255)
+    a=a.resize((W,H),Image.LANCZOS); b=b.resize((W,H),Image.LANCZOS)
+    f=Image.new('RGBA',(W,H),(30,30,35,0)); f.putalpha(a.point(lambda v:v*250//255)); base=Image.alpha_composite(base,f)
+    lit=np.linspace(46,14,H)[:,None].repeat(W,1)/255      # the edge is lighter at the top, as if lit from above
+    e=np.asarray(ImageChops.subtract(a,b)).astype(float)*lit
+    r=Image.new('RGBA',(W,H),(255,255,255,0)); r.putalpha(Image.fromarray(e.astype('uint8'))); im=Image.alpha_composite(base,r)
+    im.crop((0,0,W//2,H)).save(M+'note_l.png'); im.crop((W//2-16,0,W//2+16,H)).save(M+'note_m.png'); im.crop((W-62,0,W,H)).save(M+'note_r.png')
+from PIL import ImageChops
+note()

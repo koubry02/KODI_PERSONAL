@@ -52,6 +52,8 @@ from urllib.parse import urlencode, parse_qsl, urlsplit
 import xbmc
 import xbmcgui
 
+from resources.lib.note import note
+
 TMDBH_BASE = 'plugin://plugin.video.themoviedb.helper/'
 UP_NEXT_PATH = TMDBH_BASE + '?info=trakt_nextepisodes&tmdb_type=tv'
 
@@ -244,9 +246,7 @@ class UpNextAutoplay(object):
         except Exception as exc:  # noqa: BLE001
             self.log('Autoplay: could not switch the setting off: {}'.format(exc),
                      xbmc.LOGERROR)
-        xbmcgui.Dialog().notification('Playback',
-                                      'Autoplay could not start the next episode and is now off.',
-                                      xbmcgui.NOTIFICATION_WARNING, 8000)
+        note('The next episode did not start', 'Autoplay is off now', 'playback', 8000, True)
 
     # ---- event handlers ---------------------------------------------------
 

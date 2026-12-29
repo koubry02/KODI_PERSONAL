@@ -30,6 +30,7 @@ import xbmcgui
 import xbmcvfs
 
 from resources.lib import files as disk, kstate
+from resources.lib.note import note
 
 ADDON = xbmcaddon.Addon()
 ADDON_ID = ADDON.getAddonInfo('id')
@@ -60,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.66'
+SERVICE_VERSION = '1.0.67'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -308,8 +309,7 @@ def rotate_logfile():
 
 def notify(message):
     if ADDON.getSettingBool('show_notifications'):
-        xbmcgui.Dialog().notification('Setup', message,
-                                      xbmcgui.NOTIFICATION_INFO, 4000)
+        note('Setup', message, 'gear', 4000)
 
 
 def load_config(name):
@@ -457,9 +457,7 @@ def check_jacktook_trakt(force_notice=False):
     now = time.time()
     if force_notice or now - _last_jacktook_notice >= JACKTOOK_CHECK_INTERVAL:
         _last_jacktook_notice = now
-        xbmcgui.Dialog().notification(
-            'Trakt', 'Watch progress is not linked. Press Menu, then Trakt.',
-            xbmcgui.NOTIFICATION_WARNING, 8000)
+        note('Trakt', 'Watch progress is not linked. Press Menu, then Trakt', 'sync', 8000, True)
     return False
 
 
@@ -469,6 +467,12 @@ def check_jacktook_trakt(force_notice=False):
 # Kodi's own Version Check stopped being updated after Kodi 21 and shows an
 # error on every start of Kodi 22 (owner, 2026-12-23). The Xbox Store updates Kodi.
 DISABLE_ADDONS = ('plugin.program.openwizard', 'service.xbmc.versioncheck')
+
+
+def apply_sounds():
+    """Our own sounds for the buttons (resources/lib/sounds.py)."""
+    from resources.lib import sounds
+    sounds.ready(log, ADDON)
 
 
 def disable_unwanted_addons():
@@ -1391,7 +1395,7 @@ STARTUP_TIMED_STEPS = (
     'patch_af3_home_back', 'apply_keymap', 'enforce_addon_update_policy',
     'apply_cache_settings', 'apply_startup_settings', 'apply_weather', 'apply_clock_once',
     'apply_playback_settings', 'check_trakt_auth', 'disable_official_trakt',
-    'disable_unwanted_addons', 'check_jacktook_trakt',
+    'disable_unwanted_addons', 'check_jacktook_trakt', 'apply_sounds',
 )
 # One step that fails must not take the others with it: without the service there
 # is no Menu button, no next episode and no setup page. Every step here is caught
@@ -3737,9 +3741,7 @@ def _jacktook_changed_notice():
         key = 'kodipersonal.jt_notice'
         if home.getProperty(key) != version:
             home.setProperty(key, version)
-            xbmcgui.Dialog().notification(
-                'Playback', 'Version {} changed playback; source rules paused until the build '
-                'catches up.'.format(version), xbmcgui.NOTIFICATION_WARNING, 8000)
+            note('Your source rules are paused', 'They are back with the next update of Lune', 'playback', 8000, True)
     except Exception:
         pass
 
@@ -4299,6 +4301,7 @@ def _full_pass(monitor, profile):
     check_trakt_auth()
     disable_official_trakt()
     disable_unwanted_addons()
+    apply_sounds()
     check_jacktook_trakt(force_notice=True)
     log_addon_inventory()
 
