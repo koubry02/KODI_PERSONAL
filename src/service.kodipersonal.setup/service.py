@@ -60,7 +60,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.60'
+SERVICE_VERSION = '1.0.61'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2309,6 +2309,38 @@ BRANDING_TEXT = (
          "        return True\n"),
     )),
     ('plugin.video.jacktook', (
+        # The list of Stremio add-ons with their switches, for our setup page
+        # (resources/lib/setup_wizard.py, StremioStep). An empty choice means all
+        # of them, also those added later.
+        (os.path.join('lib', 'clients', 'stremio', 'addon_selection.py'),
+         'def stremio_toggle_addons(params, check_availability=False):\n'
+         '    selected_ids = cache.get(STREMIO_ADDONS_KEY) or ""\n',
+         'def _kp_addons(what):  # KODIPERSONAL setup page\n'
+         '    from lib.clients.stremio.helpers import get_selected_stream_addons\n'
+         '\n'
+         '    home = xbmcgui.Window(10000)\n'
+         '    every = _deduplicate_addons(get_addons().get_addons_with_resource("stream"))\n'
+         '    if what == "set":\n'
+         '        known = {addon.key() for addon in every}\n'
+         '        wanted = json.loads(home.getProperty("kodipersonal.stremio_set") or "[]")\n'
+         '        keys = [key for key in wanted if key in known]\n'
+         '        cache.set(STREMIO_ADDONS_KEY, encode_selected_ids(keys), timedelta(days=365 * 20))\n'
+         '    on = {addon.key() for addon in get_selected_stream_addons()}\n'
+         '    films = _filter_excluded_addons(_filter_stream_addons_by_id_prefix(every, ["tt", "tmdb"]))\n'
+         '    skip = ("credit", "trailer", "subtitle")\n'
+         '    addons = [a for a in every if a.key() in on or (\n'
+         '        a in films and not any(w in str(a.manifest.name).lower() for w in skip))]\n'
+         '    rows = []\n'
+         '    for addon, option in zip(addons, _build_addon_options(addons)):\n'
+         '        rows.append({"key": addon.key(), "name": option.getLabel(), "on": addon.key() in on,\n'
+         '                     "about": str(addon.manifest.description or "")[:300]})\n'
+         '    home.setProperty("kodipersonal.stremio", json.dumps({"addons": rows}))\n'
+         '\n'
+         '\n'
+         'def stremio_toggle_addons(params, check_availability=False):\n'
+         '    if (params or {}).get("kp"):  # KODIPERSONAL setup page\n'
+         '        return _kp_addons(params["kp"])\n'
+         '    selected_ids = cache.get(STREMIO_ADDONS_KEY) or ""\n'),
         # Its progress box came up over our loading picture, which says the same
         # (owner, 2026-12-28). Without that picture it stays.
         (os.path.join('lib', 'utils', 'general', 'utils.py'),

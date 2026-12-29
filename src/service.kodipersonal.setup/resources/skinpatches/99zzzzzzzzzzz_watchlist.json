@@ -1,0 +1,33 @@
+{
+ "_comment": "Add to Watchlist from the TV (owner, 2026-12-28).",
+ "edits": [
+  {
+   "name": "Watchlist button on a title's page",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL watchlist button v1",
+   "find": "    <include name=\"DialogInfo_VideoButtons_Trakt\">\n        <item>\n            <!-- KODIPERSONAL my lists v1 -->\n            <label>My lists</label>\n            <icon>special://skin/extras/icons/bookmark.png</icon>\n            <onclick>Dialog.Close(1172,true)</onclick>\n            <onclick>$VAR[Action_Sync]</onclick>\n            <visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.SyncActions.IsAvailable)) + !String.IsEqual(ListItem.DBType,musicvideo)</visible>\n            <visible>$EXP[Exp_TMDbHelper_IsData]</visible>\n        </item>\n    </include>\n",
+   "replace": "    <variable name=\"KP_Watchlist_Button\">\n        <value condition=\"String.IsEqual(Window(Home).Property(KP.Saved),1)\">Remove from Watchlist</value>\n        <value>Add to Watchlist</value>\n    </variable>\n    <include name=\"DialogInfo_VideoButtons_Trakt\">\n        <!-- KODIPERSONAL my lists v1 --><!-- KODIPERSONAL watchlist button v1: heard by card_menu.py, PageButton -->\n        <item>\n            <label>$VAR[KP_Watchlist_Button]</label>\n            <icon>special://skin/extras/icons/bookmark.png</icon>\n            <onclick>Dialog.Close(1172,true)</onclick>\n            <onclick>SetProperty(KP.SavePress,1,Home)</onclick>\n            <visible>String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</visible>\n        </item>\n    </include>\n"
+  },
+  {
+   "name": "a title's page: room for all buttons",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page width v1",
+   "find": "<left>80</left><top>304</top><width>1000</width><height>476</height>",
+   "replace": "<!-- KODIPERSONAL page width v1 --><left>80</left><top>304</top><width>1500</width><height>476</height>"
+  },
+  {
+   "name": "a title's page: room for all buttons, the row",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page width v2",
+   "find": "<height>68</height><width>1000</width>\n                    <control type=\"grouplist\" id=\"9000\">",
+   "replace": "<!-- KODIPERSONAL page width v2 --><height>68</height><width>1500</width>\n                    <control type=\"grouplist\" id=\"9000\">"
+  },
+  {
+   "name": "a title's page: More opens our menu",
+   "file": "1080i/Includes_DialogInfo.xml",
+   "marker": "KODIPERSONAL page more v1",
+   "find": "                            <label>More</label>\n                            <onclick>SetProperty(Dialog.1172.DBTYPE,$INFO[ListITem.DBTYpe],Home)</onclick>\n                            <onclick>ActivateWindow(1172)</onclick>\n",
+   "replace": "                            <!-- KODIPERSONAL page more v1: card_menu.py -->\n                            <label>More</label>\n                            <onclick>NotifyAll(service.kodipersonal.setup,card_menu)</onclick>\n"
+  }
+ ]
+}

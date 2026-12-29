@@ -197,6 +197,9 @@ class StremioStep(Step):
             return ATTENTION, 'Still installing. Restart Kodi once.'
         if _get(JACKTOOK, 'stremio_loggedin') == 'true' and _get(JACKTOOK, 'stremio_auth_key'):
             email = _get(JACKTOOK, 'stremio_email')
+            addons = self._known()
+            if addons:
+                return READY, '{} of {} add-ons on'.format(sum(a['on'] for a in addons), len(addons))
             return READY, 'Your Stremio add-ons' + (' (' + email + ')' if email else '')
         return TODO, 'Log in to Stremio to use your add-ons, such as Torrentio'
 
@@ -208,7 +211,77 @@ class StremioStep(Step):
             self.log('Setup: Stremio login in Jacktook.')
             _run('RunPlugin(plugin://{}/?action=stremio_login)'.format(JACKTOOK))
         if _get(JACKTOOK, 'stremio_loggedin') == 'true':
-            _run('RunPlugin(plugin://{}/?action=stremio_update)'.format(JACKTOOK))
+            self.page()
+
+    # Which add-ons are asked for sources (owner, 2026-12-28: "stremio plugins
+    # enabling in the setup! An enable all button"). Jacktook keeps the list; it
+    # tells and takes it through Home's properties (BRANDING_TEXT in service.py).
+    ASKED_AT_ONCE = 8       # Jacktook asks no more than this for one film
+
+    @staticmethod
+    def _known():
+        try:
+            return json.loads(xbmcgui.Window(10000).getProperty('kodipersonal.stremio'))['addons']
+        except (ValueError, KeyError, TypeError):
+            return []
+
+    def _ask(self, on=None):
+        """The list, after setting it to ON (keys; none of them: all)."""
+        home = xbmcgui.Window(10000)
+        home.clearProperty('kodipersonal.stremio')
+        if on is not None:
+            home.setProperty('kodipersonal.stremio_set', json.dumps(on))
+        xbmc.executebuiltin('RunPlugin(plugin://{}/?action=stremio_toggle_addons&kp={})'.format(
+            JACKTOOK, 'list' if on is None else 'set'))
+        monitor, until = xbmc.Monitor(), time.time() + 15
+        while not home.getProperty('kodipersonal.stremio') and time.time() < until:
+            if monitor.waitForAbort(0.1):
+                break
+        return self._known()
+
+    def _refresh(self):
+        _run('RunPlugin(plugin://{}/?action=stremio_update)'.format(JACKTOOK))
+        return self._ask()
+
+    def page(self):
+        from resources.lib import ui
+        addons, focus = self._ask(), 0
+        if not addons:
+            addons = self._refresh()
+        while not xbmc.Monitor().abortRequested():
+            on = [a['key'] for a in addons if a['on']]
+            rows, acts = [], []
+            if len(on) < len(addons):
+                rows.append({'label': 'Turn all on', 'value': '{} of {} on'.format(len(on), len(addons))})
+                acts.append('all')
+            for addon in addons:
+                rows.append({'label': addon['name'], 'value': 'On' if addon['on'] else 'Off',
+                             'status': READY if addon['on'] else TODO, 'detail': addon['about']})
+                acts.append(addon)
+            rows.append({'label': 'Get them again from Stremio', 'detail': 'After you added or removed one there'})
+            acts.append('again')
+            pick = ui.select('Stremio add-ons', rows, preselect=min(focus, len(rows) - 1), subtitle=(
+                '' if len(on) <= self.ASKED_AT_ONCE else 'The first {} are asked for each film'.format(self.ASKED_AT_ONCE)))
+            if pick < 0:
+                return
+            act, focus = acts[pick], pick
+            if act == 'again':
+                addons = self._refresh()
+            elif act == 'all':
+                addons, focus = self._ask([]), 0
+                self.log('Setup: all Stremio add-ons on.')
+            else:
+                keys = [k for k in on if k != act['key']] if act['on'] else on + [act['key']]
+                if not keys:            # none would mean all of them
+                    xbmcgui.Dialog().notification('Stremio add-ons', 'At least one stays on',
+                                                  xbmcgui.NOTIFICATION_INFO, 3000, False)
+                    continue
+                every = len(keys) == len(addons)
+                had = acts[0] == 'all'
+                addons = self._ask([] if every else keys)
+                self.log('Setup: a Stremio add-on turned {}.'.format('off' if act['on'] else 'on'))
+                # The first row comes and goes; stay on the same add-on.
+                focus += (0 if every else 1) - (1 if had else 0)
 
 
 class DebridStep(Step):
