@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4062  4000  96.7 124420   13:49 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 8045  4000  84.6 134812   10:17 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4072     1  60.9   7668   13:47 diagnosticd
-14763  1208  50.3  94468   00:17 xcodebuild test-without-building -collect-test-diagnostics never -project /Us
- 4070  4000  10.8  51300   13:48 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-12813  4000   9.5  92644   01:29 Lune
-12004  4000   4.9  38292   02:18 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 4019  4000   3.1   3792   13:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4073  4000   3.0  90120   13:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
- 3974  3964   2.8  17440   13:58 esbuild --service=0.28.2 --ping
-  426     1   2.8  27320   17:46 iconservicesagent
-  277     1   2.6 255128   17:54 mds_stores
- 4045  4000   2.5   9992   13:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/notifyd
-  171     1   1.9  32264   18:03 mobileassetd
- 4039  4000   1.7 103144   13:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/remindd
- 7:06  up 18 mins, 1 user, load averages: 352.18 467.33 325.47
+ 4062  4000  94.5 126560   14:07 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 4072     1  30.3   7736   14:05 diagnosticd
+ 4070  4000  24.6  51244   14:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+  967   965  16.5  33208   16:58 provjobd294144168
+12813  4000  12.0  92664   01:47 Lune
+12004  4000  11.8  42032   02:36 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
+14763  1208  10.8 118316   00:35 xcodebuild test-without-building -collect-test-diagnostics never -project /Us
+ 4073  4000   7.9  95408   14:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
+  277     1   4.0 278112   18:12 mds_stores
+ 3974  3964   3.9  17448   14:16 esbuild --service=0.28.2 --ping
+15176     1   2.4  14688   00:24 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 4031  4000   1.9  71076   14:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/locationd
+15185     1   1.9  13040   00:22 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 4045  4000   1.6   9992   14:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/notifyd
+15168     1   1.5  13260   00:26 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+ 7:06  up 19 mins, 1 user, load averages: 273.24 441.93 319.66
