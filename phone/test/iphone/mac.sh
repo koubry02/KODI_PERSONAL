@@ -3,8 +3,8 @@
 #   mac.sh OUT ["iPhone 16 Pro" ...]
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"; out="$1"; shift; mkdir -p "$out"; work="$(mktemp -d)"
-exec > "$out/log.txt" 2>&1
-trap 'cat "$out/log.txt" >&2 || true' EXIT
+exec 9>&2 > "$out/log.txt" 2>&1
+trap 'cat "$out/log.txt" >&9 || true' EXIT          # not into itself: that never ends and fills the disk
 sh "$here/prepare.sh" "$work/app"
 step() { echo "== $(date +%H:%M:%S) $*"; }
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
