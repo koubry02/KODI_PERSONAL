@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  91.6 117268   02:48 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 4631  3651  42.7  87272   01:15 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3852  3651  36.5  45984   02:43 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
- 3843     1  29.5   8672   02:46 diagnosticd
- 3841  3651  25.4  45184   02:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3779  3651  11.2  47472   02:50 CoreSimulatorBridge
- 3770  3651  10.9  69152   02:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
- 3858  3651   8.3  26408   02:41 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanag
- 3609     1   7.8  34184   02:56 SimRenderServer
- 3645     1   7.0  16020   02:55 SimMetalHost
-   88     1   6.7   7924   07:25 fseventsd
- 6423  6422   6.6   4024   00:00 diskutil info disk9
-  114     1   6.1   5540   07:25 diskarbitrationd
-    1     0   3.9  21440   07:38 launchd
- 3474  3308   3.3  17452   03:00 esbuild --service=0.28.2 --ping
- 7:30  up 8 mins, 1 user, load averages: 191.33 117.23 56.77
+ 3807  3651  58.5 126308   05:18 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 7084  3651  40.1  53052   01:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 7085  3651  35.7   9940   01:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/profiled
+ 7092  3651  32.1   3692   01:42 (com.apple.migrat)
+ 3924  3651  26.7  77092   04:39 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/linkd
+ 3757  3651  24.0  44480   05:21 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 3843     1  18.0   8704   05:16 diagnosticd
+ 7087  3651  16.9  41220   01:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 7088  3651  13.9   5896   01:43 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+  155     1  13.2  10664   09:54 runningboardd
+ 7057  3651  12.4 155120   02:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/icloudmailagen
+ 3841  3651  11.6  46388   05:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3747  3651   8.9 157352   05:21 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
+ 3779  3651   8.4  47316   05:20 CoreSimulatorBridge
+  150     1   7.9  53332   09:54 WindowServer -daemon
+ 7:33  up 11 mins, 1 user, load averages: 603.33 328.35 156.40

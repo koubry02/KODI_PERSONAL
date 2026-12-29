@@ -684,3 +684,455 @@ Monitoring boot status for iPhone 16 Pro Max (65F2734E-F540-4CD5-A8F9-9A30942289
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:02:31 seconds
 
+[2026-12-29 07:30:02 +0000] Status=2, isTerminal=NO, Elapsed=02:54.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:32 seconds
+
+[2026-12-29 07:30:04 +0000] Status=2, isTerminal=NO, Elapsed=02:55.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:33 seconds
+
+[2026-12-29 07:30:04 +0000] Status=2, isTerminal=NO, Elapsed=02:56.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:34 seconds
+
+[2026-12-29 07:30:06 +0000] Status=2, isTerminal=NO, Elapsed=02:57.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:35 seconds
+
+[2026-12-29 07:30:06 +0000] Status=2, isTerminal=NO, Elapsed=02:58.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:36 seconds
+
+[2026-12-29 07:30:08 +0000] Status=2, isTerminal=NO, Elapsed=02:59.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:37 seconds
+
+[2026-12-29 07:30:08 +0000] Status=2, isTerminal=NO, Elapsed=03:00.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:38 seconds
+
+[2026-12-29 07:30:09 +0000] Status=2, isTerminal=NO, Elapsed=03:01.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:39 seconds
+
+[2026-12-29 07:30:10 +0000] Status=2, isTerminal=NO, Elapsed=03:02.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:40 seconds
+
+[2026-12-29 07:30:11 +0000] Status=2, isTerminal=NO, Elapsed=03:03.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:41 seconds
+
+[2026-12-29 07:30:12 +0000] Status=2, isTerminal=NO, Elapsed=03:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:42 seconds
+
+[2026-12-29 07:30:13 +0000] Status=2, isTerminal=NO, Elapsed=03:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:43 seconds
+
+[2026-12-29 07:30:14 +0000] Status=2, isTerminal=NO, Elapsed=03:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:44 seconds
+
+[2026-12-29 07:30:15 +0000] Status=2, isTerminal=NO, Elapsed=03:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:45 seconds
+
+[2026-12-29 07:30:16 +0000] Status=2, isTerminal=NO, Elapsed=03:08.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:46 seconds
+
+[2026-12-29 07:30:17 +0000] Status=2, isTerminal=NO, Elapsed=03:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:47 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:49 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:51 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:52 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:53 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:53 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:17.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:55 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:02:56 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:02:56 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:02:57 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:02:59 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:22.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:02:59 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:23.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:03:00 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:24.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:03:02 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:03:03 seconds
+
+[2026-12-29 07:30:34 +0000] Status=2, isTerminal=NO, Elapsed=03:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:03:04 seconds
+
+[2026-12-29 07:30:43 +0000] Status=2, isTerminal=NO, Elapsed=03:27.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:03:04 seconds
+
+[2026-12-29 07:30:43 +0000] Status=2, isTerminal=NO, Elapsed=03:27.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:03:06 seconds
+
+[2026-12-29 07:30:43 +0000] Status=2, isTerminal=NO, Elapsed=03:28.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:03:06 seconds
+
+[2026-12-29 07:30:44 +0000] Status=2, isTerminal=NO, Elapsed=03:29.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileGestalt.MobileGestaltMigrator (MobileGestaltMigrator.migrator, user-agnostic)
+		Migration Elapsed:03:07 seconds
+
+[2026-12-29 07:30:47 +0000] Status=2, isTerminal=NO, Elapsed=03:31.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileGestalt.MobileGestaltMigrator (MobileGestaltMigrator.migrator, user-agnostic)
+		Migration Elapsed:03:08 seconds
+
+[2026-12-29 07:30:47 +0000] Status=2, isTerminal=NO, Elapsed=03:31.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:03:10 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:32.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:03:10 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:33.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:03:12 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:34.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:03:12 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:35.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:03:13 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:36.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:03:14 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:38.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:03:15 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:39.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:03:16 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:39.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.accounts.migrator (Accounts.migrator)
+		Migration Elapsed:03:17 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:40.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.keyboards.migrator (KeyboardMigrator.migrator)
+		Migration Elapsed:03:18 seconds
+
+[2026-12-29 07:30:50 +0000] Status=2, isTerminal=NO, Elapsed=03:41.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.PreferencesMigrator (PreferencesMigrator.migrator)
+		Migration Elapsed:03:19 seconds
+
+[2026-12-29 07:30:52 +0000] Status=2, isTerminal=NO, Elapsed=03:42.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.PreferencesMigrator (PreferencesMigrator.migrator)
+		Migration Elapsed:03:21 seconds
+
+[2026-12-29 07:30:52 +0000] Status=2, isTerminal=NO, Elapsed=03:43.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.vibration.migrator (Vibrations.migrator)
+		Migration Elapsed:03:21 seconds
+
+[2026-12-29 07:30:56 +0000] Status=2, isTerminal=NO, Elapsed=03:45.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.vibration.migrator (Vibrations.migrator)
+		Migration Elapsed:03:22 seconds
+
+[2026-12-29 07:30:56 +0000] Status=2, isTerminal=NO, Elapsed=03:45.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.VideosMigrator (TVMigrator.migrator)
+		Migration Elapsed:03:24 seconds
+
+[2026-12-29 07:30:56 +0000] Status=4, isTerminal=NO, Elapsed=03:47.
+	Waiting on System App
+
+[2026-12-29 07:30:56 +0000] Status=4, isTerminal=NO, Elapsed=03:47.
+	Waiting on System App
+
+[2026-12-29 07:30:57 +0000] Status=4, isTerminal=NO, Elapsed=03:48.
+	Waiting on System App
+
+[2026-12-29 07:30:59 +0000] Status=4, isTerminal=NO, Elapsed=03:49.
+	Waiting on System App
+
+[2026-12-29 07:30:59 +0000] Status=4, isTerminal=NO, Elapsed=03:50.
+	Waiting on System App
+
+[2026-12-29 07:31:01 +0000] Status=4, isTerminal=NO, Elapsed=03:52.
+	Waiting on System App
+
+[2026-12-29 07:31:03 +0000] Status=4, isTerminal=NO, Elapsed=03:53.
+	Waiting on System App
+
+[2026-12-29 07:31:03 +0000] Status=4, isTerminal=NO, Elapsed=03:54.
+	Waiting on System App
+
+[2026-12-29 07:31:03 +0000] Status=4, isTerminal=NO, Elapsed=03:55.
+	Waiting on System App
+
+[2026-12-29 07:31:04 +0000] Status=4, isTerminal=NO, Elapsed=03:55.
+	Waiting on System App
+
+[2026-12-29 07:31:11 +0000] Status=4, isTerminal=NO, Elapsed=03:57.
+	Waiting on System App
+
+[2026-12-29 07:31:11 +0000] Status=4, isTerminal=NO, Elapsed=03:57.
+	Waiting on System App
+
+[2026-12-29 07:31:11 +0000] Status=4, isTerminal=NO, Elapsed=03:59.
+	Waiting on System App
+
+[2026-12-29 07:31:11 +0000] Status=4, isTerminal=NO, Elapsed=04:00.
+	Waiting on System App
+
+[2026-12-29 07:31:11 +0000] Status=4, isTerminal=NO, Elapsed=04:01.
+	Waiting on System App
+
+[2026-12-29 07:31:11 +0000] Status=4, isTerminal=NO, Elapsed=04:01.
+	Waiting on System App
+
+[2026-12-29 07:31:11 +0000] Status=4, isTerminal=NO, Elapsed=04:02.
+	Waiting on System App
+
+[2026-12-29 07:31:12 +0000] Status=4, isTerminal=NO, Elapsed=04:03.
+	Waiting on System App
+
+[2026-12-29 07:31:14 +0000] Status=4, isTerminal=NO, Elapsed=04:04.
+	Waiting on System App
+
+[2026-12-29 07:31:14 +0000] Status=4, isTerminal=NO, Elapsed=04:05.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:07.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:08.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:10.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:11.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:12.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:13.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:14.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:15.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:15.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:18.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:18.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:19.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:20.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:21.
+	Waiting on System App
+
+[2026-12-29 07:31:31 +0000] Status=4, isTerminal=NO, Elapsed=04:22.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:24.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:26.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:27.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:28.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:29.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:30.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:31.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:32.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:33.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:33.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:34.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:35.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:37.
+	Waiting on System App
+
+[2026-12-29 07:32:08 +0000] Status=4, isTerminal=NO, Elapsed=04:38.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:39.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:41.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:41.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:41.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:43.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:43.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:44.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:46.
+	Waiting on System App
+
+[2026-12-29 07:32:12 +0000] Status=4, isTerminal=NO, Elapsed=04:46.
+	Waiting on System App
+
+[2026-12-29 07:32:22 +0000] Status=4, isTerminal=NO, Elapsed=04:48.
+	Waiting on System App
+
+[2026-12-29 07:32:22 +0000] Status=4, isTerminal=NO, Elapsed=04:48.
+	Waiting on System App
+
+[2026-12-29 07:32:22 +0000] Status=4, isTerminal=NO, Elapsed=04:50.
+	Waiting on System App
+
+[2026-12-29 07:32:22 +0000] Status=4, isTerminal=NO, Elapsed=04:51.
+	Waiting on System App
+
+[2026-12-29 07:32:22 +0000] Status=4, isTerminal=NO, Elapsed=04:55.
+	Waiting on System App
+
+[2026-12-29 07:32:22 +0000] Status=4294967295, isTerminal=YES, Elapsed=04:56.
+	Finished
+
++ step started
+++ date +%H:%M:%S
++ echo '== 07:32:47 started'
+== 07:32:47 started
++ xcrun simctl status_bar 65F2734E-F540-4CD5-A8F9-9A3094228942 override --time 21:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
