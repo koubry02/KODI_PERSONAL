@@ -290,3 +290,32 @@ TOUCH the code has 98 letters
     t =   175.50s Collecting debug information to assist test failure triage
     t =   175.50s     Requesting snapshot of accessibility hierarchy for app with pid 12399
 TOUCH WRONG shell: the name sheet is there
+/Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.swift:29: error: -[Touch.Touch testShell] : XCTAssertTrue failed - the name sheet is there
+    t =   225.04s Tap Any (First Match)[0.50, 0.50]
+    t =   225.04s     Wait for com.koubry.lune.test to idle
+    t =   225.05s     Find the Any (First Match)
+    t =   226.19s         Find the Any (First Match) (retry 1)
+    t =   227.33s         Find the Any (First Match) (retry 2)
+    t =   227.44s         Collecting debug information to assist test failure triage
+    t =   227.45s             Requesting snapshot of accessibility hierarchy for app with pid 12399
+    t =   227.56s         Requesting snapshot of accessibility hierarchy for app with pid 12399
+    t =   227.68s         Requesting snapshot of accessibility hierarchy for app with pid 12399
+/Users/runner/work/Lune/Lune/phone/test/iphone/touch/Touch.swift:40: error: -[Touch.Touch testShell] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate 'label == "Your name" AND (elementType == 49 OR elementType == 45)'`, given input App element pid: 12399
+    t =   227.83s Tear Down
+Test Case '-[Touch.Touch testShell]' failed (229.763 seconds).
+Test Suite 'Touch' failed at 2026-12-29 07:41:54.067.
+	 Executed 1 test, with 2 failures (0 unexpected) in 229.763 (229.769) seconds
+Test Suite 'Touch.xctest' failed at 2026-12-29 07:41:54.069.
+	 Executed 1 test, with 2 failures (0 unexpected) in 229.763 (229.772) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 07:41:54.071.
+	 Executed 1 test, with 2 failures (0 unexpected) in 229.763 (229.776) seconds
+2026-12-29 07:41:56.300 xcodebuild[9679:34470] [MT] IDETestOperationsObserverDebug: 286.883 elapsed -- Testing started completed.
+2026-12-29 07:41:56.300 xcodebuild[9679:34470] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 07:41:56.300 xcodebuild[9679:34470] [MT] IDETestOperationsObserverDebug: 286.883 sec, +286.883 sec -- end
+
+Test session results, code coverage, and logs:
+	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/dd/Logs/Test/Test-Touch-2026.12.29_07-37-02-+0000.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started

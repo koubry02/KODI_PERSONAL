@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  67.6  97888   14:25 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 3843     1  49.8   7640   14:23 diagnosticd
-16931  3651  47.7   8424   00:01 xpcproxy_sim com.apple.PassbookStub.PassbookWidgets.F19AB663-2D57-41E0-8729-1
- 3841  3651  29.4  51856   14:23 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 2234     1  18.0  50032   15:49 diskimagesiod
-  993   991  13.8  33712   17:19 provjobd1910934113
-11414  3651   4.8  76252   04:38 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 3474  3308   3.7  17300   14:37 esbuild --service=0.28.2 --ping
- 3875  3651   3.7  63416   14:10 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 7171  3651   3.4 109960   09:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
- 3896  3651   3.3  59704   14:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
- 7185  3651   3.3 152436   09:34 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/Spotlight.app
- 3913  3651   3.0  47964   13:53 assetsubscriptiond
-  407     1   3.0  12420   18:42 axassetsd
- 7147  3651   2.6 107840   10:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
- 7:41  up 19 mins, 1 user, load averages: 229.12 388.39 277.22
+ 3643     1  31.6  18504   15:06 (SimMetalHost)
+ 3651     1  28.1  34488   15:05 (launchd_sim)
+ 2234     1  17.6  47088   16:23 diskimagesiod
+    1     0   6.8  21288   19:49 launchd
+   83     1   4.4  27920   19:37 logd
+  337     1   4.1  19304   19:20 WindowManager
+  114     1   3.1   5552   19:36 diskarbitrationd
+  194     1   2.6   6616   19:32 authd
+  124     1   2.6   7092   19:36 launchservicesd
+  152     1   2.6   4304   19:35 cfprefsd daemon
+  155     1   2.4  10804   19:35 runningboardd
+ 3645     1   2.3  16172   15:06 (SimMetalHost)
+   88     1   2.2   8096   19:36 fseventsd
+17442  1271   1.9  10260   00:16 (simctl)
+  161     1   1.7  12300   19:35 trustd
+ 7:42  up 20 mins, 1 user, load averages: 236.27 369.25 274.54
