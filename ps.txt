@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  47.4 130136   01:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 4082  3651  41.4  54900   00:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4168  3651  35.8   2308   00:01 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4092  3651  29.3   9116   00:08 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Cryptexes/App/Syste
- 3843     1  24.4   8204   01:14 diagnosticd
- 3852  3651  20.5  46200   01:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
- 3911  3651  16.8  63084   00:46 assetsd
- 3779  3651  13.3  47028   01:18 CoreSimulatorBridge
- 3859  3651  13.1  68404   01:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-  993   991  10.5  32424   04:10 provjobd1910934113
- 3821  3651  10.3  25008   01:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
- 3770  3651  10.1  69084   01:19 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
- 4176     1   8.1   5172   00:01 ProtectedCloudKeySyncing
- 3609     1   7.0  34236   01:24 SimRenderServer
- 3858  3651   6.2  25876   01:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanag
- 7:28  up 6 mins, 1 user, load averages: 236.49 90.82 41.05
+ 3807  3651  63.3 132088   01:34 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 3852  3651  50.0  46740   01:29 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
+ 4631  3651  41.8   6024   00:01 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3751  3651  31.0   5656   01:37 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 3843     1  29.4   8204   01:32 diagnosticd
+ 3821  3651  21.6 156704   01:34 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
+ 3892  3651  19.5  51640   01:13 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 3911  3651  16.9  72872   01:04 assetsd
+ 3771  3651  11.0 103752   01:37 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/sharingd
+ 3770  3651  11.0  69120   01:37 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+ 3779  3651  10.4  47448   01:36 CoreSimulatorBridge
+ 2234     1   9.9  48740   02:58 diskimagesiod
+ 3858  3651   8.5  26392   01:27 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanag
+ 3609     1   7.2  34240   01:42 SimRenderServer
+ 3645     1   6.6  16028   01:41 SimMetalHost
+ 7:28  up 6 mins, 1 user, load averages: 263.12 106.70 47.92
