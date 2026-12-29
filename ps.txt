@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 8045  4000  51.0 127616   08:01 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 1959     1  46.9  53084   13:18 diskimagesiod
-12004  4000  34.5   3924   00:02 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 4118  4000  29.3 131420   11:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4062  4000  29.1 111540   11:33 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
-  967   965  25.2  33128   14:24 provjobd294144168
- 4072     1  19.9   8268   11:31 diagnosticd
-11968  4000  14.6  95360   00:13 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileSafari.
- 3974  3964   6.0  17484   11:42 esbuild --service=0.28.2 --ping
- 4102  4000   5.2  64568   11:19 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-  277     1   5.2 254692   15:38 mds_stores
- 4007  4000   4.8 118584   11:35 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4142  4000   4.5  87532   11:01 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4008  4000   4.1  35032   11:35 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
- 4136  4000   3.4  93312   11:06 assetsd
- 7:04  up 16 mins, 1 user, load averages: 358.44 521.87 317.29
+ 4062  4000  64.6 105928   11:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 1959     1  60.3  54108   13:39 diskimagesiod
+ 8054  4000  56.1 211708   08:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 8473  4000  45.1  21300   04:40 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4072     1  45.0   7912   11:52 diagnosticd
+ 7924  4000  20.1  23232   08:30 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd
+ 8045  4000  15.2 127500   08:22 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4097  4000  14.2 125612   11:41 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
+ 4070  4000  13.8  51200   11:53 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+  967   965  12.9  33132   14:45 provjobd294144168
+ 8143  4000   7.3 112248   07:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/WidgetRendere
+ 4153  4000   4.8  47756   11:17 assetsubscriptiond
+  114     1   4.0   5556   16:10 diskarbitrationd
+ 4073  4000   3.5  89008   11:52 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessiond
+ 3974  3964   3.3  17484   12:03 esbuild --service=0.28.2 --ping
+ 7:04  up 16 mins, 1 user, load averages: 327.66 504.05 315.64
