@@ -95,13 +95,18 @@ def _a_label(window_id, focus, item='ListItem.'):
     return 'Select'
 
 
+def _x_label():
+    from resources.lib import card_menu
+    return {'on': 'Add to Watchlist', 'off': 'Remove from Watchlist'}.get(card_menu.one_press(), 'More')
+
+
 def _page_items(playing_behind):
     """Seasons, episodes and lists."""
     item = selected()
     kind = xbmc.getInfoLabel(item + 'DBType')
     items = [('a', 'Episodes' if kind == 'season' else _a_label(VIDEOS, _focus_id(), item)), ('b', 'Back')]
     if kind in ('movie', 'episode', 'tvshow'):
-        items.append(('x', 'Details' if kind == 'tvshow' else 'More'))
+        items.append(('x', _x_label()))
     items.append(('y', 'Now playing' if playing_behind else 'Search'))
     return tuple(items + [('view', 'Home')])
 
@@ -115,7 +120,7 @@ def wanted_items(playing_behind, window_id=None):
         kind = xbmc.getInfoLabel('ListItem.DBType')
         items = [('a', _a_label(window_id, _focus_id()) if kind else 'Select'), ('b', 'Back')]
         if kind in ('movie', 'episode', 'tvshow'):
-            items.append(('x', 'Details' if kind == 'tvshow' else 'More'))
+            items.append(('x', _x_label()))
         return tuple(items + [('view', 'Home')])
     focus = _focus_id()
     on_tabs = focus == TAB_BAR
@@ -128,8 +133,7 @@ def wanted_items(playing_behind, window_id=None):
     elif window_id != HOME_WINDOW:
         items.append(('b', 'For You'))             # B on another tab: For You
     if on_item:
-        show = xbmc.getInfoLabel('ListItem.DBType') == 'tvshow' and not xbmc.getInfoLabel('ListItem.Property(kp.watchlist)')
-        items.append(('x', 'Details' if show else 'More'))      # card_menu.py
+        items.append(('x', _x_label()))
     items.append(('y', 'Now playing' if playing_behind else
                   SEARCH_LABEL.get(window_id, 'Search')))
     if window_id != HOME_WINDOW:
@@ -261,6 +265,7 @@ class ButtonHints(object):
         try:
             window_id = xbmcgui.getCurrentWindowId()
             self._guess_press(window_id)
+            self._page_button()
             dialog_up = blocking_dialog()   # the bar describes the screen behind it
             self._from_the_start(dialog_up)
             if window_id >= 13000 and self._search_open(window_id):
@@ -289,6 +294,12 @@ class ButtonHints(object):
             self._set('show', '' if dialog_up or idle else '1')
         except Exception as exc:
             self.log('Button bar: {}'.format(exc), xbmc.LOGWARNING)
+
+    def _page_button(self):
+        if getattr(self, 'button', None) is None:
+            from resources.lib import card_menu
+            self.button = card_menu.PageButton(self.log)
+        self.button.tick()
 
     def _why(self, reason):
         """Log the bar's state once per change, so the Xbox log shows why it

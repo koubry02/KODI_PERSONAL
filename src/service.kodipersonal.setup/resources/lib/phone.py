@@ -343,14 +343,9 @@ def heart(what, log):
         if not tmdb:
             return False, ''                # we do not know its number yet: once more later
         key = '{}:{}'.format('movie' if kind == 'movie' else 'show', tmdb)
-        title = str(what.get('t') or '')[:120]
         poster = str(what.get('p') or '')
-        f = {'label': title, 'title': title, 'type': 'movie' if kind == 'movie' else 'tvshow',
-             'filetype': 'file' if kind == 'movie' else 'directory', 'year': int(_digits(what.get('y') or '', 4) or 0),
-             'file': TMDBH + '?info={}&tmdb_type={}&tmdb_id={}'.format('play' if kind == 'movie' else 'details', kind, tmdb),
-             'art': {'poster': poster} if poster.startswith('https://') else {},
-             'uniqueid': dict({'tmdb': tmdb}, **({'imdb': imdb} if imdb else {})),
-             'customproperties': {'tmdb_type': kind, 'tmdb_id': tmdb}}
+        f = hearts.plain(key, str(what.get('t') or '')[:120], _digits(what.get('y') or '', 4),
+                         {'poster': poster} if poster.startswith('https://') else {}, imdb)
     ids = {'tmdb': int(key.partition(':')[2])}
     if imdb:
         ids['imdb'] = imdb
