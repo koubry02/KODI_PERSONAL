@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4080  4000  57.5  47640   01:30 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
- 4154  4000  52.2  86492   00:53 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4062  4000  49.4 133728   01:34 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 4072     1  35.5   7760   01:32 diagnosticd
- 4061  4000  33.1 176480   01:34 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
- 4830  4829  25.9   5644   00:01 (diskutil)
- 4136  4000  24.9  74312   01:07 assetsd
- 4087  4000  13.9  26408   01:28 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanag
- 4028  4000  10.7  69168   01:36 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
- 4037  4000  10.2  47520   01:36 CoreSimulatorBridge
- 3990     1   7.4  33676   01:40 SimRenderServer
- 3995     1   6.5  15432   01:40 SimMetalHost
- 1959     1   4.0  50996   03:19 diskimagesiod
-  967   965   3.9  32244   04:25 provjobd294144168
-  232     1   3.6  10272   05:45 storagekitd
- 6:54  up 6 mins, 1 user, load averages: 321.40 121.07 51.73
+ 4062  4000  60.9 124240   01:52 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 5437  4000  55.5   3768   00:02 mlhostd
+ 4072     1  42.5   7812   01:50 diagnosticd
+ 5444  5443  34.6   5732   00:01 (diskutil)
+  171     1  29.7  31524   06:06 mobileassetd
+ 4136  4000  26.9  75028   01:25 assetsd
+ 4028  4000  22.9  69180   01:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+ 4037  4000  21.9  47520   01:54 CoreSimulatorBridge
+ 3990     1  16.0  33680   01:58 SimRenderServer
+ 3995     1  15.5  15448   01:58 SimMetalHost
+ 4154  4000  11.4  86932   01:11 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+  232     1   9.2  10272   06:03 storagekitd
+ 3974  3964   7.5  17292   02:01 esbuild --service=0.28.2 --ping
+ 4023  4000   6.5  64112   01:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 1181   995   5.7   1212   04:30 bash /Users/runner/work/_temp/cdadcae4-ca51-4dc1-affb-6109ea20a574.sh
+ 6:54  up 6 mins, 1 user, load averages: 322.99 131.44 56.65
