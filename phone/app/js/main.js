@@ -856,7 +856,7 @@ function welcome(link) {
     h("div.below", null, h("button.quiet", { onClick: async () => (await import("./setup.js")).setup(async () => { const l = await scan(); if (l) linking(l); }) }, "Put Lune on the Xbox"), h("button.quiet", { onClick: about }, "About")));
   root.replaceChildren(page);
   const linking = async (l) => {
-    put(h("h1", null, "Joining your TV"), h("div.wait"));
+    page.replaceChildren(icon_, h("h1", null, "Joining your TV"), h("div.wait"));
     if (await pair(l)) { sessionStorage.setItem("new", "1"); return location.replace(location.pathname); }
     ask1("That code has expired. The TV has a new one under Options, Phones.");
   };
