@@ -88,6 +88,16 @@ the PDF.
 - [ ] TODO (owner, 2026-12-29): copy every add-on Lune needs into this repo, so it installs as one package
       without outside sources and nothing can be lost. Keep each licence and credit; check that every
       licence allows it. Jacktook stays (owner's decision, 2026-12-29: no fetcher of our own).
+- [ ] TODO, later (owner, 2026-12-29): make Lune fit other people's TVs and tastes, by settings and a short setup.
+      Today it is made for one home (Xbox, 4K HDR10 TV without Dolby Vision, Atmos soundbar). What is fixed, and where:
+  - Picture: 4K first, HDR10 preferred, Dolby Vision-only files last (`kp_source_rules.py`). Ask: 4K or 1080p, HDR10 or none, Dolby Vision yes or no.
+  - Sound: Dolby passed through untouched, DTS decoded (`config/playback_settings.json`, profile `xbox`). Ask: TV speakers, soundbar
+    or receiver, and which formats it takes; a short sound test instead of names of formats.
+  - Size and speed: a 4K film 15 to 80 GB, an episode 1 to 15 GB (`SIZE_RULES`). Ask or measure the connection: slow, normal, fast.
+  - Languages: sound in the original or English, subtitles in French, English and Arabic, app in English.
+  - Services: Real-Debrid before TorBox, Trakt shared by the whole home, one relay on the owner's own domain.
+  - Setup: three or four questions with the defaults of today, "Skip" everywhere, all of it to be changed later in Options.
+  - Rule: a home that is already set up keeps exactly what it has.
 - [ ] YouTube tab: the owner has YouTube Premium and uses the official app. Ask
       before removing the tab.
 
