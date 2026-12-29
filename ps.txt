@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
-  995   979  43.3  75260   00:08 Runner.Worker spawnclient 143 146
-  513     1  34.1  20044   01:13 cloudd --system
-  163     1  17.8  11924   01:36 trustd
-   93     1  13.3   9988   01:38 accessoryupdaterd 120
-  111     1   2.1  38472   01:38 mds
-   88     1   1.9   7240   01:38 fseventsd
-  967   965   1.4  26152   00:13 provjobd294144168
-   83     1   0.8  20820   01:38 logd
-  959     1   0.7  11112   00:13 BackgroundTaskManagementAgent
-  401     1   0.7  39472   01:21 Finder
-  277     1   0.6  59028   01:27 mds_stores
-  690     1   0.6  13404   00:48 CloudTelemetryService
-  144     1   0.5   2636   01:38 notifyd
-  110     1   0.4  16704   01:38 warmd
-    1     0   0.4  20016   01:50 launchd
- 6:50  up 2 mins, 1 user, load averages: 74.75 36.30 14.76
+ 1371  1208  97.4 287672   00:08 npm install wrangler@4    
+  548     1   9.9   9884   01:23 parsec-fbf
+ 1394     1   5.5  38752   00:06 mediaanalysisd
+  163     1   4.6  11924   01:53 trustd
+  995   979   1.2  77108   00:25 Runner.Worker spawnclient 143 146
+   93     1   1.0  10052   01:55 accessoryupdaterd 120
+  111     1   0.7  44400   01:55 mds
+   88     1   0.3   7228   01:55 fseventsd
+  848     1   0.3  14396   00:46 promotedcontentd
+  526     1   0.3  39292   01:28 homed
+  550     1   0.2  24180   01:22 SoftwareUpdateNotificationManager
+  277     1   0.2  54360   01:44 mds_stores
+  690     1   0.1  13432   01:05 CloudTelemetryService
+  967   965   0.1  27240   00:30 provjobd294144168
+  448     1   0.1  19312   01:34 cloudd
+ 6:50  up 2 mins, 1 user, load averages: 58.71 34.64 14.54
