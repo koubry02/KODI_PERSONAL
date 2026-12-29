@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addons><addon id="repository.aanotherworld" name="Updates" version="2.0.2" provider-name="koubry02">
-    <extension point="xbmc.addon.repository" name="KODI_PERSONAL">
+<addons><addon id="repository.aanotherworld" name="Updates" version="2.0.3" provider-name="koubry02">
+    <extension point="xbmc.addon.repository" name="Lune">
         
         <dir>
-            <info compressed="false">https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/</datadir>
+            <info compressed="false">https://raw.githubusercontent.com/koubry02/Lune/refs/heads/main/zips/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/koubry02/Lune/refs/heads/main/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/koubry02/Lune/refs/heads/main/zips/</datadir>
         </dir>
 
         
@@ -40,7 +40,7 @@
         </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
-        <summary lang="en">Personal Kodi repository</summary>
+        <summary lang="en">Lune for Kodi</summary>
         <description lang="en">Hosts the personal Xbox build addons and aggregates the upstream repos it depends on, so every device installs and updates the whole stack from one source.</description>
         <platform>all</platform>
     </extension>
@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.62" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.63" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -104,11 +104,13 @@
   </extension>
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Personal setup service for the lightweight build</summary>
-    <description lang="en_GB">Xbox build of KODI_PERSONAL. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
+    <description lang="en_GB">Lune, a Kodi build for Xbox. Applies Arctic Fuse 3 settings, the ThoughtStream look and the home menu (Discover, For You, Movies, Series, YouTube, Live TV), puts Jacktook in TMDb Helper's player slot, sets Xbox audio passthrough (Dolby Digital, DD+, TrueHD Atmos), refresh rate switching and subtitle languages, enables PVR IPTV Simple, and shows Xbox controller button hints on the home screen. Re-applies everything on each start so it self-heals after skin updates. Stores no secrets. Logs to its own profile folder.</description>
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.62
+    <news>v1.0.63
+- A new address: Lune now looks for updates in its own place on GitHub.
+v1.0.62
 - Watch history is the same everywhere: what you finish or mark on the TV or a phone shows in Recently Watched on both, and on Trakt.
 - The whole Watchlist, on the TV and the phones, not only the first 20.
 v1.0.61

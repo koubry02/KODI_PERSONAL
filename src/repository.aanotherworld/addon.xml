@@ -10,13 +10,13 @@
      Kodi version gates. If an upstream moves its hosting, update the matching dir
      below and rebuild. -->
 <addon id="repository.aanotherworld" name="Updates"
-       version="2.0.2" provider-name="koubry02">
-    <extension point="xbmc.addon.repository" name="KODI_PERSONAL">
+       version="2.0.3" provider-name="koubry02">
+    <extension point="xbmc.addon.repository" name="Lune">
         <!-- This build's own addons -->
         <dir>
-            <info compressed="false">https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/addons.xml.md5</checksum>
-            <datadir zip="true">https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/</datadir>
+            <info compressed="false">https://raw.githubusercontent.com/koubry02/Lune/refs/heads/main/zips/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/koubry02/Lune/refs/heads/main/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/koubry02/Lune/refs/heads/main/zips/</datadir>
         </dir>
 
         <!-- jurialmunkey: skin.arctic.fuse.3, plugin.video.themoviedb.helper,
@@ -54,7 +54,7 @@
         </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
-        <summary lang="en">Personal Kodi repository</summary>
+        <summary lang="en">Lune for Kodi</summary>
         <description lang="en">Hosts the personal Xbox build addons and aggregates the upstream repos it depends on, so every device installs and updates the whole stack from one source.</description>
         <platform>all</platform>
     </extension>

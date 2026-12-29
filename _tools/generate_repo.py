@@ -122,7 +122,7 @@ def write_html_indexes():
     # points at repo.zip, which is the install entry point. Everything under
     # zips/ is fetched programmatically by Kodi from addons.xml, so no listings
     # are generated there.
-    _write_index(REPO_ROOT, ["repo.zip"], "KODI_PERSONAL")
+    _write_index(REPO_ROOT, ["repo.zip"], "Lune")
     log("wrote index.html (root)")
 
 

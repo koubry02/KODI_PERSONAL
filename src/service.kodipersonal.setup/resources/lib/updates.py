@@ -18,7 +18,7 @@ import xbmcgui
 from resources.lib import kstate
 
 OWN_ID = 'service.kodipersonal.setup'
-SOURCE = 'https://raw.githubusercontent.com/koubry02/KODI_PERSONAL/main/zips/addons.xml'
+SOURCE = 'https://raw.githubusercontent.com/koubry02/Lune/refs/heads/main/zips/addons.xml'
 FIRST, EVERY = 40, 2 * 3600
 SEEN = 'update_seen'            # the version whose news were opened
 
@@ -44,7 +44,7 @@ def offered():
     import html
     from urllib.request import Request, urlopen
     try:
-        with urlopen(Request(SOURCE, headers={'User-Agent': 'KODI_PERSONAL'}), timeout=10) as answer:
+        with urlopen(Request(SOURCE, headers={'User-Agent': 'Lune'}), timeout=10) as answer:
             text = answer.read().decode('utf-8')
         own = text[text.index('<addon id="{}"'.format(OWN_ID)):]
         own = own[:own.index('</addon>')]
