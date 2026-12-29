@@ -43,6 +43,9 @@ every few hours and shows them without Google. It also works while the TV is off
 - Web app: taken in the background, shown the next time the app is out of sight.
 - Android: the app looks when it is opened and says when there is one. It downloads and
   installs only after a tap on Update.
+- **Match** (on the Watchlist): swipe through titles that fit you, alone or with everybody whose phone is
+  linked. The page is `js/match.js`; choosing the cards, narrowing down and ending within a minute or two
+  is the TV's work (`resources/lib/match.py`, tested by `_tools/stub/tests/match.py`).
 - Before a TV is linked, **Put Lune on the Xbox** walks through the install, one step to a page (`js/setup.js`).
   When the steps in docs/FIRST_RUN.md change, change them there too.
 - **Settings > About** has "Check for update". An update put off with Later stays there.

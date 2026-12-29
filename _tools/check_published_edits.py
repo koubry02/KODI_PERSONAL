@@ -16,7 +16,7 @@ FOLDER = 'src/service.kodipersonal.setup/resources/skinpatches/'
 # Changed after they were published, and healed by an edit on top since.
 KNOWN = {'KODIPERSONAL tab steps v3', 'KODIPERSONAL typeface bold v1', 'KODIPERSONAL typeface regular v1',
          'KODIPERSONAL typeface light v1'}
-SINCE = 'e199b01'       # 1.0.46, the first one the owner's Xbox had after its reset
+SINCE = 'da0769be'       # 1.0.46, the first one the owner's Xbox had after its reset
 
 
 def git(*args):

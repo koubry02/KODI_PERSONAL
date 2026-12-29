@@ -3,6 +3,7 @@ import * as store from "./store.js";
 import { Line } from "./line.js";
 import * as catalogue from "./catalogue.js";
 import * as news from "./news.js";
+import * as matching from "./match.js";
 import { h, icon, picture, tick, layer, closeAll, covered, back, sheet, choice, say, press, root, native, ios, android, installed, toggle as toggle_ } from "./ui.js";
 
 const VERSION = "__VERSION__";
@@ -10,7 +11,7 @@ const REPO = "https://github.com/koubry02/Lune", APK = REPO + "/releases/latest/
 const $ = (id) => document.getElementById(id);
 
 let line = null, tv = "off", play = {}, playAt = 0, lists = {}, mine = {}, seen = {}, recents = [], later = [], popular = null;
-let here = "home", name = "";
+let here = "home", name = "", table = {};       // table: who sits at Match right now
 
 // ---- titles --------------------------------------------------------------------
 const key = (it) => `${it.k}:${it.id || it.im}`;
@@ -32,12 +33,13 @@ const day = (text) => {
 };
 const time = (s) => { s = Math.max(0, Math.floor(s)); const p = (n) => String(n).padStart(2, "0"); const m = Math.floor(s / 60); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };
 
-function setHeart(it, on) {
+function setHeart(it, on, quiet) {
   const clean = Object.fromEntries(["k", "id", "im", "t", "y", "p", "w"].filter((f) => it[f]).map((f) => [f, it[f]]));
   for (const [k, m] of Object.entries(mine)) if (same(m.it, it)) delete mine[k];
   mine[key(it)] = { on, it: clean, t: Date.now() };
   store.put("mine", mine);
-  line?.post({ c: "heart", on: on ? 1 : 0, ...clean, w: undefined });
+  line?.post({ c: "heart", on: on ? 1 : 0, ...clean, w: undefined, ...(quiet ? { m: 1 } : {}) });
+  if (quiet) return refresh();
   tick("done");
   if (on && tv !== "on") say("Saved for the TV");
   if (on && it.k === "show") offerNews(it);
@@ -181,6 +183,7 @@ function fill(el, parts) {
 function drawHome() {
   const some = ["watching", "week", "hearts", "series", "films"].some((n) => lists[n]?.length);
   fill(home, [
+    ["update", native && ready(), (v) => v ? h("button.fresh", { onClick: update }, icon("get", 22), h("span", null, h("b", null, "Lune " + v + " is ready"), h("small", null, "Tap to update"))) : null],
     ["watching", lists.watching, (l) => row("Continue Watching", l, (it) => wide(it))],
     ["hearts", hearts().slice(0, 20), (l) => row("Watchlist", l, (it) => poster(it))],
     ["week", [lists.week, new Date().getDate()], ([l]) => row("This Week", l, (it) => wide(it, day(it.d)))],
@@ -251,6 +254,33 @@ function remember() {
   if (q.length < 2 || !found?.items.length) return;
   recents = [q, ...recents.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 8);
   store.put("recents", recents);
+}
+
+// ---- Match: finding something together, or alone ---------------------------------------------------
+let matchKind = ""; try { matchKind = localStorage.getItem("match") || ""; } catch { /* movies */ }
+function openMatch(together) {
+  if (tv !== "on") return say(tv === "offline" ? "You're offline" : "The TV is off");
+  if (!table.who) return sheet("The TV needs the new Lune first", "Open What's new on the TV and install it.") && undefined;
+  tick();
+  matching.match({ ask: (what, patience) => line.ask(what, patience), start: (it) => start(it.k === "show" ? { ...it, s: 1, e: 1 } : it), heart: (it, on) => setHeart(it, on, true), switcher,
+    kind: matchKind, kept: (k) => { matchKind = k; try { localStorage.setItem("match", k); } catch { /* next time movies */ } },
+    together: together ?? !!table.who?.length, live: table, gone: refresh });
+}
+const matchButton = h("button.plain.call", { onClick: () => openMatch() });
+function drawMatch() {
+  const who = table.who || [];
+  matchButton.replaceChildren(icon("cards", 21), who.length ? "Join " + who[0] : "Match");
+  matchButton.classList.toggle("live", !!who.length);
+}
+function heardMatch(d) {
+  const before = (table.who || []).length;
+  table = d;
+  drawMatch();
+  if (matching.isOpen()) return matching.heard(d);
+  if (d.who?.length && !before && !d.here && !document.hidden && !covered()) {
+    const s = sheet(d.who[0] + " is looking for something to watch", "", h("div.acts", null,
+      h("button.big", { onClick: () => { s.close(); setTimeout(() => openMatch(true), 60); } }, icon("cards", 21), "Join"), h("button.big.second", { onClick: () => s.close() }, "Not now")));
+  }
 }
 
 // ---- Watchlist ------------------------------------------------------------------------------------
@@ -528,7 +558,7 @@ function swipeBack(el, under, done) {
 }
 
 // ---- tabs -----------------------------------------------------------------------------------------------------------
-const home = screen("home", "For You", h("button.gear", { "aria-label": "Settings", onClick: settings }, icon("gear", 25))), find = screen("find", "Search"), list = screen("list", "Watchlist"), remote = screen("remote", "Remote");
+const home = screen("home", "For You", h("button.gear", { "aria-label": "Settings", onClick: settings }, icon("gear", 25))), find = screen("find", "Search"), list = screen("list", "Watchlist", matchButton), remote = screen("remote", "Remote");
 const away = h("p.away-line");              // says something only when the TV is not there
 home.scroll.querySelector(".head").after(away);
 const screens = { home, find, list, remote };
@@ -598,18 +628,24 @@ const site = (label, ico, href) => h("a.line-item", { href, target: "_blank", re
 /** The version that waits, also when somebody chose Later. */
 let newerApp = false;           // the web app: taken in, shows with the next start
 const higher = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split(".").map(Number)); return (x[0] - y[0] || (x[1] || 0) - (y[1] || 0)) > 0; };
+let found_ = "";                              // a newer version of the Android app, from this start
+const kept_ = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
 function ready() {
   if (!native) return newerApp ? "new" : "";
-  let v = ""; try { v = (localStorage.getItem("later") || "").split(" ")[0]; } catch { /* asks again */ }
+  const v = found_ || kept_("found") || kept_("later").split(" ")[0];
   return v && higher(v, VERSION) ? v : "";
 }
 let checked = null;             // the Android app answers here
+function keepFound(v) { found_ = v; try { localStorage.setItem("found", v); } catch { /* found again next time */ } drawUpdate(); refresh(); }
+const update = () => { say("Downloading"); native.update(); };
+/** It stays on For You and at the gear until it is installed. */
+function drawUpdate() { home.querySelector(".gear")?.classList.toggle("dot", !!(native && ready())); }
 async function check() {
   if (native) {
     if (!native.check) return ready();
     const v = await new Promise((done) => { checked = done; setTimeout(() => done(null), 20000); native.check(); });
     checked = null;
-    if (v) try { localStorage.setItem("later", v + " " + Date.now()); } catch { /* asks again */ }
+    if (v) keepFound(v);
     return v;
   }
   const reg = await navigator.serviceWorker?.getRegistration();
@@ -621,7 +657,7 @@ async function check() {
 function updateRow() {
   const row = h("div");
   const draw = (label, value, go, ico = "again") => row.replaceChildren(choice(label, "", go || (() => {}), { ico, value }));
-  const offer = (v) => draw(v === "new" ? "Update now" : "Update to " + v, "", () => { if (!native) return location.reload(); say("Downloading"); native.update(); }, "get");
+  const offer = (v) => draw(v === "new" ? "Update now" : "Update to " + v, "", () => { if (!native) return location.reload(); update(); }, "get");
   const ask = async () => {
     draw("Checking", "");
     try { const v = await check(); v ? offer(v) : v == null ? draw("You're offline. Try again", "", ask) : draw("Lune is up to date", "", ask, "check"); }
@@ -707,7 +743,7 @@ function keyboard(open) {
 // ---- the line -------------------------------------------------------------------------------------------------------------
 function join(link) {
   line = new Line(link, name || (native?.model?.() || (ios ? "iPhone" : android ? "Android" : "Computer")));
-  line.addEventListener("state", (e) => { tv = e.detail; if (tv === "off" || tv === "offline") { play = {}; keyboard(0); } refresh(); });
+  line.addEventListener("state", (e) => { tv = e.detail; if (tv === "on" && matching.isOpen()) matching.heard({ back: 1 }); if (tv === "off") { table = {}; drawMatch(); } if (tv === "off" || tv === "offline") { play = {}; keyboard(0); } refresh(); });
   line.addEventListener("mail", refresh);
   line.addEventListener("open", () => {
     if (native?.news) line.plain({ ask: "news" });
@@ -730,6 +766,7 @@ function join(link) {
     }
     if (d.play) { play = d.play; playAt = performance.now(); native?.playing?.(JSON.stringify(play)); }
     if (d.bar) does = d.bar;
+    if (d.match) heardMatch(d.match);
     if ("kb" in d) keyboard(d.kb);
     refresh();
   });
@@ -803,7 +840,7 @@ const step = (n, ...what) => h("li", null, h("i", null, typeof n === "string" ? 
 function welcome(link) {
   const icon_ = h("img.icon", { src: "icons/icon-192.png", alt: "" });
   const page = h("main.screen.start"), put = (...x) => page.replaceChildren(icon_, ...x.filter(Boolean),
-    h("div.under", null, h("button.quiet", { onClick: async () => (await import("./setup.js")).setup(async () => { const l = await scan(); if (l) linking(l); }) }, "Put Lune on the Xbox"), h("button.quiet", { onClick: about }, "About")));
+    h("div.below", null, h("button.quiet", { onClick: async () => (await import("./setup.js")).setup(async () => { const l = await scan(); if (l) linking(l); }) }, "Put Lune on the Xbox"), h("button.quiet", { onClick: about }, "About")));
   root.replaceChildren(page);
   const linking = async (l) => {
     put(h("h1", null, "Joining your TV"), h("div.wait"));
@@ -915,7 +952,7 @@ async function begin() {
   show(screens[want.get("tab")] ? want.get("tab") : want.has("q") ? "find" : screens[tab] ? tab : "home");
   if (location.search) history.replaceState(null, "", location.pathname);
   join(link);
-  drawHome(); drawList(); drawSearch();
+  drawHome(); drawList(); drawSearch(); drawMatch(); drawUpdate();
   if (want.get("q")) look(want.get("q"));
   if (native && want.has("open")) try { openTitle({ ...JSON.parse(want.get("open")), s: undefined, e: undefined, et: undefined }); } catch { /* not a title */ }
   lift();
@@ -946,11 +983,11 @@ function room(top, bottom, kb) {
   root.classList.toggle("typing", kb > 0 && document.activeElement === field);
 }
 function newer(version) {
-  let later = ""; try { later = localStorage.getItem("later") || ""; } catch { /* asks again */ }
-  const [which, when] = later.split(" ");
+  keepFound(version);
+  const [which, when] = kept_("later").split(" ");
   if (covered() || (which === version && Date.now() - when < 864e5)) return;         // "Later": not before tomorrow
   const s = sheet("Lune " + version + " is ready", "", h("div.acts", null,
-    h("button.big", { onClick: () => { s.close(); say("Downloading"); native.update(); } }, "Update"),
+    h("button.big", { onClick: () => { s.close(); update(); } }, "Update"),
     h("button.big.second", { onClick: () => { try { localStorage.setItem("later", version + " " + Date.now()); } catch { /* fine */ } s.close(); } }, "Later")));
 }
 

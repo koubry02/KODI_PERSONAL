@@ -40,6 +40,21 @@ def log(text, level=0): LOG.write('%.2f %s\n' % (time.time(), text))
 log.__name__ = 'log'
 quicksearch.CATALOGUE.details = lambda kind, imdb: {'name': 'From the catalogue', 'moviedb_id': int(imdb[2:]), 'poster': 'https://img.test/%s.jpg' % imdb, 'imdb_id': imdb}
 
+from resources.lib import match  # noqa: E402
+if os.environ.get('LUNE_ART'):
+    match.ART = ART + '{}{}.svg'
+MORE = ['Slow Thunder', 'Low Tide', 'Glass Coast', 'A House of Wind', 'Ember Valley', 'North by Night', 'Salt Road', 'The Quiet Engine', 'Paper Suns', 'Night Ferry', 'Harbour Nine', 'The Far Orchard', 'Tin Moon', 'A Map of Rain', 'The Last Lantern', 'Copper Sky']
+KINDS = [['thriller', 'mystery'], ['drama', 'romance'], ['science-fiction', 'adventure'], ['comedy', 'family'], ['crime', 'drama'], ['fantasy', 'adventure']]
+def film(n): return {'title': MORE[n % 16] + ('' if n < 316 else ' ' + str(n // 16 - 17)), 'year': 1998 + n % 27, 'ids': {'tmdb': n, 'imdb': 'tt%07d' % n, 'trakt': n}, 'genres': KINDS[n % 6], 'rating': 7.1 + n % 17 / 10, 'votes': 9000, 'language': 'en', 'runtime': 84 + n * 7 % 70, 'released': '2015-01-01',
+                     'overview': 'A mapmaker comes home to a town the sea is slowly taking back, and finds her own handwriting on every map. The harbour keeps its lights on for ships nobody has seen in years.'}
+def table(_self, path):
+    time.sleep(.15)
+    if path.startswith('sync/watched/'): return [{'plays': 9, 'last_watched_at': '2026-12-20T00:00:00Z', path.split('/')[2][:5].rstrip('s?'): film(300 + i)} for i in range(12)]
+    if '/related' in path: n = int(''.join(c for c in path.split('/')[1] if c.isdigit())); return [film(316 + (n * 31 + i * 7) % 160) for i in range(14)]
+    return []
+match._file = lambda: HOME + '/match.json'
+match.Brain.linked, match.Brain.ask = staticmethod(lambda: True), table
+
 NAMES = ['Slow Thunder', 'Low Tide', 'Glass Coast', 'A House of Wind', 'Ember Valley', 'North by Night', 'Salt Road', 'The Quiet Engine', 'Paper Suns', 'Night Ferry', 'Harbour Nine', 'The Far Orchard']
 def show(i, s=None, e=None, pc=0, date=''):
     f = {'type': 'episode' if s else 'tvshow', 'title': ['Homecoming', 'The Long Way Round', 'Salt', 'What the River Said'][i % 4] if s else NAMES[i], 'showtitle': NAMES[i], 'year': 2026,

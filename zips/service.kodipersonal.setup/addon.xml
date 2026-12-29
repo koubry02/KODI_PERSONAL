@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.67"
+       version="1.0.68"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -59,7 +59,10 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.67
+    <news>v1.0.68
+- Match, in the phone app: swipe to find something to watch, alone or together. It knows your taste, and what you agree on opens on the TV.
+- Options, Phones: unlinking a phone is easier to find.
+v1.0.67
 - New sounds: soft, and in Atmos they go around the room. Switch them off in Options; Playback has Atmos or Stereo.
 - Surprise me: now from what you like. Tick No preference for anything at all.
 - Messages: a small card with a picture.

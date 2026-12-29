@@ -47,6 +47,9 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>', film: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
   again: '<path d="M5 12a7 7 0 1 0 2.3-5.2L5 9"/><path d="M5 4.5V9h4.5"/>',
+  people: '<circle cx="9" cy="8.5" r="3.4"/><path d="M3 19.5c.5-3.600 2.700-5.400 6-5.400s5.500 1.800 6 5.400"/><path d="M15.200 5.400a3.400 3.400 0 0 1 0 6.200M17.300 14.500c2.100.700 3.300 2.400 3.700 5"/>',
+  star: '<path d="m12 3.600 2.600 5.300 5.800.8-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.600 9.700l5.800-.8z" fill="currentColor" stroke="none"/>',
+  cards: '<rect x="8.500" y="5" width="10" height="14" rx="2.600" transform="rotate(9 13.500 12)"/><path d="M6.900 6.300 5.600 6.600a2.300 2.300 0 0 0-1.700 2.800l1.900 7.800"/>',
   tv: '<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8.5 20.5h7"/>', trash: '<path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13"/>',
 };
 export function icon(name, size = 24, width = 2) {

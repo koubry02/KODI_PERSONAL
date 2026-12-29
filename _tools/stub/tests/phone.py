@@ -224,4 +224,23 @@ for bad in ({}, {'k': 'movie'}, {'k': 'x', 'id': '1'}, {'k': 'movie', 'id': '1)&
     check('refused {}'.format(bad), phone.watch(bad, quiet), False)
 check('and nothing ran', len(ran), count)
 check('names are only names', phone._clean('  Sa[B]ra\n$INFO[x] ' + 'y' * 50), 'Sa B ra INFO x yyyyyyyyyyyyyyy')
+# what Match came to, on the TV
+import types                                                                    # noqa: E402
+sys.modules.setdefault('xbmcplugin', types.ModuleType('xbmcplugin'))
+from resources.lib import ui                                                    # noqa: E402
+shown = []
+kstate.window = lambda: 10000
+ui.card = lambda title, buttons, **k: (shown.append((title, k['kicker'], k['until']())), 0)[1]
+box = types.SimpleNamespace(log=quiet, tonight={'k': 'show', 'id': '44', 't': 'Dark', 'both': True, 'at': time.time()})
+phone.tonight(box)
+check('the match opens on the TV, and Play plays it', (shown[-1], ran[-1], box.tonight),
+      (('Dark', 'It is a match', False), 'PlayMedia(plugin://plugin.video.themoviedb.helper/?info=play&tmdb_type=tv&tmdb_id=44&season=1&episode=1)', None))
+kstate.has_media = lambda: True
+box.tonight = {'k': 'movie', 'id': '9', 't': 'Heat', 'both': False, 'at': time.time()}
+phone.tonight(box)
+check('not over a film', (len(shown), bool(box.tonight)), (1, True))
+box.tonight['at'] -= 30
+phone.tonight(box)
+check('and not long after it', (len(shown), box.tonight), (1, None))
+kstate.has_media = lambda: False
 print('all fine')

@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.67'
+SERVICE_VERSION = '1.0.68'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -4562,6 +4562,8 @@ def main():
             try:
                 if monitor.take('phones'):
                     phone.page(phones)
+                if phones.tonight:
+                    phone.tonight(phones)
                 if phones.changed and not kstate.has_media() and not kstate.dialog_open():
                     phones.changed = False
                     refresh_tabs(monitor)       # the Watchlist tab comes or goes

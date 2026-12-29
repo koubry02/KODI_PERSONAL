@@ -23,7 +23,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import files as disk, kstate, news, phoneseal
+from resources.lib import files as disk, kstate, match, news, phoneseal
 from resources.lib.note import note
 
 ADDON_ID = 'service.kodipersonal.setup'
@@ -216,12 +216,19 @@ def _identity(what):
     return kind, 'tmdb_id=' + known if known else 'imdb_id=' + imdb
 
 
+ASKED = ['', 0.0]                       # what was started last, and when
+
+
 def watch(what, log):
     """Play a title now. What plays is stopped first; the phone has asked."""
     who = _identity(what)
     if not who:
         return False
     url = TMDBH + '?info=play&tmdb_type={}&{}'.format(*who)
+    again = '{}.{}.{}'.format(url, what.get('s'), what.get('e'))
+    if ASKED[0] == again and 0 <= time.time() - ASKED[1] < 8:
+        return True                         # two phones pressed Play, or a phone and the remote
+    ASKED[:] = again, time.time()
     if who[0] == 'tv':
         season, episode = _digits(what.get('s', ''), 4), _digits(what.get('e', ''), 5)
         if not season or not episode:
@@ -391,6 +398,7 @@ class Session(object):
         self.heard = self.said = 0
         self.odd = 0
         self.lists = True               # Android's own line only wants what plays
+        self.at_table = False           # Match is open on it
 
 
 class Phones(object):
@@ -415,6 +423,10 @@ class Phones(object):
         self.news = news.News(_path('news.json'), short, log)
         self.news_for = None                # the phones and notes the relay has
         self.started = False
+        self.match = match.Match(log, lambda: [(k, v.get('name') or 'Phone') for k, v in list(self.data['phones'].items())], self._tell_each)
+        self.match.came_to = self._came_to
+        self.tonight = None                 # what Match came to, to show on the TV
+        self.tables = {}                    # phone: what Match has to do for it, one after the other
 
     # -- keeping --
 
@@ -526,7 +538,9 @@ class Phones(object):
             self._from(str(msg['from']), str(msg.get('phone')), str(msg.get('m')))
         elif 'close' in msg:
             with self.lock:
-                self.sessions.pop(str(msg['close']), None)
+                left = self.sessions.pop(str(msg['close']), None)
+            if left and left.at_table:
+                self._at_table(left.phone, (left, None))
 
     def _from(self, to, phone, text):
         keys = self._keys(phone)
@@ -585,7 +599,7 @@ class Phones(object):
                     self._do(playing, *what)
                 elif job == 'welcome':
                     self._say(what[0], what[1], dict({'play': playing.look(), 'tv': self._name()},
-                                                     **({'lists': lists()} if what[1].lists else {})))
+                                                     **({'lists': lists(), 'match': self.match.live(what[1].phone)} if what[1].lists else {})))
                     self.said = None
                 if self.sessions:
                     self._state(playing)
@@ -633,6 +647,58 @@ class Phones(object):
                 if self.monitor.waitForAbort(300):
                     return
 
+    def _came_to(self, hit):
+        """For tonight(), in the service's own loop."""
+        self.tonight = dict(hit, both=len(self.match.live()['who']) > 1, at=time.time())
+
+    def _at_table(self, phone, job):
+        """Match thinks and asks Trakt: not in the way of the buttons, nor of the
+        other phone at the table. One thread for each phone keeps its own order."""
+        with self.lock:
+            line = self.tables.get(phone)
+            if line is None:
+                line = self.tables[phone] = queue.Queue()
+                threading.Thread(target=self._match, args=(phone, line), name='kodipersonal-match', daemon=True).start()
+            line.put(job)
+
+    def _match(self, phone, line):
+        while not self.monitor.abortRequested():
+            try:
+                to, session, what = (tuple(line.get(timeout=30)) + (None,))[:3]
+            except queue.Empty:
+                with self.lock:
+                    if line.empty():
+                        self.tables.pop(phone, None)
+                        return
+                continue
+            try:
+                if session is None:                     # a phone went away: it may be back in a moment
+                    threading.Timer(25, self._left_table, (to.phone,)).start()
+                    continue
+                session.at_table = what.get('do') != 'out'
+                got = self.match.do(session.phone, what)
+                self._answer(to, session, what, got is not None, **(got or {}))
+                if (got or {}).get('hit'):
+                    self._came_to(got['hit'])
+                elif what.get('do') in ('more', 'none', 'set', 'in'):
+                    self.tonight = None                 # they look on
+            except Exception as exc:
+                self.log('Phone: Match failed: {} {}'.format(type(exc).__name__, str(exc)[:160]), xbmc.LOGWARNING)
+                if session is not None:
+                    self._answer(to, session, what, False)
+
+    def _left_table(self, phone):
+        if not any(s.phone == phone and s.at_table for s in list(self.sessions.values())):
+            self.match.gone(phone)
+
+    def _tell_each(self, make):
+        """MAKE(phone): what this phone should hear, or None."""
+        for to, session in list(self.sessions.items()):
+            if session.lists:
+                what = make(session.phone)
+                if what:
+                    self._say(to, session, what)
+
     @staticmethod
     def _name():
         return xbmc.getInfoLabel('System.FriendlyName') or 'TV'
@@ -676,6 +742,9 @@ class Phones(object):
                 done = kind in ('movie', 'show') and bool(number)
                 if done:
                     watching.remove('{}:{}'.format(kind, number), self.log)
+            elif do == 'match':
+                self._at_table(session.phone, (to, session, what))
+                return
             elif do == 'seen':                  # asks Trakt: not in the way of the buttons
                 threading.Thread(target=self._seen, args=(to, session, what), name='kodipersonal-seen', daemon=True).start()
                 return
@@ -722,7 +791,7 @@ class Phones(object):
             with self.saving:
                 entry['mail'] = max(entry.get('mail', 0), got[0])
                 self._save()
-            if done and title and got[1].get('on'):
+            if done and title and got[1].get('on') and not got[1].get('m'):      # m: Match said it already
                 self.new.append((title, entry.get('name') or '', str(got[1].get('p') or '')))
             from resources.lib import hearts
             hearts.redraw(self.log)
@@ -849,6 +918,37 @@ def add_page(phones):
     return True
 
 
+def tonight(phones):
+    """What Match came to, on the TV: Play or later. Not over anything: while a
+    film plays the TV stays out of it, and the phone asks before it replaces it."""
+    it = phones.tonight
+    if not it or time.time() - it['at'] > 20:
+        phones.tonight = None
+        return
+    if kstate.has_media() or not kstate.window():
+        return                                          # perhaps in a moment
+    head = 'It is a match' if it['both'] else 'Tonight'
+    if kstate.dialog_open():                            # somebody is in a menu: only a word
+        phones.tonight = None
+        note(head, it['t'], it.get('p') or 'heart', 7000, True)
+        return
+    if xbmc.getCondVisibility('System.ScreenSaverActive'):
+        _rpc('Input.ExecuteAction', action='noop')      # it goes away, the page can be seen
+        xbmc.sleep(400)
+    from resources.lib import ui
+    fans = it.get('fans') or []
+    facts = [str(it.get('y') or ''), '{} min'.format(it['len']) if it.get('len') and it['k'] == 'movie' else '',
+             str(it.get('r') or ''), ', '.join(it.get('g') or [])]
+    until = time.time() + 120
+    pick = ui.card(it['t'], ['Play', 'Later'], kicker='{} loved it'.format(' and '.join(fans)) if fans else head,
+                   meta='  ·  '.join(f for f in facts if f), text=it.get('x') or '', poster=it.get('p') or '', fanart=it.get('w') or '',
+                   until=lambda: phones.tonight is not it or kstate.has_media() or time.time() > until)
+    if phones.tonight is it:
+        phones.tonight = None
+        if pick == 0 and not kstate.has_media():
+            watch(dict(it, **({'s': 1, 'e': 1} if it['k'] == 'show' else {})), phones.log)
+
+
 def page(phones):
     """Options, Phones."""
     from resources.lib import ui
@@ -859,11 +959,11 @@ def page(phones):
         here = {s.phone for s in list(phones.sessions.values())}
         rows = [{'label': 'Add a phone', 'icon': icon.format('add')}]
         rows += [{'label': p.get('name') or 'Phone', 'icon': icon.format('phone'),
-                  'value': 'Here now' if phone in here else '',
-                  'detail': 'Linked on {}'.format(time.strftime('%d %b %Y', time.localtime(p.get('added', 0))))}
+                  'value': 'Unlink',
+                  'detail': ('Here now. ' if phone in here else '') + 'Linked on {}'.format(time.strftime('%d %b %Y', time.localtime(p.get('added', 0))))}
                  for phone, p in listed]
         rows.append({'label': 'Other remote apps', 'icon': icon.format('wifi')})
-        pick = ui.select('Phones', rows, preselect=spot)
+        pick = ui.select('Phones', rows, preselect=spot, subtitle='Choose a phone to unlink it' if listed else '')
         if pick < 0:
             return
         spot = pick

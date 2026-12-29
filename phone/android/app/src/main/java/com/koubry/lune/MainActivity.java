@@ -32,7 +32,7 @@ import org.json.JSONObject;
 public final class MainActivity extends Activity {
     private static final String HOME = "https://lune.local/";      // never leaves the phone: answered from the app's files
     private static final int CAMERA = 7, NEWS = 8;
-    private long looked;
+    private volatile long looked;
     private static final Map<String, String> KINDS = Map.of("html", "text/html", "css", "text/css", "js", "text/javascript", "svg", "image/svg+xml",
             "png", "image/png", "woff2", "font/woff2", "txt", "text/plain");
     private WebView web;
@@ -82,10 +82,11 @@ public final class MainActivity extends Activity {
 
     /** Is there a newer version? Only said; the page asks, and update() does it. */
     private void lookForNewer() {
-        if (System.currentTimeMillis() - looked < 3 * 3600_000L) return;
+        if (System.currentTimeMillis() - looked < 30 * 60_000L) return;
         looked = System.currentTimeMillis();
         new Thread(() -> {
-            String name = Updater.look();
+            String name = Updater.ask();
+            if (name == null) { looked = 0; return; }           // no answer: at the next opening again
             if (!name.isEmpty()) web.postDelayed(() -> js("newer(" + JSONObject.quote(name) + ")"), 2500);
         }, "lune-newer").start();
     }
