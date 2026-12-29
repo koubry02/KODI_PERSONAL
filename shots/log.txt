@@ -1136,3 +1136,4 @@ Monitoring boot status for iPhone 16 Pro Max (65F2734E-F540-4CD5-A8F9-9A30942289
 + echo '== 07:32:47 started'
 == 07:32:47 started
 + xcrun simctl status_bar 65F2734E-F540-4CD5-A8F9-9A3094228942 override --time 21:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
++ xcrun simctl install 65F2734E-F540-4CD5-A8F9-9A3094228942 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.hrn4D9FYtE/Lune.app
