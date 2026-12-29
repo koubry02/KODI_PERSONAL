@@ -1,1 +1,5 @@
 1798529895.38 Phone: the line ended (TimeoutError).
+1798529898.99 Phone: the line is open.
+1798529920.82 Phone: the line ended (1006 the console slept).
+1798529928.86 Phone: the line is open.
+1798529959.68 Phone: linked (1 now).

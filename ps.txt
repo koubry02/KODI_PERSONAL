@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 3807  3651  55.7 117864   11:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 7062  3651  52.3 223084   07:50 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-12245  3651  40.4   5808   00:04 (mlhostd)
- 3843     1  39.6   8580   11:01 diagnosticd
- 7210  3651  33.6 123568   05:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
- 3841  3651  20.6  49068   11:01 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
-12274   993  12.3     84   00:03 (provjobd19109341)
- 3643     1   8.3  19404   11:10 SimMetalHost
- 3538  3308   8.2 124180   11:14 workerd serve --binary --experimental --socket-addr=entry=127.0.0.1:0 --exter
- 3781  3651   4.8  98508   11:05 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/remindd
-  993   991   3.7  33616   13:57 provjobd1910934113
- 7190  3651   3.6  19040   06:09 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 9309  3651   3.6  54108   02:48 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 3750  3651   3.1  37128   11:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
- 3885  3651   2.9 137832   10:46 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 7:38  up 16 mins, 1 user, load averages: 435.27 391.36 241.80
+ 3807  3651  60.1 115408   11:57 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+12526  3651  52.1 137920   00:15 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
+ 3843     1  48.4   7836   11:55 diagnosticd
+ 3841  3651  24.8  49448   11:55 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 9309  3651  11.9  53084   03:42 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+12732 12731   9.3   4060   00:02 diskutil info disk2s1
+ 3538  3308   9.2 133736   12:08 workerd serve --binary --experimental --socket-addr=entry=127.0.0.1:0 --exter
+12534  3651   8.0  58984   00:14 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKi
+  993   991   6.3  33508   14:51 provjobd1910934113
+ 3867  3651   6.3 121596   11:47 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
+  463     1   6.2  29984   16:10 chronod
+ 3530  3308   5.2  67196   12:08 workerd serve --binary --experimental --socket-addr=entry=localhost:8787 --ex
+ 3913  3651   4.4  49452   11:25 assetsubscriptiond
+ 3757  3651   4.3 105884   12:00 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+  487     1   4.1  37912   16:06 WeatherWidget
+ 7:39  up 17 mins, 1 user, load averages: 575.83 441.15 271.51
