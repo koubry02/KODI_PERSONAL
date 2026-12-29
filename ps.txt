@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
-  277     1  43.3 286248   21:29 mds_stores
-  967   965  32.2  33172   20:15 provjobd294144168
-  111     1  14.7  45560   21:40 mds
-20460     1  11.9  17344   00:09 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20451     1  11.8  16768   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20456     1  11.6  16552   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20457     1  11.2  16796   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20461     1  11.0  15296   00:09 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20453     1  10.4  16584   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20455     1  10.4  16532   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20450     1  10.3  16920   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-20452     1  10.0  16560   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-  114     1  10.0   5540   21:40 diskarbitrationd
-20458     1   9.4  16564   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
-    1     0   5.9  21484   21:52 launchd
+  277     1 101.2 295612   21:30 mds_stores
+20901 20900  18.6   5516   00:00 (diskutil)
+  111     1  16.0  45444   21:41 mds
+20451     1  16.0  16576   00:12 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20460     1  15.1  16528   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20457     1  14.5  16640   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20453     1  14.5  16596   00:12 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20458     1  14.5  16564   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20452     1  14.3  16560   00:12 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20450     1  13.2  16620   00:12 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20461     1  12.6  17052   00:10 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20455     1  12.3  17400   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+20456     1  12.2  17044   00:11 mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+  114     1  11.4   5540   21:41 diskarbitrationd
+    1     0   4.8  21484   21:53 launchd
  7:10  up 22 mins, 1 user, load averages: 175.62 322.32 293.56
