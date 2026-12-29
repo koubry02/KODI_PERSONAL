@@ -1,17 +1,17 @@
   PID  PPID  %CPU    RSS ELAPSED COMMAND
- 4062  4000  47.7 129576   03:24 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
- 4070  4000  46.0  45576   03:23 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
- 4072     1  33.9   8304   03:22 diagnosticd
- 4080  4000  20.0  48332   03:20 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
- 7924  4000  17.3   4056   00:00 xpcproxy_sim com.apple.mobile.installd
- 4028  4000  10.8  69344   03:26 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
-  967   965   8.9  32860   06:15 provjobd294144168
- 3990     1   7.6  34188   03:30 SimRenderServer
- 3995     1   6.6  15988   03:30 SimMetalHost
- 7926  7925   6.2   5152   00:00 (diskutil)
- 4120  4000   5.2  39024   03:06 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/trustd
- 3974  3964   3.6  17404   03:33 esbuild --service=0.28.2 --ping
- 4075  4000   2.7  54280   03:21 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/securityd
- 4037  4000   2.6  47508   03:26 CoreSimulatorBridge
-    1     0   2.4  21344   07:52 launchd
- 6:56  up 8 mins, 1 user, load averages: 198.29 139.05 67.34
+ 4062  4000  41.2 130580   05:54 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 8099  4000  35.3 108436   01:42 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/PosterBoard.a
+ 8120  4000  28.5   2152   01:26 (SafariWidgetExte)
+ 8054  4000  25.3 145968   02:16 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4070  4000  21.7  47120   05:53 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4119  4000  20.9  36060   05:36 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/
+ 8118  4000  14.7   4212   01:26 (xpcproxy_sim)
+ 8115  4000  12.9  36188   01:29 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/Applications/TVRemoteUISer
+ 8109  4000  12.9   9836   01:36 (HealthMedication)
+ 4072     1  12.1   8304   05:52 diagnosticd
+ 4168  4000  11.2  35844   05:03 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
+ 8095  4000   8.1  44380   01:44 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFram
+ 4075  4000   5.4  54740   05:51 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/securityd
+ 3994     1   4.8  18708   06:00 SimMetalHost
+ 4005  4000   4.3 300508   05:56 iOS 26.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreService
+ 6:58  up 11 mins, 1 user, load averages: 640.20 341.42 162.03
