@@ -18,6 +18,7 @@ import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SETUP = os.path.join(ROOT, 'src', 'service.kodipersonal.setup')
@@ -41,12 +42,16 @@ def number(version):
 
 
 def newest():
-    found = {}
-    for repo in REPOS:
+    def read(repo):
         try:
-            tree = ET.fromstring(fetch(repo + 'addons.xml'))
+            return ET.fromstring(fetch(repo + 'addons.xml'))
         except Exception:
-            continue
+            return ET.Element('none')
+
+    found = {}
+    with ThreadPoolExecutor(len(REPOS)) as pool:
+        trees = list(pool.map(read, REPOS))
+    for repo, tree in zip(REPOS, trees):
         for addon in tree.iter('addon'):
             name, version = addon.get('id'), addon.get('version')
             if name in WANTED and (name not in found or number(version) > number(found[name][0])):
@@ -109,6 +114,8 @@ def check_text(module, addon_id, path):
                         continue
                     lines.append('{}: no longer there: {!r}'.format(rel, old.strip().splitlines()[0][:90]))
                 text = text.replace(old, new)
+            with open(target, 'w', encoding='utf-8') as fh:     # the next edits build on these
+                fh.write(text)
             if rel.endswith('.py') and module._python_problem(text):
                 lines.append('{}: {}'.format(rel, module._python_problem(text)))
     return lines
@@ -139,14 +146,16 @@ def check_search(path):
 
 def main():
     versions, module, problems = newest(), service(), 0
+    with ThreadPoolExecutor(4) as pool:
+        zips = {name: pool.submit(fetch, found[1]) for name, found in versions.items()}
     for addon_id in WANTED:
         if addon_id not in versions:
             print('{}: not found in any repository'.format(addon_id))
             problems += 1
             continue
-        version, url = versions[addon_id]
+        version = versions[addon_id][0]
         with tempfile.TemporaryDirectory() as folder:
-            with zipfile.ZipFile(io.BytesIO(fetch(url))) as z:
+            with zipfile.ZipFile(io.BytesIO(zips[addon_id].result())) as z:
                 for name in z.namelist():
                     if name.endswith(('.xml', '.py', '.json', '.po')) and '..' not in name and not name.startswith('/'):
                         z.extract(name, folder)

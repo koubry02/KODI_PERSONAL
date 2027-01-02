@@ -45,9 +45,15 @@ def show(handle, row_id, reload_stamp=''):
         items = [card(r) for r in ready['records']]
     except Exception:
         return False
+    for key, value in ready.get('params', {}).items():
+        xbmcplugin.setProperty(handle, key, value)
+    if 'category' in ready:
+        xbmcplugin.setPluginCategory(handle, ready['category'])
     xbmcplugin.setContent(handle, ready['content'])
     xbmcplugin.addDirectoryItems(handle, items, len(items))
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    if 'params' in ready:
+        return True                     # a page: season.Shelf decides
     if (not 0 <= time.time() - ready['time'] < ready['ttl']
             or ready['day'] != time.strftime('%Y%m%d')      # "Tomorrow" is another day now
             or (ready['trakt'] and reload_stamp and ready['reload'] != reload_stamp)):

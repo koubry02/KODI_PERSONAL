@@ -444,8 +444,9 @@ def _known(key, season=None, episode=None):
     """The same title in any row we have on disk: it has the texts and pictures."""
     from resources.lib import rows, season as seasons
     spare = None
-    for row_id in [seasons.ROW] + list(rows.sources()):
-        for f in (rows.load(row_id) or {}).get('files', []):
+    own = (seasons.kept(key[5:], season) or {}) if season is not None else {}
+    for files in [own.get('files', [])] + [(rows.load(row_id) or {}).get('files', []) for row_id in rows.sources()]:
+        for f in files:
             if ratings.title_key(f) != key:
                 continue
             if season is None:

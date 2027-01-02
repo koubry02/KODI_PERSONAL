@@ -20,6 +20,31 @@ JACKTOOK = 'plugin://plugin.video.jacktook/?'
 UNUSUAL = ('kp_way', 'player', 'mode', 'ignore_default', 'islocal', 'virtual_season', 'virtual_episode', 'strm_folder')
 
 
+PAGE_WORDS = {'info', 'tmdb_type', 'tmdb_id', 'season', 'widget', 'nextpage', 'cacheonly', 'labelformatting', 'reload'}
+
+
+def page(argv):
+    """True when a show's seasons or episodes were drawn from the copy Lune keeps
+    (season.py). Either way the service hears that the page is open, and asks for
+    a newer one behind it."""
+    handle = int(argv[1])
+    asked = dict(parse_qsl(argv[2].lstrip('?')))
+    number, season = asked.get('tmdb_id', ''), asked.get('season', '')
+    episodes = asked.get('info') == 'episodes'
+    if handle < 0 or asked.get('tmdb_type') != 'tv' or not number.isdigit() or set(asked) - PAGE_WORDS or \
+            (not season.isdigit() if episodes else asked.get('info') != 'seasons' or season):
+        return False
+    from xbmc import executebuiltin
+    from xbmcgui import Window
+    if Window(10000).getProperty('kodipersonal.shelf') != '1':
+        return False
+    name = '{}.{}'.format(number, int(season)) if episodes else number
+    import rowdraw
+    drawn = rowdraw.show(handle, 'seasons/' + name)
+    executebuiltin('NotifyAll(service.kodipersonal.setup,page.{})'.format(name))
+    return drawn
+
+
 def address(query):
     """Jacktook's address for a ?info=play&... one, or None."""
     asked = dict(parse_qsl(query.lstrip('?').split('&&')[0]))

@@ -1,0 +1,48 @@
+{
+ "_comment": "Pages: one that cannot be opened shows nothing, not Kodi's Files page; Lune goes back by itself (tickers.LostPage, 2027-01-02). Letters for Arabic and Hebrew: the same typeface with more in it (_tools/ui/add_scripts.py).",
+ "edits": [
+  {
+   "name": "no Files page when a page fails",
+   "file": "1080i/MyVideoNav.xml",
+   "marker": "KODIPERSONAL lost page v1",
+   "find": "        <include>View_Main</include>\n",
+   "replace": "        <include>View_Main</include>\n        <control type=\"image\"><!-- KODIPERSONAL lost page v1 -->\n            <width>1920</width><height>1080</height>\n            <texture colordiffuse=\"FF000000\">common/white.png</texture>\n            <visible>String.IsEmpty(Container.FolderPath) + Integer.IsGreater(Container.NumItems,0)</visible>\n        </control>\n"
+  },
+  {
+   "name": "typeface with Arabic, bold",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface world bold v1",
+   "find": "<param name=\"font_bold\">CinemaSoft-Bold.ttf</param><!-- KODIPERSONAL typeface ",
+   "replace": "<param name=\"font_bold\">CinemaWorld-Bold.ttf</param><!-- KODIPERSONAL typeface world bold v1 --><!-- KODIPERSONAL typeface ",
+   "requires": [
+    "fonts/CinemaWorld-Bold.ttf",
+    "fonts/CinemaWorld-Regular.ttf",
+    "fonts/CinemaWorld-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface with Arabic, regular",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface world regular v1",
+   "find": "<param name=\"font_regular\">CinemaSoft-Regular.ttf</param><!-- KODIPERSONAL typeface ",
+   "replace": "<param name=\"font_regular\">CinemaWorld-Regular.ttf</param><!-- KODIPERSONAL typeface world regular v1 --><!-- KODIPERSONAL typeface ",
+   "requires": [
+    "fonts/CinemaWorld-Bold.ttf",
+    "fonts/CinemaWorld-Regular.ttf",
+    "fonts/CinemaWorld-Light.ttf"
+   ]
+  },
+  {
+   "name": "typeface with Arabic, light",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL typeface world light v1",
+   "find": "<param name=\"font_light\">CinemaSoft-Light.ttf</param><!-- KODIPERSONAL typeface ",
+   "replace": "<param name=\"font_light\">CinemaWorld-Light.ttf</param><!-- KODIPERSONAL typeface world light v1 --><!-- KODIPERSONAL typeface ",
+   "requires": [
+    "fonts/CinemaWorld-Bold.ttf",
+    "fonts/CinemaWorld-Regular.ttf",
+    "fonts/CinemaWorld-Light.ttf"
+   ]
+  }
+ ]
+}

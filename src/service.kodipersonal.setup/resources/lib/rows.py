@@ -97,12 +97,12 @@ def _reload_stamp():
     return xbmcgui.Window(10000).getProperty('TMDbHelper.Widgets.Reload')
 
 
-def _directory(path):
+def _directory(path, limit=None):
     """The items of a plugin path, or None when the call failed."""
     resp = json.loads(xbmc.executeJSONRPC(json.dumps({
         'jsonrpc': '2.0', 'id': 1, 'method': 'Files.GetDirectory',
         'params': {'directory': path, 'media': 'video', 'properties': PROPS,
-                   'limits': {'start': 0, 'end': LIMIT}}})))
+                   'limits': {'start': 0, 'end': limit or LIMIT}}})))
     if 'result' not in resp:
         return None
     return resp['result'].get('files') or []
@@ -311,12 +311,15 @@ def listitem(f, scores=None, home=None, li=None):
     return rowdraw.card(record(f, scores, home), li)
 
 
-def prepare(row_id, path, entry):
-    """Write the copy rowdraw.py draws. Returns what it holds."""
+def prepare(row_id, path, entry, many=None, more=None):
+    """Write the copy rowdraw.py draws. Returns what it holds. MORE: what a page
+    needs besides its cards (season.py)."""
+    from resources.lib import season
     store = ratings.Store(folder())
     records = []
-    for f in entry.get('files', [])[:LIMIT if not row_id.startswith('watchlist-') else 5 * LIMIT]:
+    for f in entry.get('files', [])[:many or (LIMIT if not row_id.startswith('watchlist-') else 5 * LIMIT)]:
         try:
+            f = f if more else season.told(f)
             key = ratings.title_key(f)
             records.append(record(f, store.get(key), store.get('home:' + key).get('date')))
         except Exception as exc:
@@ -332,6 +335,7 @@ def prepare(row_id, path, entry):
              'ttl': ttl(path), 'trakt': is_trakt(path), 'reload': entry.get('reload') or '', 'records': records,
              'content': {'movie': 'movies', 'tvshow': 'tvshows', 'episode': 'episodes', 'season': 'seasons'}.get(
                  kinds.pop(), 'videos') if len(kinds) == 1 else 'videos'}
+    ready.update(more or {})
     try:
         os.makedirs(folder(), exist_ok=True)
         disk.write(os.path.join(folder(), row_id + '.ready'), marshal.dumps(ready) + rowdraw.END)

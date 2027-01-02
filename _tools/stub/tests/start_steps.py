@@ -25,7 +25,7 @@ for n in keep:
 base={n:(lambda *a,**k:None) for n in keep}
 bad=0
 import types,time
-for m,c in (('resources.lib.rows','Keeper'),('resources.lib.hints','ButtonHints'),('resources.lib.tickers',None)):
+for m,c in (('resources.lib.rows','Keeper'),('resources.lib.season','Shelf'),('resources.lib.hints','ButtonHints'),('resources.lib.tickers',None)):
     mod=importlib.import_module(m)
     if c: setattr(mod,c,lambda *a,**k:types.SimpleNamespace(start=lambda *a:None,stop=lambda *a:None))
     else: mod.build=lambda *a:[]

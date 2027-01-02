@@ -102,8 +102,10 @@ def _draw(on, key, season, episode, f):
 
 
 def _everywhere(on, key, season, episode):
-    """The tick on its card in every other row too."""
-    from resources.lib import marks, rows
+    """The tick on its card in every other row too, and on its season's page."""
+    from resources.lib import marks, rows, season as seasons
+    if key.startswith('show:'):
+        seasons.marked(key, xbmc.log)
     for row_id, path in rows.sources().items():
         if row_id == ROW:
             continue

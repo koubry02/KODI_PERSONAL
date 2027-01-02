@@ -25,11 +25,23 @@ def git(*args):
 
 def main():
     versions = git('log', '--reverse', '--format=%h', SINCE + '^..HEAD', '--', FOLDER).split()
-    published = {}
+    # Each file as it was in each version; git hands them all over in one go.
+    seen, blobs = set(), []
     for version in versions:
-        for name in git('ls-tree', '--name-only', version, FOLDER).split():
-            for edit in json.loads(git('show', '{}:{}'.format(version, name))).get('edits', []):
-                published.setdefault((edit['file'], edit['marker'], edit['name']), (version, edit['replace']))
+        for line in git('ls-tree', version, FOLDER).splitlines():
+            blob = line.split()[2]
+            if line.endswith('.json') and blob not in seen:
+                seen.add(blob)
+                blobs.append((version, blob))
+    out = subprocess.run(('git', '-C', ROOT, 'cat-file', '--batch'), stdout=subprocess.PIPE, check=True,
+                         input='\n'.join(b for _v, b in blobs).encode()).stdout
+    published, at = {}, 0
+    for version, _blob in blobs:
+        end = out.index(b'\n', at)
+        size = int(out[at:end].split()[2])
+        for edit in json.loads(out[end + 1:end + 1 + size].decode('utf-8')).get('edits', []):
+            published.setdefault((edit['file'], edit['marker'], edit['name']), (version, edit['replace']))
+        at = end + size + 2
     bad = 0
     for name in sorted(os.listdir(os.path.join(ROOT, FOLDER))):
         with open(os.path.join(ROOT, FOLDER, name), encoding='utf-8') as fh:

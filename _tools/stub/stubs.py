@@ -8,7 +8,7 @@ def gcv(c):
     if c.startswith('Control.IsVisible'): return True
     return COND.get(c,False)
 xbmc.getCondVisibility=gcv
-xbmc.getInfoLabel=lambda x:''
+xbmc.getInfoLabel=lambda x:''; xbmc.getLocalizedString=lambda n:'Season'
 xbmc.executebuiltin=lambda x: None
 xbmc.getGlobalIdleTime=lambda: 0
 SETTINGS={'audiooutput.passthrough':False,'audiooutput.truehdpassthrough':False,'videoplayer.adjustrefreshrate':0,'subtitles.languages':['English'],'subtitles.movie':'','subtitles.tv':''}

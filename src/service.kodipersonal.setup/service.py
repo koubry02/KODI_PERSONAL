@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.73'
+SERVICE_VERSION = '1.0.74'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2036,7 +2036,7 @@ def apply_subtitle_settings():
 
 # One look for every subtitle, also those that bring their own (owner,
 # 2026-12-23). Set once; Playback > Subtitle look changes it from there.
-SUBTITLE_FONT = ('CinemaSoft-Bold.ttf', 'Cinema Sans Bold')
+SUBTITLE_FONT = ('CinemaWorld-Bold.ttf', 'Cinema Sans Bold')
 SUBTITLE_LOOK = (
     ('subtitles.overridefonts', True), ('subtitles.overridestyles', 2),
     ('subtitles.fontname', SUBTITLE_FONT[1]), ('subtitles.fontsize', 42), ('subtitles.style', 0),
@@ -2057,10 +2057,11 @@ def apply_subtitle_look():
     if not os.path.exists(target) or os.path.getsize(target) != os.path.getsize(source):
         os.makedirs(folder, exist_ok=True)
         disk.write(target, _read_bytes(source))
-        try:                    # the typeface before this one, under the same name inside
-            os.remove(os.path.join(folder, 'CinemaSans-Bold.ttf'))
-        except OSError:
-            pass
+        for before in ('CinemaSans-Bold.ttf', 'CinemaSoft-Bold.ttf'):   # the same name inside
+            try:
+                os.remove(os.path.join(folder, before))
+            except OSError:
+                pass
         log('Subtitle look: typeface copied.')
     if ADDON.getSetting('subtitle_look_v1') == 'true':
         return
@@ -3573,6 +3574,22 @@ def get_segments(ids, season, episode):  # KODIPERSONAL credits
          '            _kp_old_way(params)\n'
          '            return\n'),
     )),
+    # A show's seasons and episodes open from Lune's own copy (kp_direct.page).
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'plugin.py'),
+         "    if not straight:\n"
+         "        from tmdbhelper.lib.items.router import Router\n",
+         "    if 'info=seasons' in sys.argv[2] or 'info=episodes' in sys.argv[2]:  # KODIPERSONAL kept pages\n"
+         "        try:\n"
+         "            from xbmcvfs import translatePath\n"
+         "            sys.path.append(translatePath('special://home/addons/service.kodipersonal.setup/resources/lib'))\n"
+         "            import kp_direct\n"
+         "            straight = kp_direct.page(sys.argv)\n"
+         "        except Exception:\n"
+         "            pass\n"
+         "    if straight is False:\n"
+         "        from tmdbhelper.lib.items.router import Router\n"),
+    )),
     # What is being started, for the start screen's picture: what was pressed on
     # a phone is not what is selected on the TV (owner, 2027-01-02).
     ('plugin.video.themoviedb.helper', (
@@ -4312,6 +4329,7 @@ class ServiceMonitor(xbmc.Monitor):
         self.requests = set()
         self.pressed = False
         self.rows = None    # rows.Keeper, once it runs
+        self.shelf = None   # season.Shelf, the same
 
     def onNotification(self, sender, method, data):
         if sender != ADDON_ID:
@@ -4328,6 +4346,10 @@ class ServiceMonitor(xbmc.Monitor):
         if name.startswith('row.'):
             if self.rows is not None:
                 self.rows.request(name[4:])
+            return
+        if name.startswith('page.'):
+            if self.shelf is not None:
+                self.shelf.opened(name[5:])
             return
         if name.startswith('key.'):
             # Controller and remote buttons from the keymap: act now.
@@ -4600,6 +4622,9 @@ def main():
         from resources.lib import rows
         monitor.rows = rows.Keeper(log)
         monitor.rows.start()
+        from resources.lib import season as seasons
+        monitor.shelf = seasons.Shelf(log)
+        monitor.shelf.start()
     except Exception as exc:
         log('Rows: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
@@ -4871,6 +4896,7 @@ def main():
         xbox_check.stop()
     xbmcgui.Window(10000).clearProperty('kodipersonal.mending')
     xbmcgui.Window(10000).clearProperty('kodipersonal.straight')
+    xbmcgui.Window(10000).clearProperty('kodipersonal.shelf')
     log('Service stopping.')
 
 

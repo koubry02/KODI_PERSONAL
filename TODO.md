@@ -38,6 +38,8 @@ this, and today they have to arrange it on Stremio's site first.
 - [ ] Put the debrid account into the add-ons that need it, or show exactly where to do it.
 - [ ] A test for each add-on in Accounts: answers, how fast, how many results for a known title. Name the one that is down.
 - [ ] When Play finds nothing, say which it was: no add-on, an add-on that is down, debrid that ran out, or really nothing.
+- [ ] **Stremio as a choice, not a must** (owner, 2027-01-02): without a Stremio account, Lune finds films itself, or asks
+      other services. First look at what Jacktook can already ask on its own, then decide what is missing.
 - [ ] Lune brings no films and no add-ons that find them: each person chooses their own and answers for it. Say so in the read-me.
 
 Done when: somebody with only a debrid account plays a film within ten minutes, from the TV and the phone.

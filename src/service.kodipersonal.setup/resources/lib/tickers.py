@@ -816,18 +816,31 @@ class NoFileNames(object):
 
     def __init__(self, addon, log, jsonrpc):
         self.log, self.player, self.seen = log, xbmc.Player(), None
-        self.told = None
+        self.told = self.whole = None
+
+    @staticmethod
+    def _own():
+        from resources.lib import season
+        show = xbmcgui.Window(10000).getProperty('KP.Season.Show').partition('.')
+        number, episode = xbmc.getInfoLabel('VideoPlayer.Season'), xbmc.getInfoLabel('VideoPlayer.Episode')
+        if not show[0] or show[2] != number or not episode.isdigit():
+            return ''
+        for f in (season.kept(show[0], int(number)) or {}).get('files', ()):
+            if f.get('episode') == int(episode):
+                return f.get('plot') or ''
+        return ''
 
     def _story(self):
         """The player has room for two lines of the story: cut at a word, with an
-        ellipsis, not in the middle of one."""
-        plot = xbmc.getInfoLabel('VideoPlayer.Plot')
-        if not plot or plot == self.told or kstate.live_tv():
+        ellipsis, not in the middle of one. An episode tells its own, not the
+        show's: the player only knows that one (owner, 2027-01-02)."""
+        plot = self._own() or xbmc.getInfoLabel('VideoPlayer.Plot')
+        if not plot or plot == self.whole or kstate.live_tv():
             return
         from resources.lib import plottext
-        short = plottext.shorten(plot, 2, PLAYER_WIDTH)
-        self.told = short
-        if short == ' '.join(plot.split()):
+        plot, self.whole = ('' if plot == 'No overview' else plot), plot      # Jacktook's word for nothing
+        short = self.told = plottext.shorten(plot, 2, PLAYER_WIDTH)
+        if short == xbmc.getInfoLabel('VideoPlayer.Plot'):
             return
         xbmcgui.Window(10000).setProperty('kodipersonal.plot', plot)
         item = self.player.getPlayingItem()
@@ -838,7 +851,7 @@ class NoFileNames(object):
         if not kstate.has_video():
             self.seen = None
             if self.told is not None:
-                self.told = None
+                self.told = self.whole = None
                 xbmcgui.Window(10000).clearProperty('kodipersonal.plot')
             return
         self._story()
@@ -1180,7 +1193,30 @@ class PlayStartCover(object):
             self.unhide = time.time() + 1
 
 
-WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,
+class LostPage(object):
+    """A page that could not be opened (no internet, TMDb away): Kodi then shows
+    its own list of files and add-ons, a place nobody asked for. Back to where
+    you were, with a word about it."""
+
+    VIDEOS = 10025
+
+    def __init__(self, addon, log, jsonrpc):
+        self.log, self.since = log, 0
+
+    def tick(self):
+        if kstate.window() != self.VIDEOS or xbmc.getInfoLabel('Container.FolderPath') or \
+                xbmc.getInfoLabel('Container.NumItems') in ('', '0'):
+            self.since = 0
+            return
+        if time.time() - self.since < 3:        # going back takes a moment
+            return
+        self.since = time.time()
+        self.log('A page could not be opened; back.')
+        xbmc.executebuiltin('Action(Back)')
+        note('This did not open', 'Check the internet, then try again', 'wifi')
+
+
+WATCHERS = (PauseWhenMinimised, LostPage, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,
             SoundName, AudioAuto, NoFileNames, SubtitlesAuto, QuietPlayer, PlayStartCover, Credits, updates.Notice, watching.Watcher,
             marks.Watch, speed.Meter)
 

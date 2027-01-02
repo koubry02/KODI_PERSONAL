@@ -3,7 +3,7 @@ import sys,os,shutil,types,importlib,platform,pathlib,builtins
 sys.path.insert(0,'/tmp/stub'); import stubs
 sys.path.insert(0,'/home/claude/kodi_personal/src/service.kodipersonal.setup')
 import service as S
-shutil.rmtree('/tmp/x38',ignore_errors=True); os.makedirs('/tmp/x38')
+shutil.rmtree('/tmp/x38',ignore_errors=True); os.makedirs('/tmp/x38',exist_ok=True)
 A={'skin.arctic.fuse.3':'/tmp/up_skin.arctic.fuse.3','plugin.video.jacktook':'/tmp/up_plugin.video.jacktook','plugin.video.themoviedb.helper':'/tmp/up_plugin.video.themoviedb.helper'}
 for a,p in A.items(): shutil.copytree(p,'/tmp/x38/'+a)
 S._addon_path=lambda a:'/tmp/x38/'+a if a in A else None

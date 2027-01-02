@@ -137,7 +137,7 @@ os.remove(w._file())
 
 
 def shelf(show, season, files):
-    r.save(sn.ROW, {'time': int(time.time()), 'show': str(show), 'season': season, 'files': files})
+    sn.keep(show, season, files)
 
 
 shelf(8, 1, [nxt(8, 1, n, -30 + 7 * n) for n in range(1, 7)])      # 5 was out 5 days ago, 6 comes in 12
