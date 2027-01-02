@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Options > Send log: uploads Kodi's log to paste.kodi.tv and shows the short
+"""Options > System > Send log: uploads Kodi's log to paste.kodi.tv and shows the short
 link. Keys, tokens, logins and private links are taken out first. Needs no other
 add-on (a fresh install had none, so the button did nothing; owner, 2026-12-23)."""
 import json

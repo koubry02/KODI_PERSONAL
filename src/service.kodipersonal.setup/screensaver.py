@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-# KODI_PERSONAL build: the screensaver. Options > Playback > Screen saver says which:
+# KODI_PERSONAL build: the screensaver. Options > Screen saver says which:
 #   aerials  views from the air, from the disk (resources/lib/aerials.py)
 #   titles   the big pictures of the titles on the tabs, dark enough for the night;
 #            also as long as no view is there, and over a film that is paused
 #   clock    only that
-# After a while (an hour, half an hour) only a faint clock is left.
+# It goes round until somebody wants the TV, or for the hours chosen there; then only
+# a faint clock is left.
 import json
 import os
 import random
@@ -18,7 +19,6 @@ import xbmcvfs
 ADDON_PATH = xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 ROWS = 'special://profile/addon_data/service.kodipersonal.setup/rows/'
 EACH = 18               # seconds a picture stays
-PICTURES_FOR = 30 * 60  # then only the clock
 MOST = 60
 
 
@@ -87,7 +87,9 @@ def main():
 
     try:
         show, started, layer, turn = [] if style == 'clock' else titles(), time.time(), 'b', 0
-        while show and time.time() - started < PICTURES_FOR:
+        hours = xbmcaddon.Addon('service.kodipersonal.setup').getSetting('screen_saver_hours') or '0'
+        last = int(hours) * 3600 if hours.isdigit() else 0
+        while show and (not last or time.time() - started < last):
             title, picture, logo = show[turn % len(show)]
             for url in (picture, logo):
                 if url.startswith('image://http'):

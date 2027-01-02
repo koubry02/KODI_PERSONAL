@@ -231,6 +231,18 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
+        <setting id="screen_saver_hours" type="string">
+          <level>0</level>
+          <default>0</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="screen_saver_space" type="string">
+          <level>0</level>
+          <default>3</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="play_straight" type="boolean" label="Play without TMDb Helper">
           <level>0</level>
           <default>true</default>

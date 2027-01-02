@@ -3,9 +3,10 @@
 #
 # One engine for every Options page. A page is a title and a list of rows:
 #   switch  on/off, bound to one or more settings (all change together)
-#   choice  pick one value from a short list, bound to one setting
+#   choice  pick one value from a short list, bound to one setting; with a list as
+#           value, one for each of several settings
 #   info    a line of text; its value can come from a named source (INFO)
-#   action  runs a Kodi builtin
+#   action  runs a Kodi builtin, or opens a page ("page"), or one of CALLS ("call")
 # A binding points at a setting anywhere:
 #   {"addon": "<add-on id>", "id": "<setting>", "on": "true", "off": "false"}
 #   {"kodi": "<Kodi setting id>", "on": true, "off": false}
@@ -102,11 +103,14 @@ class Options(object):
             on = self._same(self._get(b), self._on_value(b))
             return on, 'On' if on else 'Off'
         if kind == 'choice':
-            current = self._get(row['bind'][0])
+            current = [self._get(b) for b in row['bind']]
             for v in row['values']:
-                if self._same(v['value'], current):
-                    return current, v['label']
-            return current, str(current or '')
+                if isinstance(v['value'], list):
+                    if all(self._same(a, b) for a, b in zip(v['value'], current)):
+                        return current[0], v['label']
+                elif self._same(v['value'], current[0]):
+                    return current[0], v['label']
+            return current[0], '' if isinstance(row['values'][0]['value'], list) else str(current[0] or '')
         if kind == 'info':
             source = INFO.get(row.get('source', ''))
             return None, source(self) if source else row.get('text', '')
@@ -130,11 +134,14 @@ class Options(object):
             pick = ui.select(row['label'], [{'label': x, 'status': 'ready' if x == now else ''} for x in labels],
                              layout='side', preselect=labels.index(now) if now in labels else 0)
             if pick >= 0:
-                for b in row['bind']:
-                    self._set(b, row['values'][pick]['value'])
+                value = row['values'][pick]['value']
+                for n, b in enumerate(row['bind']):
+                    self._set(b, value[n] if isinstance(value, list) else value)
                 if row.get('hook') in HOOKS:
                     HOOKS[row['hook']](self)
                 self.log('Options: {} = {}'.format(row['label'], labels[pick]))
+        elif kind == 'action' and row.get('call') in CALLS:
+            CALLS[row['call']](self)
         elif kind == 'action' and row.get('builtin'):
             xbmc.executebuiltin(row['builtin'])
             return False
@@ -233,4 +240,16 @@ def _sounds(opts):
     sounds.choose(sounds.chosen())          # Atmos also needs all the speakers open
 
 
-HOOKS = {'ensure_web_password': _ensure_web_password, 'sounds': _sounds}
+def _views(opts):
+    from resources.lib import aerials
+    aerials.tell()
+
+
+def _view_sources(opts):
+    from resources.lib import aerials, viewsources
+    viewsources.page(opts.log, aerials.tell)
+
+
+HOOKS = {'ensure_web_password': _ensure_web_password, 'sounds': _sounds, 'views': _views}
+# "call" of an action row: a page of its own; afterwards this one is there again.
+CALLS = {'view_sources': _view_sources}

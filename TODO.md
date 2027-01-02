@@ -12,7 +12,7 @@ Tests here run on a pretend TV and pretend phones. These need the real ones.
 - [ ] **Sound:** button sounds in Atmos on the soundbar, the Atmos name on real files, passthrough still untouched.
 - [ ] **Player speed on the Xbox:** since 1.0.70 the log holds lines that start with "Speed:" (how long each menu took, pictures a second, the slowest step). Read them from a log sent after half an hour of film, then fix what they show.
 - [ ] **Films in HDR:** the black wait at the start is 2.5 seconds. Is that right for this TV and soundbar?
-- [ ] **TV to HDR while loading** (Options, Playback; off): is it in HDR before the film shows, does it stay there between two episodes, and is it normal again after? When all three are right, on for everybody.
+- [ ] **TV to HDR while loading** (Options, Picture and sound; off): is it in HDR before the film shows, does it stay there between two episodes, and is it normal again after? When all three are right, on for everybody.
 - [ ] **Screen saver:** the first views arrive by themselves while the TV is idle. Are they smooth in 4K, and is the place right?
 - [ ] **Weather:** the right town and temperature.
 - [ ] **A fresh install on the Xbox**, from nothing. An earlier one stayed at 0% for 10 minutes.

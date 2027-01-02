@@ -52,7 +52,7 @@ real = aerials.views()
 check('38 views, each with its own number, all from GitHub', (len(real), len({v['id'] for v in real}), all(v['url'].startswith('https://github.com/') for v in real)), (38, 38, True))
 check('each has a place', [v for v in real if ', ' not in v['name']], [])
 LIST = [{'id': 'v%d' % n, 'name': 'Place %d' % (n // 2), 'time': 'night' if n == 3 else 'day', 'url': 'http://127.0.0.1:%d/%d' % (web.server_port, n)} for n in range(8)]
-aerials.views = lambda: LIST
+aerials.views = lambda *every: LIST
 aerials.chosen = lambda: True
 state = {'busy': 0}
 

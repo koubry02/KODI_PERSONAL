@@ -524,18 +524,25 @@ def screensaver_window():
 
 def aerial_window():
     """A view from the air, where it is and the clock (screensaver.py, aerials.py).
-    "veil" is black: it is there while one view goes and the next one comes."""
+    "veil" is black: it is there while one view goes and the next one comes, and the
+    words change sides behind it."""
     def words(number, x, align):
-        other = 1440 if align == 'left' else 80
+        other, edge = (1040, 'right') if align == 'left' else (80, 'left')
         return """
             <control type="group">
                 <visible>String.IsEqual(Window.Property(side),%s)</visible>
-                <animation effect="fade" time="1400" tween="sine" easing="inout">VisibleChange</animation>
-                <control type="label"><left>%d</left><top>930</top><width>1100</width><height>70</height><align>%s</align><aligny>center</aligny>
+                <control type="label"><left>%d</left><top>930</top><width>940</width><height>70</height><align>%s</align><aligny>center</aligny>
                     <font>font_main_bold</font><textcolor>E6FFFFFF</textcolor><shadowcolor>99000000</shadowcolor><label>$INFO[Window.Property(name)]</label></control>
-                <control type="label"><left>%d</left><top>930</top><width>400</width><height>70</height><align>%s</align><aligny>center</aligny>
-                    <font>font_title_midi</font><textcolor>E6FFFFFF</textcolor><shadowcolor>99000000</shadowcolor><label>$INFO[System.Time]</label></control>
-            </control>""" % (number, x, align, other, 'right' if align == 'left' else 'left')
+                <control type="grouplist"><left>%d</left><top>930</top><width>800</width><height>70</height><orientation>horizontal</orientation><align>%s</align><itemgap>0</itemgap>
+                    <control type="group"><width>58</width><height>70</height><visible>!String.IsEmpty(Window(weather).Property(Current.Temperature)) + !String.IsEmpty(Window(weather).Property(Current.FanartCode))</visible>
+                        <control type="image"><left>0</left><top>12</top><width>46</width><height>46</height><aspectratio>keep</aspectratio><texture colordiffuse="E6FFFFFF">$VAR[KP_Weather_Icon]</texture></control></control>
+                    <control type="label"><width>auto</width><height>70</height><aligny>center</aligny><visible>!String.IsEmpty(Window(weather).Property(Current.Temperature)) + !String.IsEmpty(Window(weather).Property(Current.FanartCode))</visible>
+                        <font>font_main_bold</font><textcolor>E6FFFFFF</textcolor><shadowcolor>99000000</shadowcolor><label>$INFO[Window(weather).Property(Current.Temperature),,°]</label></control>
+                    <control type="group"><width>40</width><height>70</height><visible>!String.IsEmpty(Window(weather).Property(Current.Temperature)) + !String.IsEmpty(Window(weather).Property(Current.FanartCode))</visible></control>
+                    <control type="label"><width>auto</width><height>70</height><aligny>center</aligny>
+                        <font>font_title_midi</font><textcolor>E6FFFFFF</textcolor><shadowcolor>99000000</shadowcolor><label>$INFO[System.Time]</label></control>
+                </control>
+            </control>""" % (number, x, align, other, edge)
     return HEAD + """
 <window>
     <animation effect="fade" start="0" end="100" time="900">WindowOpen</animation>
@@ -547,7 +554,7 @@ def aerial_window():
             <visible>String.IsEmpty(Window.Property(veil))</visible><animation effect="fade" time="900">VisibleChange</animation></control>
         <control type="group">
             <visible>String.IsEmpty(Window.Property(veil))</visible><animation effect="fade" time="900">VisibleChange</animation>""" + \
-        words('0', 80, 'left') + words('1', 740, 'right') + """
+        words('0', 80, 'left') + words('1', 900, 'right') + """
         </control>
         <control type="image"><width>1920</width><height>1080</height><texture colordiffuse="FF000000">kp/white.png</texture>
             <visible>!String.IsEmpty(Window.Property(veil))</visible>

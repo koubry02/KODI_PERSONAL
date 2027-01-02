@@ -110,12 +110,15 @@ make a new one on the same page and use that.
 
 The sliders icon in the top bar, or the Menu button:
 
-- **Surprise me:** a well-rated movie or series you have not watched.
-- **Playback:** subtitles and how they look, next episode, "Still watching?", skip
-  intro and more.
+- **Surprise me:** something you have not watched, from what you like.
+- **Playback:** next episode, "Still watching?", skip intros.
+- **Subtitles:** language and look.
+- **Picture and sound:** HDR, film motion, button sounds.
+- **Screen saver:** what it shows, when it starts, how long it goes on, and your own
+  videos (a link to a video or a list, or a folder).
 - **Accounts:** link and test your accounts again.
 - **Phones:** link Lune on your phone, unlink a phone, or use another remote app.
-- **Settings, Send log, Exit.**
+- **System:** new episodes at start, Send log, the settings of Kodi, Exit.
 
 The picture icon next to the sliders starts the screensaver.
 
@@ -131,4 +134,4 @@ Subtitles, Audio, Stop after this episode, Sleep timer.
 - **No Atmos:** check the Xbox audio setting above, and on an LG TV set Digital
   Sound Out to Pass Through with eARC on.
 - **Look or menu wrong:** restart Kodi once more. Lune puts itself back.
-- **Anything else:** Options > **Send log** shows a short link to the log.
+- **Anything else:** Options > System > **Send log** shows a short link to the log.

@@ -18,6 +18,24 @@
           "page": "playback"
         },
         {
+          "label": "Subtitles",
+          "type": "action",
+          "icon": "kp/i/subs.png",
+          "page": "subtitles"
+        },
+        {
+          "label": "Picture and sound",
+          "type": "action",
+          "icon": "kp/i/tv.png",
+          "page": "picture"
+        },
+        {
+          "label": "Screen saver",
+          "type": "action",
+          "icon": "kp/i/picture.png",
+          "page": "screen_saver"
+        },
+        {
           "label": "Accounts",
           "type": "action",
           "icon": "kp/i/person.png",
@@ -30,88 +48,16 @@
           "builtin": "NotifyAll(service.kodipersonal.setup,phones)"
         },
         {
-          "label": "Button sounds",
-          "type": "switch",
-          "bind": [
-            {
-              "sounds": true
-            }
-          ],
-          "icon": "kp/i/sound.png"
-        },
-        {
-          "label": "Settings",
+          "label": "System",
           "type": "action",
           "icon": "kp/i/gear.png",
-          "builtin": "ActivateWindow(settings)"
-        },
-        {
-          "label": "Send log",
-          "type": "action",
-          "icon": "kp/i/send.png",
-          "builtin": "NotifyAll(service.kodipersonal.setup,send_log)"
-        },
-        {
-          "label": "Exit",
-          "type": "action",
-          "icon": "kp/i/power.png",
-          "builtin": "Quit()"
+          "page": "system"
         }
       ]
     },
     "playback": {
       "title": "Playback",
       "rows": [
-        {
-          "label": "Subtitles",
-          "type": "choice",
-          "bind": [
-            {
-              "kodi": "locale.subtitlelanguage"
-            }
-          ],
-          "values": [
-            {
-              "label": "French",
-              "value": "French"
-            },
-            {
-              "label": "English",
-              "value": "English"
-            },
-            {
-              "label": "Arabic",
-              "value": "Arabic"
-            },
-            {
-              "label": "Original language",
-              "value": "original"
-            },
-            {
-              "label": "Off",
-              "value": "none"
-            }
-          ],
-          "icon": "kp/i/subs.png"
-        },
-        {
-          "label": "Subtitle look",
-          "type": "action",
-          "page": "subtitle_look",
-          "icon": "kp/i/letters.png"
-        },
-        {
-          "label": "Download missing subtitles",
-          "type": "switch",
-          "bind": [
-            {
-              "kodi": "subtitles.downloadfirst",
-              "on": true,
-              "off": false
-            }
-          ],
-          "icon": "kp/i/search.png"
-        },
         {
           "label": "Auto next episode",
           "type": "switch",
@@ -207,30 +153,53 @@
           "icon": "kp/i/repeat.png"
         },
         {
-          "label": "Skip intro button",
-          "type": "switch",
+          "label": "Skip intros",
+          "type": "choice",
           "bind": [
             {
               "addon": "plugin.video.jacktook",
-              "id": "skip_intro_enabled",
-              "on": "true",
-              "off": "false"
+              "id": "skip_intro_enabled"
+            },
+            {
+              "addon": "plugin.video.jacktook",
+              "id": "skip_intro_auto"
+            }
+          ],
+          "values": [
+            {
+              "label": "With a button",
+              "value": [
+                "true",
+                "false"
+              ]
+            },
+            {
+              "label": "By itself",
+              "value": [
+                "true",
+                "true"
+              ]
+            },
+            {
+              "label": "Never",
+              "value": [
+                "false",
+                "false"
+              ]
             }
           ],
           "icon": "kp/i/skip.png"
         },
         {
-          "label": "Skip intros automatically",
+          "label": "Pause when minimised",
           "type": "switch",
           "bind": [
             {
-              "addon": "plugin.video.jacktook",
-              "id": "skip_intro_auto",
-              "on": "true",
-              "off": "false"
+              "own": "pause_when_minimised"
             }
           ],
-          "icon": "kp/i/skip.png"
+          "icon": "kp/i/pause.png",
+          "help": "Films and series only. YouTube and Live TV keep playing."
         },
         {
           "label": "YouTube autoplay",
@@ -240,7 +209,80 @@
               "own": "youtube_autoplay"
             }
           ],
-          "icon": "kp/i/youtube.png"
+          "icon": "kp/i/youtube.png",
+          "requires": "plugin.video.youtube"
+        }
+      ]
+    },
+    "subtitles": {
+      "title": "Subtitles",
+      "layout": "side",
+      "rows": [
+        {
+          "label": "Language",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "locale.subtitlelanguage"
+            }
+          ],
+          "values": [
+            {
+              "label": "French",
+              "value": "French"
+            },
+            {
+              "label": "English",
+              "value": "English"
+            },
+            {
+              "label": "Arabic",
+              "value": "Arabic"
+            },
+            {
+              "label": "Original language",
+              "value": "original"
+            },
+            {
+              "label": "Off",
+              "value": "none"
+            }
+          ],
+          "icon": "kp/i/subs.png"
+        },
+        {
+          "label": "Look",
+          "type": "action",
+          "page": "subtitle_look",
+          "icon": "kp/i/letters.png"
+        },
+        {
+          "label": "Find missing ones",
+          "type": "switch",
+          "bind": [
+            {
+              "kodi": "subtitles.downloadfirst",
+              "on": true,
+              "off": false
+            }
+          ],
+          "icon": "kp/i/search.png"
+        }
+      ]
+    },
+    "picture": {
+      "title": "Picture and sound",
+      "rows": [
+        {
+          "label": "TV to HDR while loading",
+          "type": "switch",
+          "bind": [
+            {
+              "own": "hdr_early"
+            }
+          ],
+          "icon": "kp/i/tv.png",
+          "help": "The TV changes behind the loading picture, not over the film. New: if the picture looks wrong, switch it off."
         },
         {
           "label": "Film motion at 24 Hz",
@@ -257,38 +299,6 @@
           ],
           "icon": "kp/i/film.png",
           "help": "Smoother slow camera moves. One more black flash when a film starts, slower menus over it."
-        },
-        {
-          "label": "TV to HDR while loading",
-          "type": "switch",
-          "bind": [
-            {
-              "own": "hdr_early"
-            }
-          ],
-          "icon": "kp/i/tv.png",
-          "help": "The TV changes behind the loading picture, not over the film. New: if the picture looks wrong, switch it off."
-        },
-        {
-          "label": "Pause when minimised",
-          "type": "switch",
-          "bind": [
-            {
-              "own": "pause_when_minimised"
-            }
-          ],
-          "icon": "kp/i/pause.png",
-          "help": "Films and series only. YouTube and Live TV keep playing."
-        },
-        {
-          "label": "New episodes at start",
-          "type": "switch",
-          "bind": [
-            {
-              "own": "new_episode_notice"
-            }
-          ],
-          "icon": "kp/i/bell.png"
         },
         {
           "label": "Button sounds",
@@ -314,9 +324,14 @@
           ],
           "icon": "kp/i/sound.png",
           "hook": "sounds"
-        },
+        }
+      ]
+    },
+    "screen_saver": {
+      "title": "Screen saver",
+      "rows": [
         {
-          "label": "Screen saver",
+          "label": "Shows",
           "type": "choice",
           "bind": [
             {
@@ -337,11 +352,11 @@
               "value": "clock"
             }
           ],
-          "help": "Aerial views download by themselves, up to 2.5 GB, when nobody uses the TV.",
-          "icon": "kp/i/picture.png"
+          "icon": "kp/i/picture.png",
+          "hook": "views"
         },
         {
-          "label": "Screen saver starts after",
+          "label": "Starts after",
           "type": "choice",
           "bind": [
             {
@@ -371,6 +386,105 @@
             }
           ],
           "icon": "kp/i/clock.png"
+        },
+        {
+          "label": "Goes on for",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "screen_saver_hours"
+            }
+          ],
+          "values": [
+            {
+              "label": "As long as you are away",
+              "value": "0"
+            },
+            {
+              "label": "1 hour, then a dim clock",
+              "value": "1"
+            },
+            {
+              "label": "3 hours, then a dim clock",
+              "value": "3"
+            }
+          ],
+          "icon": "kp/i/repeat.png"
+        },
+        {
+          "label": "Your sources",
+          "type": "action",
+          "call": "view_sources",
+          "icon": "kp/i/add.png",
+          "text": "Your own videos, from a link or a folder"
+        },
+        {
+          "label": "Space for views",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "screen_saver_space"
+            }
+          ],
+          "values": [
+            {
+              "label": "3 GB",
+              "value": "3"
+            },
+            {
+              "label": "6 GB",
+              "value": "6"
+            },
+            {
+              "label": "12 GB",
+              "value": "12"
+            },
+            {
+              "label": "25 GB",
+              "value": "25"
+            }
+          ],
+          "icon": "kp/i/download.png"
+        },
+        {
+          "label": "See it now",
+          "type": "action",
+          "builtin": "ActivateScreensaver",
+          "icon": "kp/i/play.png"
+        }
+      ]
+    },
+    "system": {
+      "title": "System",
+      "layout": "side",
+      "rows": [
+        {
+          "label": "New episodes at start",
+          "type": "switch",
+          "bind": [
+            {
+              "own": "new_episode_notice"
+            }
+          ],
+          "icon": "kp/i/bell.png"
+        },
+        {
+          "label": "Send log",
+          "type": "action",
+          "icon": "kp/i/send.png",
+          "builtin": "NotifyAll(service.kodipersonal.setup,send_log)"
+        },
+        {
+          "label": "Settings of Kodi",
+          "type": "action",
+          "icon": "kp/i/gear.png",
+          "builtin": "ActivateWindow(settings)"
+        },
+        {
+          "label": "Exit",
+          "type": "action",
+          "icon": "kp/i/power.png",
+          "builtin": "Quit()"
         }
       ]
     },

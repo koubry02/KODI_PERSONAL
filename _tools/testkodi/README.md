@@ -19,7 +19,7 @@ Before a release: a tour in `fine`, then one in `fails` or `odd`, then some rand
 ## What it cannot tell
 
 Dolby Atmos, HDR, hardware decoding, the speed of the console, real sources, and anything that needs the internet.
-Those need the Xbox: Options, Send log.
+Those need the Xbox: Options, System, Send log.
 
 ## Making the box
 

@@ -130,7 +130,7 @@ A tab shows once its account is linked. YouTube needs your own free Google keys.
 Open Options > Accounts > Sources (Stremio), and check that your add-ons are on. In Stremio, check that they have your debrid key.
 
 **Something else is wrong.**
-Options > **Send log** gives a short link to Kodi's log. Put it in a [new issue](https://github.com/koubry02/Lune/issues).
+Options > System > **Send log** gives a short link to Kodi's log. Put it in a [new issue](https://github.com/koubry02/Lune/issues).
 
 ## Made with AI
 

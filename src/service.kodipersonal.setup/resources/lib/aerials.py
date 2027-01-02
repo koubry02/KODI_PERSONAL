@@ -23,16 +23,15 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import kstate
+from resources.lib import kstate, viewsources
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FOLDER = 'special://profile/addon_data/service.kodipersonal.setup/aerials/'
-MOST = 2500 * 1000 * 1000       # bytes on the disk
+MOST = 2500 * 1000 * 1000       # bytes on the disk, until Options says otherwise
 SPARE = 6 * 1000 * 1000 * 1000  # and this much stays free
 QUIET = 60                      # seconds without a button before one is fetched
 PIECE = 256 * 1024
 FIRST, THEN = 3, 6 * 3600       # so many soon, then one more every six hours
-VIEWS_FOR = 60 * 60             # then only black and the clock
 PLAYING = 'kodipersonal.aerial'         # Home property while one plays (kstate.has_video)
 READY = 'kodipersonal.aerials'          # Home property: '1' when there is something to show
 
@@ -41,7 +40,27 @@ def folder():
     return xbmcvfs.translatePath(FOLDER)
 
 
-def views():
+def own(key, default=''):
+    import xbmcaddon
+    return xbmcaddon.Addon('service.kodipersonal.setup').getSetting(key) or default
+
+
+def hours():
+    """How long it goes on; 0: until somebody wants the TV."""
+    return int(own('screen_saver_hours', '0')) if own('screen_saver_hours', '0').isdigit() else 0
+
+
+def room():
+    found = own('screen_saver_space')
+    return int(found) * 1000 * 1000 * 1000 if found.isdigit() else MOST
+
+
+def views(every=False):
+    """What can be fetched. EVERY: Lune's own too when they are switched off."""
+    return viewsources.links() + (lune() if every or viewsources.load()['lune'] else [])
+
+
+def lune():
     try:
         with open(os.path.join(HERE, 'resources', 'config', 'aerials.json'), 'r', encoding='utf-8') as fh:
             return json.load(fh)['views']
@@ -50,17 +69,37 @@ def views():
 
 
 def _file(view):
-    return os.path.join(folder(), view['id'] + '.mov')
+    end = os.path.splitext(view['url'].split('?')[0])[1].lower()
+    return os.path.join(folder(), view['id'] + (end if end in viewsources.VIDEO else '.mov'))
 
 
 def ready():
-    """[(path, name, time of day)] of the views on the disk."""
-    return [(_file(v), v['name'], v.get('time')) for v in views() if os.path.exists(_file(v))]
+    """[(path, name, time of day)] of the views that can play now."""
+    return [(_file(v), v['name'], v.get('time')) for v in views() if os.path.exists(_file(v))] + \
+        [clip for path in viewsources.folders() for clip in viewsources.in_folder(path)]
+
+
+def tell():
+    home = xbmcgui.Window(10000)
+    if ready():
+        home.setProperty(READY, '1')
+    else:
+        home.clearProperty(READY)
 
 
 def chosen():
-    import xbmcaddon
-    return (xbmcaddon.Addon('service.kodipersonal.setup').getSetting('screen_saver') or 'aerials') == 'aerials'
+    return own('screen_saver', 'aerials') == 'aerials'
+
+
+def tidy():
+    """What came from a source that was removed goes."""
+    try:
+        keep = {v['id'] for v in views(True)}
+        for name in os.listdir(folder()):
+            if name.split('.')[0] not in keep and name.replace('.part', '').endswith(viewsources.VIDEO):
+                os.remove(os.path.join(folder(), name))
+    except OSError:
+        pass
 
 
 def _size():
@@ -91,14 +130,21 @@ class Fetcher(object):
 
     def _next(self):
         """What to fetch now, or None."""
-        have = ready()
-        if not chosen() or _size() > MOST or not _room():
+        tidy()
+        if not chosen() or _size() > room() or not _room():
             return None
-        if len(have) >= FIRST:
+        wanted = views()
+        have = [(_file(v), v['name'], v.get('time')) for v in wanted if os.path.exists(_file(v))]
+        missing = [v for v in wanted if not os.path.exists(_file(v))]
+        # A source somebody added comes first, and its first three soon.
+        theirs = [v for v in missing if v.get('own')]
+        if theirs:
+            missing = theirs
+        early = sum(1 for v in wanted if bool(v.get('own')) == bool(theirs) and os.path.exists(_file(v)))
+        if early >= FIRST:
             newest = max(os.path.getmtime(path) for path, _n, _t in have)
             if 0 <= time.time() - newest < THEN:
                 return None
-        missing = [v for v in views() if not os.path.exists(_file(v))]
         begun = [v for v in missing if os.path.exists(_file(v) + '.part')]
         if begun:
             return begun[0]
@@ -188,11 +234,9 @@ class Flight(object):
         self.home = xbmcgui.Window(10000)
         self.tell()
 
-    def tell(self):
-        if ready():
-            self.home.setProperty(READY, '1')
-        else:
-            self.home.clearProperty(READY)
+    @staticmethod
+    def tell():
+        tell()
 
     def start(self):
         if self.thread and self.thread.is_alive() or self.player.isPlaying():
@@ -254,9 +298,11 @@ class Flight(object):
 
     def _views(self, clips, began):
         window, turn, broken = self.window, 0, 0
-        while time.time() - began < VIEWS_FOR and broken < 3:
+        last = hours() * 3600
+        over = lambda: last and time.time() - began >= last       # noqa: E731
+        while not over() and broken < 3:            # after the last one, all of them again
             for path, name, _when in in_order(clips, time.localtime().tm_hour):
-                if time.time() - began >= VIEWS_FOR or broken >= 3:
+                if over() or broken >= 3:
                     break
                 self.player.play(path, xbmcgui.ListItem(name, path=path, offscreen=True), True)
                 if self._wait(8, lambda: self._began(path)):

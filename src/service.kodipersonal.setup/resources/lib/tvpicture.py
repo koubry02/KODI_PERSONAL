@@ -8,7 +8,7 @@ in Kodi's log, one line for each change, also for the changes Kodi makes itself
 changes nothing, and Kodi leaves it as it was: between two episodes the TV stays
 in HDR. When nothing plays any more, Lune changes it back.
 
-Off until it is switched on (Options, Playback): tried without an Xbox."""
+Off until it is switched on (Options, Picture and sound): tried without an Xbox."""
 import os
 import re
 import time
