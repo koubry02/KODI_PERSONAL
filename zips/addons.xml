@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.77" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.78" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -108,7 +108,12 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.77
+    <news>v1.0.78
+- Change source: a source that is not ready is noticed before it starts. Your film goes on and the list stays open
+- The new source goes on where you were, not where you began
+- Dolby Atmos stays Atmos after a change of source, and sources with Atmos and HDR come first
+- A short clip that says not ready never counts as a watched episode
+v1.0.77
 - An update no longer gets stuck: not at Almost there, and not with buttons that do nothing
 - Add-ons you do not use are switched off at the next start, never while you watch
 - New, off at first: the TV changes to HDR while the film loads, not over it. Options, Playback

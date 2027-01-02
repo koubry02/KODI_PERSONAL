@@ -41,7 +41,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.77**, repository add-on **2.0.3**,
+- Service `service.kodipersonal.setup` **1.0.78**, repository add-on **2.0.3**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -74,7 +74,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.77 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.78 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] Owner's check of 1.0.58 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
       learned from the show's other episodes), scenes after the credits, styled subtitles.
@@ -617,6 +617,10 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
   list of add-ons and waits for Python, a script holds Python and waits for the list. It is written for the next start.
 - **The update screen** has a picture (skin setting, gone after four minutes) and a window that takes the buttons (1196).
   Both must go together: `updating.let_go()`.
+- **Another source** (1.0.78): `kp_reach.py` asks the server for two bytes before Kodi gets the address (Kodi asks in its
+  drawing thread and waits 30 s; some servers send a clip "not ready"). Auto-play tries four, then the list. The film goes
+  on at its own second: Kodi forgets `StartOffset` as soon as `StartPercent` exists, whatever its value.
+- **Sound after a switch:** Kodi tells the tracks of the film before for a moment, so `AudioAuto` looks for 15 seconds.
 - **Early HDR** (`tvpicture.py`, option "TV to HDR while loading", off): `Action(hdrtoggle)` while the start screen is up.
   Kodi does not say how the TV stands; its log does ("Toggle Windows HDR On/Off"). Kodi puts back what it found, so the TV
   stays in HDR between episodes and Lune changes it back after two seconds of nothing. Not tried on a real Xbox yet.

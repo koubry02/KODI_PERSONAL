@@ -747,39 +747,60 @@ class AudioAuto(object):
     else English. The original language comes from Jacktook's listing (Home
     property kodipersonal.original_language). A track you pick later stays."""
 
+    LOOK = 15           # seconds from the start in which it is put right
+
     def __init__(self, addon, log, jsonrpc):
         self.log, self.jsonrpc = log, jsonrpc
-        self.player, self.file, self.tries = xbmc.Player(), None, 0
+        self.home = xbmcgui.Window(10000)
+        self.player, self.file, self.until = xbmc.Player(), None, 0
+        self.right, self.set, self.said = False, 0, ''
 
     def tick(self):
         if not kstate.has_video():
             self.file = None
             return
         try:
-            current = self.player.getPlayingFile()
+            path = self.player.getPlayingFile()
         except Exception:
             return
+        # The same source picked again is a new start too.
+        current = (path, self.home.getProperty('kodipersonal.played'))
+        now = time.time()
         if current != self.file:
-            self.file, self.tries = current, 5
-        if not self.tries:
+            self.file, self.until = current, now + self.LOOK
+            self.right, self.set, self.said = False, 0, ''
+            self.home.clearProperty('kodipersonal.audio_picked')
+        if now > self.until:
             return
-        self.tries -= 1
-        if kstate.live_tv() or 'youtube' in current or 'googlevideo' in current:
-            self.tries = 0
+        if kstate.live_tv() or 'youtube' in path or 'googlevideo' in path or \
+                self.home.getProperty('kodipersonal.audio_picked'):
+            self.until = 0
             return
         result = (self.jsonrpc('Player.GetProperties', {
             'playerid': 1, 'properties': ['audiostreams', 'currentaudiostream']}) or {}).get('result') or {}
         streams = result.get('audiostreams') or []
         if not streams:
             return                       # not opened yet; look again next second
-        self.tries = 0
-        original = _two_letters(xbmcgui.Window(10000).getProperty('kodipersonal.original_language'))
+        original = _two_letters(self.home.getProperty('kodipersonal.original_language'))
         index = pick_audio(streams, original)
-        now = (result.get('currentaudiostream') or {}).get('index')
-        if index is not None and index != now:
+        have = (result.get('currentaudiostream') or {}).get('index')
+        wrong = index is not None and index != have
+        if wrong and self.right and xbmc.getGlobalIdleTime() < 4:
+            self.until = 0               # it was right, and a button was pressed: a choice
+            return
+        # Not once only: for a moment after another source was picked Kodi still
+        # tells the tracks of the film before, and the new one then began with its
+        # first track, plain Dolby Digital next to Atmos (owner, 2027-01-02).
+        if wrong and self.set < 3:
+            self.set += 1
             self.player.setAudioStream(index)
-            self.log('Audio: track {} instead of {} (original language {}).'.format(
-                index, now, original or 'unknown'))
+        self.right = not wrong
+        said = 'Audio: track {}{} (original language {}; {}).'.format(
+            index if wrong else have, ' instead of {}'.format(have) if wrong else ' stays', original or 'unknown',
+            ', '.join('{} {} {}'.format(s.get('index'), s.get('language') or '?', s.get('codec')) for s in streams[:12]))
+        if wrong or not self.said:
+            self.log(said)
+        self.said = said
 
 
 _EXTENSION = re.compile(r'\.(mkv|mp4|avi|m2ts|ts|mov|wmv|webm|iso)$', re.I)

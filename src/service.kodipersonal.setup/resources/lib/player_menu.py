@@ -256,6 +256,7 @@ class PlayerMenu(object):
         elif what == 'track' and subs:
             self._rpc('Player.SetSubtitle', playerid=1, subtitle=index, enable=True)
         elif what == 'track':
+            xbmcgui.Window(10000).setProperty('kodipersonal.audio_picked', '1')     # tickers.AudioAuto
             self._rpc('Player.SetAudioStream', playerid=1, stream=index)
         elif what == 'search':
             xbmc.executebuiltin('ActivateWindow(subtitlesearch)')

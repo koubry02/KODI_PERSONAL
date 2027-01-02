@@ -11,12 +11,15 @@
 #      unknown, ahead of "download" (not cached). A cached 1080p beats an
 #      uncached 4K.
 #   3. 4K, then 1080p, then the rest.
-#   4. For an episode, the release group of the episode that just played.
-#   5. Size inside the range for its type:
+#   4. Not too small for its type (the range is under 7).
+#   5. HDR10 and Atmos both, then one of them (HDR10 first). This was after the
+#      group and the size, and an episode played in plain Dolby Digital while the
+#      same one was there in Atmos (owner, 2027-01-02).
+#   6. For an episode, the release group of the episode that just played.
+#   7. Size inside the range for its type:
 #        4K movie 15 to 80 GB, 1080p movie 4 to 20 GB, episode 1 to 15 GB.
-#   6. HDR10 (or HDR10+ / HDR), then Atmos or TrueHD audio.
-#   7. Real-Debrid, then TorBox, then anything else.
-#   8. Bigger file, then more seeds.
+#   8. Real-Debrid, then TorBox, then anything else.
+#   9. Bigger file, then more seeds.
 #
 # Nothing is removed: a source that breaks a rule only moves down, so the
 # manual list never comes up empty. Auto-play only starts a source that is
@@ -195,6 +198,11 @@ def size_ok(kind, res, size):
     return 2 if low <= size <= high else 0
 
 
+def too_small(kind, res, size):
+    low = SIZE_RULES['episode' if kind == 'episode' else 'movie_4k' if res == 2 else 'movie_1080'][0]
+    return 0 < size < low and res > 0
+
+
 def score(result, mode='', tv_data=None, group=''):
     text = _text(result)
     res = resolution(text)
@@ -202,8 +210,9 @@ def score(result, mode='', tv_data=None, group=''):
     size = size_bytes(result, text)
     same_group = int(bool(group) and kind == 'episode'
                      and release_group(_first_line(result)) == group)
-    return (int(usable(text)), cached(result, text), res, same_group,
-            size_ok(kind, res, size), int(has_hdr10(text)), int(has_atmos(text)),
+    hdr, atmos = int(has_hdr10(text)), int(has_atmos(text))
+    return (int(usable(text)), cached(result, text), res, int(not too_small(kind, res, size)),
+            hdr + atmos, hdr, same_group, size_ok(kind, res, size),
             debrid_rank(result, text), size, seeds(result, text))
 
 

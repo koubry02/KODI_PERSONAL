@@ -48,7 +48,10 @@ def _read(name):
         return ''
     if len(data) > MAX_BYTES:
         data = data[:START_BYTES] + b'\n[... shortened ...]\n' + data[START_BYTES - MAX_BYTES:]
-    return data.decode('utf-8', 'replace')
+    # The same fifty lines each time our settings are read: they hid the rest.
+    return '\n'.join(line for line in data.decode('utf-8', 'replace').splitlines()
+                     if 'error reading the default value of' not in line and 'unable to read setting' not in line
+                     and 'CAddonMgr::FindAddons' not in line)
 
 
 def errors(text):

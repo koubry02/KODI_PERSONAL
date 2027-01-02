@@ -10,7 +10,8 @@ try:
     elif q.get('action')=='search':
         import lib.search as S
         from lib.domain.torrent import TorrentStream
-        F=['/t/Third.Film.2019.mkv','/t/Second.Film.2018.mkv']
+        try: F=open('/t/films').read().split()      # other films for one test
+        except OSError: F=['/t/Third.Film.2019.mkv','/t/Second.Film.2018.mkv']
         def fake(*a,**k):
             xbmc.sleep(2500)
             return [TorrentStream(title='Test %d 2160p'%i,type='Direct',indexer='T',url='file://'+f if 0 else f,quality='4K',isCached=True,size=9000000000) for i,f in enumerate(F*4)]

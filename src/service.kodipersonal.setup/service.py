@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.77'
+SERVICE_VERSION = '1.0.78'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -3632,6 +3632,140 @@ def get_segments(ids, season, episode):  # KODIPERSONAL credits
          '        if not playback_id or not completed or self._kp_halfway():\n'
          '            return\n'
          '        self._trakt_playback_delete_attempted = True\n'),
+        # Ask the server first (resources/lib/kp_reach.py). Not there: what plays goes
+        # on, the list stays open, and on its own Lune takes the next source.
+        (os.path.join('lib', 'player.py'),
+         '    def run(self, data=None):\n'
+         '        if data is None:\n'
+         '            data = {}\n',
+         '    def _kp_reach(self, data):  # KODIPERSONAL is it there\n'
+         '        """False when this source cannot play; nothing was touched yet."""\n'
+         '        self._kp_unready = False\n'
+         '        try:\n'
+         '            import importlib.util\n'
+         '            import sys\n'
+         '            from xbmcvfs import translatePath\n'
+         '            mod = sys.modules.get("kp_reach")\n'
+         '            if mod is None:\n'
+         '                spec = importlib.util.spec_from_file_location("kp_reach", translatePath(\n'
+         '                    "special://home/addons/service.kodipersonal.setup/resources/lib/kp_reach.py"))\n'
+         '                mod = importlib.util.module_from_spec(spec)\n'
+         '                spec.loader.exec_module(mod)\n'
+         '                sys.modules["kp_reach"] = mod\n'
+         '            began = time.time()\n'
+         '            fault = mod.fault(data.get("url"), data.get("mode"))\n'
+         '            took = time.time() - began\n'
+         '            name = str(data.get("title") or "").split("\\n")[0][:110]\n'
+         '            xbmc.log("[KODIPERSONAL] Source: {} ({}, {:.1f} s).".format(name, fault or "ready", took), xbmc.LOGINFO)\n'
+         '        except Exception as error:\n'
+         '            kodilog(f"Source: not asked: {error}")\n'
+         '            return True\n'
+         '        if not fault:\n'
+         '            return True\n'
+         '        self._kp_unready = True\n'
+         '        if getattr(self, "_kp_more", False):\n'
+         '            return False  # auto_play takes the next one\n'
+         '        close_busy_dialog()\n'
+         '        notification("This source is not ready. Pick another one")\n'
+         '        if self.on_error:\n'
+         '            self.on_error()  # back to the list\n'
+         '            return False\n'
+         '        home = _kp_home()\n'
+         '        for key in ("starting", "starting_scope", "switching"):\n'
+         '            home.clearProperty("kodipersonal." + key)\n'
+         '        if not self.isPlayingVideo():\n'
+         '            try:\n'
+         '                setResolvedUrl(get_addon_handle(), False, ListItem(offscreen=True))\n'
+         '            except Exception:\n'
+         '                pass\n'
+         '        return False\n'
+         '\n'
+         '    def run(self, data=None):\n'
+         '        if data is None:\n'
+         '            data = {}\n'
+         '        if not self._kp_reach(data):  # KODIPERSONAL is it there\n'
+         '            return\n'),
+        (os.path.join('lib', 'search.py'),
+         'def auto_play(\n'
+         '    results: List[TorrentStream],\n',
+         'def auto_play(results, *args, **kwargs):  # KODIPERSONAL is it there\n'
+         '    """The best source that is really there; after four that are not, the list."""\n'
+         '    del _KP_UNREADY[:]\n'
+         '    for _ in range(4):\n'
+         '        before = len(_KP_UNREADY)\n'
+         '        played = _kp_auto_play(results, *args, **kwargs)\n'
+         '        if len(_KP_UNREADY) == before:\n'
+         '            return played\n'
+         '    notification("The best sources are not ready. Pick one")\n'
+         '    return False\n'
+         '\n'
+         '\n'
+         '_KP_UNREADY: list = []\n'
+         '\n'
+         '\n'
+         'def _kp_same(result):\n'
+         '    return (str(result.title), str(result.url), str(result.infoHash))\n'
+         '\n'
+         '\n'
+         'def _kp_auto_play(\n'
+         '    results: List[TorrentStream],\n'),
+        (os.path.join('lib', 'search.py'),
+         '    if not quality_matches:\n'
+         '        notification("No sources found with the preferred quality.")\n',
+         '    quality_matches = [r for r in quality_matches if _kp_same(r) not in _KP_UNREADY]  # KODIPERSONAL is it there\n'
+         '    if not quality_matches and _KP_UNREADY:\n'
+         '        notification("The best sources are not ready. Pick one")\n'
+         '        return False\n'
+         '    if not quality_matches:\n'
+         '        notification("No sources found with the preferred quality.")\n'),
+        (os.path.join('lib', 'search.py'),
+         '    player = JacktookPLayer()\n'
+         '    player.run(data=playback_info)\n'
+         '    del player\n'
+         '    return True\n',
+         '    player = JacktookPLayer()\n'
+         '    player._kp_more = True  # KODIPERSONAL is it there\n'
+         '    player.run(data=playback_info)\n'
+         '    if player._kp_unready:\n'
+         '        _KP_UNREADY.append(_kp_same(selected_result))\n'
+         '    del player\n'
+         '    return True\n'),
+        # Another source goes on where the film is now. The place kept from before
+        # won over it, and the film jumped back (owner, 2027-01-02).
+        (os.path.join('lib', 'player.py'),
+         '        home = _kp_home()\n'
+         '        try:\n'
+         '            if home.getProperty("kodipersonal.fresh") == "1":\n',
+         '        home = _kp_home()\n'
+         '        try:\n'
+         '            if home.getProperty("kodipersonal.switching") == "1" and self.isPlayingVideo():  # KODIPERSONAL here and now\n'
+         '                self.playback_started_properly = True  # _kp_note_old says where\n'
+         '                return\n'
+         '            if home.getProperty("kodipersonal.fresh") == "1":\n'),
+        (os.path.join('lib', 'player.py'),
+         '                    if spot > 30:\n'
+         '                        list_item.setProperty("StartOffset", str(int(spot) - 3))\n',
+         '                    if spot > 8:  # KODIPERSONAL here and now\n'
+         '                        # Kodi forgets the seconds as soon as there is a percentage.\n'
+         '                        if list_item.getProperty("StartPercent"):\n'
+         '                            list_item.setProperty("StartPercent", str(100.0 * (spot - 3) / max(self.getTotalTime(), spot)))\n'
+         '                        else:\n'
+         '                            list_item.setProperty("StartOffset", str(int(spot) - 3))\n'),
+        # A clip of a minute is no episode: nothing was watched.
+        (os.path.join('lib', 'player.py'),
+         '    def handle_playback_stop(self):  # KODIPERSONAL watched or not\n'
+         '        kodilog("[PLAYER] handle_playback_stop: entered")\n',
+         '    def handle_playback_stop(self):  # KODIPERSONAL watched or not, no clip\n'
+         '        kodilog("[PLAYER] handle_playback_stop: entered")\n'
+         '        try:\n'
+         '            if 0 < float(self.total_time or 0) < 90 and self.data.get("mode") in ("tv", "movies"):\n'
+         '                xbmc.log("[KODIPERSONAL] Source: only a clip of {:.0f} s; not counted.".format(float(self.total_time)), xbmc.LOGINFO)\n'
+         '                self.data["progress"] = 0.0\n'
+         '                close_busy_dialog()\n'
+         '                clear_property("jacktook_next_dialog_action")\n'
+         '                return\n'
+         '        except (TypeError, ValueError):\n'
+         '            pass\n'),
     )),
     ('plugin.video.themoviedb.helper', (
         # Episodes not aired yet: dimmed white, not red italic (owner, 2026-12-01).
