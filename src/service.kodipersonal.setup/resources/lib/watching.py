@@ -12,11 +12,14 @@
 # watching"): one card per show, what you are in the middle of or what comes next.
 #
 #   <profile>/watching.json  {"items":  {key: {"t", "position", "total", "f", "seen"}},
-#                             "hidden": {key: time}, "done": {key: [time, season, episode]}}
+#                             "hidden": {key: time}, "done": {key: [time, season, episode]},
+#                             "follow": {key: row item}}
 #   key    'movie:603' or 'show:1399' (one card per show), as in ratings.py
 #   hidden removed by hand or watched to the end: Trakt's copy stays out until it
 #          is played again after that time
 #   done   watched to the end, so the next episode may show (removed by hand: not)
+#   follow the episode after that one (season.py): it takes the place at once,
+#          Trakt's own answer comes minutes later (owner, 2027-01-02)
 import calendar
 import json
 import os
@@ -40,10 +43,12 @@ NEXT = TMDBH + '?info=trakt_nextepisodes&tmdb_type=tv&widget=true&labelformattin
 LISTS = tuple(TMDBH + '?info=trakt_ondeck&tmdb_type={}&widget=true&labelformatting=false'.format(t)
               for t in ('movie', 'tv'))
 FIRST_NOTE, EVERY = 60, 60  # seconds of playing before a title counts; between notes
-FINISHED = 0.90             # the rest is credits
+FINISHED = 0.90             # the rest is credits, when nobody knows where they start
+TRAKT_DONE = 0.80           # what Trakt itself calls watched
 KEEP = 45 * 86400
 FORGOTTEN = 3 * 365 * 86400 # what was removed by hand comes back when watched, not by itself
 ELSEWHERE = 86400           # gone from Trakt after this long: finished on another device
+GRACE = 900                 # the player tells Trakt a little after us
 LOCK = threading.RLock()
 
 
@@ -59,9 +64,10 @@ def load():
             data = json.load(fh)
         if 'done' not in data:              # up to 1.0.58: nearly all of these were watched, not removed
             data['done'] = {k: [t, -1, -1] for k, t in data['hidden'].items() if k.startswith('show:')}
-        return {'items': dict(data['items']), 'hidden': dict(data['hidden']), 'done': dict(data['done'])}
+        return {'items': dict(data['items']), 'hidden': dict(data['hidden']), 'done': dict(data['done']),
+                'follow': dict(data.get('follow') or {})}
     except Exception:
-        return {'items': {}, 'hidden': {}, 'done': {}}
+        return {'items': {}, 'hidden': {}, 'done': {}, 'follow': {}}
 
 
 def save(data):
@@ -69,6 +75,7 @@ def save(data):
     data['items'] = {k: v for k, v in data['items'].items() if v.get('t', 0) > now - KEEP}
     data['hidden'] = {k: t for k, t in data['hidden'].items() if t > now - FORGOTTEN}
     data['done'] = {k: v for k, v in data.get('done', {}).items() if v[0] > now - KEEP}
+    data['follow'] = {k: f for k, f in data.get('follow', {}).items() if k in data['done']}
     os.makedirs(os.path.dirname(_file()), exist_ok=True)
     disk.write(_file(), json.dumps(data))
     tell_places(data)
@@ -86,30 +93,71 @@ def tell_places(data=None):
     xbmcgui.Window(10000).setProperty('kodipersonal.places', json.dumps(places))
 
 
-def note(key, f, position, total):
-    """Where a title stands. Watched to the end takes it out of the row."""
+def over(position, total, credits=0):
+    """Watched: the credits roll, or what is left can only be credits."""
+    if not total:
+        return False
+    if credits and credits > total * 0.5 and position >= credits - 5:
+        return True
+    return position / float(total) >= FINISHED
+
+
+def note(key, f, position, total, credits=0):
+    """Where a title stands. Watched to the end takes it out of the row. True when it was."""
+    done = over(position, total, credits)
     with LOCK:
         data = load()
-        if total and position / float(total) >= FINISHED:
+        if done:
             _finished(data, key, f.get('season'), f.get('episode'))
         else:
             data['items'][key] = {'t': time.time(), 'position': position, 'total': total, 'f': f}
-            data['hidden'].pop(key, None)
-            data['done'].pop(key, None)
+            for part in ('hidden', 'done', 'follow'):
+                data[part].pop(key, None)
         save(data)
-    if total and position / float(total) >= FINISHED:
+    if done:
         from resources.lib import history
         try:
             history.played(key, {k: v for k, v in f.items() if not k.startswith('_')})
         except Exception as exc:
             xbmc.log('[KODIPERSONAL] History: not shown yet ({}).'.format(type(exc).__name__), xbmc.LOGINFO)
+    return done
 
 
 def _finished(data, key, season, episode):
     data['items'].pop(key, None)
+    data['follow'].pop(key, None)
     data['hidden'][key] = now = time.time()
-    if key.startswith('show:'):
-        data['done'][key] = [now, season or 0, episode or 0]
+    data['done'][key] = [now, season or 0, episode or 0]
+    if key.startswith('show:') and season is not None and episode:
+        from resources.lib import season as seasons
+        try:
+            f, sure = seasons.after(key[5:], int(season), int(episode))
+        except Exception as exc:
+            xbmc.log('[KODIPERSONAL] Season: nothing after this one ({}).'.format(exc), xbmc.LOGINFO)
+            f, sure = None, True
+        if f:
+            data['follow'][key] = f
+        elif not sure:
+            threading.Thread(target=_ask_after, args=(key, int(season), int(episode)),
+                             name='kodipersonal-after', daemon=True).start()
+
+
+def _ask_after(key, season, episode):
+    """The season was not on disk, or that was its last one."""
+    from resources.lib import season as seasons
+    try:
+        f = seasons.after(key[5:], season, episode, ask=True)[0]
+        if not f:
+            return
+        with LOCK:
+            data = load()
+            if data['done'].get(key, [0, 0, 0])[1:] != [season, episode]:
+                return                          # something else was watched meanwhile
+            data['follow'][key] = f
+            save(data)
+        redraw()
+    except Exception as exc:
+        xbmc.log('[KODIPERSONAL] Season: nothing after this one ({}).'.format(exc), xbmc.LOGINFO)
 
 
 def finish(key, season, episode, log):
@@ -127,6 +175,7 @@ def hide(key):
         data = load()
         data['items'].pop(key, None)
         data['done'].pop(key, None)
+        data['follow'].pop(key, None)
         data['hidden'][key] = time.time()
         save(data)
 
@@ -244,8 +293,28 @@ def _out(f):
         return None
 
 
+def _numbers(f):
+    return [f.get('season') or 0, f.get('episode') or 0]
+
+
+def _with_follow(nexts, watched, data):
+    """Trakt's next episodes, with ours where it has not moved on yet."""
+    out, ours = [], dict(data.get('follow') or {})
+    for f in nexts:
+        key = ratings.title_key(f)
+        mine = ours.pop(key, None)
+        out.append(mine if mine and _numbers(mine) > _numbers(f) else f)
+    for key, f in ours.items():
+        done = data['done'].get(key)
+        # Seen further somewhere else since, and nothing is left there.
+        if done and not ((watched or {}).get(key) or 0) > done[0] + GRACE:
+            out.append(f)
+    return out
+
+
 def _add_next(row, nexts, watched, data, now):
     """The next episodes, one card per show, among what is in ROW already."""
+    nexts = _with_follow(nexts, watched, data)
     for i, f in enumerate(nexts):
         key = ratings.title_key(f)
         if not key:
@@ -253,7 +322,7 @@ def _add_next(row, nexts, watched, data, now):
         seen, there = (watched or {}).get(key) or 0, row.get(key)
         done, hidden = data['done'].get(key), data['hidden'].get(key)
         if done:
-            if [f.get('season') or 0, f.get('episode') or 0] == done[1:]:
+            if _numbers(f) == done[1:]:
                 continue                    # just watched: Trakt has not moved on yet
             seen = max(seen, done[0])
         elif hidden and seen <= hidden:
@@ -278,12 +347,18 @@ def merge(files, trakt, data=None, now=None, nexts=(), watched=None):
         if not key:
             continue
         when = ((trakt or {}).get(key) or {}).get('t') or 0
-        if key in data['hidden'] and when <= data['hidden'][key]:
+        done = data['done'].get(key)
+        late = GRACE if done and (f.get('type') == 'movie' or _numbers(f) == done[1:]) else 0
+        if key in data['hidden'] and when <= data['hidden'][key] + late:
             continue
         if key not in row:                  # one card per show, the latest episode
             row[key] = (when or -i, f)
     for key, item in data['items'].items():
         if trakt is not None and item.get('seen') and key not in trakt and now - item['t'] > ELSEWHERE:
+            continue
+        if item.get('total') and item.get('position', 0) >= TRAKT_DONE * item['total'] and \
+                ((watched or {}).get(key) or 0) >= item['t'] - GRACE:
+            row.pop(key, None)              # left near the end, and Trakt calls it watched
             continue
         there = row.get(key)
         if there and there[0] > item['t'] + 120:
@@ -291,6 +366,8 @@ def merge(files, trakt, data=None, now=None, nexts=(), watched=None):
         f = dict(there[1] if there and _same_episode(there[1], item['f']) else item['f'])
         f['resume'] = {'position': item['position'], 'total': item['total']}
         row[key] = (item['t'], f)
+    row = {key: (when, dict(f, playcount=0) if f.get('playcount') else f)   # being watched, so no tick
+           for key, (when, f) in row.items()}
     _add_next(row, nexts, watched, data, now)
     out = []
     for _when, f in sorted(row.values(), key=lambda pair: -pair[0]):
@@ -365,9 +442,9 @@ def redraw(log=None):
 
 def _known(key, season=None, episode=None):
     """The same title in any row we have on disk: it has the texts and pictures."""
-    from resources.lib import rows
+    from resources.lib import rows, season as seasons
     spare = None
-    for row_id in rows.sources():
+    for row_id in [seasons.ROW] + list(rows.sources()):
         for f in (rows.load(row_id) or {}).get('files', []):
             if ratings.title_key(f) != key:
                 continue
@@ -435,6 +512,9 @@ class Watcher(object):
         self.log = log
         self.player = xbmc.Player()
         self.now = None         # (file, key, row item)
+        self.credits = 0        # where they start, when somebody knows
+        self.over = False       # noted as watched, while it still plays
+        self.before = None      # (key, row item, position, total) of the one before
         self.position = self.total = 0
         self.noted = 0
         self.tried = ''
@@ -475,16 +555,41 @@ class Watcher(object):
             if xbmcgui.Window(10000).getProperty('kodipersonal.trailer'):
                 return
             self.now = self._describe(path)
-            self.noted = 0
+            self.noted, self.credits, self.over = 0, 0, False
             if self.now is None:
                 return
+            self._began()
         self.position, self.total = position, total
-        if position >= FIRST_NOTE and not 0 <= time.time() - self.noted < EVERY:
+        self.credits = self._credits() or self.credits
+        if self.over and not over(position, total, self.credits):
+            self.over = False                   # wound back
+        if position >= FIRST_NOTE and not self.over and not 0 <= time.time() - self.noted < EVERY:
             first = not self.noted
             self.noted = time.time()
-            note(self.now[1], self.now[2], int(position), int(total))
-            if first:
+            self.over = note(self.now[1], self.now[2], int(position), int(total), self.credits)
+            if first or self.over:
                 self.rewind = redraw(self.log) or self.rewind
+
+    @staticmethod
+    def _credits():
+        try:
+            return float(xbmcgui.Window(10000).getProperty('kodipersonal.credits') or 0)
+        except ValueError:
+            return 0
+
+    def _began(self):
+        """An episode began: its season is wanted for the player's row, and the
+        one before it was over, whatever was left of it."""
+        key, f = self.now[1:]
+        before, self.before = self.before, None
+        if not key.startswith('show:'):
+            return
+        if before and before[0] == key and _numbers(f) > _numbers(before[1]) and \
+                before[2] >= TRAKT_DONE * before[3] and not over(before[2], before[3]):
+            note(key, before[1], int(before[3]), int(before[3]))
+            self.rewind = redraw(self.log) or self.rewind
+        from resources.lib import season
+        season.begin(key[5:], int(f['season']), int(f['episode']), self.log)
 
     def _to_the_start(self):
         """Back on Home after watching: what you just left is the first card, so
@@ -500,11 +605,13 @@ class Watcher(object):
 
     def _stopped(self):
         (_path, key, f), self.now = self.now, None
-        if self.position < FIRST_NOTE:          # hardly begun, or wound back: what was noted stands
+        if self.position < FIRST_NOTE or self.over:     # hardly begun, or wound back: what was noted stands
+            self.before = None
             return
-        note(key, f, int(self.position), int(self.total))
+        self.before = (key, f, self.position, self.total)
+        done = note(key, f, int(self.position), int(self.total), self.credits)
         self.rewind = redraw(self.log) or self.rewind
-        if not f.get('_same'):                  # a card made from the player's texts: get the real one
+        if not done and not f.get('_same'):                  # a card made from the player's texts: get the real one
             threading.Thread(target=self._complete, args=(key, f), name='kodipersonal-watching',
                              daemon=True).start()
 

@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.69'
+SERVICE_VERSION = '1.0.70'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -3413,6 +3413,145 @@ def get_segments(ids, season, episode):  # KODIPERSONAL credits
          "            pass\n"
          "    from tmdbhelper.lib.items.router import Router\n"),
     )),
+    # Its store breaks now and then and it only says "error": it tells us, and
+    # resources/lib/mend.py puts it right (owner, 2027-01-02).
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'files', 'dbdata.py'),
+         "    def database_initialized(self):\n"
+         "        return self.get_window_property(self.database_init_property)\n",
+         "    def database_initialized(self):  # KODIPERSONAL mend\n"
+         "        return _kp_there(self._db_file) and self.get_window_property(self.database_init_property)\n"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'files', 'dbdata.py'),
+         "DATABASE_NAME = 'database_07'\n"
+         "\n"
+         "\n"
+         "class DatabaseCore:\n",
+         "DATABASE_NAME = 'database_07'\n"
+         "\n"
+         "\n"
+         "def _kp_there(path):  # KODIPERSONAL mend: a file that was removed is made again\n"
+         "    import os\n"
+         "    try:\n"
+         "        return os.path.getsize(path) > 0\n"
+         "    except OSError:\n"
+         "        return False\n"
+         "\n"
+         "\n"
+         "def _kp_tell(path, error):  # KODIPERSONAL mend: a broken one is told, not only logged\n"
+         "    text = str(error).lower()\n"
+         "    if not any(word in text for word in ('malformed', 'not a database', 'no such table', 'no such column', 'disk i/o')):\n"
+         "        return\n"
+         "    try:\n"
+         "        from xbmc import executebuiltin\n"
+         "        from xbmcgui import Window\n"
+         "        home, said = Window(10000), '%s|%s' % (path, error)\n"
+         "        if home.getProperty('kodipersonal.helper_damage') != said:\n"
+         "            home.setProperty('kodipersonal.helper_damage', said)\n"
+         "            executebuiltin('NotifyAll(service.kodipersonal.setup,helper_damage)')\n"
+         "    except Exception:\n"
+         "        pass\n"
+         "\n"
+         "\n"
+         "class DatabaseCore:  # KODIPERSONAL mend\n"),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'files', 'dbdata.py'),
+         "        except sqlite3.OperationalError as operational_exception:\n"
+         "            self.kodi_log(",
+         "        except sqlite3.OperationalError as operational_exception:\n"
+         "            _kp_tell(self._db_file, operational_exception)\n"
+         "            self.kodi_log("),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'files', 'dbdata.py'),
+         "        except Exception as other_exception:\n"
+         "            self.kodi_log(",
+         "        except Exception as other_exception:\n"
+         "            _kp_tell(self._db_file, other_exception)\n"
+         "            self.kodi_log("),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'files', 'dbdata.py'),
+         "        except Exception as database_exception:\n"
+         "            self.kodi_log(",
+         "        except Exception as database_exception:\n"
+         "            _kp_tell(self._db_file, database_exception)\n"
+         "            self.kodi_log("),
+        (os.path.join('resources', 'tmdbhelper', 'lib', 'files', 'dbdata.py'),
+         "        except Exception as error:\n"
+         "            self.kodi_log(f'CACHE: Exception while initializing _database: {error}\\n{self._sc_name}', 1)\n",
+         "        except Exception as error:\n"
+         "            _kp_tell(self._db_file, error)\n"
+         "            self.kodi_log(f'CACHE: Exception while initializing _database: {error}\\n{self._sc_name}', 1)\n"),
+    )),
+    ('script.module.jurialmunkey', (
+        (os.path.join('resources', 'modules', 'jurialmunkey', 'logger.py'),
+         "        if notification:\n"
+         "            from xbmcgui import Dialog\n"
+         "            Dialog().notification(self._notification_head, self._notification_text)\n",
+         "        if notification:  # KODIPERSONAL mend\n"
+         "            from xbmcgui import Dialog, Window\n"
+         "            home = Window(10000)\n"
+         "            if home.getProperty('kodipersonal.mending') == '1':\n"
+         "                import traceback\n"
+         "                home.setProperty('kodipersonal.helper_error', '%s|%s %s in %s' % (\n"
+         "                    self._notification_head, type(exception_object).__name__, exception_object,\n"
+         "                    ' < '.join('%s %s' % (f.name, f.lineno) for f in reversed(\n"
+         "                        traceback.extract_tb(exception_object.__traceback__)[-4:]))))\n"
+         "                xbmc.executebuiltin('NotifyAll(service.kodipersonal.setup,helper_error)')\n"
+         "            else:\n"
+         "                Dialog().notification(self._notification_head, self._notification_text)\n"),
+    )),
+    # What is being started, for the start screen's picture: what was pressed on
+    # a phone is not what is selected on the TV (owner, 2027-01-02).
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'plugin.py'),
+         "            home.clearProperty('kodipersonal.cancelled')\n"
+         "            if home.getProperty('kodipersonal.cover_ready')",
+         "            home.clearProperty('kodipersonal.cancelled')\n"
+         "            home.setProperty('kodipersonal.starting_what', '%s|%s' % (time.time(), sys.argv[2]))\n"
+         "            if home.getProperty('kodipersonal.cover_ready')"),
+    )),
+    ('plugin.video.jacktook', (
+        # The number it gives for an episode is the show's; TMDb Helper takes it
+        # for the episode's own and looked up another title.
+        (os.path.join('lib', 'utils', 'general', 'utils.py'),
+         '    set_media_infoTag(list_item, data=data, mode=mode, detailed=True)\n'
+         '\n'
+         '    return list_item\n',
+         '    set_media_infoTag(list_item, data=data, mode=mode, detailed=True)\n'
+         '    if mode == "episode" and ids.get("tmdb_id"):  # KODIPERSONAL show number\n'
+         '        list_item.getVideoInfoTag().setUniqueID(str(ids.get("tmdb_id")), "tvshow.tmdb")\n'
+         '\n'
+         '    return list_item\n'),
+        # Trakt calls everything past 80 percent watched. Ten minutes before the
+        # end it is not, and the episode stood in Continue Watching with a tick;
+        # once the credits roll it is, also in a file with long ones.
+        (os.path.join('lib', 'player.py'),
+         '            try:\n'
+         '                TraktAPI().scrobble.trakt_stop_scrobble(self.data)\n',
+         '            try:\n'
+         '                if self._kp_halfway():\n'
+         '                    TraktAPI().scrobble.trakt_pause_scrobble(self.data)\n'
+         '                else:\n'
+         '                    TraktAPI().scrobble.trakt_stop_scrobble(self.data)\n'),
+        (os.path.join('lib', 'player.py'),
+         '    def handle_playback_stop(self):\n'
+         '        kodilog("[PLAYER] handle_playback_stop: entered")\n',
+         '    def _kp_halfway(self):  # KODIPERSONAL watched or not\n'
+         '        try:\n'
+         '            percent, start = float(self.data.get("progress") or 0), self._kp_ending()[0]\n'
+         '            if start and float(self.current_time or 0) >= start - 5:\n'
+         '                self.data["progress"] = max(percent, 95.0)\n'
+         '                return False\n'
+         '            return 80 <= percent < 90\n'
+         '        except Exception:\n'
+         '            return False\n'
+         '\n'
+         '    def handle_playback_stop(self):  # KODIPERSONAL watched or not\n'
+         '        kodilog("[PLAYER] handle_playback_stop: entered")\n'),
+        (os.path.join('lib', 'player.py'),
+         '        if not playback_id or not completed:\n'
+         '            return\n'
+         '        self._trakt_playback_delete_attempted = True\n',
+         '        if not playback_id or not completed or self._kp_halfway():\n'
+         '            return\n'
+         '        self._trakt_playback_delete_attempted = True\n'),
+    )),
     ('plugin.video.themoviedb.helper', (
         # Episodes not aired yet: dimmed white, not red italic (owner, 2026-12-01).
         (os.path.join('resources', 'tmdbhelper', 'lib', 'items', 'listitem.py'),
@@ -4119,6 +4258,8 @@ class ServiceMonitor(xbmc.Monitor):
                 from resources.lib import keys
                 request = keys.handle(name[4:], ADDON_ID, log)
                 if isinstance(request, str):
+                    from resources.lib import speed
+                    speed.asked(request)
                     self.requests.add(request)
                     self.pressed = True
             except Exception as exc:
@@ -4133,6 +4274,9 @@ class ServiceMonitor(xbmc.Monitor):
                 pass
             return
         if name:
+            if name.startswith('player_'):
+                from resources.lib import speed
+                speed.asked(name)
             self.requests.add(name)
             self.pressed = True
 
@@ -4481,22 +4625,44 @@ def main():
         time.time() - SERVICE_STARTED_AT))
     home_ready_logged = False
     release_player = xbmc.Player()
-    from resources.lib import tickers
+    from resources.lib import season, speed, tickers
     from resources.lib.options import Options
     watchers = tickers.build(ADDON, log, _jsonrpc)
     from resources.lib.surprise import Surprise
     surprise = Surprise(log, _jsonrpc)
     options = Options(log, _jsonrpc, os.path.join(CONFIG_DIR, 'options.json'))
+    from resources.lib.mend import Mender
+    mender = Mender(log)
+    xbmcgui.Window(10000).setProperty('kodipersonal.mending', '1')
     try:
+        from resources.lib import ui        # noqa: F401  read now, not at the first press
         from resources.lib.player_menu import PlayerMenu
         player_menu = PlayerMenu(log)
     except Exception as exc:
         player_menu = None
         log('Playback menu: could not start ({}).'.format(exc), xbmc.LOGERROR)
     release_home = xbmcgui.Window(10000)
+
+    def player_requests():
+        """The menus over a film, before anything else and between the steps of
+        the loop: a press never waits for them (owner, 2027-01-02)."""
+        if player_menu is None:
+            return
+        for name, open_it in (('player_menu', player_menu.open), ('player_info', player_menu.info),
+                              ('player_subtitles', lambda: player_menu.tracks('subtitle')),
+                              ('player_audio', lambda: player_menu.tracks('audio')),
+                              ('player_season', lambda: season.pick(log))):
+            if monitor.take(name):
+                try:
+                    speed.Menu(name)
+                    open_it()
+                except Exception as exc:
+                    log('Playback menu: failed: {}'.format(exc), xbmc.LOGERROR)
+
     while not monitor.abortRequested():
         if monitor.idle(1):
             break
+        player_requests()
         try:
             save_kodi_settings()
             update_playing_release(release_player, release_home)
@@ -4531,7 +4697,7 @@ def main():
                 autoplay.tick()
             except Exception as exc:
                 log('Autoplay: tick failed: {}'.format(exc), xbmc.LOGERROR)
-        tickers.tick_all(watchers, log)
+        tickers.tick_all(watchers, log, player_requests)
         if monitor.take('watching_remove'):
             try:
                 from resources.lib import watching
@@ -4575,21 +4741,18 @@ def main():
                 sendlog.run(log)
             except Exception as exc:
                 log('Send log: failed: {}'.format(exc), xbmc.LOGERROR)
+        for request, mend_it in (('helper_damage', mender.damage), ('helper_error', mender.error)):
+            if monitor.take(request):
+                mend_it()
         for request in [r for r in list(monitor.requests) if r.startswith('options.')]:
             monitor.take(request)
             try:
                 options.open(request[len('options.'):])
             except Exception as exc:
                 log('Options: {} failed: {}'.format(request, exc), xbmc.LOGERROR)
+        player_requests()
         if player_menu is not None:
             try:
-                if monitor.take('player_menu'):
-                    player_menu.open()
-                if monitor.take('player_info'):
-                    player_menu.info()
-                for kind in ('subtitle', 'audio'):
-                    if monitor.take('player_subtitles' if kind == 'subtitle' else 'player_audio'):
-                        player_menu.tracks(kind)
                 player_menu.tick()
             except Exception as exc:
                 log('Playback menu: failed: {}'.format(exc), xbmc.LOGERROR)
@@ -4626,6 +4789,7 @@ def main():
         hints.stop()
     if xbox_check is not None:
         xbox_check.stop()
+    xbmcgui.Window(10000).clearProperty('kodipersonal.mending')
     log('Service stopping.')
 
 

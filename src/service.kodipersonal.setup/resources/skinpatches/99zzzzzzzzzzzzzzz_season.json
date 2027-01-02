@@ -1,0 +1,33 @@
+{
+ "_comment": "The episodes under the player's controls: the build's own list (resources/lib/season.py), open at the one that plays (owner, 2027-01-02).",
+ "edits": [
+  {
+   "name": "episodes under the player, ours first",
+   "file": "1080i/Includes_Paths.xml",
+   "marker": "KODIPERSONAL season v1",
+   "find": "    <variable name=\"Path_OSD_Episodes\">\n",
+   "replace": "    <variable name=\"Path_OSD_Episodes\">\n        <!-- KODIPERSONAL season v1 --><value condition=\"VideoPlayer.Content(episodes) + !String.IsEmpty(Window(Home).Property(KP.Season.Show))\">plugin://service.kodipersonal.setup/?row=saved&amp;id=player-episodes&amp;v=$INFO[Window(Home).Property(KP.Row.player-episodes)]</value>\n"
+  },
+  {
+   "name": "episodes under the player, at the one that plays",
+   "file": "1080i/Timers.xml",
+   "marker": "KODIPERSONAL season v2",
+   "find": "<timers>\n",
+   "replace": "<timers>\n    <timer><!-- KODIPERSONAL season v2 -->\n        <name>kp_season</name>\n        <description>The row of episodes opens at the one that plays.</description>\n        <start>Window.IsVisible(1140) + VideoPlayer.Content(episodes) + !String.IsEmpty(Window(Home).Property(KP.Season.At)) + Integer.IsGreater(Container(7000).NumItems,0)</start>\n        <stop>!Window.IsVisible(1140)</stop>\n        <onstart>SetFocus(7000,$INFO[Window(Home).Property(KP.Season.At)],absolute)</onstart>\n    </timer>\n"
+  },
+  {
+   "name": "episodes under the player, A",
+   "file": "1080i/Custom_1140_OSD_Playlist.xml",
+   "marker": "KODIPERSONAL season v3",
+   "find": "                    <onup>Close</onup>\n",
+   "replace": "                    <!-- KODIPERSONAL season v3 --><onclick condition=\"!VideoPlayer.Content(livetv) + !String.IsEmpty(Window(Home).Property(KP.Season.Show)) + !String.IsEmpty(ListItem.Episode)\">SetProperty(KP.Season.Pick,$INFO[ListItem.Season].$INFO[ListItem.Episode],home)</onclick>\n                    <onclick condition=\"!VideoPlayer.Content(livetv) + !String.IsEmpty(Window(Home).Property(KP.Season.Show)) + !String.IsEmpty(ListItem.Episode)\">NotifyAll(service.kodipersonal.setup,player_season)</onclick>\n                    <onup>Close</onup>\n"
+  },
+  {
+   "name": "no Press down with nothing below",
+   "file": "1080i/DialogSeekBar.xml",
+   "marker": "KODIPERSONAL season v4",
+   "find": "<!-- KODIPERSONAL hint v3 --><param name=\"textcolor\">main_fg_90</param><param name=\"centerbottom\">34</param><param name=\"visible\">",
+   "replace": "<!-- KODIPERSONAL hint v3 --><!-- KODIPERSONAL season v4 --><param name=\"textcolor\">main_fg_90</param><param name=\"centerbottom\">34</param><param name=\"visible\">[!Window.IsVisible(1140) | VideoPlayer.Content(livetv)] + "
+  }
+ ]
+}

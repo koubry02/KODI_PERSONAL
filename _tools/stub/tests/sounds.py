@@ -39,6 +39,8 @@ def rpc(text):
 xbmc.executeJSONRPC = rpc
 xbmc.executebuiltin = lambda *a: None
 xbmc.getCondVisibility = lambda c: media[0]
+from resources.lib import kstate  # noqa: E402
+kstate.has_media = lambda: media[0]
 from resources.lib import sounds
 
 

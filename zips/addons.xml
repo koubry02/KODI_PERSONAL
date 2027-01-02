@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.69" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.70" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -108,7 +108,14 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.69
+    <news>v1.0.70
+- The menus over a film open and close faster
+- Down in the player shows the episodes, at the one you are watching
+- A finished episode makes room for the next one at once
+- The start screen shows what you started, also from the phone
+- A film in HDR waits for the TV, so its beginning is not missed
+- When a series does not load because its data got damaged, Lune repairs it
+v1.0.69
 - Who's that: the phone shows who is in what plays, and what you have seen them in.
 - A film or series shared with the phone, or a pasted link, opens at once.
 v1.0.68

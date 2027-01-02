@@ -78,7 +78,7 @@ w.save(data)
 check('never reached Trakt: kept', '3' in names(w.merge([movie(1)], gone)), True)
 with open(w._file(), 'w') as fh:
     fh.write('{"items": ')
-check('a broken file is an empty one', w.load(), {'items': {}, 'hidden': {}, 'done': {}})
+check('a broken file is an empty one', w.load(), {'items': {}, 'hidden': {}, 'done': {}, 'follow': {}})
 
 
 # the next episodes in the same row (owner, 2026-12-28)
@@ -127,4 +127,62 @@ r._trakt_answers = lambda: True
 check('Trakt row failed once: keep what we have', w.fetch_next(lambda path: None, {})[0], None)
 check('twice, while Trakt answers: nothing is left', w.fetch_next(lambda path: None, {'next_odd': True})[0], [])
 w.linked, w.watched_shows = real
+
+# the episode after this one comes at once, Trakt or not (owner, 2027-01-02)
+from resources.lib import season as sn  # noqa: E402
+SHELF = tempfile.mkdtemp()
+r.folder = lambda: SHELF
+w._known = lambda *a: None
+os.remove(w._file())
+
+
+def shelf(show, season, files):
+    r.save(sn.ROW, {'time': int(time.time()), 'show': str(show), 'season': season, 'files': files})
+
+
+shelf(8, 1, [nxt(8, 1, n, -30 + 7 * n) for n in range(1, 7)])      # 5 was out 5 days ago, 6 comes in 12
+old = [nxt(8, 1, 2, -16)]                                          # what Trakt still says
+w.note('show:8', nxt(8, 1, 2), 2390, 2400)
+check('finished: the next one stands there at once', names(w.merge([], {}, nexts=old, watched={'show:8': NOW - 999})), ['8:3'])
+check('also when Trakt knows nothing yet', names(w.merge([], {}, nexts=[], watched={})), ['8:3'])
+check('Trakt is further: its own', names(w.merge([], {}, nexts=[nxt(8, 1, 4, -2)], watched={})), ['8:4'])
+check('all seen on another device: gone', names(w.merge([], {}, nexts=[], watched={'show:8': time.time() + 5000})), [])
+check('Trakt still has where you were, a little later: stays out',
+      names(w.merge([episode(8, 1, 2)], {'show:8': {'t': time.time() + 20, 'ids': [1]}}, nexts=[], watched={})), ['8:3'])
+w.note('show:8', nxt(8, 1, 3), 300, 2400)
+check('in the middle of the next: where you are', [(f['episode'], f['resume']['position']) for f in w.merge([], {}, nexts=old)], [(3, 300)])
+check('and without a tick', w.merge([dict(episode(8, 1, 3), playcount=1)], {})[0].get('playcount'), 0)
+w.note('show:8', nxt(8, 1, 3), 2050, 2400)
+check('85 percent: not over', names(w.merge([], {}, nexts=[], watched={})), ['8:3'])
+check('unless Trakt calls it watched', names(w.merge([], {}, nexts=[nxt(8, 1, 4, -2)], watched={'show:8': time.time()})), ['8:4'])
+check('the credits roll at 85 percent: over', w.note('show:8', nxt(8, 1, 3), 2050, 2400, 2040), True)
+check('so the next one', names(w.merge([], {}, nexts=[], watched={})), ['8:4'])
+w.note('show:8', nxt(8, 1, 5), 2400, 2400)
+check('the next is not out yet: nothing', names(w.merge([], {}, nexts=[], watched={})), [])
+sn.fetch = lambda show, season: [nxt(8, 2, 1, -3)] if season == 2 else None
+shelf(8, 1, [nxt(8, 1, 1, -30), nxt(8, 1, 2, -20)])
+w.redraw = lambda *a: None
+w.note('show:8', nxt(8, 1, 2), 2400, 2400)
+for _ in range(50):
+    if w.load()['follow']:
+        break
+    time.sleep(.05)
+check('the last one of its season: the next season', names(w.merge([], {}, nexts=[], watched={}))[0].split(':')[1] + str(w.load()['follow']['show:8']['season']), '12')
+w.hide('show:8')
+check('removed by hand: nothing follows', (names(w.merge([], {}, nexts=[], watched={})), w.load()['follow']), ([], {}))
+w.note('movie:4', movie(4), 5900, 6000)
+check('a film to the end: gone, also when Trakt is a little later',
+      names(w.merge([movie(4)], {'movie:4': {'t': time.time() + 30, 'ids': [4]}})), [])
+
+# the row under the player's controls
+asked = []
+sn.fetch = lambda show, season: asked.append((show, season)) or [dict(nxt(int(show), season, n, -9 * n), title='T%d' % n) for n in (1, 2, 3)]
+sn.xbmc.Monitor = lambda: type('M', (), {'waitForAbort': lambda self, s=0: False})()
+home = sn.xbmcgui.Window(10000)
+sn.begin('12', 1, 2, lambda *a: None).join()
+check('asked once, drawn, standing at the one that plays',
+      (asked, home.getProperty('KP.Season.At'), home.getProperty('KP.Season.Show'), len(r.prepared(sn.ROW)['records'])), ([('12', 1)], '1', '12.1', 3))
+check('the next episode: no question', (sn.begin('12', 1, 3, lambda *a: None), home.getProperty('KP.Season.At')), (None, '2'))
+sn.clear()
+check('another show: not these', (home.getProperty('KP.Season.Show'), r.prepared(sn.ROW)), ('', None))
 print('all fine')

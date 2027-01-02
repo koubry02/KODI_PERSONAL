@@ -237,13 +237,17 @@ def watch(what, log):
     home = xbmcgui.Window(10000)
     if home.getProperty('kodipersonal.trailer'):
         home.setProperty('kodipersonal.trailer', 'stop')
+    elif kstate.has_video():
+        from resources.lib import starting
+        starting.swap(url, '', log)
     elif kstate.has_media():
         xbmc.Player().stop()
+    covered = home.getProperty('kodipersonal.starting_by') == 'next' and home.getProperty('kodipersonal.cover_up') == '1'
     for _ in range(60):
         if not kstate.has_media() and not home.getProperty('kodipersonal.trailer'):
             break
         xbmc.sleep(100)
-    if kstate.dialog_open():
+    if kstate.dialog_open() and not covered:
         xbmc.executebuiltin('Dialog.Close(all,true)')
         xbmc.sleep(200)
     log('Phone: play {}.'.format(url.partition('&')[2]))

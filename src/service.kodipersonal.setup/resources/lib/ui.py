@@ -17,7 +17,7 @@
 import xbmcaddon
 import xbmcgui
 
-from resources.lib import kstate
+from resources.lib import kstate, speed
 
 ADDON_PATH = xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 
@@ -99,7 +99,8 @@ def _flash(window, action_id):
 
 def _close_after_glow(window):
     import xbmc
-    xbmc.sleep(PRESS_MS)
+    if not getattr(window, 'over_film', False):     # over a film the menu is gone at once
+        xbmc.sleep(PRESS_MS)
     window.close()
 
 
@@ -124,25 +125,37 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
     def __init__(self, *args, **kwargs):
         self.spec = kwargs.pop('spec')
         self.choice, self.presses = -1, 0
+        self.over_film, self.side, self.filled = bool(self.spec.get('over_film')), False, False
         super().__init__(*args)
 
     def onInit(self):
         spec = self.spec
-        # Every call on the window waits for Kodi's next picture (24 of them a
-        # second over a film), so only what is there is set, and the rows are
-        # built off screen and handed over in one go.
-        for key in ('title', 'subtitle', 'glow', 'layout'):
-            if spec.get(key):
-                self.setProperty(key, spec[key])
-        _hints(self, spec.get('hints') or [('a', 'Select'), ('b', 'Back')])
-        cid = 200 if spec.get('layout') == 'side' else 100
-        if cid == 200:              # the sheet is as high as its rows need
-            high = min(1016, 294 + 90 * len(spec['rows']))
-            for part in (211, 212):
-                self.getControl(part).setHeight(high)
-            self.getControl(213).setPosition(0, high - 1016)
-        self.list = self.getControl(cid)
+        # Every call on an open window waits for Kodi's next free moment, and
+        # over a film those are rare. The side sheet gets by with three: its title
+        # and its hints travel with the first row (kp_side.xml).
+        self.side = spec.get('layout') == 'side'
+        if self.side:
+            HINTS.clear()
+            HINTS.update(self._hints()[:4])
+        else:
+            for key in ('title', 'subtitle', 'glow'):
+                if spec.get(key):
+                    self.setProperty(key, spec[key])
+            _hints(self, self._hints())
+        self.list = self.getControl(200 if self.side else 100)
         self.fill(spec.get('preselect', 0))
+        if self.over_film:
+            speed.Menu.shown()
+
+    def _hints(self):
+        return self.spec.get('hints') or [('a', 'Select'), ('b', 'Back')]
+
+    def _sheet(self):
+        """What the first row of the side sheet carries for the sheet itself."""
+        out = {'sheet.title': self.spec.get('title') or '', 'sheet.subtitle': self.spec.get('subtitle') or ''}
+        for i, (key, label) in enumerate(self._hints()[:4], 1):
+            out['hint{}.key'.format(i)], out['hint{}.label'.format(i)] = key, label
+        return out
 
     @staticmethod
     def _show(item, row):
@@ -160,11 +173,15 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
             for item in items:
                 if not item.getProperty('icon'):
                     item.setProperty('icon', icon('blank'))
-        self.list.reset()
+        if self.side and items:
+            items[0].setProperties(self._sheet())
+        if self.filled:
+            self.list.reset()
         self.list.addItems(items)
         if spot:
             self.list.selectItem(max(0, min(spot, len(rows) - 1)))
-        self.setFocus(self.list)
+        self.setFocus(self.list)            # an empty list cannot have it, so not before
+        self.filled = True
 
     def onClick(self, control_id):
         if control_id not in (100, 200):
@@ -187,7 +204,8 @@ class _ListWindow(xbmcgui.WindowXMLDialog):
 
     def onAction(self, action):
         self.presses += 1
-        _flash(self, action.getId())
+        if not self.side:
+            _flash(self, action.getId())
         if action.getId() in ACTION_BACK:
             self.choice = -1
             _close_after_glow(self)
@@ -205,9 +223,9 @@ def select(title, rows, subtitle='', preselect=0, layout='page', hints=None, glo
     switch), 'status' ('ready'|'todo'|'attention'), 'detail', 'icon'}]. Returns the index
     picked, or -1. STAY(index): does it with the menu open and returns the rows as
     they are now, or None to close with this index."""
-    window = _ListWindow('kp_list.xml', ADDON_PATH, 'Default', '1080i', spec={
+    window = _ListWindow('kp_side.xml' if layout == 'side' else 'kp_list.xml', ADDON_PATH, 'Default', '1080i', spec={
         'title': title, 'subtitle': subtitle, 'rows': rows, 'preselect': preselect,
-        'layout': layout, 'hints': hints, 'glow': glow, 'stay': stay})
+        'layout': layout, 'hints': hints, 'glow': glow, 'stay': stay, 'over_film': away})
     run_modal(window, away)
     choice = window.choice
     del window

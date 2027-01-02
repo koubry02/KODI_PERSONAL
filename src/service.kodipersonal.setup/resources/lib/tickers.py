@@ -21,7 +21,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import filefacts, kstate, marks, updates, watching
+from resources.lib import filefacts, kstate, marks, speed, starting, updates, watching
 from resources.lib.note import note
 
 
@@ -641,6 +641,7 @@ class Credits(object):
     def __init__(self, addon, log, jsonrpc):
         self.log = log
         self.player, self.file, self.done = xbmc.Player(), None, True
+        self.left = 0
         self.home = xbmcgui.Window(10000)
 
     @staticmethod
@@ -669,6 +670,11 @@ class Credits(object):
         if not kstate.has_video():
             if self.file is not None:
                 self.file, self.done = None, True
+                self.left = time.time()
+            # Not at once: the player and Continue Watching still ask whether
+            # the credits had begun (watching.py, _kp_halfway).
+            if self.left and time.time() - self.left > 10:
+                self.left = 0
                 for key in ('credits', 'credits_found'):
                     self.home.clearProperty('kodipersonal.' + key)
             return
@@ -903,7 +909,8 @@ class PlayStartCover(object):
         self.home = xbmcgui.Window(10000)
         self.win, self.own_dialog, self.video_since, self.quiet_since = None, None, None, None
         self.shown_since = None
-        self.art, self.looked = ('', '', ''), 0
+        self.art, self.key, self.looked = ('', '', ''), '', 0
+        self.hold, self.held = None, False
         self.spot = None
         self.old, self.first_stamp, self.mini, self.mini_since = '', 0, '', None
         self.old_played = ''
@@ -926,14 +933,30 @@ class PlayStartCover(object):
         if name:
             self.art = (name, first('Art(fanart)', 'Art(tvshow.fanart)', 'Art(landscape)'),
                         first('Art(clearlogo)', 'Art(tvshow.clearlogo)'))
+            self.key = starting.key_of(first('FileNameAndPath'), first('DBTYPE'), first(
+                'UniqueID(tvshow.tmdb)', 'Property(tvshow.tmdb_id)', 'Property(tmdb_id)', 'UniqueID(tmdb)'))
 
     def _dress(self):
+        """The picture and the name of what is being started. A phone, or a match
+        made on phones, starts something else than what is selected here."""
+        what = starting.wanted(self.home)
+        if what and self.key and what != self.key:
+            for part in ('fanart', 'logo', 'name'):
+                self.home.clearProperty('kodipersonal.starting_' + part)
+            starting.look_up(self.home, what, self.log)
+            return
+        if what and what == self.key:
+            self.home.setProperty('kodipersonal.starting_fanart', self.art[1])
+            self.home.setProperty('kodipersonal.starting_logo', self.art[2])
+            self.home.setProperty('kodipersonal.starting_name', self.art[0])
+            return
         def plain(text):
             return re.sub(r'[^a-z0-9]+', '', str(text).lower())
         name, fanart, logo = self.art
         wanted, name = plain(self.home.getProperty('kodipersonal.starting_title')), plain(name)
         if wanted and not (name and (name in wanted or wanted in name)):
             fanart = logo = ''              # something else than what was selected
+        self.home.clearProperty('kodipersonal.starting_name')
         self.home.setProperty('kodipersonal.starting_fanart', fanart)
         self.home.setProperty('kodipersonal.starting_logo', logo)
 
@@ -1022,6 +1045,8 @@ class PlayStartCover(object):
             self.video_since = self.video_since or now
             running = self._running()
             if running and kstate.fullscreen_video():
+                if self._settling(now):
+                    return
                 self._end()
                 self.home.clearProperty('kodipersonal.switching')
             elif running:
@@ -1053,7 +1078,34 @@ class PlayStartCover(object):
             self.log('Play cover: nothing started in time; closed.')
             self._end()
 
+    HDR_SETTLE = 2.5        # seconds the TV is dark when it changes to HDR
+
+    def _settling(self, now):
+        """A film in HDR: the TV changes its picture, the soundbar its sound, and
+        both are dark and silent for a moment. The film waits for them behind a
+        black screen, so nothing of its beginning is missed and nothing flashes
+        (owner, 2027-01-02)."""
+        if self.hold is None:
+            hdr = xbmc.getInfoLabel('VideoPlayer.HdrType')
+            if not hdr or kstate.live_tv() or self.win is None:
+                return False
+            self.hold = now + self.HDR_SETTLE
+            self.home.setProperty('kodipersonal.cover_calm', '1')
+            if not kstate.paused():
+                xbmc.Player().pause()
+                self.held = True
+            self.log('Play cover: {}; the film waits for the TV.'.format(hdr))
+            return True
+        return now < self.hold          # after that _end lets it go on
+
+    def _let_go(self):
+        """The film goes on, whatever happened meanwhile."""
+        held, self.held, self.hold = self.held, False, None
+        if held and kstate.has_video() and kstate.paused():
+            kstate.play_on()
+
     def _open(self):
+        self.home.clearProperty('kodipersonal.cover_calm')
         self._dress()
         self.win = _CoverWindow('kp_starting.xml', self._path(), 'Default', '1080i')
         self.win.show()
@@ -1066,7 +1118,11 @@ class PlayStartCover(object):
         return xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 
     def _end(self):
-        for key in ('starting', 'starting_scope', 'cover_up', 'cover_clear'):
+        if self.held:                           # first, or "Paused" shows for a moment
+            self._let_go()
+            xbmc.sleep(120)
+        self.hold = None
+        for key in ('starting', 'starting_scope', 'cover_up', 'cover_clear', 'starting_what', 'starting_name'):
             self.home.clearProperty('kodipersonal.' + key)
         self.video_since = self.shown_since = self.own_dialog = None
         if self.win is not None:
@@ -1075,11 +1131,12 @@ class PlayStartCover(object):
             except Exception:
                 pass
             self.win = None
+        # cover_calm stays: it fades out black. The next one clears it.
 
 
 WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,
             SoundName, AudioAuto, NoFileNames, SubtitlesAuto, QuietPlayer, PlayStartCover, Credits, updates.Notice, watching.Watcher,
-            marks.Watch)
+            marks.Watch, speed.Meter)
 
 
 def build(addon, log, jsonrpc):
@@ -1097,9 +1154,16 @@ def build(addon, log, jsonrpc):
     return out
 
 
-def tick_all(watchers, log):
+def tick_all(watchers, log, between=None):
+    """BETWEEN: done after every one, so that a press never waits for them all."""
+    meter = next((w for w in watchers if isinstance(w, speed.Meter)), None)
     for w in watchers:
+        began = time.time()
         try:
             w.tick()
         except Exception as exc:
             log('Watchers: {} failed: {}'.format(type(w).__name__, exc), xbmc.LOGERROR)
+        if meter:
+            meter.step(type(w).__name__, time.time() - began)
+        if between:
+            between()

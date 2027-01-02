@@ -6,6 +6,7 @@
 # 2 ms or more in the picture, growing when many come in a row. The calls below
 # read the same values without that. Use them for everything that repeats or
 # runs on a button press; keep getCondVisibility for the rare rest.
+import json
 import time
 
 import xbmc
@@ -64,6 +65,24 @@ def items(container):
         return 0
 
 
+def _rpc(method, **params):
+    try:
+        return json.loads(xbmc.executeJSONRPC(json.dumps(
+            {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}))).get('result') or {}
+    except (ValueError, AttributeError):
+        return {}
+
+
+def paused():
+    """Player.Paused, asked from the player itself: the picture does not wait."""
+    return has_video() and _rpc('Player.GetProperties', playerid=1, properties=['speed']).get('speed') == 0
+
+
+def play_on():
+    """Play, never pause (Player().pause() is a switch)."""
+    _rpc('Player.PlayPause', playerid=1, play=True)
+
+
 def write_settings():
     """Kodi's settings to disk, now. Kodi itself does it on a clean exit only,
     which an Xbox rarely gives it; any skin setting makes it write them all."""
@@ -88,15 +107,17 @@ class Quiet(object):
         now = time.time()
         if key != self.key:
             self.key, self.since = key, now
-        if xbmc.getCondVisibility('Player.Paused'):
+        if paused():
             self.paused, self.resumed = True, 0.0
             return ''
         if self.paused:
             self.paused, self.resumed = False, now
-        if xbmc.getCondVisibility('Player.Seeking | Player.Caching'):
-            return ''
+        why = ''
         if self.resumed and now - self.resumed >= self.after:
-            return 'play was pressed'
-        if min(xbmc.getGlobalIdleTime(), now - self.since) >= self.wait:
-            return 'no button for a while'
-        return ''
+            why = 'play was pressed'
+        elif min(xbmc.getGlobalIdleTime(), now - self.since) >= self.wait:
+            why = 'no button for a while'
+        # The dear question last: it makes the picture wait.
+        if why and xbmc.getCondVisibility('Player.Seeking | Player.Caching'):
+            return ''
+        return why

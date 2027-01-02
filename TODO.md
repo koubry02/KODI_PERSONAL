@@ -10,6 +10,8 @@ Tests here run on a pretend TV and pretend phones. These need the real ones.
 - [ ] **Galaxy:** the update message on For You, sharing a link to Lune, notifications.
 - [ ] **Match and Who's that** with the real Trakt history: good suggestions, the right faces, "Seen in" correct.
 - [ ] **Sound:** button sounds in Atmos on the soundbar, the Atmos name on real files, passthrough still untouched.
+- [ ] **Player speed on the Xbox:** since 1.0.70 the log holds lines that start with "Speed:" (how long each menu took, pictures a second, the slowest step). Read them from a log sent after half an hour of film, then fix what they show.
+- [ ] **Films in HDR:** the black wait at the start is 2.5 seconds. Is that right for this TV and soundbar?
 - [ ] **A fresh install on the Xbox**, from nothing. An earlier one stayed at 0% for 10 minutes.
 
 ## 2. One package, nothing from outside

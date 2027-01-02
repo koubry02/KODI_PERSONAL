@@ -28,6 +28,25 @@ TOKENS = {
 }
 
 
+def sheet_hints(top, left):
+    """The same on the side sheet. What they say comes with the first row (see
+    side_window), and they do not glow: the sheet is gone at once."""
+    parts = []
+    for i in range(1, 5):
+        said = 'Container(200).ListItemAbsolute(0).Property(hint{}.{})'
+        parts.append('''
+        <control type="group">
+            <visible>!String.IsEmpty({key})</visible>
+            <left>{x}</left><top>{top}</top>
+            <control type="image"><left>3</left><top>3</top><width>34</width><height>34</height>
+                <texture>kp/glass_$INFO[{key}].png</texture></control>
+            <control type="label"><left>50</left><width>200</width><height>40</height>
+                <font>{font_small}</font><textcolor>{text2}</textcolor><aligny>center</aligny>
+                <label>$INFO[{label}]</label></control>
+        </control>'''.format(x=left + 230 * (i - 1), top=top, key=said.format(i, 'key'), label=said.format(i, 'label'), **TOKENS))
+    return ''.join(parts)
+
+
 def hints_group(top=990, left=None):
     # Button hints from window properties hint1..hint4 ("a|Select"): glyph + label.
     parts = []
@@ -201,7 +220,6 @@ def list_window():
     <controls>
         <!-- full page: Setup, Options -->
         <control type="group">
-            <visible>!String.IsEqual(Window.Property(layout),side)</visible>
             <control type="image"><width>1920</width><height>1080</height>
                 <texture colordiffuse="{bg}">kp/white.png</texture></control>
             <control type="image"><width>1920</width><height>1080</height>
@@ -234,34 +252,67 @@ def list_window():
             </control>
             {hints}
         </control>
-        <!-- a floating sheet over what is there: Options, More, the playback menu -->
-        <control type="image"><width>1920</width><height>1080</height>
-            <texture colordiffuse="66000000">kp/white.png</texture>
-            <visible>String.IsEqual(Window.Property(layout),side)</visible></control>
-        <control type="group">
-            <visible>String.IsEqual(Window.Property(layout),side)</visible>
-            <animation type="WindowOpen"><effect type="slide" start="90,0" end="0,0" time="260" tween="cubic" easing="out" /><effect type="zoom" start="94" end="100" center="1888,32" time="260" tween="cubic" easing="out" /></animation>
-            <animation type="WindowClose"><effect type="slide" start="0,0" end="46,0" time="110" tween="cubic" easing="in" /><effect type="zoom" start="100" end="97" center="1888,32" time="110" /></animation>
-            <control type="image" id="211"><left>1184</left><top>32</top><width>704</width><height>1016</height>
-                <texture border="48" colordiffuse="{scrim}">kp/sheet.png</texture></control>
-            <control type="image" id="212"><left>1184</left><top>32</top><width>704</width><height>1016</height>
-                <texture border="48" colordiffuse="24FFFFFF">kp/sheet_line.png</texture></control>
-            <control type="label"><left>1240</left><top>80</top><width>620</width><height>80</height>
-                <font>{font_title}</font><textcolor>{text}</textcolor>
-                <label>$INFO[Window.Property(title)]</label></control>
-            <control type="label"><left>1240</left><top>160</top><width>620</width><height>40</height>
-                <font>{font_body}</font><textcolor>{text2}</textcolor>
-                <label>$INFO[Window.Property(subtitle)]</label></control>
-            <control type="group">{rise1}{side_list}</control>
-            <control type="group" id="213">{side_hints}</control>
-        </control>
     </controls>
 </window>
 '''.format(full_list=list_control(100, m, 230, 1180, 740, 90, ''),
-           side_list=list_control(200, 1220, 222, 632, 748, 82, t['scrim']),
-           side_hints=hints_group(984, 1244),
            hints=hints_group(), m=m, rise0=rise(0, 18), rise1=rise(30), rise2=rise(80, 34, 280),
            detail_values=value_labels('Container(100).ListItem', 'left', 40, 180, 460, 40), **t)
+
+
+SHEET_TOP, SHEET_ROW, SHEET_MOST = 294, 90, 1016
+
+
+def side_window():
+    """A floating sheet over what is there: Options, More, the menus over a film.
+
+    Every question to an open window waits for Kodi's next free moment, and over
+    a film those are rare: the sheet stood there empty for half a second (owner,
+    2027-01-02: "player is very slow"). So it gets everything in one go: the
+    rows, and with the first of them the title, the line under it and the button
+    hints. Until then only the picture gets darker. The sheet is as high as its
+    rows need: one background per number of rows."""
+    t = TOKENS
+    many = 'Container(200).NumItems'
+    sheets, moves = [], []
+    for n in range(1, 10):
+        high = min(SHEET_MOST, SHEET_TOP + SHEET_ROW * n)
+        cond = ('Integer.IsEqual({},{})' if n < 9 else 'Integer.IsGreaterOrEqual({},{})').format(many, n)
+        sheets.append('''
+            <control type="group"><visible>{cond}</visible>
+                <control type="image"><left>1184</left><top>32</top><width>704</width><height>{high}</height>
+                    <texture border="48" colordiffuse="{scrim}">kp/sheet.png</texture></control>
+                <control type="image"><left>1184</left><top>32</top><width>704</width><height>{high}</height>
+                    <texture border="48" colordiffuse="24FFFFFF">kp/sheet_line.png</texture></control></control>'''.format(
+            cond=cond, high=high, **t))
+        if high != SHEET_MOST:
+            moves.append('<animation effect="slide" end="0,{}" time="0" condition="{}">Conditional</animation>'.format(
+                high - SHEET_MOST, cond))
+    return '''<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated by _tools/ui/build_windows.py: do not edit by hand. -->
+<window>
+    <animation effect="fade" start="0" end="100" time="90">WindowOpen</animation>
+    <animation effect="fade" start="100" end="0" time="80">WindowClose</animation>
+    <controls>
+        <control type="image"><width>1920</width><height>1080</height>
+            <texture colordiffuse="66000000">kp/white.png</texture></control>
+        <control type="group">
+            <animation effect="slide" end="760,0" time="0" condition="Integer.IsEqual({many},0)">Conditional</animation>
+            <animation type="Conditional" condition="Integer.IsGreater({many},0)" reversible="false"><effect type="slide" start="70,0" end="0,0" time="180" tween="cubic" easing="out" /><effect type="fade" start="0" end="100" time="110" /></animation>
+            <animation type="WindowClose"><effect type="slide" start="0,0" end="40,0" time="80" tween="cubic" easing="in" /></animation>{sheets}
+            <control type="label"><left>1240</left><top>80</top><width>620</width><height>80</height>
+                <font>{font_title}</font><textcolor>{text}</textcolor>
+                <label>$INFO[Container(200).ListItemAbsolute(0).Property(sheet.title)]</label></control>
+            <control type="label"><left>1240</left><top>160</top><width>620</width><height>40</height>
+                <font>{font_body}</font><textcolor>{text2}</textcolor>
+                <label>$INFO[Container(200).ListItemAbsolute(0).Property(sheet.subtitle)]</label></control>
+            {side_list}
+            <control type="group">{moves}{side_hints}</control>
+        </control>
+    </controls>
+</window>
+'''.format(many=many, sheets=''.join(sheets), moves=''.join(moves),
+           side_list=list_control(200, 1220, 222, 632, 748, 82, t['scrim']),
+           side_hints=sheet_hints(984, 1244), **t)
 
 
 def guide_window():
@@ -471,7 +522,7 @@ def screensaver_window():
 """
 
 
-def waiting_body(fanart, logo, title, texture, extra=''):
+def waiting_body(fanart, logo, title, texture, extra='', name=''):
     """The film's own picture, dimmed for a dark room, and its logo breathing
     in the middle (owner, 2026-12-23: like Stremio, never bright)."""
     return '''<control type="group">@EXTRA@
@@ -489,12 +540,17 @@ def waiting_body(fanart, logo, title, texture, extra=''):
                 <control type="label"><left>260</left><top>490</top><width>1400</width><height>100</height><align>center</align><aligny>center</aligny>
                     <font>font_title_midi</font><textcolor>D9FFFFFF</textcolor>
                     <label>@TITLE@</label>
-                    <visible>String.IsEmpty(@LOGO@)</visible></control>
+                    <visible>String.IsEmpty(@LOGO@)@NONAME@</visible></control>@NAME@
             </control>
             <control type="image"><left>924</left><top>730</top><width>72</width><height>72</height>
                 <texture>special://home/addons/service.kodipersonal.setup/resources/branding/moon.apng</texture></control>
         </control>'''.replace('@FAN@', '$INFO[%s]' % fanart).replace('@LOGO@', logo).replace(
-        '@TITLE@', title).replace('@MEDIA@', texture).replace('@EXTRA@', extra)
+        '@TITLE@', title).replace('@MEDIA@', texture).replace('@EXTRA@', extra).replace(
+        '@NONAME@', ' + String.IsEmpty(%s)' % name if name else '').replace('@NAME@', '''
+                <control type="label"><left>260</left><top>490</top><width>1400</width><height>100</height><align>center</align><aligny>center</aligny>
+                    <font>font_title_midi</font><textcolor>D9FFFFFF</textcolor>
+                    <label>$INFO[%s]</label>
+                    <visible>String.IsEmpty(%s)</visible></control>''' % (name, logo) if name else '')
 
 
 def starting_window():
@@ -517,11 +573,15 @@ def starting_window():
                 <font>font_main_bold</font><textcolor>FFFFFFFF</textcolor><label>Looking for sources</label></control>
         </control>
         ''' + waiting_body(home % 'starting_fanart', home % 'starting_logo',
-                         '$INFO[' + home % 'starting_title' + ']', 'kp/white.png', dark) + '''
+                         '$INFO[' + home % 'starting_title' + ']', 'kp/white.png', dark, home % 'starting_name') + '''
         <control type="label">''' + dark + '''<left>0</left><top>960</top><width>1920</width><height>40</height><align>center</align><aligny>center</aligny>
             <font>font_mini</font><textcolor>80FFFFFF</textcolor>
             <animation effect="fade" start="0" end="100" delay="9000" time="600">WindowOpen</animation>
             <label>Still looking. B to stop</label></control>
+        <!-- the TV changes to HDR: plain black until its picture is steady -->
+        <control type="image"><visible>!String.IsEmpty(''' + home % 'cover_calm' + ''')</visible>
+            <animation effect="fade" start="0" end="100" time="350" tween="sine">Visible</animation>
+            <width>1920</width><height>1080</height><texture colordiffuse="FF000000">kp/white.png</texture></control>
     </controls>
 </window>
 '''
@@ -756,7 +816,7 @@ VIEWER_WINDOWS = {
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for name, build in (('kp_list.xml', list_window), ('kp_card.xml', card_window), ('kp_guide.xml', guide_window),
+    for name, build in (('kp_list.xml', list_window), ('kp_side.xml', side_window), ('kp_card.xml', card_window), ('kp_guide.xml', guide_window),
                         ('kp_screenoff.xml', screen_off_window),
                         ('kp_screensaver.xml', screensaver_window),
                         ('kp_starting.xml', starting_window)):

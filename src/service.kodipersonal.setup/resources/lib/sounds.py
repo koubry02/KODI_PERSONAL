@@ -21,9 +21,10 @@ import zlib
 
 import xbmc
 import xbmcaddon
+import xbmcgui
 import xbmcvfs
 
-from resources.lib import files as disk
+from resources.lib import files as disk, kstate
 
 STEREO = 'resource.uisounds.lune'
 AROUND = 'resource.uisounds.lune.around'
@@ -189,7 +190,9 @@ class Room(object):
         self.looked = 0
 
     def tick(self):
-        playing = xbmc.getCondVisibility('Player.HasMedia')
+        # From the moment something is started: a change once it plays would open
+        # the sound, and the soundbar, a second time.
+        playing = kstate.has_media() or bool(xbmcgui.Window(10000).getProperty('kodipersonal.starting'))
         now = time.time()
         # The choice can change in Kodi's own settings too, so look now and then.
         if playing == self.playing and (playing or now - self.looked < 5):
