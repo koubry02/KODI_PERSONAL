@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-# KODI_PERSONAL build: the screensaver (owner's log, 2026-12-23). Apple closed the
-# door its aerial videos came through, so Aerial showed a black screen and tried
-# the next of a hundred videos every second. This one shows the big pictures of
-# the titles on the tabs instead: dark enough for the night, already on the box,
-# and light on the console. After half an hour only a faint clock is left.
+# KODI_PERSONAL build: the screensaver. Options > Playback > Screen saver says which:
+#   aerials  views from the air, from the disk (resources/lib/aerials.py)
+#   titles   the big pictures of the titles on the tabs, dark enough for the night;
+#            also as long as no view is there, and over a film that is paused
+#   clock    only that
+# After a while (an hour, half an hour) only a faint clock is left.
 import json
 import os
 import random
@@ -64,6 +65,15 @@ class _Window(xbmcgui.WindowXMLDialog):
 
 def main():
     monitor = _Monitor()
+    style = xbmcaddon.Addon('service.kodipersonal.setup').getSetting('screen_saver') or 'aerials'
+    home = xbmcgui.Window(10000)
+    if home.getProperty('kodipersonal.aerial'):
+        return                                  # they rest, on black with the clock
+    if style == 'aerials' and not xbmc.Player().isPlaying() and home.getProperty('kodipersonal.aerials') == '1':
+        # The service flies: Kodi ends a screen saver when a video plays, and stops
+        # its script a little later.
+        xbmc.executebuiltin('NotifyAll(service.kodipersonal.setup,aerials)')
+        return
     window = _Window('kp_screensaver.xml', ADDON_PATH, 'Default', '1080i')
     window.show()
 
@@ -76,7 +86,7 @@ def main():
         return window.closed or monitor.awake
 
     try:
-        show, started, layer, turn = titles(), time.time(), 'b', 0
+        show, started, layer, turn = [] if style == 'clock' else titles(), time.time(), 'b', 0
         while show and time.time() - started < PICTURES_FOR:
             title, picture, logo = show[turn % len(show)]
             for url in (picture, logo):

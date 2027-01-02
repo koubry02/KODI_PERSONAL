@@ -1,7 +1,9 @@
 {
-  "_comment": "Kodi screensaver, asserted on every full pass and hourly: the build's own (screensaver.py) after 5 minutes idle. Change screensaver.time (minutes) here, bump the service version and push. If the Xbox dims the TV first, raise the dim timer in the Xbox power settings.",
+  "_comment": "Kodi's screen saver, asserted on every full pass and hourly: the build's own (screensaver.py). The minutes are set once (apply_screensaver); Options > Playback changes them.",
   "settings": {
-    "screensaver.mode": "service.kodipersonal.setup",
+    "screensaver.mode": "service.kodipersonal.setup"
+  },
+  "once": {
     "screensaver.time": 5
   }
 }

@@ -4,7 +4,7 @@ ok=lambda n,g,x='':print('ok  ' if g else 'WRONG',n,x)
 AND='Mozilla/5.0 (Linux; Android 16; SM-S938B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
 with sync_playwright() as p:
   for who,ua in (('iPhone',None),('Android',AND)):
-    b,c,pg=phone(p,ua) if ua else phone(p); pg.goto('http://localhost:8787/'); link(pg); pg.wait_for_timeout(1500)
+    b,c,pg=phone(p,ua) if ua else phone(p); pg.goto('http://localhost:8787/'); link(pg,'.sheet.in, .big'); pg.wait_for_timeout(1500)
     for _ in range(3):
         if pg.locator('.sheet input').count() or not pg.locator('.big').count(): break
         pg.locator('.big').last.click(); pg.wait_for_timeout(2500)

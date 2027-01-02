@@ -24,7 +24,7 @@ with sync_playwright() as p:
     t=time.time(); n=len(did()['did']); pg.click('#remote .control .full')
     while len(did()['did'])==n: time.sleep(.01)
     print('pause reached the TV after %d ms'%((time.time()-t)*1000),did()['did'][-1])
-    pg.wait_for_timeout(300); pg.locator('#remote .under .plain').first.click(); pg.wait_for_timeout(700); shot('subs')
+    pg.wait_for_timeout(300); pg.get_by_role('button',name='Subtitles').first.click(); pg.wait_for_timeout(700); shot('subs')
     pg.locator('.sheet .line-item').nth(2).click(); pg.wait_for_timeout(600); ok('subtitle',any('SetSubtitle' in x and '"subtitle": 1' in x for x in did()['did']))
     pg.locator('#remote .switch button').nth(1).click(); pg.wait_for_timeout(500); shot('arrows')
     pg.locator('[data-k=up]').click(); pg.wait_for_timeout(300); print(did()['did'][-3:])

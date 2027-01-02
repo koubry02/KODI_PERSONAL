@@ -1,0 +1,12 @@
+{
+ "_comment": "The views from the air (resources/lib/aerials.py): no loading moon on the black between two of them.",
+ "edits": [
+  {
+   "name": "no loading moon between two views",
+   "file": "1080i/DialogBusy.xml",
+   "marker": "KODIPERSONAL aerial v1",
+   "find": "        <!-- KODIPERSONAL quiet busy v1 -->\n        <control type=\"group\">\n",
+   "replace": "        <!-- KODIPERSONAL quiet busy v1 -->\n        <control type=\"group\">\n            <visible>String.IsEmpty(Window(Home).Property(kodipersonal.aerial))</visible><!-- KODIPERSONAL aerial v1 -->\n"
+  }
+ ]
+}

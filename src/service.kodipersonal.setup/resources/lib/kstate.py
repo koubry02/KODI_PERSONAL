@@ -23,14 +23,19 @@ def _player():
     return _PLAYER[0]
 
 
+def _aerial():
+    """The screen saver plays (aerials.py): that is no film, for anybody."""
+    return bool(xbmcgui.Window(HOME).getProperty('kodipersonal.aerial'))
+
+
 def has_media():
     """Player.HasMedia"""
-    return bool(_player().isPlaying())
+    return bool(_player().isPlaying()) and not _aerial()
 
 
 def has_video():
     """Player.HasVideo"""
-    return bool(_player().isPlayingVideo())
+    return bool(_player().isPlayingVideo()) and not _aerial()
 
 
 def live_tv():

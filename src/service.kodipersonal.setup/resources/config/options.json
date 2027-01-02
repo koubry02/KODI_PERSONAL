@@ -303,6 +303,63 @@
           ],
           "icon": "kp/i/sound.png",
           "hook": "sounds"
+        },
+        {
+          "label": "Screen saver",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "screen_saver"
+            }
+          ],
+          "values": [
+            {
+              "label": "Aerial views",
+              "value": "aerials"
+            },
+            {
+              "label": "Your titles",
+              "value": "titles"
+            },
+            {
+              "label": "Clock",
+              "value": "clock"
+            }
+          ],
+          "help": "Aerial views download by themselves, up to 2.5 GB, when nobody uses the TV.",
+          "icon": "kp/i/picture.png"
+        },
+        {
+          "label": "Screen saver starts after",
+          "type": "choice",
+          "bind": [
+            {
+              "kodi": "screensaver.time"
+            }
+          ],
+          "values": [
+            {
+              "label": "2 minutes",
+              "value": 2
+            },
+            {
+              "label": "3 minutes",
+              "value": 3
+            },
+            {
+              "label": "5 minutes",
+              "value": 5
+            },
+            {
+              "label": "8 minutes",
+              "value": 8
+            },
+            {
+              "label": "10 minutes",
+              "value": 10
+            }
+          ],
+          "icon": "kp/i/clock.png"
         }
       ]
     },

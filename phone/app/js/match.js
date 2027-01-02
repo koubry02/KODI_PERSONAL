@@ -98,7 +98,7 @@ export function match(app) {
     const pic = picture(it.p, "");
     if (pic) { pic.loading = "eager"; pic.addEventListener("error", () => pic.remove()); }
     const facts = [it.k === "show" && "Series", it.y, it.k === "movie" && long(it.len), ...(it.g || [])].filter(Boolean).join(" · ");
-    const el = h("div.card", { role: "group", "aria-label": it.t }, h("b.name", null, it.t), pic, h("div.shade"),
+    const el = h("div.card", { role: "group", "aria-label": it.t }, pic, h("div.shade"),
       h("i.mark.yes", null, icon("heart", 38)), h("i.mark.no", null, icon("close", 38, 2.6)), h("i.mark.been", null, icon("check", 34, 2.8), h("span")),
       h("div.words", null, h("h2", null, it.t), h("small", null, facts), it.r ? h("small.score", null, icon("star", 15), String(it.r)) : null, h("p", null, it.x || ""), it.why && h("small.why", null, "Like " + it.why)));
     el.it = it;

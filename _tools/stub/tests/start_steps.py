@@ -19,6 +19,7 @@ class M:
     def abortRequested(s): return False
     def idle(s,x): s.n+=1; return s.n>2
     def take(s,n): return False
+import threading; threading.Thread.start=lambda self: None     # what runs beside the start is tested elsewhere
 keep={n:getattr(sv,n) for n in sv.GUARDED_STEPS}
 for n in keep:
     if n!='x': setattr(sv,n,lambda *a,**k:None)

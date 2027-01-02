@@ -522,6 +522,49 @@ def screensaver_window():
 """
 
 
+def aerial_window():
+    """A view from the air, where it is and the clock (screensaver.py, aerials.py).
+    "veil" is black: it is there while one view goes and the next one comes."""
+    def words(number, x, align):
+        other = 1440 if align == 'left' else 80
+        return """
+            <control type="group">
+                <visible>String.IsEqual(Window.Property(side),%s)</visible>
+                <animation effect="fade" time="1400" tween="sine" easing="inout">VisibleChange</animation>
+                <control type="label"><left>%d</left><top>930</top><width>1100</width><height>70</height><align>%s</align><aligny>center</aligny>
+                    <font>font_main_bold</font><textcolor>E6FFFFFF</textcolor><shadowcolor>99000000</shadowcolor><label>$INFO[Window.Property(name)]</label></control>
+                <control type="label"><left>%d</left><top>930</top><width>400</width><height>70</height><align>%s</align><aligny>center</aligny>
+                    <font>font_title_midi</font><textcolor>E6FFFFFF</textcolor><shadowcolor>99000000</shadowcolor><label>$INFO[System.Time]</label></control>
+            </control>""" % (number, x, align, other, 'right' if align == 'left' else 'left')
+    return HEAD + """
+<window>
+    <animation effect="fade" start="0" end="100" time="900">WindowOpen</animation>
+    <animation effect="fade" start="100" end="0" time="250">WindowClose</animation>
+    <controls>
+        <control type="image"><width>1920</width><height>1080</height><texture colordiffuse="FF000000">kp/white.png</texture></control>
+        <control type="videowindow"><width>1920</width><height>1080</height></control>
+        <control type="image"><top>780</top><width>1920</width><height>300</height><texture colordiffuse="80FFFFFF">kp/shade_bottom.png</texture>
+            <visible>String.IsEmpty(Window.Property(veil))</visible><animation effect="fade" time="900">VisibleChange</animation></control>
+        <control type="group">
+            <visible>String.IsEmpty(Window.Property(veil))</visible><animation effect="fade" time="900">VisibleChange</animation>""" + \
+        words('0', 80, 'left') + words('1', 740, 'right') + """
+        </control>
+        <control type="image"><width>1920</width><height>1080</height><texture colordiffuse="FF000000">kp/white.png</texture>
+            <visible>!String.IsEmpty(Window.Property(veil))</visible>
+            <animation effect="fade" start="0" end="100" time="900" tween="sine" easing="inout">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="1600" tween="sine" easing="inout">Hidden</animation></control>
+        <control type="group">
+            <visible>!String.IsEmpty(Window.Property(rest))</visible><animation effect="fade" time="1600">VisibleChange</animation>
+            <control type="label"><left>80</left><top>930</top><width>1760</width><height>70</height><align>left</align><aligny>center</aligny>
+                <font>font_title_midi</font><textcolor>59FFFFFF</textcolor><label>$INFO[System.Time]</label><visible>String.IsEqual(Window.Property(side),1)</visible></control>
+            <control type="label"><left>80</left><top>930</top><width>1760</width><height>70</height><align>right</align><aligny>center</aligny>
+                <font>font_title_midi</font><textcolor>59FFFFFF</textcolor><label>$INFO[System.Time]</label><visible>String.IsEqual(Window.Property(side),0)</visible></control>
+        </control>
+    </controls>
+</window>
+"""
+
+
 def waiting_body(fanart, logo, title, texture, extra='', name=''):
     """The film's own picture, dimmed for a dark room, and its logo breathing
     in the middle (owner, 2026-12-23: like Stremio, never bright)."""
@@ -819,6 +862,7 @@ if __name__ == '__main__':
     for name, build in (('kp_list.xml', list_window), ('kp_side.xml', side_window), ('kp_card.xml', card_window), ('kp_guide.xml', guide_window),
                         ('kp_screenoff.xml', screen_off_window),
                         ('kp_screensaver.xml', screensaver_window),
+                        ('kp_aerial.xml', aerial_window),
                         ('kp_starting.xml', starting_window)):
         with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
             fh.write(build())

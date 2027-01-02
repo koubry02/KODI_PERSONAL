@@ -368,12 +368,12 @@ def merge(files, trakt, data=None, now=None, nexts=(), watched=None):
         f = dict(there[1] if there and _same_episode(there[1], item['f']) else item['f'])
         f['resume'] = {'position': item['position'], 'total': item['total']}
         row[key] = (item['t'], f)
-    row = {key: (when, dict(f, playcount=0) if f.get('playcount') else f)   # being watched, so no tick
-           for key, (when, f) in row.items()}
     _add_next(row, nexts, watched, data, now)
     out = []
     for _when, f in sorted(row.values(), key=lambda pair: -pair[0]):
         f = dict(f)
+        if f.get('playcount'):
+            f['playcount'] = 0              # to be watched, so never a tick
         f['customproperties'] = dict(f.get('customproperties') or {}, **{'kp.watching': '1'})
         out.append(f)
     return out

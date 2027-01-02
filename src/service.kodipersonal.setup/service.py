@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.75'
+SERVICE_VERSION = '1.0.76'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -167,14 +167,9 @@ KODI_CACHE_SETTINGS = (
     ('filecache.readfactor', 0, 'Cache read factor', 'adaptive'),
 )
 
-# Weather. AF3 already prints 'time • temperature' in its header whenever Kodi has
-# a weather provider (Furniture_Header_Right, unless Header.DisableWeather is
-# set), so all the build needs is a provider. Open-Meteo is in Kodi's official
-# repository, needs no API key, and on first run locates the device by IP and
-# fills its first location itself (its service.py geoip step), so nothing
-# location specific is stored here. It only refreshes while it is Kodi's
-# selected weather add-on, which is what weather.addon asserts.
-WEATHER_ADDON_ID = 'weather.openmeteo'
+# Weather. AF3 prints 'time, temperature' in its header whenever Kodi has a weather
+# provider. That is Lune itself (weather.py).
+WEATHER_ADDON_ID = 'service.kodipersonal.setup'
 # Metric units everywhere (koubry02): Kodi's own option values from LangInfo.cpp
 # ('c' = Celsius, 'kmh' = kilometres per hour). Asserted on every start.
 METRIC_KODI_SETTINGS = (
@@ -191,15 +186,9 @@ STARTUP_KODI_SETTINGS = (
     ('services.airplay', False, 'AirPlay', 'off'),
 )
 WEATHER_KODI_SETTINGS = (
-    ('weather.addon', WEATHER_ADDON_ID, 'Weather provider', 'Open-Meteo'),
+    ('weather.addon', WEATHER_ADDON_ID, 'Weather provider', 'Lune'),
     ('weather.currentlocation', 1, 'Weather location', 'first location'),
 )
-# One-time Open-Meteo preferences for a low-RAM stick: no radar map tiles (it
-# downloads and stitches map images on every refresh) and no severe-weather
-# popups over playback. Applied once per WEATHER_PREFS_REVISION so a later
-# change made by hand in its settings sticks.
-WEATHER_PREFS = (('loc1maps', 'false'), ('loc1alert', 'false'))
-WEATHER_PREFS_REVISION = 'weather-1'
 
 # TMDb Helper episode play params hotfix. TMDb Helper's newer Trakt item mapper
 # (resources/tmdbhelper/lib/items/directories/mapper_standard.py, used by the
@@ -1393,7 +1382,7 @@ STARTUP_TIMED_STEPS = (
     'install_tmdbhelper_players', 'apply_subtitle_settings', 'apply_subtitle_look', 'apply_screensaver',
     'apply_splash', 'patch_af3_loading_screen', 'patch_af3_search_back',
     'patch_af3_home_back', 'apply_keymap', 'enforce_addon_update_policy',
-    'apply_cache_settings', 'apply_startup_settings', 'apply_weather', 'apply_clock_once',
+    'apply_cache_settings', 'apply_startup_settings', 'apply_weather', 'retire_addons', 'apply_clock_once',
     'apply_playback_settings', 'check_trakt_auth', 'disable_official_trakt',
     'disable_unwanted_addons', 'check_jacktook_trakt', 'apply_sounds',
 )
@@ -1518,30 +1507,8 @@ def apply_clock_once():
 
 
 def apply_weather():
-    # Point Kodi at Open-Meteo once it is installed (it arrives through this
-    # addon's <requires>), then apply its lean preferences once. Guarded and
-    # logged; nothing location specific is written. Metric units are asserted
-    # first, whether or not Open-Meteo is installed yet.
     _assert_kodi_settings(METRIC_KODI_SETTINGS, 'Unit setting')
-    try:
-        xbmcaddon.Addon(WEATHER_ADDON_ID)
-    except Exception:
-        log('{} is not installed yet; weather provider not set this pass.'.format(
-            WEATHER_ADDON_ID), xbmc.LOGWARNING)
-        return
     _assert_kodi_settings(WEATHER_KODI_SETTINGS, 'Weather setting')
-    if _revision_done('weather_configured', WEATHER_PREFS_REVISION, 'Weather preferences'):
-        return
-    try:
-        weather = xbmcaddon.Addon(WEATHER_ADDON_ID)
-        for key, value in WEATHER_PREFS:
-            weather.setSetting(key, value)
-            log('Open-Meteo {} set to {}.'.format(key, value))
-        ADDON.setSetting('weather_configured', WEATHER_PREFS_REVISION)
-        log('Weather preferences applied for revision {}. Open-Meteo finds the '
-            'location itself on its first run.'.format(WEATHER_PREFS_REVISION))
-    except Exception as exc:
-        log('Weather preferences failed: {}'.format(exc), xbmc.LOGWARNING)
 
 
 def check_trakt_auth():
@@ -2028,10 +1995,24 @@ def apply_subtitle_settings():
     wanted = [(key, value, 'Subtitle setting ' + key, str(value))
               for key, value in cfg.get('settings', {}).items()]
     _assert_kodi_settings(wanted, 'Subtitle setting')
-    # What did this before ran a service all the time. It stays on the box, off.
-    if xbmc.getCondVisibility('System.AddonIsEnabled(service.subtitles.a4ksubtitles)'):
-        _jsonrpc('Addons.SetAddonEnabled', {'addonid': 'service.subtitles.a4ksubtitles', 'enabled': False})
-        log('a4kSubtitles is no longer needed: switched off.')
+
+
+# Add-ons Lune used to bring and now does the work of itself.
+RETIRED = ('service.subtitles.a4ksubtitles', 'weather.openmeteo')
+
+
+def retire_addons():
+    """Off, and off the disk. Their settings stay: weather.py reads the place from
+    them. Kodi forgets an add-on whose folder is gone at its next start."""
+    for addon_id in RETIRED:
+        path = xbmcvfs.translatePath('special://home/addons/{}'.format(addon_id))
+        if not os.path.isdir(path):
+            continue
+        if xbmc.getCondVisibility('System.AddonIsEnabled({})'.format(addon_id)):
+            _jsonrpc('Addons.SetAddonEnabled', {'addonid': addon_id, 'enabled': False})
+            xbmc.sleep(500)                     # its service stops
+        shutil.rmtree(path, ignore_errors=True)
+        log('{} is no longer needed: {}.'.format(addon_id, 'removed' if not os.path.isdir(path) else 'switched off'))
 
 
 # One look for every subtitle, also those that bring their own (owner,
@@ -2082,6 +2063,10 @@ def apply_screensaver():
     wanted = [(key, value, 'Screensaver setting ' + key, str(value))
               for key, value in cfg.get('settings', {}).items()]
     _assert_kodi_settings(wanted, 'Screensaver setting')
+    if not _revision_done('screensaver_once', '1', 'Screensaver minutes'):
+        _assert_kodi_settings([(key, value, 'Screensaver setting ' + key, str(value))
+                               for key, value in cfg.get('once', {}).items()], 'Screensaver setting')
+        ADDON.setSetting('screensaver_once', '1')
 
 
 # Arctic Fuse 3's loading screen ("Arctic Fuse, Loading Widgets...") is the
@@ -4330,6 +4315,11 @@ class ServiceMonitor(xbmc.Monitor):
         self.pressed = False
         self.rows = None    # rows.Keeper, once it runs
         self.shelf = None   # season.Shelf, the same
+        self.flight = None  # aerials.Flight, the same
+
+    def onScreensaverDeactivated(self):
+        if self.flight is not None:
+            self.flight.woken()
 
     def onNotification(self, sender, method, data):
         if sender != ADDON_ID:
@@ -4346,6 +4336,10 @@ class ServiceMonitor(xbmc.Monitor):
         if name.startswith('row.'):
             if self.rows is not None:
                 self.rows.request(name[4:])
+            return
+        if name == 'aerials':
+            if self.flight is not None:
+                self.flight.start()
             return
         if name.startswith('page.'):
             if self.shelf is not None:
@@ -4407,8 +4401,7 @@ FULL_PASS_SETTING = 'full_pass_stamp'
 FULL_PASS_MAX_AGE = 7 * 86400  # seconds; 604800 = 7 days
 FULL_PASS_ADDONS = (AF3_ID, 'plugin.video.themoviedb.helper', 'plugin.video.jacktook',
                     'script.skinvariables', 'script.module.tmdbhelper.sync.trakt',
-                    'plugin.video.youtube',
-                    'weather.openmeteo')
+                    'plugin.video.youtube')
 
 
 def _full_pass_fingerprint():
@@ -4539,6 +4532,7 @@ def _full_pass(monitor, profile):
     apply_cache_settings()
     apply_startup_settings()
     apply_weather()
+    retire_addons()
     apply_clock_once()
     apply_playback_settings()
     check_trakt_auth()
@@ -4636,6 +4630,14 @@ def main():
         phones.start()
     except Exception as exc:
         log('Phone: could not start ({}).'.format(exc), xbmc.LOGERROR)
+
+    # Views from the air, for the screen saver (resources/lib/aerials.py).
+    try:
+        from resources.lib import aerials
+        monitor.flight = aerials.Flight(log)
+        aerials.Fetcher(log, monitor.flight.tell).start()
+    except Exception as exc:
+        log('Aerial: could not start ({}).'.format(exc), xbmc.LOGERROR)
 
     # Xbox controller button hints on Home (resources/lib/hints.py).
     hints = None

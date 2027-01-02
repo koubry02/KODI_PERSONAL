@@ -1,5 +1,5 @@
-import json,os,time
-from playwright.sync_api import sync_playwright
+import json,os,sys,time; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from kit import *
 T='/tmp/faketv'
 def cmd(c): open(T+'/in','w').write(c+'\n')
 def hist():
@@ -9,13 +9,7 @@ bad=0
 def ck(w,g,want=True):
     global bad; ok=g==want; bad+=not ok; print('ok   ' if ok else 'WRONG',w,'' if ok else '%r instead of %r'%(g,want))
 with sync_playwright() as p:
-    d=dict(p.devices['iPhone 15 Pro']); d.pop('default_browser_type',None); d.pop('screen',None); d['viewport']={'width':440,'height':956}
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); c=b.new_context(**d); c.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})"); pg=c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    os.path.exists(T+'/link.txt') and os.remove(T+'/link.txt'); cmd('pair')
-    for _ in range(80):
-        if os.path.exists(T+'/link.txt'): break
-        time.sleep(.1)
-    time.sleep(.5); pg.goto(open(T+'/link.txt').read()); pg.wait_for_selector('.sheet.in',timeout=20000); pg.fill('.sheet input','Sara'); pg.click('.sheet .big'); time.sleep(2)
+    b,c,pg=phone(p); errs=pg.errs; pg.set_viewport_size({'width':440,'height':956}); pg.goto('http://localhost:8787/'); link(pg); named(pg,'Sara')
     pg.click('#to-home') if pg.locator('#to-home').count() else None; time.sleep(.8)
     names=lambda: pg.evaluate("[...document.querySelectorAll('#home .part')].filter(s=>s.querySelector('h2').textContent==='Recently Watched').flatMap(s=>[...s.querySelectorAll('.wide')].map(w=>w.innerText.replace(/\\n/g,' | ')))")
     print(names()); ck('the row is there',len(names()),3)

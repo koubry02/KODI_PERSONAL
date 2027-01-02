@@ -1,0 +1,233 @@
+{
+ "_comment": "Views for the screen saver (resources/lib/aerials.py). Filmed by Jetson Creative and Robin Fourcade, who gave them to the Aerial project for screen savers; fetched from their own places on GitHub, never copied into this repo.",
+ "views": [
+  {
+   "id": "video_inspire_florida_miami_brickell_sunset_00036",
+   "name": "Miami, Florida",
+   "time": "sunset",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_florida_miami_brickell_sunset_00036.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_nevada_lasvegas_northstrip_021",
+   "name": "Las Vegas, Nevada",
+   "time": "sunset",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_nevada_lasvegas_northstrip_021.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_oregon_lone-ranch-beach_00015",
+   "name": "Lone Ranch Beach, Oregon",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_lone-ranch-beach_00015.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_oregon_lone-ranch-beach_00001",
+   "name": "Lone Ranch Beach, Oregon",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_lone-ranch-beach_00001.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_california_vineyard_sierra-mar_sunrise_110",
+   "name": "Sierra Mar, California",
+   "time": "sunrise",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_vineyard_sierra-mar_sunrise_110.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_italy_como_cerano-dintelvi_006",
+   "name": "Cerano d'Intelvi, Lake Como",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_italy_como_cerano-dintelvi_006.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_oregon_portland_00064",
+   "name": "Portland, Oregon",
+   "time": "sunset",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_portland_00064.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_california_big-sur_2020_00001",
+   "name": "Big Sur, California",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_big-sur_2020_00001.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_california_catalina_avalon_00053",
+   "name": "Avalon, California",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_catalina_avalon_00053.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_uk_london_hampstead-heath_003",
+   "name": "London, England",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_uk_london_hampstead-heath_003.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_texas_pecos_foggy-landscape_00018",
+   "name": "Pecos, Texas",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_texas_pecos_foggy-landscape_00018.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_sanfrancisco_castro_005",
+   "name": "San Francisco, California",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_sanfrancisco_castro_005.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_california_big-sur_landscape_054",
+   "name": "Big Sur, California",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_big-sur_landscape_054.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_alabama_montgomery_countryside_00007",
+   "name": "Montgomery, Alabama",
+   "time": "sunrise",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_alabama_montgomery_countryside_00007.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_california_big-sur_bixby_005",
+   "name": "Bixby Creek Bridge, California",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_big-sur_bixby_005.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_california_santa-barbara_050",
+   "name": "Santa Barbara Pier, California",
+   "time": "sunset",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_santa-barbara_050.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_oregon_lone-ranch-beach_00021",
+   "name": "Lone Ranch Beach, Oregon",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_lone-ranch-beach_00021.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_uk_edinburgh_arthursseat_010",
+   "name": "Edinburgh, Scotland",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_uk_edinburgh_arthursseat_010.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_texas_austin_oct2019_evening_00085",
+   "name": "Austin, Texas",
+   "time": "night",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_texas_austin_oct2019_evening_00085.4k-sdr.mov"
+  },
+  {
+   "id": "video_inspire_california_catalina_00005",
+   "name": "Catalina Island, California",
+   "time": "day",
+   "url": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_catalina_00005.4k-sdr.mov"
+  },
+  {
+   "id": "robinfrcd_capmechant_202304",
+   "name": "Cap Méchant, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_capmechant2_202304",
+   "name": "Cap Méchant, Réunion",
+   "time": "sunset",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant2_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_grandcoude_202304",
+   "name": "Grand Coude, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandCoude_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_grandetang_202304",
+   "name": "Grand Étang, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandEtang_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_lagon_202304",
+   "name": "Coral Reef, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Lagon_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_mafate_202304",
+   "name": "Mafate, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Mafate_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_pitondesneiges_202304",
+   "name": "Piton des Neiges, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonDesNeiges_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_pitonfournaise_202304",
+   "name": "Plaine des Sables, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonFournaise_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_trestastar_202304",
+   "name": "Tresta Star, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrestaStar_4k_hevc.m4v"
+  },
+  {
+   "id": "robinfrcd_troudefer_202304",
+   "name": "Trou de Fer, Réunion",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrouDeFer_4k_hevc.m4v"
+  },
+  {
+   "id": "french_alps_mont_blanc_202202",
+   "name": "Mont Blanc, French Alps",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_mont_blanc_2_4k_hevc.m4v"
+  },
+  {
+   "id": "french_alps_sea_of_clouds_202202",
+   "name": "Above the clouds, French Alps",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_4k_hevc.m4v"
+  },
+  {
+   "id": "french_alps_sea_of_clouds_2_202202",
+   "name": "Above the clouds, French Alps",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_2_4k_hevc.m4v"
+  },
+  {
+   "id": "video_aurland_202109",
+   "name": "Aurland, Norway",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_aurland_4k.m4v"
+  },
+  {
+   "id": "video_henningsvaer_202109",
+   "name": "Henningsvaer, Norway",
+   "time": "sunset",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_hennigsvaer_4k.m4v"
+  },
+  {
+   "id": "video_nusfjord_202109",
+   "name": "Nusfjord, Norway",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_nusfjord_4k.m4v"
+  },
+  {
+   "id": "video_reine_202109",
+   "name": "Reine, Norway",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_reine_4k.m4v"
+  },
+  {
+   "id": "video_vettisfossen_202109",
+   "name": "Vettisfossen, Norway",
+   "time": "day",
+   "url": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_vettisfossen_4k.m4v"
+  }
+ ]
+}

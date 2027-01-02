@@ -26,7 +26,7 @@ case "$1" in
       start; n=$(basename "$f" .py); timeout 100 python3 "$f" > /tmp/lune_shots/$n.txt 2>&1; code=$?
       if [ $code -ne 0 ] || grep -q "WRONG\|Traceback" /tmp/lune_shots/$n.txt; then bad=$((bad+1)); echo "WRONG $n"; grep "WRONG\|Error\|error" /tmp/lune_shots/$n.txt | head -6 | cut -c1-240; else echo "ok    $n"; fi
     done; echo "$bad wrong"; [ $bad = 0 ] ;;
-  tour) start; python3 "$here/test/tour.py" ;;
+  tour) start; python3 -u "$here/test/tour.py" ;;
   press) start; python3 "$here/test/press.py" "$2" "$3" ;;
   *) sed -n 2,9p "$0" ;;
 esac

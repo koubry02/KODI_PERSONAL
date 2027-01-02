@@ -53,28 +53,20 @@
     {
       "id": "plugin.video.youtube",
       "name": "YouTube",
-      "critical": false
+      "critical": false,
+      "install_if_missing": false
     },
     {
       "id": "script.service.sponsorblock",
       "name": "SponsorBlock",
-      "critical": false
+      "critical": false,
+      "install_if_missing": false
     },
     {
       "id": "pvr.iptvsimple",
       "name": "PVR IPTV Simple Client",
       "critical": false,
       "install_if_missing": false
-    },
-    {
-      "id": "script.module.infotagger",
-      "name": "InfoTagger (TMDb Helper dep)",
-      "critical": false
-    },
-    {
-      "id": "weather.openmeteo",
-      "name": "Open-Meteo (weather)",
-      "critical": false
     },
     {
       "id": "service.kodipersonal.setup",

@@ -22,6 +22,8 @@ const UNPAIRED = 4003, REPLACED = 4001, FULL = 4008;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Which town the TV is in, for its weather: said to the one who asks, kept nowhere.
+    if (url.pathname === "/where") return Response.json({ city: request.cf?.city || "", lat: request.cf?.latitude, lon: request.cf?.longitude }, { headers: { "Cache-Control": "no-store" } });
     if (url.pathname !== "/live") return env.ASSETS.fetch(request);
     if (request.headers.get("Upgrade") !== "websocket") return new Response("Lune", { status: 426 });
     const parts = (request.headers.get("Sec-WebSocket-Protocol") || "").split(",").map((s) => s.trim());

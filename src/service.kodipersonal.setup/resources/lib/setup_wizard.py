@@ -490,6 +490,10 @@ class YouTubeStep(Step):
 
     def ask(self, kicker=''):
         from resources.lib import tabs
+        if not _installed(YOUTUBE):
+            self.address, self.button = '', 'Get YouTube'
+            self.lines = ('This downloads the YouTube add-on.', 'After that, Lune asks for your own free Google keys.')
+            return super(YouTubeStep, self).ask(kicker)
         if not self._keys_set() and tabs.switch_on(tabs.YOUTUBE_SLOT) and \
                 _get(YOUTUBE, 'kodion.http.listen') in ('', '127.0.0.1'):
             _set(YOUTUBE, 'kodion.http.listen', '0.0.0.0')      # so that the phone reaches the page
@@ -531,15 +535,28 @@ class YouTubeStep(Step):
 
     def status(self):
         if not _installed(YOUTUBE):
-            return ATTENTION, 'Still installing. Restart Kodi once.'
+            return TODO, 'A YouTube tab. Downloads the add-on first'
         if not self._signed_in() and not self._keys_set():
             return TODO, 'A YouTube tab. Needs your own free Google keys'
         if not self._signed_in():
             return TODO, 'Keys set. Sign in to get the YouTube tab'
         return READY, 'Signed in'
 
+    @staticmethod
+    def _get():
+        """Kodi asks once whether to install it, and downloads it."""
+        monitor, until = xbmc.Monitor(), time.time() + 180
+        _run('InstallAddon({})'.format(YOUTUBE))
+        while not _installed(YOUTUBE) and time.time() < until and not monitor.waitForAbort(1):
+            pass
+        if _installed(YOUTUBE):
+            _run('InstallAddon(script.service.sponsorblock)')
+            note('YouTube', 'Ready for your keys', 'youtube', 4000)
+
     def run(self):
         from resources.lib import tabs
+        if not _installed(YOUTUBE):
+            self._get()
         if not tabs.switch_on(tabs.YOUTUBE_SLOT) or _addon(YOUTUBE) is None:
             return
         if not self._keys_set():

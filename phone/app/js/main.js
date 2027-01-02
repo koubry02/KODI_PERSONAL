@@ -632,7 +632,7 @@ function refresh() {
 function settings() {
   const s = sheet("Settings", "", h("div.lines", null,
       choice("Name", "", () => { s.close(); ios ? askName() : setTimeout(askName, 60); }, { ico: "person", value: name || "Add" }),
-      news.can() && installed && toggle_("New episode notifications", newsOn, turnNews, "bell"),
+      news.can() && installed && toggle_("New episode alerts", newsOn, turnNews, "bell"),
       android && !native && choice("Get the Android app", "", () => { location.href = APK; }, { ico: "add" })),
     h("div.lines", null, choice("About", "", () => { s.close(); setTimeout(about, 60); }, { ico: "info", value: ready() ? "Update ready" : VERSION })),
     h("div.lines", null, choice("Unlink this phone", "", () => { s.close(); setTimeout(unlink, 60); }, { ico: "trash", danger: true })));

@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.75"
+       version="1.0.76"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -26,20 +26,19 @@
     <!-- Source layer: Jacktook, in TMDb Helper's player slot. It reads the
          Stremio add-ons from your Stremio account (Torrentio with debrid). -->
     <import addon="plugin.video.jacktook" version="0.0.1" />
-    <import addon="plugin.video.youtube" version="0.0.1" />
+    <!-- Only for those who want them; Setup gets YouTube when you choose it. -->
+    <import addon="plugin.video.youtube" version="0.0.1" optional="true" />
     <import addon="script.service.sponsorblock" version="0.0.1" optional="true" />
     <import addon="pvr.iptvsimple" version="0.0.1" optional="true" />
-    <!-- Weather provider for the header temperature. Kodi's official repo, no
-         API key; the service selects it and it locates itself by IP. -->
-    <import addon="weather.openmeteo" version="0.0.1" />
   </requires>
   <extension point="xbmc.service" library="service.py" />
   <extension point="xbmc.python.pluginsource" library="plugin.py">
     <provides>executable</provides>
   </extension>
   <extension point="xbmc.subtitle.module" library="subtitles.py" />
-  <!-- The pictures of your titles, dark and slow (Apple no longer hands out the
-       videos of the Aerial add-on). apply_screensaver() in service.py picks it. -->
+  <extension point="xbmc.python.weather" library="weather.py" />
+  <!-- Views from above (aerials.py), or the pictures of your titles, or the clock.
+       apply_screensaver() in service.py picks it. -->
   <extension point="xbmc.ui.screensaver" library="screensaver.py" />
   <extension point="kodi.context.item">
     <menu id="kodi.core.main">
@@ -59,7 +58,12 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.75
+    <news>v1.0.76
+- Screen saver with slow flights over coasts and cities in 4K; Options, Playback has the choices
+- The weather comes from Lune itself; two add-ons are no longer needed and go
+- YouTube is only fetched when you want it
+- No watched tick in Continue Watching any more
+v1.0.75
 - Surprise me picks from your whole Trakt history, weighed like Match
 - Chapters in the player when a film has them: marks on the line, press down for the list
 - Sound and subtitles open faster from the controls, and nothing else starts over the film

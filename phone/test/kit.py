@@ -37,15 +37,20 @@ def phone(p, ua=None, store=None):
     pg=c.new_page(); pg.errs=[]
     pg.on('pageerror',lambda e:pg.errs.append(str(e))); pg.on('console',lambda m: m.type in('error','warning') and pg.errs.append(m.text))
     return b,c,pg
-def link(pg,name='Yassine'):
+def link(pg,wait='.sheet.in'):
     if os.path.exists('/tmp/faketv/link.txt'): os.remove('/tmp/faketv/link.txt')
     tv('pair')
     while not os.path.exists('/tmp/faketv/link.txt'): time.sleep(.1)
     time.sleep(.3)
     pg.goto(open('/tmp/faketv/link.txt').read())
-    pg.wait_for_selector('.sheet.in',timeout=15000); pg.wait_for_timeout(700)
+    pg.wait_for_selector(wait,timeout=15000); pg.wait_for_timeout(700)
 def named(pg,name='Yassine'):
     pg.fill('.sheet input',name); pg.click('.sheet .big'); pg.wait_for_timeout(1200)
+    later(pg)
+def later(pg):
+    """Lune asks about notifications once; not now."""
+    b=pg.get_by_text('Not now',exact=True)
+    if b.count(): b.first.click(); pg.wait_for_timeout(500)
 def sheet(files,out,w=402):
     from PIL import Image
     ims=[Image.open(f).convert('RGB') for f in files]; h=int(w*ims[0].height/ims[0].width)

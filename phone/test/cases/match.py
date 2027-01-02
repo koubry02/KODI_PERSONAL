@@ -8,6 +8,7 @@ def swipe(pg,dx,dy,hold=False,steps=8):
     except Exception:
         if pg.locator('.last,.one_').count(): return
         pg.screenshot(path='/tmp/lune_shots/stuck.png'); print('STUCK',pg.evaluate("document.querySelector('.stack').innerHTML.slice(0,900)"),pg.errs); raise
+    if not b: pg.wait_for_timeout(300); return swipe(pg,dx,dy,hold,steps)     # the card was just leaving
     x,y=b['x']+b['width']/2,b['y']+b['height']/2
     pg.mouse.move(x,y); pg.mouse.down()
     for i in range(1,steps+1): pg.mouse.move(x+dx*i/steps,y+dy*i/steps); pg.wait_for_timeout(12)
@@ -23,7 +24,7 @@ with sync_playwright() as p:
     t=time.time(); pg.get_by_role('button',name='Match',exact=True).click(); pg.wait_for_selector('.card:not(.ghost)',timeout=20000); print('first card after %.1f s'%(time.time()-t)); pg.wait_for_timeout(900); s(pg,1)
     swipe(pg,80,10,True); s(pg,2); pg.mouse.up(); pg.wait_for_timeout(400)
     b0=pg.locator('.card[style*="--at: 0"] .words h2').last.text_content(); pg.mouse.click(200,420); pg.wait_for_timeout(500); s(pg,3); pg.mouse.click(200,420); pg.wait_for_timeout(400)
-    swipe(pg,70,-120,True); s(pg,4); pg.mouse.up(); pg.wait_for_timeout(500)
+    swipe(pg,70,-120,True); s(pg,4); pg.mouse.up(); pg.wait_for_timeout(900)
     ok('the next one is there',pg.locator('.card[style*="--at: 0"] .words h2').last.text_content()!=b0)
     was=pg.locator('.card[style*="--at: 0"] .words h2').last.text_content(); swipe(pg,-160,0); pg.click('.votes .small >> nth=0'); pg.wait_for_timeout(600); ok('taken back',pg.locator('.card[style*="--at: 0"] .words h2').last.text_content()==was,was)
     n=0; t=time.time()

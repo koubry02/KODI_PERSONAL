@@ -145,6 +145,7 @@ old = [nxt(8, 1, 2, -16)]                                          # what Trakt 
 w.note('show:8', nxt(8, 1, 2), 2390, 2400)
 check('finished: the next one stands there at once', names(w.merge([], {}, nexts=old, watched={'show:8': NOW - 999})), ['8:3'])
 check('also when Trakt knows nothing yet', names(w.merge([], {}, nexts=[], watched={})), ['8:3'])
+check('never with a tick, also the next one', [f.get('playcount') for f in w.merge([], {}, nexts=[dict(nxt(8, 1, 4, -2), playcount=2)], watched={})], [0])
 check('Trakt is further: its own', names(w.merge([], {}, nexts=[nxt(8, 1, 4, -2)], watched={})), ['8:4'])
 check('all seen on another device: gone', names(w.merge([], {}, nexts=[], watched={'show:8': time.time() + 5000})), [])
 check('Trakt still has where you were, a little later: stays out',
