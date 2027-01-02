@@ -460,6 +460,8 @@ class Phones(object):
         self.started = False
         self.match = match.Match(log, lambda: [(k, v.get('name') or 'Phone') for k, v in list(self.data['phones'].items())], self._tell_each)
         self.match.came_to = self._came_to
+        from resources.lib import taste
+        taste.borrow(self.match.mind)
         self.people = people.People(self.match.mind, log)
         self.tonight = None                 # what Match came to, to show on the TV
         self.tables = {}                    # phone: what Match has to do for it, one after the other

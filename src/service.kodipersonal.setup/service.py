@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.74'
+SERVICE_VERSION = '1.0.75'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -4756,6 +4756,7 @@ def main():
         for name, open_it in (('player_menu', player_menu.open), ('player_info', player_menu.info),
                               ('player_subtitles', lambda: player_menu.tracks('subtitle')),
                               ('player_audio', lambda: player_menu.tracks('audio')),
+                              ('player_chapters', player_menu.chapters),
                               ('player_season', lambda: season.pick(log))):
             if monitor.take(name):
                 try:

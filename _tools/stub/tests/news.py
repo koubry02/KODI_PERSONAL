@@ -86,7 +86,7 @@ check('a show without that number is found by its name', n.shows['show:2'], 'tt2
 check('not again at once', n.due(), False)
 check('nothing new', n.look(lambda s: False), False)
 again = news.News(os.path.join(FOLDER, 'news.json'), phone.short, log)
-check('kept', (again.notes, again.due()), (n.notes, False))
+check('kept', (again.notes, again.shows, again.due()), (n.notes, n.shows, False))
 again.at -= 120
 rows.save('watchlist-series', {'files': [row(8, 'tt8')]})
 check('a show was added: look', again.due())

@@ -33,7 +33,7 @@ def load():
     try:
         with open(_file(), 'r', encoding='utf-8') as fh:
             data = json.load(fh)
-        return {'on': dict(data['on']), 'off': dict(data['off'])}
+        return {'on': disk.dicts(data['on']), 'off': disk.dicts(data['off'])}
     except Exception:
         return {'on': {}, 'off': {}}
 

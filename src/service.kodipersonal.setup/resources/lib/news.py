@@ -104,7 +104,8 @@ class News(object):
         try:
             with open(path, 'r', encoding='utf-8') as fh:
                 data = json.load(fh)
-            self.shows, self.notes, self.at = dict(data['shows']), list(data['notes']), float(data['t'])
+            self.shows = {str(k): v for k, v in data['shows'].items() if isinstance(v, str)}
+            self.notes, self.at = disk.rows(data['notes']), float(data['t'])
         except Exception:
             pass
 

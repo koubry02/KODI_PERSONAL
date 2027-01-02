@@ -67,7 +67,10 @@ def load(row_id):
     try:
         with open(os.path.join(folder(), row_id + '.json'), 'r', encoding='utf-8') as fh:
             entry = json.load(fh)
-        return entry if isinstance(entry.get('files'), list) else None
+        if not isinstance(entry.get('files'), list):
+            return None
+        entry.update(files=disk.rows(entry['files']), time=disk.number(entry.get('time')))
+        return entry
     except Exception:
         return None
 
@@ -164,7 +167,13 @@ def refresh(row_id, path):
     old = load(row_id)
     stamp = _reload_stamp()
     if path.startswith('surprise:'):
-        files = _surprise(path.split(':', 1)[1])
+        files = []
+        try:
+            from resources.lib import taste
+            files = taste.row(lambda text, *_: xbmc.log('[KODIPERSONAL] ' + text, xbmc.LOGINFO))
+        except Exception as exc:
+            xbmc.log('[KODIPERSONAL] Surprise me: {!r}'.format(exc), xbmc.LOGWARNING)
+        files = files or _surprise(path.split(':', 1)[1])
     elif path.startswith('watching:'):
         return _watching(row_id, old, stamp)
     else:

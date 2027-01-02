@@ -92,6 +92,7 @@ def kept(show, season=None):
     if not isinstance(entry, dict) or not isinstance(entry.get('files'), list) or \
             (entry.get('show'), entry.get('season')) != (str(show), season):
         return None
+    entry.update(files=disk.rows(entry['files']), time=disk.number(entry.get('time')))
     if len(_MEMORY) > 12:
         _MEMORY.clear()
     _MEMORY[name] = (stamp, entry)

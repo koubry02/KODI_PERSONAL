@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.74"
+       version="1.0.75"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -59,7 +59,13 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.74
+    <news>v1.0.75
+- Surprise me picks from your whole Trakt history, weighed like Match
+- Chapters in the player when a film has them: marks on the line, press down for the list
+- Sound and subtitles open faster from the controls, and nothing else starts over the film
+- Home opens lighter: it no longer checks its menu each time
+- A broken file can no longer stop a part of Lune
+v1.0.74
 - Seasons and episodes open at once, also without internet
 - Every episode tells its own story, in the player and on Home
 - Arabic and Hebrew show properly, in the menus and in subtitles

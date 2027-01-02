@@ -14,6 +14,7 @@
 # from a monitor callback, so the dialog cannot block Kodi's notifications.
 
 import json
+import re
 import time
 from urllib.parse import urlencode
 
@@ -31,12 +32,14 @@ AFTER_EPISODE = 30          # seconds; the end of the episode is dealt with by t
 BETWEEN_EPISODES = 300      # seconds without a video before the timer is dropped
 # The sources add-on's next-episode card (its window file name).
 NEXT_CARD = 'playing_next.xml'
+# A chapter that is only a number or a time.
+_NO_NAME = re.compile(r'^(chapter|chapitre|kapitel|cap[i\xed]tulo)?[\s._-]*0*\d+$|^\d+:\d+', re.I)
 _IC = 'kp/i/{}.png'
 ICONS = {'source': _IC.format('sources'), 'subtitles': _IC.format('subs'),
          'audio': _IC.format('sound'), 'stopafter': _IC.format('stop'),
          'sleep': _IC.format('moon'), 'listen': _IC.format('headphones'),
          'screenoff': _IC.format('screenoff'), 'picture': _IC.format('picture'),
-         'stream': _IC.format('film')}
+         'stream': _IC.format('film'), 'chapters': _IC.format('list')}
 
 
 def _info(label):
@@ -104,6 +107,9 @@ class PlayerMenu(object):
         tracks = self._tracks()
         entries.append(('subtitles', 'Subtitles', self._current(tracks, 'subtitle')))
         entries.append(('audio', 'Audio', self._current(tracks, 'audio')))
+        places = self._chapters()
+        if places:
+            entries.append(('chapters', 'Chapters', '{} of {}'.format(self._chapter_now(places) + 1, len(places))))
         if now['episode']:
             on = self.home.getProperty(STOP_AFTER_PROPERTY) == self._episode_key(now)
             entries.append(('stopafter', 'Stop after this episode',
@@ -130,6 +136,8 @@ class PlayerMenu(object):
             self.tracks('subtitle')
         elif key == 'audio':
             self.tracks('audio')
+        elif key == 'chapters':
+            self.chapters()
         elif key == 'stopafter':
             self._toggle_stop_after(now)
         elif key == 'sleep':
@@ -257,6 +265,65 @@ class PlayerMenu(object):
             xbmc.executebuiltin('Action({})'.format('SubtitleDelay' if subs else 'AudioDelay'))
         else:
             xbmc.executebuiltin('ActivateWindow(osdaudiosettings)')
+
+    # ---- chapters, when the file has them (owner, 2027-01-02) -----------------
+
+    @staticmethod
+    def _chapters():
+        """[(seconds, name)], or [] with less than two."""
+        if _int(_info('Player.ChapterCount')) < 2:
+            return []
+        try:
+            player = xbmc.Player()
+            facts, total = filefacts.of(player.getPlayingFile()), player.getTotalTime()
+        except RuntimeError:
+            return []
+        found = [(float(when), name) for when, name in (facts.chapters if facts else None) or []]
+        if len(found) < 2:                      # not read yet, or not in a way we know: Kodi's own marks
+            try:
+                marks = [float(x) for x in _info('Player.Chapters').split(',')]
+            except ValueError:
+                marks = []
+            # From and to of every chapter but the last one.
+            found = [(total * at / 100.0, '') for at in marks[::2] + marks[-1:] if at < 99.9]
+        out = []
+        for when, name in sorted(c for c in found if 0 <= c[0] < total):
+            if out and when - out[-1][0] < 1:
+                continue                        # two at the same place
+            name = (name or '').strip()
+            if _NO_NAME.match(name):
+                name = ''                       # "Chapter 03", "00:12:30.500": no name at all
+            out.append((when, name or 'Chapter {}'.format(len(out) + 1)))
+        return out if len(out) > 1 else []
+
+    @staticmethod
+    def _chapter_now(places):
+        try:
+            at = xbmc.Player().getTime()
+        except RuntimeError:
+            at = 0
+        return max([n for n, (when, _name) in enumerate(places) if when <= at + 1] or [0])
+
+    def chapters(self):
+        places = self._chapters()
+        if not places:
+            return
+        from resources.lib import ui
+        now, long = self._chapter_now(places), places[-1][0] >= 3600
+        rows = []
+        for n, (when, name) in enumerate(places):
+            minutes, seconds = divmod(int(when), 60)
+            at = '{}:{:02d}:{:02d}'.format(minutes // 60, minutes % 60, seconds) if long else '{}:{:02d}'.format(minutes, seconds)
+            rows.append({'label': name, 'value': at, 'status': 'ready' if n == now else ''})
+        pick = ui.select('Chapters', rows, layout='side', away=True, preselect=now,
+                         subtitle=_info('VideoPlayer.TVShowTitle') or _info('VideoPlayer.Title'))
+        if pick < 0:
+            return
+        self.log('Playback menu: chapter {} of {}'.format(pick + 1, len(places)))
+        try:
+            xbmc.Player().seekTime(places[pick][0] + .05)
+        except RuntimeError:
+            pass
 
     # ---- what is playing, in plain words ------------------------------------
 

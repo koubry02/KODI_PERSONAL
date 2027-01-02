@@ -653,7 +653,8 @@ class Credits(object):
         import json
         try:
             with open(self._path(), 'r', encoding='utf-8') as fh:
-                return json.load(fh)
+                found = json.load(fh)
+            return {k: v for k, v in found.items() if isinstance(v, list)}
         except Exception:
             return {}
 

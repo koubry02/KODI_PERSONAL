@@ -21,6 +21,28 @@ def swap(tmp, path):
             time.sleep(0.05)
 
 
+# What a file should hold, taken out of whatever it does hold: a part that is broken
+# is left out, not the whole of it.
+
+def dicts(x):
+    """{key: dict}"""
+    return {str(k): v for k, v in x.items() if isinstance(v, dict)} if isinstance(x, dict) else {}
+
+
+def rows(x):
+    """[dict]"""
+    return [v for v in x if isinstance(v, dict)] if isinstance(x, list) else []
+
+
+def number(x):
+    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
+
+
+def numbers(x):
+    """{key: number}"""
+    return {str(k): v for k, v in x.items() if isinstance(v, (int, float))} if isinstance(x, dict) else {}
+
+
 def write(path, data):
     """Write bytes or text to PATH in one go. Two writers never share a temporary
     file, and a failed write leaves nothing behind."""

@@ -271,6 +271,7 @@ class Facts(object):
             data = _read(handle, HEAD)
             found = read_matroska(data) or {'tracks': [], 'chapters': [], 'chapters_at': None}
             self.tracks = found['tracks']
+            self.chapters = found['chapters'] or None
             while time.time() - started < SOUND_AFTER:
                 if self.gone or monitor.waitForAbort(0.5):
                     return

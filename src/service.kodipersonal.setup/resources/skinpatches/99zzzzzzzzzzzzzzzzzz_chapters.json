@@ -1,0 +1,54 @@
+{
+ "_comment": "Chapters are back when a film has them (owner, 2027-01-02): marks on the line, and a list one press down (player_menu.chapters). Episodes keep their row there; their chapters are in the Playback menu.",
+ "edits": [
+  {
+   "name": "chapter marks on the line",
+   "file": "1080i/Includes_OSD.xml",
+   "marker": "KODIPERSONAL chapters v1",
+   "find": "<!-- KODIPERSONAL no chapter marks v1 -->\n        <include content=\"OSD_Progress_Markers\" condition=\"false\">",
+   "replace": "<!-- KODIPERSONAL no chapter marks v1 --><!-- KODIPERSONAL chapters v1 -->\n        <include content=\"OSD_Progress_Markers\">"
+  },
+  {
+   "name": "chapters, down from button 1",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL chapters v2",
+   "find": "                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])</ondown>\n\n                        <!-- Button 1 -->\n",
+   "replace": "                        <!-- KODIPERSONAL chapters v2 --><ondown condition=\"Integer.IsGreater(Player.ChapterCount,1) + !VideoPlayer.Content(livetv) + !$EXP[Exp_OSD_HasPlaylist]\">NotifyAll(service.kodipersonal.setup,player_chapters)</ondown>\n                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])</ondown>\n\n                        <!-- Button 1 -->\n"
+  },
+  {
+   "name": "chapters, down from button 5",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL chapters v3",
+   "find": "                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])</ondown>\n\n                        <!-- Button 5 -->\n",
+   "replace": "                        <!-- KODIPERSONAL chapters v3 --><ondown condition=\"Integer.IsGreater(Player.ChapterCount,1) + !VideoPlayer.Content(livetv) + !$EXP[Exp_OSD_HasPlaylist]\">NotifyAll(service.kodipersonal.setup,player_chapters)</ondown>\n                        <ondown>ActivateWindow($VAR[Action_OSD_Main_OnDown])</ondown>\n\n                        <!-- Button 5 -->\n"
+  },
+  {
+   "name": "the hint for chapters",
+   "file": "1080i/DialogSeekBar.xml",
+   "marker": "KODIPERSONAL chapters v4",
+   "find": "<!-- KODIPERSONAL season v4 --><param name=\"textcolor\">main_fg_90</param><param name=\"centerbottom\">34</param><param name=\"visible\">[!Window.IsVisible(1140) | VideoPlayer.Content(livetv)] + !Window.IsVisible(videobookmarks) + [VideoPlayer.Content(livetv) | $EXP[Exp_OSD_HasPlaylist]]",
+   "replace": "<!-- KODIPERSONAL season v4 --><!-- KODIPERSONAL chapters v4 --><param name=\"textcolor\">main_fg_90</param><param name=\"centerbottom\">34</param><param name=\"visible\">[!Window.IsVisible(1140) | VideoPlayer.Content(livetv)] + !Window.IsVisible(videobookmarks) + [VideoPlayer.Content(livetv) | $EXP[Exp_OSD_HasPlaylist] | Integer.IsGreater(Player.ChapterCount,1)]"
+  },
+  {
+   "name": "what the hint says",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "KODIPERSONAL chapters v5",
+   "find": "        <value condition=\"$EXP[Exp_OSD_HasPlaylist]\">$VAR[Label_OSD_HintText_1140]</value>\n        <value condition=\"!Skin.HasSetting(OSD.OnDown.DisableVideoBookmarks)\">$LOCALIZE[31294]</value>\n        <value>$VAR[Label_OSD_HintText_VideoBookmarks]</value>\n",
+   "replace": "        <value condition=\"Integer.IsGreater(Player.ChapterCount,1) + !VideoPlayer.Content(livetv) + !$EXP[Exp_OSD_HasPlaylist]\">Chapters</value><!-- KODIPERSONAL chapters v5 -->\n        <value condition=\"$EXP[Exp_OSD_HasPlaylist]\">$VAR[Label_OSD_HintText_1140]</value>\n        <value condition=\"!Skin.HasSetting(OSD.OnDown.DisableVideoBookmarks)\">$LOCALIZE[31294]</value>\n        <value>$VAR[Label_OSD_HintText_VideoBookmarks]</value>\n"
+  },
+  {
+   "name": "only the chapter's name",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "KODIPERSONAL chapters v6",
+   "find": "[Player.Seeking | Player.HasPerformedSeek(3) | Integer.IsEqual(System.CurrentControlID,8200)]\">$INFO[Player.Chapter,$LOCALIZE[21396] ,]$INFO[Player.ChapterCount, / ,]$INFO[Player.ChapterName, - ,]</value>",
+   "replace": "[Player.Seeking | Player.HasPerformedSeek(3) | Integer.IsEqual(System.CurrentControlID,8200)]\">$VAR[KP_Chapter]</value><!-- KODIPERSONAL chapters v6 -->"
+  },
+  {
+   "name": "a chapter without a name",
+   "file": "1080i/Includes_Labels.xml",
+   "marker": "KODIPERSONAL chapters v7",
+   "find": "    <variable name=\"Label_OSD_HintText_Main\">\n",
+   "replace": "    <variable name=\"KP_Chapter\"><!-- KODIPERSONAL chapters v7 -->\n        <value condition=\"!String.IsEmpty(Player.ChapterName)\">$INFO[Player.ChapterName]</value>\n        <value>$INFO[Player.Chapter,$LOCALIZE[21396] ,]</value>\n    </variable>\n    <variable name=\"Label_OSD_HintText_Main\">\n"
+  }
+ ]
+}

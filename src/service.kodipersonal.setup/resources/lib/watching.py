@@ -64,8 +64,10 @@ def load():
             data = json.load(fh)
         if 'done' not in data:              # up to 1.0.58: nearly all of these were watched, not removed
             data['done'] = {k: [t, -1, -1] for k, t in data['hidden'].items() if k.startswith('show:')}
-        return {'items': dict(data['items']), 'hidden': dict(data['hidden']), 'done': dict(data['done']),
-                'follow': dict(data.get('follow') or {})}
+        return {'items': {k: v for k, v in disk.dicts(data['items']).items() if isinstance(v.get('f'), dict)},
+                'hidden': disk.numbers(data['hidden']),
+                'done': {k: v for k, v in dict(data['done']).items() if isinstance(v, list) and len(v) == 3},
+                'follow': disk.dicts(data.get('follow'))}
     except Exception:
         return {'items': {}, 'hidden': {}, 'done': {}, 'follow': {}}
 

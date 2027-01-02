@@ -112,8 +112,11 @@ class Brain(object):
         self.near = {}                      # what is close to a title, kept while Kodi runs
         try:
             with open(_file(), 'r', encoding='utf-8') as fh:
-                self.data = json.load(fh)
-            self.data['swipes'].items()
+                data = json.load(fh)
+            self.data = {'at': disk.number(data.get('at')),
+                         'watched': [x for x in disk.rows(data.get('watched')) if {'key', 'k', 'g', 'w', 't'} <= set(x)],
+                         'swipes': {phone: {k: v for k, v in mine.items() if isinstance(v, list) and len(v) == 3}
+                                    for phone, mine in disk.dicts(data.get('swipes')).items()}}
         except Exception:
             self.data = {'at': 0, 'watched': [], 'swipes': {}}
 

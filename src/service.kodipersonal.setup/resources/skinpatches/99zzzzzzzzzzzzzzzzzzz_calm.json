@@ -1,0 +1,68 @@
+{
+ "_comment": "Less Python of other add-ons (owner, 2027-01-02: cleanup, speed). It was started every time Home opened, for every title's page, and over the film each time the controls closed by themselves.",
+ "edits": [
+  {
+   "name": "Home looks at its menu once, not every time",
+   "file": "1080i/Includes_Actions.xml",
+   "marker": "KODIPERSONAL calm v1",
+   "find": "        <onload condition=\"Skin.HasSetting(Home.FirstRun) + !System.HasAlarm(rebuild_shortcuts)\">AlarmClock(rebuild_shortcuts,runscript(script.skinvariables,\"run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json\",use_rules),00:01,silent)</onload>\n",
+   "replace": "        <!-- KODIPERSONAL calm v1: once; updating.py builds the menu whenever Lune changes it -->\n        <onload condition=\"Skin.HasSetting(Home.FirstRun) + !System.HasAlarm(rebuild_shortcuts) + String.IsEmpty(Window(Home).Property(KP.MenuLooked))\">AlarmClock(rebuild_shortcuts,runscript(script.skinvariables,\"run_executebuiltin=special://skin/shortcuts/skinvariables-build-templates.json\",use_rules),00:01,silent)</onload>\n        <onload condition=\"Skin.HasSetting(Home.FirstRun)\">SetProperty(KP.MenuLooked,1,Home)</onload>\n"
+  },
+  {
+   "name": "a person's pictures only for a person",
+   "file": "1080i/DialogVideoInfo.xml",
+   "marker": "KODIPERSONAL calm v2",
+   "find": "<onload>RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-person-artwork.json,use_rules=True)</onload>",
+   "replace": "<!-- KODIPERSONAL calm v2 --><onload condition=\"$EXP[Exp_ListItem_IsPerson]\">RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-person-artwork.json,use_rules=True)</onload>"
+  },
+  {
+   "name": "the controls close by themselves",
+   "file": "1080i/Timers.xml",
+   "marker": "KODIPERSONAL calm v3",
+   "find": "<onstop condition=\"!String.IsEmpty(Skin.String(OSD_Timeout)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(osd_autoclose),Skin.String(OSD_Timeout))\">RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/builtins/skinvariables-closeosd.json,use_rules=True)</onstop>",
+   "replace": "<!-- KODIPERSONAL calm v3 --><onstop condition=\"!String.IsEmpty(Skin.String(OSD_Timeout)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(osd_autoclose),Skin.String(OSD_Timeout))\">Dialog.Close(1140)</onstop><onstop condition=\"!String.IsEmpty(Skin.String(OSD_Timeout)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(osd_autoclose),Skin.String(OSD_Timeout))\">Dialog.Close(1141)</onstop><onstop condition=\"!String.IsEmpty(Skin.String(OSD_Timeout)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(osd_autoclose),Skin.String(OSD_Timeout))\">Dialog.Close(musicosd)</onstop><onstop condition=\"!String.IsEmpty(Skin.String(OSD_Timeout)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(osd_autoclose),Skin.String(OSD_Timeout))\">Dialog.Close(videoosd)</onstop>"
+  },
+  {
+   "name": "straight to our list, player_audio",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL calm v4",
+   "find": "<onclick>ActivateWindow(1146)</onclick>",
+   "replace": "<!-- KODIPERSONAL calm v4 --><onclick>NotifyAll(service.kodipersonal.setup,player_audio)</onclick>"
+  },
+  {
+   "name": "straight to our list, player_subtitles",
+   "file": "1080i/VideoOSD.xml",
+   "marker": "KODIPERSONAL calm v5",
+   "find": "<onclick>ActivateWindow(1147)</onclick>",
+   "replace": "<!-- KODIPERSONAL calm v5 --><onclick>NotifyAll(service.kodipersonal.setup,player_subtitles)</onclick>"
+  },
+  {
+   "name": "the old lists of sounds and subtitles stay empty",
+   "file": "1080i/Includes_OSD.xml",
+   "marker": "KODIPERSONAL calm v6",
+   "find": "<content>plugin://script.skinvariables?info=get_player_streams&amp;stream_type=$PARAM[stream_type]&amp;reload=$INFO[Window.Property(UID)]</content>",
+   "replace": "<!-- KODIPERSONAL calm v6 --><content>$INFO[Window(Home).Property(KP.None)]</content>"
+  },
+  {
+   "name": "and their delay",
+   "file": "1080i/Includes_OSD.xml",
+   "marker": "KODIPERSONAL calm v7",
+   "find": "<content>plugin://script.skinvariables?info=get_delay_label&amp;value=$INFO[$PARAM[slider_value]]</content>",
+   "replace": "<!-- KODIPERSONAL calm v7 --><content>$INFO[Window(Home).Property(KP.None)]</content>"
+  },
+  {
+   "name": "nor the place in them, 6206",
+   "file": "1080i/Includes_Paths.xml",
+   "marker": "KODIPERSONAL calm v8",
+   "find": "<value condition=\"!Integer.IsEqual(Container(6206).NumItems,0) + ",
+   "replace": "<!-- KODIPERSONAL calm v8 --><value condition=\"false + !Integer.IsEqual(Container(6206).NumItems,0) + "
+  },
+  {
+   "name": "nor the place in them, 6207",
+   "file": "1080i/Includes_Paths.xml",
+   "marker": "KODIPERSONAL calm v9",
+   "find": "<value condition=\"!Integer.IsEqual(Container(6207).NumItems,0) + ",
+   "replace": "<!-- KODIPERSONAL calm v9 --><value condition=\"false + !Integer.IsEqual(Container(6207).NumItems,0) + "
+  }
+ ]
+}

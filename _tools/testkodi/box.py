@@ -225,6 +225,11 @@ def tour(only=()):
         wrong += bool(state) + bool(bad)
         print('{} {:16} {}{}'.format('ok   ' if not state and not bad else 'WRONG', name,
                                      '' if took is None else '{:5.0f} ms '.format(took * 1000), state))
+        with open(LOG, errors='replace') as fh:     # other add-ons' Python, started by this page
+            fh.seek(since)
+            for line in fh:
+                if 'PYSTART' in line:
+                    print('        starts ' + line.partition('PYSTART ')[2].strip()[:170])
         for line in bad[:4]:
             print('        ' + line[:260])
     for page in range(0, len(pictures), 9):
@@ -253,6 +258,9 @@ def main(argv):
     if what == 'press':
         return inside('press', *rest)
     if what == 'menus':
+        if not yes('Player.HasVideo'):
+            episode()
+            until(PLAYS, 12)
         return inside('menus', *rest)
     if what == 'look':
         return look(rest[0])

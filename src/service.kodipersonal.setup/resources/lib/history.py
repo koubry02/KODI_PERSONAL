@@ -32,7 +32,7 @@ def waiting():
     try:
         with open(_file(), 'r', encoding='utf-8') as fh:
             data = json.load(fh)
-        return data if isinstance(data, list) else []
+        return [m for m in disk.rows(data) if m.get('key') and {'s', 'e', 'on'} <= set(m)]
     except Exception:
         return []
 
