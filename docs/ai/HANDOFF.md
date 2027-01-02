@@ -21,9 +21,11 @@ controller.
 - Kodi source URL on the Xbox: `https://koubry02.github.io/Lune/`.
 - Stack: Arctic Fuse 3 (AF3) skin, TMDb Helper (metadata, lists, players),
   Trakt (one shared account, also linked to Stremio), Jacktook (source layer,
-  runs Stremio add-ons such as Torrentio with debrid), a4kSubtitles, YouTube
-  add-on (anxdpanic), SponsorBlock, PVR IPTV Simple, Open-Meteo weather. The
-  screensaver is the build's own (`screensaver.py`): Apple closed Aerial's source.
+  runs Stremio add-ons such as Torrentio with debrid). Only when wanted: the
+  YouTube add-on (anxdpanic), SponsorBlock, PVR IPTV Simple. Subtitles (`subs.py`),
+  weather (`weather.py`, open-meteo.com) and the screen saver (`screensaver.py`,
+  `aerials.py`) are Lune's own; a4kSubtitles and weather.openmeteo are removed
+  from a TV that had them (`retire_addons`).
 - How it works: `repository.aanotherworld` aggregates upstream repos plus this
   repo's own zips. `service.kodipersonal.setup` is a self-healing service that
   runs on every Kodi start and hourly. It asserts settings, deploys the menu,
@@ -39,7 +41,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.76**, repository add-on **2.0.3**,
+- Service `service.kodipersonal.setup` **1.0.77**, repository add-on **2.0.3**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -72,7 +74,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.76 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.77 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] Owner's check of 1.0.58 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
       learned from the show's other episodes), scenes after the credits, styled subtitles.
@@ -175,10 +177,9 @@ Hard limits and facts:
   SkinVariables needs "Update official add-ons from: Any repositories";
   install stuck means install dependencies one by one; the "Keep skin?" dialog
   needs Right then A; skip AF3's own setup wizard.
-- Offline testing: `_tools/stub/` fakes the xbmc modules (see its README).
-  Run every touched function there before pushing.
-- Commit messages and PR bodies end with the attribution lines the environment
-  asks for.
+- Testing: `_tools/check.py` (all quick checks), `_tools/testkodi/box.py` (a real Kodi),
+  `phone/test/run.sh` (the app). Publishing: `_tools/release.sh`. Each has a README.
+- Commits are by the owner, without a co-author line (his wish).
 
 ---
 
@@ -601,6 +602,24 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - `mend.py`: a damaged database of TMDb Helper starts afresh by itself.
 - A film in HDR is held behind black for 2.5 s (`PlayStartCover.HDR_SETTLE`), then goes back to where it began: during
   the change Kodi's picture stands still while its clock runs, and the film ran fast afterwards (1.0.71).
+
+### 1.0.73 to 1.0.77
+
+- **Subtitles:** Kodi asks the first plugin entry of an add-on, so the search window comes in through `plugin.py`.
+- **Pages:** seasons and episodes come from `season.Shelf` through `kp_direct.page()`; the old list shows at once and the
+  new one replaces it only when it differs. `LostPage` brings back a page that could not open.
+- **Surprise me** (`taste.py`) uses the brain of Match. "Anything goes" switches that off.
+- **Screen saver:** a film that starts ends Kodi's screen saver and its script, so the service flies the views
+  (`aerials.Flight`) and the script only asks for it. `aerials.Fetcher` takes one view at a time while nothing plays:
+  three soon, then one every six hours, 2.5 GB at most, the oldest go first. Until the first is there, pictures of titles.
+  After an hour the screen is black with the clock. A view is not a film: `kstate` leaves it out of everything.
+- **Never switch a Python add-on off while Kodi runs** (`addonswitch.py`; 1.0.76 froze the owner's Xbox). Kodi holds its
+  list of add-ons and waits for Python, a script holds Python and waits for the list. It is written for the next start.
+- **The update screen** has a picture (skin setting, gone after four minutes) and a window that takes the buttons (1196).
+  Both must go together: `updating.let_go()`.
+- **Early HDR** (`tvpicture.py`, option "TV to HDR while loading", off): `Action(hdrtoggle)` while the start screen is up.
+  Kodi does not say how the TV stands; its log does ("Toggle Windows HDR On/Off"). Kodi puts back what it found, so the TV
+  stays in HDR between episodes and Lune changes it back after two seconds of nothing. Not tried on a real Xbox yet.
 
 ## 6. Where things live
 

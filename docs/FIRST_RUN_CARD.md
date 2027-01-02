@@ -10,7 +10,7 @@ The [full guide](FIRST_RUN.md) explains each step. Address to type:
    it `lune`.
 3. Settings > Add-ons > Install from zip file > `lune` > `repo.zip`.
 4. Install from repository > Updates, one at a time, waiting for "installed":
-   Arctic Fuse 3, TMDbHelper, Jacktook, a4kSubtitles, then Lune.
+   Arctic Fuse 3, TMDbHelper, Jacktook, then Lune.
 5. Settings > Interface > Skin > Arctic Fuse 3 (if not already).
 6. Quit and open Kodi twice.
 7. The setup opens: your phone, Stremio, debrid, Trakt, ratings. Live TV and YouTube

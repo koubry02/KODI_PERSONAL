@@ -12,12 +12,17 @@ Tests here run on a pretend TV and pretend phones. These need the real ones.
 - [ ] **Sound:** button sounds in Atmos on the soundbar, the Atmos name on real files, passthrough still untouched.
 - [ ] **Player speed on the Xbox:** since 1.0.70 the log holds lines that start with "Speed:" (how long each menu took, pictures a second, the slowest step). Read them from a log sent after half an hour of film, then fix what they show.
 - [ ] **Films in HDR:** the black wait at the start is 2.5 seconds. Is that right for this TV and soundbar?
-- [ ] **Switch the TV before the film, like Netflix does:** Kodi can change to HDR by itself (`Action(hdrtoggle)`, only while nothing plays). Then the start needs no freeze, and the TV stays in HDR from one episode to the next. Lune must change back afterwards. Try it on the real Xbox first.
+- [ ] **TV to HDR while loading** (Options, Playback; off): is it in HDR before the film shows, does it stay there between two episodes, and is it normal again after? When all three are right, on for everybody.
+- [ ] **Screen saver:** the first views arrive by themselves while the TV is idle. Are they smooth in 4K, and is the place right?
+- [ ] **Weather:** the right town and temperature.
 - [ ] **A fresh install on the Xbox**, from nothing. An earlier one stayed at 0% for 10 minutes.
 
 ## 2. One package, nothing from outside
 
 Today the Xbox downloads add-ons made by others from their own places. If one goes away or breaks, Lune breaks.
+
+Gone already: a4kSubtitles, Open-Meteo and Aerial (Lune does these itself); YouTube, SponsorBlock and Live TV only when wanted.
+The skin and TMDb Helper still ask for about 20 small ones of their own.
 
 - [ ] Copy every add-on Lune needs into this repo, at a version that is known to work, and install from here only.
 - [ ] Keep each author's licence and credits, and check that each licence allows it.

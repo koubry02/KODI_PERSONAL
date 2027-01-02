@@ -14,7 +14,7 @@ from resources.lib import kstate, updating  # noqa: E402
 import service  # noqa: E402
 import update_page  # noqa: E402
 
-SKIN, DONE, FILM = {}, [], [False]
+SKIN, DONE, FILM, OPEN = {'KP.HasUpdating': True}, [], [False], set()
 
 
 def check(what, got, want=True):
@@ -31,6 +31,10 @@ def builtin(line):
         SKIN[rest] = True
     elif name == 'Skin.Reset':
         SKIN.pop(rest, None)
+    elif name == 'ActivateWindow':
+        OPEN.add(rest)
+    elif name == 'Dialog.Close':
+        OPEN.discard(rest.split(',')[0])
     elif name == 'Skin.SetString':
         key, _, value = rest.partition(',')
         SKIN[key] = value
@@ -48,7 +52,8 @@ class Now(object):
 
 
 xbmc.executebuiltin = builtin
-xbmc.getCondVisibility = lambda c: bool(SKIN.get(c[len('Skin.HasSetting('):-1])) if c.startswith('Skin.HasSetting(') else False
+xbmc.getCondVisibility = lambda c: bool(SKIN.get(c[len('Skin.HasSetting('):-1])) if c.startswith('Skin.HasSetting(') else \
+    c[len('Window.IsActive('):-1] in OPEN
 xbmc.Monitor = Now
 kstate.has_media = lambda: FILM[0]
 for module in (updating, update_page, service):
@@ -108,6 +113,29 @@ kstate.dialog_open = lambda: True
 check('not over an open window', later.now(), False)
 updating.show()
 check('our own screen is no such window', later.now())
+
+# The new service starts slower than the page asks: the wish is not lost.
+updating.hide()
+kstate.dialog_open = lambda: bool(OPEN)
+home.setProperty('kodipersonal.update_now', '1')
+later = service.LaterPass(True)
+check('asked for while the service was starting', later.now())
+check('once', home.getProperty('kodipersonal.update_now'), '')
+later = service.LaterPass(True)
+updating.show()
+check('the screen is up and nobody asked: it is what they wait for', (later.now(), OPEN), (True, {'1196'}))
+
+# The skin takes the picture away after four minutes: the buttons come back too.
+later = service.LaterPass(True)
+SKIN.pop('KP.Updating')
+check('the window was left over', OPEN, {'1196'})
+later.now()
+check('and goes by itself', OPEN, set())
+updating.show()
+SKIN.pop('KP.Updating')
+updating.hide()
+check('also at the end', OPEN, set())
+updating.show()
 
 # One load of the skin: known by the skin's own window, then the rows.
 updating.expect_reload()

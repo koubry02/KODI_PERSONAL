@@ -46,9 +46,17 @@ def show(step=3, first=True):
 
 
 def hide():
+    let_go(True)
     if shown():
-        xbmc.executebuiltin('Dialog.Close({},true)'.format(WINDOW))
         xbmc.executebuiltin('Skin.Reset({})'.format(SETTING))
+
+
+def let_go(now=False):
+    """Close the window that takes the buttons. The skin takes the picture away by
+    itself after four minutes, and that window stayed: every press made its sound
+    and did nothing (owner, 2027-01-02)."""
+    if xbmc.getCondVisibility('Window.IsActive({})'.format(WINDOW)) and (now or not shown()):
+        xbmc.executebuiltin('Dialog.Close({},true)'.format(WINDOW))
 
 
 def expect_reload():
@@ -92,6 +100,9 @@ def wait_for_reload(monitor, limit=150, settle=20):
         if monitor.waitForAbort(0.5):
             return False
     show(4, first=False)
+    if shown() and xbmc.getCondVisibility('Skin.HasSetting(KP.HasUpdating)') and \
+            not xbmc.getCondVisibility('Window.IsActive({})'.format(WINDOW)):
+        xbmc.executebuiltin('ActivateWindow({})'.format(WINDOW))    # it went with the old skin; B needs it
     until = time.time() + settle
     if monitor.waitForAbort(4):             # the skin's own first steps
         return False

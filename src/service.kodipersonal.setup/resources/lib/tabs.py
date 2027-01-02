@@ -13,6 +13,8 @@ import xml.etree.ElementTree as ET
 
 import xbmcvfs
 
+from resources.lib import addonswitch
+
 YOUTUBE_SLOT, LIVETV_SLOT, WATCHLIST_SLOT = '1104', '1106', '1107'
 YOUTUBE_FILE = 'special://profile/addon_data/plugin.video.youtube/access_manager.json'
 # In the order to switch on (SponsorBlock works on top of YouTube).
@@ -106,12 +108,17 @@ def sync_addons(addon, log):
             state = _state(addon_id)
             if addon_id in off and state:
                 ours.add(addon_id)
-                _call('Addons.SetAddonEnabled', addonid=addon_id, enabled=False)
-                log('Tabs: {} switched off until it is set up.'.format(addon_id))
+                if addon_id.startswith('pvr.'):     # no Python in it: at once
+                    _call('Addons.SetAddonEnabled', addonid=addon_id, enabled=False)
+                    log('Tabs: {} switched off until it is set up.'.format(addon_id))
+                else:
+                    addonswitch.set_later(addon_id, False, log)
             elif addon_id not in off and addon_id in ours:
                 if state is False:
                     _call('Addons.SetAddonEnabled', addonid=addon_id, enabled=True)
                     log('Tabs: {} switched on.'.format(addon_id))
+                elif state:                         # still on, but not at the next start
+                    addonswitch.set_later(addon_id, True, log)
                 ours.discard(addon_id)
     if ours != before:
         addon.setSetting(SETTING, ','.join(sorted(ours)))

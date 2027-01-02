@@ -21,7 +21,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import filefacts, kstate, marks, speed, starting, updates, watching
+from resources.lib import filefacts, kstate, marks, speed, starting, tvpicture, updates, watching
 from resources.lib.note import note
 
 
@@ -353,8 +353,8 @@ class EmptyTab(object):
         if xbmcgui.getCurrentWindowDialogId() in (10138, 10160):
             self.since = time.time()  # a busy circle is in front: the rows cannot be counted
             return
-        if kstate.dialog_open() and _blocking():
-            self._show('', '')        # a film's page or a menu is on top
+        if kstate.dialog_open() and (_blocking() or xbmc.getCondVisibility('Window.IsActive(1196)')):
+            self._show('', '')        # a film's page, a menu or the update is on top
             self.since = time.time()
             return
         if self._filled(window):
@@ -929,6 +929,7 @@ class PlayStartCover(object):
         self.spot = None
         self.old, self.first_stamp, self.mini, self.mini_since = '', 0, '', None
         self.old_played = ''
+        self.tv = tvpicture.Picture(addon, log, jsonrpc, self.home)
         self.monitor = xbmc.Monitor()
         threading.Thread(target=self._loop, name='kodipersonal-playcover', daemon=True).start()
 
@@ -985,6 +986,7 @@ class PlayStartCover(object):
                     self.home.setProperty('kodipersonal.cover_ready', '1')
                 self._corner()
                 self._step()
+                self.tv.step(self.first_stamp if self.win is not None else 0)
                 if self.unhide and time.time() > self.unhide:
                     self.unhide = 0
                     self.home.clearProperty('kodipersonal.held')
@@ -1108,6 +1110,9 @@ class PlayStartCover(object):
             hdr = xbmc.getInfoLabel('VideoPlayer.HdrType')
             if not hdr or kstate.live_tv() or self.win is None:
                 return False
+            early = self.tv.early(now)
+            if early is not None and early > self.HDR_SETTLE:
+                return False                # the TV changed while the start screen was up
             self.hold = now + self.HDR_SETTLE
             self.home.setProperty('kodipersonal.cover_calm', '1')
             if not kstate.paused():

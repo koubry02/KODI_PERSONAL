@@ -259,6 +259,17 @@
           "help": "Smoother slow camera moves. One more black flash when a film starts, slower menus over it."
         },
         {
+          "label": "TV to HDR while loading",
+          "type": "switch",
+          "bind": [
+            {
+              "own": "hdr_early"
+            }
+          ],
+          "icon": "kp/i/tv.png",
+          "help": "The TV changes behind the loading picture, not over the film. New: if the picture looks wrong, switch it off."
+        },
+        {
           "label": "Pause when minimised",
           "type": "switch",
           "bind": [

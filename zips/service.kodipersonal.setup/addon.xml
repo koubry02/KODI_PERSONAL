@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.76"
+       version="1.0.77"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -58,7 +58,12 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.76
+    <news>v1.0.77
+- An update no longer gets stuck: not at Almost there, and not with buttons that do nothing
+- Add-ons you do not use are switched off at the next start, never while you watch
+- New, off at first: the TV changes to HDR while the film loads, not over it. Options, Playback
+- Send log also tells what happened in the start before
+v1.0.76
 - Screen saver with slow flights over coasts and cities in 4K; Options, Playback has the choices
 - The weather comes from Lune itself; two add-ons are no longer needed and go
 - YouTube is only fetched when you want it

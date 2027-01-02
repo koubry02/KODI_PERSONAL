@@ -153,7 +153,9 @@ Lune started as a fork of [AANOTHERWORLD/KODI_PERSONAL](https://github.com/AANOT
 - [Kodi](https://kodi.tv)
 - [Arctic Fuse 3](https://github.com/jurialmunkey/skin.arctic.fuse.3) and [TMDb Helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper), by jurialmunkey
 - [Jacktook](https://github.com/Sam-Max/plugin.video.jacktook), by Sam-Max
-- [a4kSubtitles](https://github.com/a4k-openproject/a4kSubtitles)
+- The views of the screen saver are by Jetson Creative and Robin Fourcade, given for screen savers through [Aerial](https://github.com/glouel/AerialCommunity)
+- Weather from [Open-Meteo](https://open-meteo.com)
+- Letters: Figtree, Plus Jakarta Sans, Inter, IBM Plex Sans Arabic and Noto Sans Hebrew (Open Font License)
 - [Stremio](https://www.stremio.com), [Trakt](https://trakt.tv), [TMDB](https://www.themoviedb.org) and [MDBList](https://mdblist.com)
 
 Lune is a personal project. It is not made, approved or supported by any of them, nor by Microsoft. The add-ons made here are MIT licensed; everything they build on keeps its own licence.

@@ -44,8 +44,7 @@ address and login. After the install, Lune's own phone app can type on the TV to
    | 1 | Look and feel > Skin | **Arctic Fuse 3** (the biggest: it waits at 77% while it unpacks about 4,500 files, 15 minutes or more is possible; asked to switch, choose No for now) |
    | 2 | Video add-ons | **TMDbHelper** |
    | 3 | Video add-ons | **Jacktook** |
-   | 4 | Subtitles | **a4kSubtitles** |
-   | 5 | Services | **Lune** (last) |
+   | 4 | Services | **Lune** (last) |
 
    Lune alone also works, because it asks for all the others. It then fetches
    about 30 add-ons (60 MB or more) behind one line that stays at 0%, so you cannot

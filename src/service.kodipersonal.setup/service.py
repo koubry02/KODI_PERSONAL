@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.76'
+SERVICE_VERSION = '1.0.77'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -401,14 +401,9 @@ def disable_official_trakt():
     if not addon.get('enabled'):
         log('script.trakt already disabled (Jacktook owns Trakt writes).')
         return True
-    result = _jsonrpc('Addons.SetAddonEnabled',
-                      {'addonid': OFFICIAL_TRAKT_ID, 'enabled': False})
-    if result.get('result') == 'OK':
-        log('Disabled script.trakt: the build uses two Trakt connections only '
-            '(TMDb Helper reads, Jacktook writes).')
-        return True
-    log('Could not disable script.trakt: {}'.format(result), xbmc.LOGWARNING)
-    return False
+    from resources.lib import addonswitch
+    addonswitch.set_later(OFFICIAL_TRAKT_ID, False, log)    # two Trakt connections only: TMDb Helper reads, Jacktook writes
+    return True
 
 
 def check_jacktook_trakt(force_notice=False):
@@ -471,11 +466,8 @@ def disable_unwanted_addons():
         addon = (details.get('result') or {}).get('addon')
         if not addon or not addon.get('enabled'):
             continue
-        result = _jsonrpc('Addons.SetAddonEnabled', {'addonid': addon_id, 'enabled': False})
-        if result.get('result') == 'OK':
-            log('Disabled {} (not used by the Xbox build).'.format(addon_id))
-        else:
-            log('Could not disable {}: {}'.format(addon_id, result), xbmc.LOGWARNING)
+        from resources.lib import addonswitch
+        addonswitch.set_later(addon_id, False, log)
 
 
 def _read_bytes(path):
@@ -2002,17 +1994,19 @@ RETIRED = ('service.subtitles.a4ksubtitles', 'weather.openmeteo')
 
 
 def retire_addons():
-    """Off, and off the disk. Their settings stay: weather.py reads the place from
-    them. Kodi forgets an add-on whose folder is gone at its next start."""
+    """Off the disk; Kodi forgets an add-on whose folder is gone at its next start.
+    Not switched off first (addonswitch.py says why). Their settings stay:
+    weather.py reads the place from them."""
     for addon_id in RETIRED:
         path = xbmcvfs.translatePath('special://home/addons/{}'.format(addon_id))
         if not os.path.isdir(path):
             continue
-        if xbmc.getCondVisibility('System.AddonIsEnabled({})'.format(addon_id)):
-            _jsonrpc('Addons.SetAddonEnabled', {'addonid': addon_id, 'enabled': False})
-            xbmc.sleep(500)                     # its service stops
+        try:
+            os.remove(os.path.join(path, 'addon.xml'))      # without it the rest is only files
+        except OSError:
+            pass
         shutil.rmtree(path, ignore_errors=True)
-        log('{} is no longer needed: {}.'.format(addon_id, 'removed' if not os.path.isdir(path) else 'switched off'))
+        log('{} is no longer needed{}.'.format(addon_id, '' if os.path.isdir(path) else ': removed'))
 
 
 # One look for every subtitle, also those that bring their own (owner,
@@ -2424,6 +2418,14 @@ BRANDING_TEXT = (
          '    except Exception:\n'
          '        pass\n'
          '    indexer_type: str = data.get("type", "")\n'),
+        # And what it is: the TV can go to HDR meanwhile (resources/lib/tvpicture.py).
+        (os.path.join('lib', 'utils', 'player', 'utils.py'),
+         '        _kp_gui.Window(10000).setProperty("kodipersonal.starting", str(_kp_time.time()))\n'
+         '    except Exception:\n',
+         '        _kp_gui.Window(10000).setProperty("kodipersonal.starting", str(_kp_time.time()))\n'
+         '        _kp_gui.Window(10000).setProperty("kodipersonal.release_next", "{}|{}".format(  # KODIPERSONAL early picture\n'
+         '            _kp_time.time(), data.get("title") or ""))\n'
+         '    except Exception:\n'),
         # The cover goes up before the search opens its first progress dialog and
         # comes down when the search gives up (tickers.PlayStartCover).
         (os.path.join('lib', 'search.py'),
@@ -4564,7 +4566,8 @@ class LaterPass(object):
         home.setProperty('kodipersonal.session', '1')
         self.waiting = bool(due) and (running or kstate.has_media())
         self.quiet_since = None
-        home.clearProperty('kodipersonal.update_now')
+        if not self.waiting:            # else it may have been asked for while we started
+            home.clearProperty('kodipersonal.update_now')
         if self.waiting:
             home.setProperty('kodipersonal.pass', 'waiting')
 
@@ -4576,10 +4579,13 @@ class LaterPass(object):
             self.quiet_since = None
             return False
         from resources.lib import updating
-        if xbmcgui.Window(10000).getProperty('kodipersonal.update_now') == '1' and \
-                (not kstate.dialog_open() or updating.shown()):
-            self.waiting = False        # asked for on the update page
+        home = xbmcgui.Window(10000)
+        # Asked for on the update page; whoever looks at our screen waits for it.
+        if updating.shown() or (home.getProperty('kodipersonal.update_now') == '1' and not kstate.dialog_open()):
+            self.waiting = False
+            home.clearProperty('kodipersonal.update_now')
             return True
+        updating.let_go()
         self.quiet_since = self.quiet_since or time.time()
         if time.time() - self.quiet_since < self.QUIET or \
                 xbmc.getGlobalIdleTime() < self.IDLE or kstate.dialog_open():

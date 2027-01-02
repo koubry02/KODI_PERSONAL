@@ -241,6 +241,11 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <setting id="hdr_early" type="boolean" label="TV to HDR while loading">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="clock_24h_v1" type="string">
           <level>0</level>
           <default></default>

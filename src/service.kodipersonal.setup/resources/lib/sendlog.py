@@ -69,8 +69,11 @@ def build():
     head = ['{} | {}'.format(a, b) for a, b in errors(old) + errors(now)]
     # The error is often from the start before this one.
     lines = [line for line in old.splitlines() if ' error <' in line][-150:]
+    # Where it stopped, when it stopped: ours and Kodi's word about scripts, then its last lines.
+    steps = [line for line in old.splitlines() if 'KODIPERSONAL' in line or 'CPythonInvoker' in line][-250:]
     text = ('PYTHON ERRORS\n' + '\n'.join(head or ['none']) + '\n\nTHIS START\n' + now +
-            '\n\nERRORS OF THE START BEFORE\n' + '\n'.join(lines))
+            '\n\nERRORS OF THE START BEFORE\n' + '\n'.join(lines) +
+            '\n\nSTEPS OF THE START BEFORE\n' + '\n'.join(steps) + '\n\nITS LAST LINES\n' + '\n'.join(old.splitlines()[-60:]))
     return clean(text), [(clean(a), clean(b)) for a, b in errors(now) or errors(old)]
 
 

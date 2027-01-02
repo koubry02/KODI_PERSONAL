@@ -1,27 +1,26 @@
-# Test the TV build without Kodi
-
-`stubs.py` fakes the `xbmc`, `xbmcaddon`, `xbmcgui` and `xbmcvfs` modules well
-enough to import `service.py` and run individual steps on a normal Linux box.
-`run.py` is an example that exercises the device profile, playback settings,
-TMDb Helper players, subtitle settings, the splash builder, the Jacktook checks
-and the button hints.
-
-Paths are hard-coded: the harness expects to live in `/tmp/stub/` and the repo at
-`/home/claude/kodi_personal`. Fake Kodi data is written under `/tmp/stub/home/`.
+# The quick checks, without Kodi
 
 ```
-mkdir -p /tmp/stub && cp _tools/stub/*.py /tmp/stub/
-python3 /tmp/stub/run.py
+python3 _tools/check.py            # everything, side by side, about 25 seconds
+python3 _tools/check.py weather    # only those with this in their name
 ```
 
-Extend `stubs.COND`, `stubs.SETTINGS` and `stubs.ADDONS` to simulate other
-states (for example `stubs.COND['System.Platform.UWP'] = True` for the Xbox
-profile, or `stubs.COND['Player.HasMedia'] = True` for playback).
+`stubs.py` stands in for Kodi's own modules, so the code of the TV runs on any computer. Each file in `tests/` is one
+subject and says "all fine" at the end. `xbox38.py` refuses what the Xbox refuses (Python 3.8, no `os.fsync`, no `ctypes`).
+`check.py` also looks at published skin edits (they may never change), runs the edits of the add-ons twice over, as a fresh
+install and as an upgrade, and reads every settings and window file.
+
+A new fault gets a test first. To pretend something: `stubs.COND['System.Platform.UWP'] = True`, `stubs.SETTINGS`,
+`stubs.ADDONS`.
 
 ## The other tools
 
-- `_tools/check_updates.py`: downloads the newest version of each add-on this
-  build changes and checks that every edit still fits. Runs weekly on GitHub.
-- `_tools/testkodi/`: the pieces used to run a real Kodi on Linux with this build.
-- `_tools/draw_topbar_icons.py`: draws the icons at the top right.
-- `_tools/ui/build_windows.py`: builds the Setup, Options and playback windows.
+| | |
+|---|---|
+| `_tools/testkodi/` | the same Lune in a real Kodi: [the test TV](../testkodi/README.md) |
+| `phone/test/run.sh` | the phone app against a TV made of paper |
+| `_tools/release.sh "what is new"` | checks, number, zips, push, and a look whether what is out is what is here |
+| `_tools/check_updates.py` | do our edits still fit the newest version of each add-on; weekly on GitHub |
+| `_tools/check_published_edits.py` | nothing published was changed |
+| `_tools/ui/build_windows.py` | builds the setup, options, player and screen saver windows |
+| `_tools/ui/add_scripts.py` | puts Arabic and Hebrew letters into the fonts |

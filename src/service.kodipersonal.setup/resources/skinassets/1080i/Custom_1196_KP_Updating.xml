@@ -3,6 +3,8 @@
      The picture is in Custom_1198_Dialog_Startup.xml. -->
 <window type="dialog" id="1196">
     <onload condition="!Skin.HasSetting(KP.Updating)">Dialog.Close(1196,true)</onload>
+    <!-- the picture goes after four minutes at the latest (Custom_1198), this right after it -->
+    <onload>AlarmClock(kpbuttons,Dialog.Close(1196),04:02,silent)</onload>
     <defaultcontrol always="true">19601</defaultcontrol>
     <controls>
         <control type="button" id="19601">

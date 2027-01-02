@@ -16,7 +16,7 @@ phone (web app or Android app)  <->  relay on Cloudflare  <->  the TV (Kodi, res
 | `safe/` | a second, tiny Worker that keeps the key the Android app is signed with. It opens only for the Lune build of this repo, which proves itself with GitHub's signed note; there is no password |
 | `tools/draw.py` | draws the moon: icons, the opening picture for each iPhone, Android's icons |
 | `test/iphone/` | the app on simulated iPhones, screen by screen: push to the branch `iphone-test` |
-| `test/` | `seal.sh` (all sides understand each other), `faketv.py` (a TV made of paper), `line.py` (what must be refused), `safe.mjs` (who the safe opens for) |
+| `test/` | `run.sh` starts the app against a TV made of paper: `cases` (one story each), `tour` (every page on three phones, measured), `press` (random taps, a cut line). Also `seal.sh` (all sides understand each other), `line.py` (what must be refused), `safe.mjs` (who the safe opens for) |
 
 ## Safety
 
