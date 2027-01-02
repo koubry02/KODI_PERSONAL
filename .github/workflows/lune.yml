@@ -12,7 +12,7 @@ name: Lune
 on:
   push:
     branches: [main]
-    paths: ["phone/**", ".github/workflows/lune.yml"]
+    paths: ["phone/**", "!phone/test/**", "!phone/README.md", ".github/workflows/lune.yml"]
   workflow_dispatch:
 permissions:
   contents: read
