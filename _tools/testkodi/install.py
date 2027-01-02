@@ -81,7 +81,6 @@ stub('resource.font.inter.unicode', 'kodi.resource.font', '1.0.0')
 stub('resource.images.arctic.splash', 'kodi.resource.images', '9.0.0')
 stub('plugin.video.jacktook')
 stub('plugin.video.youtube')
-stub('service.subtitles.a4ksubtitles', 'xbmc.subtitle.module')
 stub('weather.openmeteo', 'xbmc.python.weather')
 stub('screensaver.atv4', 'xbmc.ui.screensaver')
 for name in os.listdir(src):

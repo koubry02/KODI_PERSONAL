@@ -33,7 +33,6 @@ ADDONS = (
     ('plugin.video.jacktook', 'Jacktook'),
     ('plugin.video.youtube', 'YouTube'),
     ('pvr.iptvsimple', 'PVR IPTV Simple'),
-    ('service.subtitles.a4ksubtitles', 'a4kSubtitles'),
     ('script.module.pil', 'PIL module (script.module.pil)'),
 )
 

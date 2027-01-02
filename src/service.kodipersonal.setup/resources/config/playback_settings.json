@@ -22,6 +22,7 @@
       "audiooutput.dtspassthrough": false,
       "audiooutput.dtshdpassthrough": false,
       "locale.audiolanguage": "English",
+      "videoplayer.usedxva2": true,
       "videoplayer.adjustrefreshrate": 0,
       "videoscreen.delayrefreshchange": 0,
       "filelists.showparentdiritems": false

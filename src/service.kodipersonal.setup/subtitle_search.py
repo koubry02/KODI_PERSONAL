@@ -8,21 +8,18 @@
 # "better", only ones our look cannot be put on (pictures, or a style of their
 # own): those stay on until a plain text is found, and nothing is said when none
 # is. What is downloaded loses its own colours, sizes and places first. It runs
-# on its own, so a slow site never holds up the rest of the build. It asks
-# a4kSubtitles through that add-on's own interface, the way its background
-# search does, so no window of theirs opens either.
+# on its own, so a slow site never holds up the rest of the build. What finds
+# them is resources/lib/subs.py.
 import os
 import re
 import sys
 
 import xbmc
-import xbmcaddon
 import xbmcgui
-import xbmcvfs
 
+from resources.lib import subs
 from resources.lib.note import note
 
-A4K = 'service.subtitles.a4ksubtitles'
 TRIES = 3               # files to try before giving up
 
 
@@ -118,32 +115,16 @@ def cleaned(path):
 
 def find(language):
     """Paths of downloaded subtitles in LANGUAGE, best first."""
-    sys.path.insert(0, xbmcvfs.translatePath(xbmcaddon.Addon(A4K).getAddonInfo('path')))
-    from a4kSubtitles.api import A4kSubtitlesApi
-    api = A4kSubtitlesApi()
-    api.core.kodi.notification = lambda *_args, **_kwargs: None     # we say it ourselves
-    params = {'action': 'search', 'languages': language, 'preferredlanguage': language}
-    left = TRIES
-    for search in (getattr(api, 'quick_search', None), api.search):
-        if search is None:
-            continue
+    rows = [r for r in subs.search(subs.about(), [language]) if r['lang'] == language]
+    log('{} found.'.format(len(rows)))
+    for row in rows[:TRIES]:
         try:
-            rows = [r for r in search(dict(params)) or [] if r and r.get('lang') == language]
+            path = subs.download(row)
         except Exception as exc:
-            log('a search failed: {!r}'.format(exc), xbmc.LOGWARNING)
+            log('a download failed: {!r}'.format(exc), xbmc.LOGWARNING)
             continue
-        log('{} found.'.format(len(rows)))
-        for row in rows:
-            if left <= 0:
-                return
-            left -= 1
-            try:
-                path = api.download(row)
-            except Exception as exc:
-                log('a download failed: {!r}'.format(exc), xbmc.LOGWARNING)
-                continue
-            if path:
-                yield path
+        if path:
+            yield path
 
 
 def main(language, better=False):

@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.72'
+SERVICE_VERSION = '1.0.73'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -2020,21 +2020,18 @@ def install_tmdbhelper_players():
 
 
 def apply_subtitle_settings():
-    # Kodi subtitle defaults from subtitle_settings.json: a4kSubtitles as the
-    # search service, and the languages offered. Only once a4kSubtitles exists,
-    # because Kodi rejects a default service that is not installed.
-    try:
-        xbmcaddon.Addon('service.subtitles.a4ksubtitles')
-    except Exception:
-        log('a4kSubtitles is not installed yet; subtitle defaults not set this pass.',
-            xbmc.LOGWARNING)
-        return
+    # Kodi subtitle defaults from subtitle_settings.json: our own search
+    # (subtitles.py, resources/lib/subs.py), and the languages offered.
     cfg = load_config('subtitle_settings.json')
     if not cfg:
         return
     wanted = [(key, value, 'Subtitle setting ' + key, str(value))
               for key, value in cfg.get('settings', {}).items()]
     _assert_kodi_settings(wanted, 'Subtitle setting')
+    # What did this before ran a service all the time. It stays on the box, off.
+    if xbmc.getCondVisibility('System.AddonIsEnabled(service.subtitles.a4ksubtitles)'):
+        _jsonrpc('Addons.SetAddonEnabled', {'addonid': 'service.subtitles.a4ksubtitles', 'enabled': False})
+        log('a4kSubtitles is no longer needed: switched off.')
 
 
 # One look for every subtitle, also those that bring their own (owner,
@@ -4388,7 +4385,7 @@ FULL_PASS_SETTING = 'full_pass_stamp'
 FULL_PASS_MAX_AGE = 7 * 86400  # seconds; 604800 = 7 days
 FULL_PASS_ADDONS = (AF3_ID, 'plugin.video.themoviedb.helper', 'plugin.video.jacktook',
                     'script.skinvariables', 'script.module.tmdbhelper.sync.trakt',
-                    'plugin.video.youtube', 'service.subtitles.a4ksubtitles',
+                    'plugin.video.youtube',
                     'weather.openmeteo')
 
 

@@ -3,6 +3,7 @@
 #
 #   ?row=saved&id=<row id>   a row from its copy on disk (resources/lib/rowdraw.py,
 #                            the copies are made by resources/lib/rows.py)
+#   ?action=search ...       the subtitle window (subtitles.py)
 #
 # Runs once per row: import nothing here that is not needed to draw.
 import sys
@@ -23,5 +24,8 @@ if __name__ == '__main__':
         if not rowdraw.show(HANDLE, ROW, RELOAD):
             from resources.lib import rows
             rows.show(HANDLE, ROW, RELOAD)
+    elif PARAMS.get('action') in ('search', 'manualsearch', 'download'):
+        import subtitles                # Kodi asks an add-on's first door for its subtitles too
+        subtitles.run(HANDLE, sys.argv[2])
     else:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)

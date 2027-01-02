@@ -66,7 +66,7 @@
         <description lang="en_GB">Satisfies Arctic Fuse 3's dependency on the 78 MB seasonal splash pack without downloading it. Part of the koubry02 Xbox build, which uses its own plain background.</description>
         <platform>all</platform>
     </extension>
-</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.72" provider-name="koubry02">
+</addon><addon id="service.kodipersonal.setup" name="Lune" version="1.0.73" provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="skin.arctic.fuse.3" version="0.0.1" />
@@ -77,7 +77,6 @@
     <import addon="script.module.jurialmunkey" version="0.0.1" />
     
     <import addon="plugin.video.jacktook" version="0.0.1" />
-    <import addon="service.subtitles.a4ksubtitles" version="0.0.1" />
     <import addon="plugin.video.youtube" version="0.0.1" />
     <import addon="script.service.sponsorblock" version="0.0.1" optional="true" />
     <import addon="pvr.iptvsimple" version="0.0.1" optional="true" />
@@ -88,6 +87,7 @@
   <extension point="xbmc.python.pluginsource" library="plugin.py">
     <provides>executable</provides>
   </extension>
+  <extension point="xbmc.subtitle.module" library="subtitles.py" />
   
   <extension point="xbmc.ui.screensaver" library="screensaver.py" />
   <extension point="kodi.context.item">
@@ -108,7 +108,9 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.72
+    <news>v1.0.73
+- Subtitles are found by Lune itself, without an extra add-on or an account, and chosen to fit your file
+v1.0.72
 - Play starts faster: Lune goes straight to the player. If that ever fails, the old way takes over by itself
 v1.0.71
 - HDR films no longer run fast for two seconds at the start. They begin at the first picture, with the sound in step

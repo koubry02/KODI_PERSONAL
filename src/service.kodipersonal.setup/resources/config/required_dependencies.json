@@ -51,11 +51,6 @@
       "critical": true
     },
     {
-      "id": "service.subtitles.a4ksubtitles",
-      "name": "a4kSubtitles",
-      "critical": false
-    },
-    {
       "id": "plugin.video.youtube",
       "name": "YouTube",
       "critical": false

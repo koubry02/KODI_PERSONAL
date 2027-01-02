@@ -40,7 +40,6 @@ TMDBH = 'plugin.video.themoviedb.helper'
 TMDBH_TRAKT = 'script.module.tmdbhelper.sync.trakt'
 YOUTUBE = 'plugin.video.youtube'
 IPTV = 'pvr.iptvsimple'
-A4K = 'service.subtitles.a4ksubtitles'
 
 # (label, Jacktook enable setting, token setting, auth action)
 DEBRID = (
@@ -662,37 +661,7 @@ class LiveTVStep(Step):
             self._restart_addon()
 
 
-class SubtitlesStep(Step):
-    key, label, icon, need = 'subtitles', 'Subtitles', 'subs', OPTIONAL
-    why = 'Subtitles work already. With a free OpenSubtitles account Lune finds more of them.'
-    lines = ('Make an account at [B]opensubtitles.com[/B].',
-             'Press the button and enter your user name and password. {typed}')
-    address, button = 'https://www.opensubtitles.com/', 'Enter the account'
-
-    def status(self):
-        if _addon(A4K) is None:
-            return ATTENTION, 'Still installing. Restart Kodi once.'
-        if _get(A4K, 'opensubtitles.username'):
-            return READY, 'French, English, Arabic; OpenSubtitles account set'
-        return READY, 'French, English and Arabic. An OpenSubtitles account is optional'
-
-    def run(self):
-        if _addon(A4K) is None:
-            return
-        user = xbmcgui.Dialog().input('OpenSubtitles user name (optional)',
-                                      _get(A4K, 'opensubtitles.username')).strip()
-        if not user:
-            return
-        password = xbmcgui.Dialog().input('OpenSubtitles password', '',
-                                          option=xbmcgui.ALPHANUM_HIDE_INPUT).strip()
-        if password:
-            _set(A4K, 'opensubtitles.username', user)
-            _set(A4K, 'opensubtitles.password', password)
-            _set(A4K, 'opensubtitles.enabled', 'true')
-            self.log('Setup: OpenSubtitles account set.')
-
-
-STEPS = (PhoneStep, StremioStep, DebridStep, TraktStep, RatingsStep, SubtitlesStep, LiveTVStep, YouTubeStep)
+STEPS = (PhoneStep, StremioStep, DebridStep, TraktStep, RatingsStep, LiveTVStep, YouTubeStep)
 
 
 # ---------------------------------------------------------------- page
@@ -794,7 +763,7 @@ class SetupPage(object):
                 self.test_all()
                 continue
             step = self.steps[pick]
-            if self._status(step)[0] == TODO or step.key == 'subtitles':
+            if self._status(step)[0] == TODO:
                 if not step.ask():
                     continue
             self._do(step)

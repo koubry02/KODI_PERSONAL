@@ -26,16 +26,14 @@ def addon(i):
     return types.SimpleNamespace(getAddonInfo=lambda k: '/none')
 a.Addon = addon; v.translatePath = lambda p: p
 sys.modules.update(xbmc=x, xbmcgui=g, xbmcaddon=a, xbmcvfs=v)
-class Api:
-    core = types.SimpleNamespace(kodi=types.SimpleNamespace(notification=None))
-    def quick_search(s, p): W['asked'].append(p['languages']); raise RuntimeError('site down')
-    def search(s, p):
-        if W['during']: W['during']()
-        return W['rows']
-    def download(s, r): return r.get('path')
-pk = types.ModuleType('a4kSubtitles'); ap = types.ModuleType('a4kSubtitles.api'); ap.A4kSubtitlesApi = Api
-sys.modules.update({'a4kSubtitles': pk, 'a4kSubtitles.api': ap})
 import subtitle_search as s
+def search(film, languages):
+    W['asked'].append(languages)
+    if W['during']: W['during']()
+    return [dict(r, score=0) for r in W['rows']]
+s.subs.about = lambda: {}
+s.subs.search = search
+s.subs.download = lambda r: r.get('path')
 def run(name, want, **k):
     W.clear(); W.update(film='a.mkv', time='', choice='French', rows=[], during=None, missing=False, set=[], said=[], asked=[], waits=0); W.update(k)
     try: s.main('French')
@@ -50,4 +48,3 @@ run('only English: not used', ([], NONE), rows=[EN])
 run('another film meanwhile', ([], []), rows=[FR], during=lambda: W.update(film='b.mkv'))
 run('turned off meanwhile', ([], []), rows=[FR], during=lambda: W.update(choice='none'))
 run('stopped meanwhile', ([], []), rows=[], during=lambda: W.update(film=''))
-run('add-on missing', ([], []), missing=True)
