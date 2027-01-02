@@ -41,7 +41,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.79**, repository add-on **2.0.3**,
+- Service `service.kodipersonal.setup` **1.0.80**, repository add-on **2.0.3**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -74,7 +74,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.79 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.80 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] Owner's check of 1.0.58 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
       learned from the show's other episodes), scenes after the credits, styled subtitles.
@@ -611,9 +611,17 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
 - **Surprise me** (`taste.py`) uses the brain of Match. "Anything goes" switches that off.
 - **Screen saver:** a film that starts ends Kodi's screen saver and its script, so the service flies the views
   (`aerials.Flight`) and the script only asks for it. `aerials.Fetcher` takes one view at a time while nothing plays:
-  three soon, then one every six hours, 3 GB at most (Space for views). Until the first is there, pictures of titles.
+  eight soon, then one every six hours, 3 GB at most (Space for views). With fewer than six on the disk the rest plays from
+  the internet; when nothing plays at all, pictures of titles.
+  The window is written from the options (`sky.py` makes `kp_sky.xml` in the profile; letters `kp_sky_*` come with a skin patch).
+  Look and lists after Aerial Views (GPLv3: no code was copied; the lists of Apple TV and Fire TV are read at run time from a
+  pinned commit, never stored here, off until switched on; always the SDR link, since Apple's HDR ones cannot be decoded).
+  sylvan.apple.com is signed by Apple's own root: `config/apple_root_ca.txt` for Python, `|verifypeer=false` for Kodi.
   It goes round until somebody wants the TV (Options, Screen saver, Goes on for). Own sources: `viewsources.py` (folders play
   in place, links are fetched, theirs before Lune's). A view is not a film: `kstate` leaves it out of everything.
+- **Dolby Vision** (`kp_reach.py`): the start of the file says the profile. 5 has no HDR10 picture, so the next source is taken;
+  7 and 8 play. The order of the list (`kp_source_rules.usable`) only has the name to go by.
+- **Edits to add-ons run at every start:** an edit must not hold the text it looks for (`tests/edits.py`).
 - **Never switch a Python add-on off while Kodi runs** (`addonswitch.py`; 1.0.76 froze the owner's Xbox). Kodi holds its
   list of add-ons and waits for Python, a script holds Python and waits for the list. It is written for the next start.
 - **The update screen** has a picture (skin setting, gone after four minutes) and a window that takes the buttons (1196).

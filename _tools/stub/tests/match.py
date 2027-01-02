@@ -170,7 +170,8 @@ room = m._room('me')
 room.spent = 999
 three = m.do('me', {'do': 'v', 'id': room.next('me', 1)[0]['id'], 'v': 0})['last']
 common = [g for g in G if sum(g in genres(c) for c in three) > 1]
-share = lambda l: sum(bool(genres(c) & set(common)) for c in l) / len(l)
+# How much of it is in a title: this small library holds hardly anything without.
+share = lambda l: sum(len(genres(c) & set(common)) for c in l) / len(l)
 got = m.do('me', {'do': 'none'})
 after = got['cards'] + m.do('me', {'do': 'more', 'n': 8})['cards']
 assert common and not {c['id'] for c in after} & {c['id'] for c in three} and 40 <= got['heat'] <= 50

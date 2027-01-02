@@ -50,6 +50,8 @@ _RE_CAM = re.compile(
     r'scr|screener|dvdscr|bdscr|r5)(?![a-z0-9])', re.I)
 _RE_DV = re.compile(r'(?<![a-z0-9])(dv|dovi|dolby[ ._-]?vision)(?![a-z0-9])', re.I)
 _RE_HDR = re.compile(r'(?<![a-z0-9])(hdr10\+?|hdr10plus|hdr)(?![a-z0-9])', re.I)
+_RE_P5 = re.compile(r'(?<![a-z0-9])(?:dv|dovi|profile)?[ ._-]?p(?:rofile)?[ ._-]?5(?![a-z0-9])', re.I)
+_RE_BASE = re.compile(r'(?<![a-z0-9])(?:blu-?ray|bd-?remux|remux|bdrip|(?:dv|dovi|profile)?[ ._-]?p(?:rofile)?[ ._-]?[78](?:[._][0-9])?)(?![a-z0-9])', re.I)
 _RE_ATMOS = re.compile(r'(?<![a-z0-9])(atmos|truehd)(?![a-z0-9])', re.I)
 _RE_SIZE = re.compile(r'(\d+(?:[.,]\d+)?)\s*(tb|gb|gib|mb|mib)\b', re.I)
 _RE_SEEDS = re.compile(r'(?:\U0001F464|seeds?|seeders?|S:)\s*:?\s*(\d+)', re.I)
@@ -101,10 +103,11 @@ def is_cam(text):
 
 
 def is_dv_only(text):
-    """Dolby Vision without an HDR10 base layer named in the title."""
-    if not _RE_DV.search(text):
-        return False
-    return not _RE_HDR.search(text)
+    """Dolby Vision without an HDR10 picture under it (profile 5), as far as the
+    name tells. Blu-ray (profile 7) and profile 8 always have one."""
+    if not _RE_DV.search(text) or _RE_P5.search(text):
+        return bool(_RE_P5.search(text))
+    return not (_RE_HDR.search(text) or _RE_BASE.search(text))
 
 
 def has_hdr10(text):

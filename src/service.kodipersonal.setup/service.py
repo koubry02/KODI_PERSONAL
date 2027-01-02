@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.79'
+SERVICE_VERSION = '1.0.80'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -3634,10 +3634,9 @@ def get_segments(ids, season, episode):  # KODIPERSONAL credits
          '        self._trakt_playback_delete_attempted = True\n'),
         # Ask the server first (resources/lib/kp_reach.py). Not there: what plays goes
         # on, the list stays open, and on its own Lune takes the next source.
+        # An edit never holds the text it looks for: 1.0.78 did, and put itself in
+        # again at every start. The first two take all of those out.
         (os.path.join('lib', 'player.py'),
-         '    def run(self, data=None):\n'
-         '        if data is None:\n'
-         '            data = {}\n',
          '    def _kp_reach(self, data):  # KODIPERSONAL is it there\n'
          '        """False when this source cannot play; nothing was touched yet."""\n'
          '        self._kp_unready = False\n'
@@ -3679,11 +3678,62 @@ def get_segments(ids, season, episode):  # KODIPERSONAL credits
          '            except Exception:\n'
          '                pass\n'
          '        return False\n'
-         '\n'
+         '\n',
+         ''),
+        (os.path.join('lib', 'player.py'),
+         '        if not self._kp_reach(data):  # KODIPERSONAL is it there\n'
+         '            return\n',
+         ''),
+        (os.path.join('lib', 'player.py'),
          '    def run(self, data=None):\n'
          '        if data is None:\n'
-         '            data = {}\n'
-         '        if not self._kp_reach(data):  # KODIPERSONAL is it there\n'
+         '            data = {}\n',
+         '    def _kp_reach(self, data):  # KODIPERSONAL there first\n'
+         '        """False when this source cannot play; nothing was touched yet."""\n'
+         '        self._kp_unready = False\n'
+         '        try:\n'
+         '            import importlib.util\n'
+         '            import sys\n'
+         '            from xbmcvfs import translatePath\n'
+         '            mod = sys.modules.get("kp_reach")\n'
+         '            if mod is None:\n'
+         '                spec = importlib.util.spec_from_file_location("kp_reach", translatePath(\n'
+         '                    "special://home/addons/service.kodipersonal.setup/resources/lib/kp_reach.py"))\n'
+         '                mod = importlib.util.module_from_spec(spec)\n'
+         '                spec.loader.exec_module(mod)\n'
+         '                sys.modules["kp_reach"] = mod\n'
+         '            began = time.time()\n'
+         '            fault = mod.fault(data.get("url"), data.get("mode"))\n'
+         '            took = time.time() - began\n'
+         '            name = str(data.get("title") or "").split("\\n")[0][:110]\n'
+         '            xbmc.log("[KODIPERSONAL] Source: {} ({}, {:.1f} s).".format(name, fault or "ready", took), xbmc.LOGINFO)\n'
+         '        except Exception as error:\n'
+         '            kodilog(f"Source: not asked: {error}")\n'
+         '            return True\n'
+         '        if not fault:\n'
+         '            return True\n'
+         '        self._kp_unready = True\n'
+         '        if getattr(self, "_kp_more", False):\n'
+         '            return False  # auto_play takes the next one\n'
+         '        close_busy_dialog()\n'
+         '        notification("The colours of this one would be wrong on your TV. Pick another one"\n'
+         '                     if fault == "wrong colours" else "This source is not ready. Pick another one")\n'
+         '        if self.on_error:\n'
+         '            self.on_error()  # back to the list\n'
+         '            return False\n'
+         '        home = _kp_home()\n'
+         '        for key in ("starting", "starting_scope", "switching"):\n'
+         '            home.clearProperty("kodipersonal." + key)\n'
+         '        if not self.isPlayingVideo():\n'
+         '            try:\n'
+         '                setResolvedUrl(get_addon_handle(), False, ListItem(offscreen=True))\n'
+         '            except Exception:\n'
+         '                pass\n'
+         '        return False\n'
+         '\n'
+         '    def run(self, data=None):\n'
+         '        data = {} if data is None else data\n'
+         '        if not self._kp_reach(data):  # KODIPERSONAL there first\n'
          '            return\n'),
         (os.path.join('lib', 'search.py'),
          'def auto_play(\n'
@@ -3710,13 +3760,19 @@ def get_segments(ids, season, episode):  # KODIPERSONAL credits
          'def _kp_auto_play(\n'
          '    results: List[TorrentStream],\n'),
         (os.path.join('lib', 'search.py'),
-         '    if not quality_matches:\n'
-         '        notification("No sources found with the preferred quality.")\n',
          '    quality_matches = [r for r in quality_matches if _kp_same(r) not in _KP_UNREADY]  # KODIPERSONAL is it there\n'
          '    if not quality_matches and _KP_UNREADY:\n'
          '        notification("The best sources are not ready. Pick one")\n'
-         '        return False\n'
+         '        return False\n',
+         ''),
+        (os.path.join('lib', 'search.py'),
          '    if not quality_matches:\n'
+         '        notification("No sources found with the preferred quality.")\n',
+         '    quality_matches = [r for r in quality_matches if _kp_same(r) not in _KP_UNREADY]  # KODIPERSONAL there first\n'
+         '    if not quality_matches and _KP_UNREADY:\n'
+         '        notification("The best sources are not ready. Pick one")\n'
+         '        return False\n'
+         '    if not quality_matches:  # KODIPERSONAL there first\n'
          '        notification("No sources found with the preferred quality.")\n'),
         (os.path.join('lib', 'search.py'),
          '    player = JacktookPLayer()\n'

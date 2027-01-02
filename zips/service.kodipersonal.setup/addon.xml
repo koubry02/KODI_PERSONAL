@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.79"
+       version="1.0.80"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -58,7 +58,15 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.79
+    <news>v1.0.80
+- Screen saver: a new look. Small light letters in the corners that change sides, and words that follow what you see
+- Screen saver: left and right go to the view before and the next
+- Your sources: Apple TV, Fire TV, photos, live streams (Options, Screen saver)
+- Look and Playing: choose each corner, the size, dark at night and more
+- Loading screen: a file whose colours would be wrong on your TV is skipped for the next source
+- Blu-ray files in Dolby Vision are no longer pushed down the list
+- Player: a change that was added again at every start now goes in once
+v1.0.79
 - Options in order: Playback, Subtitles, Picture and sound, Screen saver, System
 - Screen saver: add your own videos, from a link or a folder
 - Screen saver: the weather next to the clock, and after the last view it starts again

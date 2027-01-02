@@ -114,8 +114,14 @@ The sliders icon in the top bar, or the Menu button:
 - **Playback:** next episode, "Still watching?", skip intros.
 - **Subtitles:** language and look.
 - **Picture and sound:** HDR, film motion, button sounds.
-- **Screen saver:** what it shows, when it starts, how long it goes on, and your own
-  videos (a link to a video or a list, or a folder).
+- **Screen saver:** what it shows, when it starts, and how long it goes on.
+  - **Your sources:** the views of Lune, Apple TV and Fire TV, a folder with videos or
+    photos (USB or network), a link to a video, a live stream or a list.
+  - **Look:** what stands in each corner (what you see, clock, weather, date, your own
+    words, days to a date), the size, the letters and the brightness.
+  - **Playing:** how long a view or photo stays, dark at night, and how much is played
+    from the internet.
+  - Left and right go to the view before and the next. Any other button ends it.
 - **Accounts:** link and test your accounts again.
 - **Phones:** link Lune on your phone, unlink a phone, or use another remote app.
 - **System:** new episodes at start, Send log, the settings of Kodi, Exit.

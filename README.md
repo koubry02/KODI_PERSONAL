@@ -154,6 +154,7 @@ Lune started as a fork of [AANOTHERWORLD/KODI_PERSONAL](https://github.com/AANOT
 - [Arctic Fuse 3](https://github.com/jurialmunkey/skin.arctic.fuse.3) and [TMDb Helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper), by jurialmunkey
 - [Jacktook](https://github.com/Sam-Max/plugin.video.jacktook), by Sam-Max
 - The views of the screen saver are by Jetson Creative and Robin Fourcade, given for screen savers through [Aerial](https://github.com/glouel/AerialCommunity)
+- Its look, and the lists of the Apple TV and Fire TV views, come from the open project [Aerial Views](https://github.com/theothernt/AerialViews), by theothernt. Those videos belong to Apple and Amazon: none are in this repo, they play from their servers, and only when you switch them on
 - Weather from [Open-Meteo](https://open-meteo.com)
 - Letters: Figtree, Plus Jakarta Sans, Inter, IBM Plex Sans Arabic and Noto Sans Hebrew (Open Font License)
 - [Stremio](https://www.stremio.com), [Trakt](https://trakt.tv), [TMDB](https://www.themoviedb.org) and [MDBList](https://mdblist.com)

@@ -416,7 +416,470 @@
           "type": "action",
           "call": "view_sources",
           "icon": "kp/i/add.png",
-          "text": "Your own videos, from a link or a folder"
+          "text": "Apple TV, Fire TV, your own videos and photos"
+        },
+        {
+          "label": "Look",
+          "type": "action",
+          "page": "sky_look",
+          "icon": "kp/i/letters.png"
+        },
+        {
+          "label": "Playing",
+          "type": "action",
+          "page": "sky_play",
+          "icon": "kp/i/sliders.png"
+        },
+        {
+          "label": "See it now",
+          "type": "action",
+          "builtin": "ActivateScreensaver",
+          "icon": "kp/i/play.png"
+        }
+      ]
+    },
+    "sky_look": {
+      "title": "Look",
+      "rows": [
+        {
+          "label": "Top left",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_tl"
+            }
+          ],
+          "values": [
+            {
+              "label": "Nothing",
+              "value": "none"
+            },
+            {
+              "label": "What you see",
+              "value": "story"
+            },
+            {
+              "label": "Only the place",
+              "value": "place"
+            },
+            {
+              "label": "Clock",
+              "value": "clock"
+            },
+            {
+              "label": "Clock and weather",
+              "value": "clock+weather"
+            },
+            {
+              "label": "Clock and date",
+              "value": "date,clock"
+            },
+            {
+              "label": "Date",
+              "value": "date"
+            },
+            {
+              "label": "Weather",
+              "value": "weather"
+            },
+            {
+              "label": "The next three days",
+              "value": "forecast"
+            },
+            {
+              "label": "Your words",
+              "value": "words"
+            },
+            {
+              "label": "Days to a date",
+              "value": "countdown"
+            }
+          ],
+          "icon": "kp/i/square.png",
+          "hook": "sky_tl"
+        },
+        {
+          "label": "Top right",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_tr"
+            }
+          ],
+          "values": [
+            {
+              "label": "Nothing",
+              "value": "none"
+            },
+            {
+              "label": "What you see",
+              "value": "story"
+            },
+            {
+              "label": "Only the place",
+              "value": "place"
+            },
+            {
+              "label": "Clock",
+              "value": "clock"
+            },
+            {
+              "label": "Clock and weather",
+              "value": "clock+weather"
+            },
+            {
+              "label": "Clock and date",
+              "value": "date,clock"
+            },
+            {
+              "label": "Date",
+              "value": "date"
+            },
+            {
+              "label": "Weather",
+              "value": "weather"
+            },
+            {
+              "label": "The next three days",
+              "value": "forecast"
+            },
+            {
+              "label": "Your words",
+              "value": "words"
+            },
+            {
+              "label": "Days to a date",
+              "value": "countdown"
+            }
+          ],
+          "icon": "kp/i/square.png",
+          "hook": "sky_tr"
+        },
+        {
+          "label": "Bottom left",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_bl"
+            }
+          ],
+          "values": [
+            {
+              "label": "Nothing",
+              "value": "none"
+            },
+            {
+              "label": "What you see",
+              "value": "story"
+            },
+            {
+              "label": "Only the place",
+              "value": "place"
+            },
+            {
+              "label": "Clock",
+              "value": "clock"
+            },
+            {
+              "label": "Clock and weather",
+              "value": "clock+weather"
+            },
+            {
+              "label": "Clock and date",
+              "value": "date,clock"
+            },
+            {
+              "label": "Date",
+              "value": "date"
+            },
+            {
+              "label": "Weather",
+              "value": "weather"
+            },
+            {
+              "label": "The next three days",
+              "value": "forecast"
+            },
+            {
+              "label": "Your words",
+              "value": "words"
+            },
+            {
+              "label": "Days to a date",
+              "value": "countdown"
+            }
+          ],
+          "icon": "kp/i/square.png",
+          "hook": "sky_bl"
+        },
+        {
+          "label": "Bottom right",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_br"
+            }
+          ],
+          "values": [
+            {
+              "label": "Nothing",
+              "value": "none"
+            },
+            {
+              "label": "What you see",
+              "value": "story"
+            },
+            {
+              "label": "Only the place",
+              "value": "place"
+            },
+            {
+              "label": "Clock",
+              "value": "clock"
+            },
+            {
+              "label": "Clock and weather",
+              "value": "clock+weather"
+            },
+            {
+              "label": "Clock and date",
+              "value": "date,clock"
+            },
+            {
+              "label": "Date",
+              "value": "date"
+            },
+            {
+              "label": "Weather",
+              "value": "weather"
+            },
+            {
+              "label": "The next three days",
+              "value": "forecast"
+            },
+            {
+              "label": "Your words",
+              "value": "words"
+            },
+            {
+              "label": "Days to a date",
+              "value": "countdown"
+            }
+          ],
+          "icon": "kp/i/square.png",
+          "hook": "sky_br"
+        },
+        {
+          "label": "Size",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_size"
+            }
+          ],
+          "values": [
+            {
+              "label": "Small",
+              "value": "small"
+            },
+            {
+              "label": "Normal",
+              "value": "normal"
+            },
+            {
+              "label": "Large",
+              "value": "large"
+            }
+          ],
+          "icon": "kp/i/size.png"
+        },
+        {
+          "label": "Letters",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_weight"
+            }
+          ],
+          "values": [
+            {
+              "label": "Light",
+              "value": "light"
+            },
+            {
+              "label": "Regular",
+              "value": "regular"
+            },
+            {
+              "label": "Bold",
+              "value": "bold"
+            }
+          ],
+          "icon": "kp/i/letters.png"
+        },
+        {
+          "label": "Brightness",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_bright"
+            }
+          ],
+          "values": [
+            {
+              "label": "Full",
+              "value": "100"
+            },
+            {
+              "label": "A little darker",
+              "value": "80"
+            },
+            {
+              "label": "Darker",
+              "value": "60"
+            },
+            {
+              "label": "For the night",
+              "value": "40"
+            }
+          ],
+          "icon": "kp/i/colour.png"
+        }
+      ]
+    },
+    "sky_play": {
+      "title": "Playing",
+      "rows": [
+        {
+          "label": "Longest view",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_longest"
+            }
+          ],
+          "values": [
+            {
+              "label": "To its end",
+              "value": "0"
+            },
+            {
+              "label": "1 minute",
+              "value": "1"
+            },
+            {
+              "label": "2 minutes",
+              "value": "2"
+            },
+            {
+              "label": "5 minutes",
+              "value": "5"
+            }
+          ],
+          "icon": "kp/i/clock.png"
+        },
+        {
+          "label": "A photo stays for",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_photo"
+            }
+          ],
+          "values": [
+            {
+              "label": "15 seconds",
+              "value": "15"
+            },
+            {
+              "label": "30 seconds",
+              "value": "30"
+            },
+            {
+              "label": "1 minute",
+              "value": "60"
+            },
+            {
+              "label": "5 minutes",
+              "value": "300"
+            }
+          ],
+          "icon": "kp/i/picture.png"
+        },
+        {
+          "label": "Dark at night",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_dark"
+            }
+          ],
+          "values": [
+            {
+              "label": "Never",
+              "value": "never"
+            },
+            {
+              "label": "From 22 to 7",
+              "value": "22-7"
+            },
+            {
+              "label": "From 23 to 7",
+              "value": "23-7"
+            },
+            {
+              "label": "From 0 to 8",
+              "value": "0-8"
+            }
+          ],
+          "icon": "kp/i/moon.png"
+        },
+        {
+          "label": "Words change sides",
+          "type": "switch",
+          "bind": [
+            {
+              "own": "sky_sides"
+            }
+          ],
+          "icon": "kp/i/updown.png",
+          "help": "For the screen: nothing stays in one place."
+        },
+        {
+          "label": "Line for the time left",
+          "type": "switch",
+          "bind": [
+            {
+              "own": "sky_line"
+            }
+          ],
+          "icon": "kp/i/sliders.png"
+        },
+        {
+          "label": "Play from the internet",
+          "type": "choice",
+          "bind": [
+            {
+              "own": "sky_online"
+            }
+          ],
+          "values": [
+            {
+              "label": "Only at first",
+              "value": "some"
+            },
+            {
+              "label": "Always",
+              "value": "always"
+            },
+            {
+              "label": "Never",
+              "value": "never"
+            }
+          ],
+          "icon": "kp/i/cloud.png",
+          "hook": "views",
+          "help": "Always shows every view of your sources, but a night of 4K can be hundreds of gigabytes."
         },
         {
           "label": "Space for views",
@@ -445,12 +908,6 @@
             }
           ],
           "icon": "kp/i/download.png"
-        },
-        {
-          "label": "See it now",
-          "type": "action",
-          "builtin": "ActivateScreensaver",
-          "icon": "kp/i/play.png"
         }
       ]
     },

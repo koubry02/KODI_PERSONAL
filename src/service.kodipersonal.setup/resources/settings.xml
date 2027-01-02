@@ -243,6 +243,84 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
+        <setting id="sky_tl" type="string">
+          <level>0</level>
+          <default>none</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_tr" type="string">
+          <level>0</level>
+          <default>none</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_bl" type="string">
+          <level>0</level>
+          <default>clock+weather</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_br" type="string">
+          <level>0</level>
+          <default>story</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_size" type="string">
+          <level>0</level>
+          <default>normal</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_weight" type="string">
+          <level>0</level>
+          <default>light</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_bright" type="string">
+          <level>0</level>
+          <default>100</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_sides" type="boolean">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_line" type="boolean">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_longest" type="string">
+          <level>0</level>
+          <default>0</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_photo" type="string">
+          <level>0</level>
+          <default>30</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_dark" type="string">
+          <level>0</level>
+          <default>never</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
+        <setting id="sky_online" type="string">
+          <level>0</level>
+          <default>some</default>
+          <control type="edit" format="string" />
+          <visible>false</visible>
+        </setting>
         <setting id="play_straight" type="boolean" label="Play without TMDb Helper">
           <level>0</level>
           <default>true</default>

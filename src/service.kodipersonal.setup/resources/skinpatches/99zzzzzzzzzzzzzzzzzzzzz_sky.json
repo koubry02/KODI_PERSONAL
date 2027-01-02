@@ -1,0 +1,15 @@
+{
+ "_comment": "Letters of the screen saver: three sizes, three weights (sky.py, 2027-01-02).",
+ "edits": [
+  {
+   "name": "letters of the screen saver",
+   "file": "1080i/Includes_Font.xml",
+   "marker": "KODIPERSONAL sky letters v1",
+   "find": "            <!-- KODIPERSONAL typeface sizes v1 -->\n",
+   "replace": "            <!-- KODIPERSONAL typeface sizes v1 -->\n            <!-- KODIPERSONAL sky letters v1 -->\n            <font>\n                <name>kp_sky_small_light</name>\n                <filename>CinemaSky-Light.ttf</filename>\n                <size>32</size>\n            </font>\n            <font>\n                <name>kp_sky_small_regular</name>\n                <filename>$PARAM[font_light]</filename>\n                <size>32</size>\n            </font>\n            <font>\n                <name>kp_sky_small_bold</name>\n                <filename>$PARAM[font_regular]</filename>\n                <size>32</size>\n            </font>\n            <font>\n                <name>kp_sky_normal_light</name>\n                <filename>CinemaSky-Light.ttf</filename>\n                <size>40</size>\n            </font>\n            <font>\n                <name>kp_sky_normal_regular</name>\n                <filename>$PARAM[font_light]</filename>\n                <size>40</size>\n            </font>\n            <font>\n                <name>kp_sky_normal_bold</name>\n                <filename>$PARAM[font_regular]</filename>\n                <size>40</size>\n            </font>\n            <font>\n                <name>kp_sky_large_light</name>\n                <filename>CinemaSky-Light.ttf</filename>\n                <size>52</size>\n            </font>\n            <font>\n                <name>kp_sky_large_regular</name>\n                <filename>$PARAM[font_light]</filename>\n                <size>52</size>\n            </font>\n            <font>\n                <name>kp_sky_large_bold</name>\n                <filename>$PARAM[font_regular]</filename>\n                <size>52</size>\n            </font>\n",
+   "requires": [
+    "fonts/CinemaSky-Light.ttf"
+   ]
+  }
+ ]
+}

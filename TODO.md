@@ -14,6 +14,8 @@ Tests here run on a pretend TV and pretend phones. These need the real ones.
 - [ ] **Films in HDR:** the black wait at the start is 2.5 seconds. Is that right for this TV and soundbar?
 - [ ] **TV to HDR while loading** (Options, Picture and sound; off): is it in HDR before the film shows, does it stay there between two episodes, and is it normal again after? When all three are right, on for everybody.
 - [ ] **Screen saver:** the first views arrive by themselves while the TV is idle. Are they smooth in 4K, and is the place right?
+- [ ] **Views of Apple TV and Fire TV** (Options, Screen saver, Your sources): do they arrive, and are the colours right?
+- [ ] **Dolby Vision:** a file that cannot be shown right is skipped on the loading screen; the log says "wrong colours".
 - [ ] **Weather:** the right town and temperature.
 - [ ] **A fresh install on the Xbox**, from nothing. An earlier one stayed at 0% for 10 minutes.
 

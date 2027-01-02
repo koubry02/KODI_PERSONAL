@@ -245,11 +245,21 @@ def _views(opts):
     aerials.tell()
 
 
+def _words_for(key):
+    def after(opts):
+        """Your words, or days to a date: ask for them."""
+        from resources.lib import sky
+        sky.ask(xbmcaddon.Addon(OWN_ID).getSetting(key))
+    return after
+
+
 def _view_sources(opts):
     from resources.lib import aerials, viewsources
     viewsources.page(opts.log, aerials.tell)
 
 
 HOOKS = {'ensure_web_password': _ensure_web_password, 'sounds': _sounds, 'views': _views}
+for _corner in ('tl', 'tr', 'bl', 'br'):
+    HOOKS['sky_' + _corner] = _words_for('sky_' + _corner)
 # "call" of an action row: a page of its own; afterwards this one is there again.
 CALLS = {'view_sources': _view_sources}

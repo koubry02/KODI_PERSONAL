@@ -54,6 +54,7 @@ check('each has a place', [v for v in real if ', ' not in v['name']], [])
 LIST = [{'id': 'v%d' % n, 'name': 'Place %d' % (n // 2), 'time': 'night' if n == 3 else 'day', 'url': 'http://127.0.0.1:%d/%d' % (web.server_port, n)} for n in range(8)]
 aerials.views = lambda *every: LIST
 aerials.chosen = lambda: True
+aerials.FIRST = 3
 state = {'busy': 0}
 
 
@@ -78,7 +79,7 @@ check('another place next', f._next()['name'] != one['name'])
 for _ in range(2):
     f.fetch(f._next())
 check('three soon, then not before hours', (len(aerials.ready()), f._next()), (3, None))
-for path, _n, _t in aerials.ready():
+for path, *_ in aerials.ready():
     os.utime(path, (1, time.time() - aerials.THEN - 5))
 check('then one more', f._next() is not None)
 aerials.MOST = 1

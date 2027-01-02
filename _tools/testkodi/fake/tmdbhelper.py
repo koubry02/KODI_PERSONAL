@@ -66,6 +66,7 @@ if info=='seasons' or (info=='details' and tv):
     xbmcplugin.addDirectoryItem(h,'plugin://plugin.video.themoviedb.helper/?info=episodes&tmdb_type=tv&tmdb_id=%s&season=%d'%(q['tmdb_id'],s),li,True)
   xbmcplugin.setContent(h,'seasons'); xbmcplugin.endOfDirectory(h); sys.exit()
 if info=='episodes':
+  q.setdefault('tmdb_id',str(T.index(q['query']) if q.get('query') in T else 0))    # by name, as the real one can
   i=int(q['tmdb_id'])%14; s=int(q['season'])
   for n in range(1,9+s):
     t=E[(n+s)%14]; li=xbmcgui.ListItem('%dx%02d. %s'%(s,n,t)); v=li.getVideoInfoTag(); v.setTitle(t); v.setMediaType('episode'); v.setSeason(s); v.setEpisode(n); v.setTvShowTitle(T[i]); v.setPlot(D[n%3]); v.setDuration(1320); v.setFirstAired('%d-09-%02d'%(2010+s,n)); v.setMpaa('TV-Y7'); v.setYear(2010+s)
