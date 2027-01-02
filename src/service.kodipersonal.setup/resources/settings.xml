@@ -219,6 +219,11 @@
           <control type="edit" format="string" />
           <visible>false</visible>
         </setting>
+        <setting id="play_straight" type="boolean" label="Play without TMDb Helper">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
         <setting id="film_24hz" type="boolean" label="Film motion at 24 Hz">
           <level>0</level>
           <default>false</default>

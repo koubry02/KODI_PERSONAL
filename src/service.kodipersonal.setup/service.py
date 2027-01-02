@@ -61,7 +61,7 @@ LOGFILE = os.path.join(PROFILE, 'kodipersonal.log')
 
 # Service version. addon.xml is authoritative (ADDON_VERSION above); this mirrors
 # it for logging and is bumped alongside it.
-SERVICE_VERSION = '1.0.71'
+SERVICE_VERSION = '1.0.72'
 
 # Device-tier profiles. RAM is detected at startup and device profile is chosen
 # to balance texture quality against memory pressure. Lite profile is 2-3 GB devices
@@ -3496,6 +3496,86 @@ def get_segments(ids, season, episode):  # KODIPERSONAL credits
          "            else:\n"
          "                Dialog().notification(self._notification_head, self._notification_text)\n"),
     )),
+    # Play goes straight to Jacktook (resources/lib/kp_direct.py); the old way is
+    # still there behind it.
+    ('plugin.video.themoviedb.helper', (
+        (os.path.join('resources', 'plugin.py'),
+         "    from tmdbhelper.lib.items.router import Router\n"
+         "    Router(int(sys.argv[1]), sys.argv[2][1:]).run()",
+         "    straight = False  # KODIPERSONAL straight\n"
+         "    if 'info=play' in sys.argv[2][1:].split('&'):\n"
+         "        try:\n"
+         "            from xbmcvfs import translatePath\n"
+         "            sys.path.append(translatePath('special://home/addons/service.kodipersonal.setup/resources/lib'))\n"
+         "            import kp_direct\n"
+         "            straight = kp_direct.go(sys.argv)\n"
+         "        except Exception:\n"
+         "            pass\n"
+         "    if not straight:\n"
+         "        from tmdbhelper.lib.items.router import Router\n"
+         "        Router(int(sys.argv[1]), sys.argv[2][1:]).run()"),
+    )),
+    ('plugin.video.jacktook', (
+        (os.path.join('lib', 'search.py'),
+         'def run_search_entry(params: dict):\n'
+         '    if _kp_gone():\n'
+         '        _kp_canceller()()\n'
+         '        return\n',
+         'def _kp_ask(params):  # KODIPERSONAL straight\n'
+         '    """Started with a number only: the names, and the other numbers. The same\n'
+         '    look-up is needed for the player later, and is kept."""\n'
+         '    from json import dumps\n'
+         '    from lib.clients.tmdb.utils.utils import get_tmdb_media_details, tmdb_get\n'
+         '    film = params.get("mode") == "movies"\n'
+         '    ids, tv = safe_json_loads(params.get("ids")) or {}, safe_json_loads(params.get("tv_data")) or {}\n'
+         '    number = str(ids.get("tmdb_id") or "")\n'
+         '    with ThreadPoolExecutor(max_workers=2) as pool:\n'
+         '        about = pool.submit(get_tmdb_media_details, number, "movies" if film else "tv")\n'
+         '        part = None if film else pool.submit(tmdb_get, "episode_details", {\n'
+         '            "id": number, "season": int(tv["season"]), "episode": int(tv["episode"])})\n'
+         '        found = about.result()\n'
+         '        try:\n'
+         '            episode = part.result() if part else None\n'
+         '        except Exception as e:\n'
+         '            kodilog(f"Straight: no name for the episode: {e}")\n'
+         '            episode = None\n'
+         '    name = str(getattr(found, "title" if film else "name", "") or "")\n'
+         '    if not name:\n'
+         '        return False\n'
+         '    other = getattr(found, "external_ids", None)\n'
+         '    for key in ("imdb_id", "tvdb_id"):\n'
+         '        ids[key] = str(getattr(other, key, None) or getattr(found, key, None) or "")\n'
+         '    date = getattr(found, "release_date", "") if film else getattr(episode, "air_date", "")\n'
+         '    params.update(query=name, ids=dumps(ids), premiered=str(date or "")[:10])\n'
+         '    if not film:\n'
+         '        params["tv_data"] = dumps(dict(tv, name=str(getattr(episode, "name", "") or "")))\n'
+         '    return True\n'
+         '\n'
+         '\n'
+         'def _kp_old_way(params):\n'
+         '    """Not found here: TMDb Helper tries, as it always did."""\n'
+         '    ids, tv = safe_json_loads(params.get("ids")) or {}, safe_json_loads(params.get("tv_data")) or {}\n'
+         '    film = params.get("mode") == "movies"\n'
+         '    where = "" if film else "&season={}&episode={}".format(tv.get("season"), tv.get("episode"))\n'
+         '    cancel_playback()\n'
+         '    xbmc.executebuiltin("PlayMedia(plugin://plugin.video.themoviedb.helper/?info=play&tmdb_type={}&tmdb_id={}{}"\n'
+         '                        "&kp_way=old)".format("movie" if film else "tv", ids.get("tmdb_id"), where))\n'
+         '\n'
+         '\n'
+         'def run_search_entry(params: dict):  # KODIPERSONAL straight\n'
+         '    if _kp_gone():\n'
+         '        _kp_canceller()()\n'
+         '        return\n'
+         '    if params.get("kp_ask"):\n'
+         '        try:\n'
+         '            known = _kp_ask(params)\n'
+         '        except Exception as e:\n'
+         '            kodilog(f"Straight: {e}")\n'
+         '            known = False\n'
+         '        if not known:\n'
+         '            _kp_old_way(params)\n'
+         '            return\n'),
+    )),
     # What is being started, for the start screen's picture: what was pressed on
     # a phone is not what is selected on the TV (owner, 2027-01-02).
     ('plugin.video.themoviedb.helper', (
@@ -4634,6 +4714,9 @@ def main():
     from resources.lib.mend import Mender
     mender = Mender(log)
     xbmcgui.Window(10000).setProperty('kodipersonal.mending', '1')
+    # Play straight to the player (kp_direct.py), as long as we run and it is there.
+    if ADDON.getSetting('play_straight') != 'false' and _addon_path('plugin.video.jacktook'):
+        xbmcgui.Window(10000).setProperty('kodipersonal.straight', '1')
     try:
         from resources.lib import ui        # noqa: F401  read now, not at the first press
         from resources.lib.player_menu import PlayerMenu
@@ -4790,6 +4873,7 @@ def main():
     if xbox_check is not None:
         xbox_check.stop()
     xbmcgui.Window(10000).clearProperty('kodipersonal.mending')
+    xbmcgui.Window(10000).clearProperty('kodipersonal.straight')
     log('Service stopping.')
 
 
