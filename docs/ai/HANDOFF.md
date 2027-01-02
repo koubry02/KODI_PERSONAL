@@ -39,7 +39,7 @@ the PDF.
 
 ## 2. State of `main` right now
 
-- Service `service.kodipersonal.setup` **1.0.70**, repository add-on **2.0.3**,
+- Service `service.kodipersonal.setup` **1.0.71**, repository add-on **2.0.3**,
   `resource.images.arctic.splash` stand-in **9.0.0** (empty, so the skin does not
   download a 78 MB pack).
 - Tested against Arctic Fuse 3 3.8.7, SkinVariables 2.3.24, TMDb Helper 6.22.9 and
@@ -72,7 +72,7 @@ the PDF.
       during that step, so Setup shows 0% and Arctic Fuse 3 shows 77%. The guide
       says so and installs the parts one at a time. Waiting for the owner to
       confirm that it finishes, and how long it takes.
-- [ ] Owner's check of 1.0.40 to 1.0.70 on the real Xbox: startup, speed, search,
+- [ ] Owner's check of 1.0.40 to 1.0.71 on the real Xbox: startup, speed, search,
       top corner, ratings with an MDBList key.
 - [ ] Owner's check of 1.0.58 with real files: the Atmos name, credits of a show (TheIntroDB, chapters, or
       learned from the show's other episodes), scenes after the credits, styled subtitles.
@@ -599,7 +599,8 @@ controllable. Nothing plays once the user leaves Kodi for the Xbox Home screen.
   An episode is over when the credits begin, else at 90 percent; between 80 and 90 Trakt gets a pause, not a stop.
 - `starting.py`: the start screen shows what is started (Home property `kodipersonal.starting_what`), not what is selected.
 - `mend.py`: a damaged database of TMDb Helper starts afresh by itself.
-- A film in HDR is held behind black for 2.5 s (`PlayStartCover.HDR_SETTLE`).
+- A film in HDR is held behind black for 2.5 s (`PlayStartCover.HDR_SETTLE`), then goes back to where it began: during
+  the change Kodi's picture stands still while its clock runs, and the film ran fast afterwards (1.0.71).
 
 ## 6. Where things live
 

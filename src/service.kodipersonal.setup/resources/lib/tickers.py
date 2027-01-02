@@ -910,7 +910,8 @@ class PlayStartCover(object):
         self.win, self.own_dialog, self.video_since, self.quiet_since = None, None, None, None
         self.shown_since = None
         self.art, self.key, self.looked = ('', '', ''), '', 0
-        self.hold, self.held = None, False
+        self.hold, self.held, self.unhide, self.where = None, False, 0, None
+        self.home.clearProperty('kodipersonal.held')
         self.spot = None
         self.old, self.first_stamp, self.mini, self.mini_since = '', 0, '', None
         self.old_played = ''
@@ -970,6 +971,9 @@ class PlayStartCover(object):
                     self.home.setProperty('kodipersonal.cover_ready', '1')
                 self._corner()
                 self._step()
+                if self.unhide and time.time() > self.unhide:
+                    self.unhide = 0
+                    self.home.clearProperty('kodipersonal.held')
             except Exception as exc:
                 self.log('Play cover: {}'.format(exc), xbmc.LOGWARNING)
                 self._end()
@@ -1043,7 +1047,8 @@ class PlayStartCover(object):
             self.old = ''
             self.home.clearProperty('kodipersonal.cover_clear')
             self.video_since = self.video_since or now
-            running = self._running()
+            # Held: it stands still because we asked for it.
+            running = self.hold is not None or self._running()
             if running and kstate.fullscreen_video():
                 if self._settling(now):
                     return
@@ -1092,11 +1097,46 @@ class PlayStartCover(object):
             self.hold = now + self.HDR_SETTLE
             self.home.setProperty('kodipersonal.cover_calm', '1')
             if not kstate.paused():
+                self.home.setProperty('kodipersonal.held', '1')
+                self.held, self.unhide = True, 0
+                self.where = self._place()
                 xbmc.Player().pause()
-                self.held = True
-            self.log('Play cover: {}; the film waits for the TV.'.format(hdr))
+            self.hold = time.time() + self.HDR_SETTLE   # the pause itself waited for the change
             return True
-        return now < self.hold          # after that _end lets it go on
+        if now < self.hold:
+            return True
+        if self.held:
+            self._back_to_the_start()
+        return False                    # _end lets it go on
+
+    def _place(self):
+        """Where the film began, as far as anybody can tell now."""
+        try:
+            at = xbmc.Player().getTime()
+        except RuntimeError:
+            return None
+        began = max(0.0, at - (time.time() - (self.video_since or time.time())) - 1)
+        # Where it was first seen, unless it went on from a place kept before.
+        return self.spot if self.spot is not None and began <= self.spot <= at else began
+
+    def _back_to_the_start(self):
+        """While the TV changes, Kodi's picture stands still and its clock runs
+        on. The film then jumped ahead, and ran fast until the picture was level
+        with the sound again (owner, 2027-01-02: "playback is sped up quickly for
+        2 secs"). Going back to where it began lines both up, behind the black."""
+        player = xbmc.Player()
+        try:
+            at = player.getTime()
+            if self.where is None or at - self.where > 60 or not xbmc.getCondVisibility('Player.SeekEnabled'):
+                return
+            player.seekTime(self.where)
+            for _ in range(25):                 # from the net it may take a moment
+                xbmc.sleep(100)
+                if not xbmc.getCondVisibility('Player.Seeking | Player.Caching'):
+                    break
+            self.log('Play cover: back from {:.1f} to {:.1f} s, picture and sound together.'.format(at, self.where))
+        except RuntimeError:
+            pass
 
     def _let_go(self):
         """The film goes on, whatever happened meanwhile."""
@@ -1118,9 +1158,6 @@ class PlayStartCover(object):
         return xbmcaddon.Addon('service.kodipersonal.setup').getAddonInfo('path')
 
     def _end(self):
-        if self.held:                           # first, or "Paused" shows for a moment
-            self._let_go()
-            xbmc.sleep(120)
         self.hold = None
         for key in ('starting', 'starting_scope', 'cover_up', 'cover_clear', 'starting_what', 'starting_name'):
             self.home.clearProperty('kodipersonal.' + key)
@@ -1132,6 +1169,15 @@ class PlayStartCover(object):
                 pass
             self.win = None
         # cover_calm stays: it fades out black. The next one clears it.
+        if self.held:
+            # The black goes, then the film starts from its first picture. The
+            # player does not say "Paused" meanwhile (kodipersonal.held, in the skin).
+            for _ in range(15):
+                if not kstate.dialog_open():
+                    break
+                xbmc.sleep(100)
+            self._let_go()
+            self.unhide = time.time() + 1
 
 
 WATCHERS = (PauseWhenMinimised, NewEpisodesNotice, YouTubeAutoplay, PosterGlow, EmptyTab,

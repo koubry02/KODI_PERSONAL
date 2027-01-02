@@ -60,4 +60,24 @@ home.clearProperty('kodipersonal.starting_what')
 home.setProperty('kodipersonal.starting_title', 'Something else')
 cover._dress()
 check('by its title, as before', shown(), ('', '', ''))
+
+# A film in HDR goes back to where it began before it is shown.
+place = {'at': 0.0}
+tickers.xbmc.Player = lambda: type('P', (), {'getTime': lambda self: place['at'], 'seekTime': lambda self, to: place.update(at=to)})()
+tickers.xbmc.getCondVisibility = lambda what: what == 'Player.SeekEnabled'
+tickers.xbmc.sleep = lambda ms: None
+
+
+def held(at, spot, seconds, later):
+    cover.spot, cover.video_since, place['at'] = spot, time.time() - seconds, at
+    cover.where = cover._place()
+    place['at'] = later
+    cover._back_to_the_start()
+    return round(place['at'])
+
+
+check('from the beginning', held(0.4, 0.0, 2, 2.6), 0)
+check('resumed halfway', held(1200.5, 1200.0, 2, 1203), 1200)
+check('resumed, but seen at 0 first: near the place, never at 0', held(1200.5, 0.0, 2, 1203) in (1197, 1198), True)
+check('moved far meanwhile: left alone', held(0.4, 0.0, 2, 900), 900)
 print('all fine')

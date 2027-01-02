@@ -1,0 +1,12 @@
+{
+ "_comment": "While the TV changes to HDR the film is held: the player does not say Paused (tickers.PlayStartCover, owner, 2027-01-02).",
+ "edits": [
+  {
+   "name": "no Paused while the TV changes",
+   "file": "1080i/DialogSeekBar.xml",
+   "marker": "KODIPERSONAL held v1",
+   "find": "    <visible>Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)</visible>\n\n    <visible>[",
+   "replace": "    <visible>Window.IsActive(VideoFullScreen.xml) | Window.IsActive(MusicVisualisation.xml)</visible>\n    <!-- KODIPERSONAL held v1 --><visible>String.IsEmpty(Window(Home).Property(kodipersonal.held))</visible>\n\n    <visible>["
+  }
+ ]
+}

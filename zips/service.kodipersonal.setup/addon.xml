@@ -11,7 +11,7 @@
      ships inside Kodi on Xbox, so the service enables it instead. -->
 <addon id="service.kodipersonal.setup"
        name="Lune"
-       version="1.0.70"
+       version="1.0.71"
        provider-name="koubry02">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -59,7 +59,9 @@
     <platform>all</platform>
     <assets><icon>icon.png</icon></assets>
     <license>MIT</license>
-    <news>v1.0.70
+    <news>v1.0.71
+- HDR films no longer run fast for two seconds at the start. They begin at the first picture, with the sound in step
+v1.0.70
 - The menus over a film open and close faster
 - Down in the player shows the episodes, at the one you are watching
 - A finished episode makes room for the next one at once
